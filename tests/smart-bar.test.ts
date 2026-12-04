@@ -39,7 +39,6 @@ test("the smart bar is off by default and stored settings are cleaned", () => {
 });
 
 test("site rules: a listed site covers subdomains; both lists survive a mode switch", () => {
-  // No site is blocked by default.
   assert.deepEqual(DEFAULT_SMART_BAR_SETTINGS.blockedHosts, []);
   const settings = {
     ...DEFAULT_SMART_BAR_SETTINGS,
@@ -62,7 +61,6 @@ test("site rules: a listed site covers subdomains; both lists survive a mode swi
   assert.equal(isSmartBarAllowedOnHost(allow, "example.com"), false);
   const hiddenInAllow = hideSmartBarOnHost(allow, "www.example.org");
   assert.deepEqual(hiddenInAllow.allowedHosts, []);
-  // The bar's menu names what that hides: the whole listed domain.
   assert.equal(smartBarHideSite(allow, "www.example.org"), "example.org");
   assert.equal(smartBarHideSite(hidden, "www.example.org"), "www.example.org");
   assert.deepEqual(hiddenInAllow.blockedHosts, hidden.blockedHosts);
@@ -109,7 +107,6 @@ test("the bar goes below the selection, flips above and stays in view", () => {
     size,
     viewport,
   });
-  // It grows from the selection: below it, from the mouse's x.
   assert.deepEqual(below, {
     left: 50,
     top: 128,
@@ -143,7 +140,6 @@ test("long selections are refused, never cut", () => {
   const limit = "x".repeat(SMART_BAR_MAX_TEXT_CHARS);
   assert.equal(smartBarTextTooLong(limit), false);
   assert.equal(smartBarTextTooLong(`${limit}TAIL`), true);
-  // What the model gets is the whole selection, so Replace is safe.
   assert.match(
     smartBarPrompt(
       { action: "improve", text: `${limit}TAIL` },
@@ -184,10 +180,8 @@ test("context helps read the selection but is never the task", () => {
     prompt,
     /Page title: Google News\nNews \[\[SELECTION\]\]ories > Local/,
   );
-  // The selected text stays last and alone in its own block.
   assert.match(prompt, /<\/context>\n\n<text>\nTop st\n<\/text>$/);
   assert.match(prompt, /read it as the whole word/);
-  // Edits replace the selection: they must not complete the cut-off word.
   const fix = smartBarPrompt(
     {
       action: "fixGrammar",
@@ -198,7 +192,6 @@ test("context helps read the selection but is never the task", () => {
   ).prompt;
   assert.match(fix, /replaces exactly the selected text/);
   assert.doesNotMatch(fix, /read it as the whole word/);
-  // Nothing to add, no context block.
   assert.doesNotMatch(
     smartBarPrompt(
       { action: "explain", text: "x", context: { before: " ", after: "" } },
@@ -206,7 +199,6 @@ test("context helps read the selection but is never the task", () => {
     ).prompt,
     /<context>/,
   );
-  // Whatever a message claims, context is bounded.
   const long = smartBarPrompt(
     {
       action: "explain",

@@ -53,7 +53,6 @@ test(
       );
       assert.equal(result.status, 0, result.stderr);
       const printed = JSON.parse(result.stdout);
-      // Pasted with the terminal's prompt and command around it.
       const fields = parseInstallerOutput(
         `$ npx … install\n${result.stdout}\n$ `,
       );
@@ -75,7 +74,6 @@ test("output without a host name and secret is refused", () => {
     parseInstallerOutput('{"hostName": "Not A Host!", "secret": "x"}'),
     undefined,
   );
-  // An older output without nextExtensionConfig: the top-level fields.
   assert.deepEqual(parseInstallerOutput('{"hostName": "a.b", "secret": "s"}'), {
     hostName: "a.b",
     bridgeKey: "default",

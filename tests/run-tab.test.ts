@@ -10,7 +10,6 @@ import { withTurnContext } from "../src/background/turn-context";
 import type { ChatMessage } from "../src/shared/types";
 import { fakeTabs, installChrome } from "./fake-chrome";
 
-// Tabs that exist, and which one is active now.
 function tabBrowser(ids: number[], active: number) {
   const tabs = fakeTabs(
     ids.map((id) => ({
@@ -39,7 +38,6 @@ test("a run starts on the tab its message was sent with, not the active one", as
     message({ attachedTabs: [{ id: 1, title: "Tab 1" }] }),
   );
   assert.equal(start?.id, 1);
-  // The user switches tabs: calls without a tabId stay on the run's tab.
   state.active = 2;
   assert.equal((await tab.target(undefined)).id, 1);
   assert.equal((await pageTab(tab, undefined)).id, 1);
@@ -101,10 +99,8 @@ test("the chat's last tab carries over to its next message", async () => {
   const first = createRunTab("chat", { id: 1 });
   first.use({ id: 3, title: "Tab 3" });
   await new Promise((resolve) => setTimeout(resolve, 0));
-  // A message without a tab continues on the chat's tab.
   const next = await startRunTab("chat", message());
   assert.equal(next.start?.id, 3);
-  // A message sent from another tab starts there, and names the earlier one.
   const other = await startRunTab(
     "chat",
     message({ attachedTabs: [{ id: 2 }] }),

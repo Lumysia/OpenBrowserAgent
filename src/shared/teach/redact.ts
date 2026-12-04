@@ -2,32 +2,16 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 
-// Pages echo what the user typed: a suggestion "Search for <term>", a title
-// "<term> - Results", a heading, a path /search/<term>. Every string a
-// recording keeps passes through here first and loses such echoes.
-//
-// Text is compared by its letters and digits only, lowercased, so case,
-// spaces, hyphens and punctuation do not hide an echo. The recorder in the
-// page compares with the values themselves (those typed in its document,
-// secret or not). So that later pages of the same recording, and the
-// navigations the background sees, are redacted too, the recorder also
-// gives a keyed fingerprint of each non-secret value (`typedFingerprint`):
-// the recording keeps only those, never the value.
-
 export const TYPED_VALUE_MARKER = "«typed value»";
 
-// Shorter entries ("12", "ok") would match everywhere.
 export const MIN_TYPED_CHARS = 3;
 
-// Characters of a fingerprint (hex of HMAC-SHA-256, cut).
 const FINGERPRINT_HEX = 24;
 
-// Fingerprints a recording keeps at most.
 export const MAX_FINGERPRINTS = 300;
 
 type Compact = { text: string; starts: number[]; ends: number[] };
 
-// The letters and digits of `value`, lowercased, with where each came from.
 function compactText(value: string): Compact {
   const compact: Compact = { text: "", starts: [], ends: [] };
   let index = 0;
@@ -44,7 +28,6 @@ function compactText(value: string): Compact {
   return compact;
 }
 
-// A value's compact form, or "" when it is too short to look for.
 export function typedForm(value: string) {
   const { text } = compactText(value);
   return text.length >= MIN_TYPED_CHARS ? text : "";
@@ -53,8 +36,6 @@ export function typedForm(value: string) {
 const fingerprintOf = (key: string, form: string) =>
   `${form.length}:${bytesToHex(hmac(sha256, utf8ToBytes(key), utf8ToBytes(form))).slice(0, FINGERPRINT_HEX)}`;
 
-// The fingerprint of a typed value under the recording's key; "" when the
-// value is too short to look for.
 export function typedFingerprint(key: string, value: string) {
   const form = typedForm(value);
   return form ? fingerprintOf(key, form) : "";
@@ -66,8 +47,6 @@ export function newFingerprintKey() {
   return bytesToHex(bytes);
 }
 
-// What to look for: values in their compact form, and fingerprints with
-// the key they were made with.
 export type TypedValues = {
   forms?: string[];
   key?: string;
@@ -104,7 +83,6 @@ function matches(compact: string, typed: TypedValues): Range[] {
 const isEmpty = (typed: TypedValues) =>
   !typed.forms?.some(Boolean) && !(typed.key && typed.fingerprints?.length);
 
-// `value` with each echo of a typed value replaced by TYPED_VALUE_MARKER.
 export function redactText(value: string, typed: TypedValues) {
   if (!value || isEmpty(typed)) return value;
   const compact = compactText(value);
@@ -125,12 +103,8 @@ export function redactText(value: string, typed: TypedValues) {
   return result + value.slice(at);
 }
 
-// A URL with each path part that holds an echo replaced by the marker, read
-// decoded (/find/divorce%20lawyer). The origin is where the user went, not
-// an echo, and stays.
 export function redactUrl(value: string, typed: TypedValues) {
   if (!value || isEmpty(typed)) return value;
-  // Taken apart as written: a URL object would encode the marker.
   const parts = /^([a-z][a-z0-9+.-]*:\/\/[^/?#]*)([^?#]*)(.*)$/i.exec(value);
   if (!parts) return redactText(value, typed);
   const [, origin, path, rest] = parts;
@@ -138,9 +112,7 @@ export function redactUrl(value: string, typed: TypedValues) {
     let decoded = part;
     try {
       decoded = decodeURIComponent(part);
-    } catch {
-      // Read as written.
-    }
+    } catch {}
     return redactText(decoded, typed) === decoded ? part : TYPED_VALUE_MARKER;
   });
   return `${origin}${redacted.join("/")}${redactText(rest, typed)}`;
@@ -148,10 +120,8 @@ export function redactUrl(value: string, typed: TypedValues) {
 
 const looksLikeUrl = (value: string) => /^https?:\/\//i.test(value);
 
-// Keys whose strings are the recorder's own bookkeeping, not page text.
 const OWN_KEYS = new Set(["id", "kind", "inputType", "typed"]);
 
-// Every string in `value` (a step, an event), URLs part by part.
 export function redactStrings<T>(value: T, typed: TypedValues): T {
   if (isEmpty(typed)) return value;
   const walk = (item: unknown, key = ""): unknown => {
@@ -171,8 +141,6 @@ export function redactStrings<T>(value: T, typed: TypedValues): T {
   return walk(value) as T;
 }
 
-// Fingerprints kept so far plus new ones, without repeats, at most
-// MAX_FINGERPRINTS (the newest).
 export function mergeFingerprints(
   kept: readonly string[] = [],
   added: readonly string[] = [],

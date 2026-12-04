@@ -24,9 +24,6 @@ import {
 } from "../src/shared/sync/transport";
 import { memoryArea } from "./fake-chrome";
 
-// In-memory stand-ins for one device's storage and for a server that keeps
-// a root with ETags (compare-and-swap) and blobs.
-
 export function memoryAttachments(): AttachmentStore & {
   data: Map<string, StoredAttachment>;
 } {
@@ -41,7 +38,6 @@ export function memoryAttachments(): AttachmentStore & {
 
 export type MemoryServer = {
   root?: Uint8Array;
-  // The copy of the root the last write replaced (root.prev.json.gz).
   previous?: Uint8Array;
   etag?: string;
   version: number;
@@ -58,7 +54,6 @@ export const memoryServer = (): MemoryServer => ({
 export function memoryTransport(
   server: MemoryServer,
   hooks: {
-    // Runs before a root write is checked (to slip in another device's write).
     beforeWrite?: () => Promise<void>;
     ignoreIfMatch?: boolean;
   } = {},
@@ -156,7 +151,6 @@ export type Device = ReturnType<typeof device>;
 export const TEST_SCOPE = "test";
 export const TEST_PASSPHRASE = "test passphrase";
 
-// createKeyring(TEST_PASSPHRASE, 1000), made once (deriving is slow).
 export const TEST_KEYRING: LocalKeyring = {
   keyring: {
     salt: "PMKE7OcEh0M4yAdsULrBig==",
@@ -167,9 +161,6 @@ export const TEST_KEYRING: LocalKeyring = {
   key: "f8P+c1RYitVwYHP47xsmPv7mwOsN+qz4G+5ClLET0mw=",
 };
 
-// A device: its storage, a transport to `server`, and helpers that edit
-// local data the way the app does. As in the background, every change of
-// local storage goes to the edit listener; the helpers wait for it.
 export function device(
   name: string,
   transport: Transport,
@@ -185,8 +176,6 @@ export function device(
     device: name,
     settings: { ...DEFAULT_SYNC_GROUP_SETTINGS, ...settings },
   };
-  // Key sync on: the switch as stored, and the key of the shared test
-  // passphrase (as if entered on every device).
   if (context.settings[SYNC_GROUPS.keys]) {
     env.local.data[STORAGE_KEYS.syncGroups] = { [SYNC_GROUPS.keys]: true };
     env.local.data[`${STORAGE_KEYS.syncKeyring}:${TEST_SCOPE}`] =
@@ -201,7 +190,6 @@ export function device(
     void job.finally(() => listening.delete(job));
   });
   const settle = async () => {
-    // Events fire after a microtask; later ones may follow from writes.
     for (let i = 0; i < 3; i++) {
       await new Promise((resolve) => setTimeout(resolve, 0));
       while (listening.size) await Promise.all([...listening]);
@@ -220,13 +208,9 @@ export function device(
       await env.local.remove(key);
       await settle();
     },
-    // Data stored before changes were recorded (an earlier version): no
-    // change event, so no clock.
     seed(key: string, value: unknown) {
       env.local.data[key] = structuredClone(value);
     },
-    // Deleting most of a list asks first on the device that deletes; the
-    // user confirms.
     confirmDeletes(collections: string[]) {
       return this.sync("manual", {
         massDelete: { collections, keep: false },
@@ -235,7 +219,6 @@ export function device(
     get: <T = unknown>(key: string) => env.local.data[key] as T,
     async sync(reason: RoundReason = "poll", options = {}) {
       await settle();
-      // A round that found another install with this id gave it a new one.
       context.device = await loadDeviceId(env);
       const result = await runSyncRound(context, reason, options);
       await settle();
@@ -245,8 +228,6 @@ export function device(
   };
 }
 
-// Another browser started from a copy of `source`'s storage (a copied
-// profile, a backup restored on another computer): the same device id.
 export function copyOf(
   source: Device,
   transport: Transport,
@@ -290,7 +271,6 @@ export function chat(
   };
 }
 
-// Saves a chat the way the side panel does: its summary, then its content.
 export async function saveChat(
   on: Device,
   id: string,
@@ -310,8 +290,6 @@ export const messageIds = (on: Device, id: string) =>
       ?.messages ?? []
   ).map((message) => message.id);
 
-// A transport whose calls can be intercepted once (to run another device's
-// or another job's work in the middle of a request).
 export function hookedTransport(base: Transport) {
   const hooks: Partial<Record<keyof Transport, () => Promise<void>>> = {};
   const once = (name: keyof Transport) => {

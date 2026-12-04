@@ -21,7 +21,6 @@ const TEXT_CHUNKS = {
     delta: AI_TEXT_CHUNK_TYPE.textDelta,
     end: AI_TEXT_CHUNK_TYPE.textEnd,
   },
-  // Reasoning renders as a text note in the sidepanel.
   thinking: {
     start: AI_TEXT_CHUNK_TYPE.textNoteStart,
     delta: AI_TEXT_CHUNK_TYPE.textNoteDelta,
@@ -29,8 +28,6 @@ const TEXT_CHUNKS = {
   },
 };
 
-// How each of Pi's stop reasons ends a reply. A tool call step is finished;
-// the run goes on with the next step, whose own end then counts.
 const STOP_REASONS: Partial<Record<StopReason, RunStopReason>> = {
   stop: RUN_STOP_REASON.finished,
   toolUse: RUN_STOP_REASON.finished,
@@ -43,10 +40,8 @@ type EventHandlers = {
   [K in AgentEvent["type"]]?: (event: Extract<AgentEvent, { type: K }>) => void;
 };
 
-// A streamed change to one block of the reply's content.
 type ContentUpdate = Extract<AssistantMessageEvent, { contentIndex: number }>;
 
-// Translates Pi events into the sidepanel stream protocol.
 export function createEventHandler(
   post: (message: AiStreamResponse) => void,
   initialMessageId?: string,
@@ -54,9 +49,6 @@ export function createEventHandler(
   let assistantId = initialMessageId || crypto.randomUUID();
   let turnId = crypto.randomUUID();
   const meter = createUsageMeter();
-  // Model requests sent and not yet answered. Pi also reports the prompt's
-  // replayed history and a run failure as assistant messages; those are no
-  // requests and carry no usage.
   let pendingRequests = 0;
   const recordUsage = (usage: Usage, stopReason?: RunStopReason) =>
     post({
@@ -70,14 +62,11 @@ export function createEventHandler(
     post({ type: "metrics", metrics: meter.add(metrics) });
   const openParts = new Map<string, string>();
   const announcedCalls = new Set<string>();
-  // The parts this step of the reply has streamed so far.
   const stepParts = new Set<string>();
   const consumed: QueuedUserMessage[] = [];
   const chunk = (value: Record<string, unknown>) =>
     post({ type: "chunk", chunk: value });
 
-  // Announce each call once. Argument snapshots per delta would pile up in
-  // the replay buffer; execute() sends the validated input.
   const announceToolCall = (update: ContentUpdate) => {
     const call = update.partial.content[update.contentIndex];
     if (call?.type !== "toolCall" || !call.id || !call.name) return;
@@ -119,8 +108,6 @@ export function createEventHandler(
     openParts.clear();
   };
 
-  // The step was requested again after its connection dropped: what it
-  // streamed so far is removed, and the new attempt streams as a new step.
   const discardStep = () => {
     if (stepParts.size)
       chunk({ type: AI_TEXT_CHUNK_TYPE.discardParts, ids: [...stepParts] });
@@ -141,7 +128,6 @@ export function createEventHandler(
       else textChunk(update);
     },
     tool_execution_end(event) {
-      // Pi validation and unknown-tool errors never reach execute().
       if (!event.isError || event.result.details?.output) return;
       const error = (event.result.content || [])
         .map((part: { text?: string }) => part.text || "")
@@ -158,7 +144,6 @@ export function createEventHandler(
     message_end(event) {
       if (event.message.role !== "assistant") return;
       if (replacesEarlierAttempt(event.message)) discardStep();
-      // A stream that fails mid-part never sends its end event.
       for (const [id, type] of openParts) chunk({ type, id });
       openParts.clear();
       const stopReason = STOP_REASONS[event.message.stopReason];

@@ -21,9 +21,7 @@ export const settingsFrFR: SettingsMessages = {
   translatePageCommand: "Traduire cette page ou afficher l’original",
   sidePanelShortcutHint:
     "Choisissez une touche dans les paramètres de raccourcis du navigateur, par exemple {keys}.",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "Raccourci : {shortcut}",
     none: "Aucun raccourci défini",
     change: "Modifier le raccourci",

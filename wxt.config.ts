@@ -18,23 +18,14 @@ const permissions = [
   "storage",
   "downloads",
   "unlimitedStorage",
-  // Sync checks once a minute while an extension page is visible;
-  // scheduled tasks and watches run on their own alarms.
   "alarms",
-  // Removes the Origin header from requests to MCP servers that reject
-  // browser requests (mcp-origin-rules); host access comes from <all_urls>.
   "declarativeNetRequestWithHostAccess",
-  // The right-click menu (OpenBrowserAgent ▸ …); Safari has it on macOS.
   "contextMenus",
-  // Which page opened a tab, so tabs a page the agent works on opens do not
-  // take the user's tab (the browser names the active tab as the opener).
   "webNavigation",
 ] as const;
 const chromiumAndFirefoxPermissions = [
   "nativeMessaging",
   "search",
-  // Scheduled task and watch results (Safari has no notifications API; it
-  // shows them on the toolbar button and in the task list).
   "notifications",
 ] as const;
 const sourcemap = process.env.WXT_SOURCEMAP === "true";
@@ -42,16 +33,10 @@ const require = createRequire(import.meta.url);
 const extensionPagesCsp =
   "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; img-src 'self' data: blob: http: https:;";
 
-// Whether the target has sandboxed pages (manifest `sandbox.pages`): the
-// code sandbox runs its Worker inside one. Safari has none and runs the
-// Worker from the background page; Firefox before 154 ignores the key and
-// the host notices (the page gets no opaque origin).
 function hasSandboxPages(browser: string) {
   return browser !== "safari";
 }
 
-// The sandboxed page and its CSP: Manifest V3 keeps the CSP with the other
-// policies, Manifest V2 inside `sandbox`.
 function sandboxManifest(browser: string, manifestVersion: 2 | 3) {
   if (!hasSandboxPages(browser)) return {};
   const pages = [CODE_SANDBOX_PATH.page];
@@ -76,10 +61,6 @@ const chromiumOnlyPermissions = [
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   hooks: {
-    // The code sandbox's interpreter ships in the package (never from a
-    // CDN). Its sandboxed page (public/) is plain HTML with a classic script,
-    // so it loads the same way from an opaque origin in every browser that
-    // has sandboxed pages; the others do not get it.
     "build:publicAssets": (wxt, files) => {
       files.push({
         absoluteSrc:

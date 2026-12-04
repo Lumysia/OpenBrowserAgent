@@ -16,26 +16,19 @@ const cues: Cue[] = [
 
 test("player captions match the cues around the playhead", () => {
   const key = cueKeyAround(cues, 5);
-  // A growing part of the line, wrapped and spaced the player's way.
   assert.ok(isCaptionOf("and walked\nto the", key));
-  // The end of one line and the start of the next.
   assert.ok(isCaptionOf("tent at dawn\nand walked", key));
-  // Entities decoded on both sides, case and punctuation ignored.
   assert.ok(isCaptionOf("The Lake & Back", key));
-  // The line a little ahead.
   assert.ok(isCaptionOf("Nobody said", key));
 });
 
 test("short or other text over the video doesn't match", () => {
   const key = cueKeyAround(cues, 5);
-  // One short word is in the cues, but too short to tell.
   assert.ok(!isCaptionOf("the lake", key));
   assert.ok(!isCaptionOf("Settings", key));
   assert.ok(!isCaptionOf("Chapter two: crossing the river", key));
-  // A line said long after isn't on screen now.
   assert.ok(!isCaptionOf("Much later, the rain", key));
   assert.ok(isCaptionOf("Much later, the rain", cueKeyAround(cues, 61)));
-  // Nor one said long before.
   const later = cueKeyAround(cues, 12 + CAPTION_MATCH.behindSeconds + 1);
   assert.ok(!isCaptionOf("Nobody said a word", later));
 });

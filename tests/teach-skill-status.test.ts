@@ -19,10 +19,6 @@ import {
 import type { Skill } from "../src/shared/types";
 import { installChrome } from "./fake-chrome";
 
-// "Verified" is set by the check run only: no edit can forge it, an edit
-// of the instructions or the demonstration makes the skill a draft again,
-// and so does a failed check.
-
 const NAME = "submit-order";
 
 function recorded(status: "draft" | "verified" = "draft") {
@@ -125,7 +121,6 @@ test("a verified skill whose demonstration changes is a draft again", async () =
 
 test("Settings keeps the marks and makes an edited verified skill a draft", () => {
   const verified = recorded("verified");
-  // A rename keeps it verified.
   const renamed = {
     ...verified,
     files: replaceSkillEntryFile(
@@ -139,7 +134,6 @@ test("Settings keeps the marks and makes an edited verified skill a draft", () =
     recordedSkillInfo(guardSkillEdit(verified, renamed))?.status,
     "verified",
   );
-  // New steps make it a draft.
   const edited = {
     ...verified,
     files: replaceSkillEntryFile(verified, NAME, "Submits.", "Settings edit"),
@@ -148,7 +142,6 @@ test("Settings keeps the marks and makes an edited verified skill a draft", () =
     recordedSkillInfo(guardSkillEdit(verified, edited))?.status,
     "draft",
   );
-  // Typing the status into SKILL.md does not verify a draft.
   const draft = recorded();
   const forged = {
     ...draft,

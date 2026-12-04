@@ -14,9 +14,6 @@ import {
   type StepResult,
 } from "./step-result";
 
-// One `act` step, run in the page. The background drives the batch: it
-// stops at the first failure, waits between steps, and handles navigation.
-
 export type ActStep = {
   action: string;
   ref?: string;
@@ -28,7 +25,6 @@ export type ActStep = {
   clear?: boolean;
   submit?: boolean;
   double?: boolean;
-  // Act on a covered element anyway.
   force?: boolean;
 };
 
@@ -90,8 +86,6 @@ function setNativeValue(
   element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
   value: string,
 ) {
-  // The prototype setter keeps React's value tracker in sync, so the input
-  // event that follows is not swallowed as a no-op.
   Object.getOwnPropertyDescriptor(
     Object.getPrototypeOf(element),
     "value",
@@ -127,8 +121,6 @@ function type(
     element.focus({ preventScroll: true });
     const next = clear ? text : element.value + text;
     setNativeValue(element, next);
-    // Number fields normalize their value ("1.50" -> "1.5") but empty it
-    // when the text is not a number.
     const rejected =
       element.type === "number"
         ? next.trim() !== "" && element.value === ""
@@ -147,11 +139,6 @@ function type(
   return typeInEditor(host, text, clear, submit);
 }
 
-// Editable content goes through the browser's input steps: the editor
-// first gets a cancelable `beforeinput`. Editors that keep their own model
-// of the text cancel it and insert the text themselves; otherwise the
-// browser's own insertion runs. The text must then show in the editor once
-// it has rendered, else trusted (debugger) input types it.
 async function typeInEditor(
   host: HTMLElement,
   text: string,
@@ -160,7 +147,6 @@ async function typeInEditor(
 ): Promise<StepResult> {
   host.focus({ preventScroll: true });
   selectContents(host, clear);
-  // Editors read the selection when the page reports it changed.
   await nextTask();
   const handled = !host.dispatchEvent(
     new InputEvent("beforeinput", {
@@ -175,8 +161,6 @@ async function typeInEditor(
   await nextTask();
   if (inserted && compact(host.innerText).includes(compact(text)))
     return submit ? press(host, "Enter") : ok();
-  // The editor took the text but doesn't show it: typing it again could
-  // add it twice, unless it replaces the editor's content.
   if (handled && !clear)
     return failed(
       `${describe(host)} did not show the text. Take a snapshot to see what it holds.`,
@@ -192,9 +176,6 @@ function selectContents(host: HTMLElement, clear: boolean) {
   getSelection()?.addRange(range);
 }
 
-// After the page's pending tasks (selection reports, renders scheduled by
-// the editor). A message task, unlike a timer, isn't throttled in
-// background tabs.
 function nextTask() {
   return new Promise<void>((resolve) => {
     const channel = new MessageChannel();
@@ -203,7 +184,6 @@ function nextTask() {
   });
 }
 
-// Focuses an element and selects its text so trusted input replaces it.
 export function prepareTrustedInput(ref: string, clear: boolean) {
   const element = resolveRef(ref);
   reveal(element);
@@ -255,7 +235,6 @@ function press(element: Element, combo: string): StepResult {
     new KeyboardEvent("keyup", { ...init, cancelable: false }),
   );
   if (down.defaultPrevented) return ok();
-  // Default actions synthetic events do not trigger.
   const modifier = init.ctrlKey || init.metaKey;
   if (
     modifier &&

@@ -13,7 +13,6 @@ import {
   type ThemeDefinition,
 } from "./themes";
 
-// Every color the UI uses, as CSS custom properties (without the `--`).
 type ThemeTokens = Record<(typeof TOKEN_NAMES)[number], string>;
 
 export const TOKEN_NAMES = [
@@ -55,7 +54,6 @@ export const TOKEN_NAMES = [
   "code-number",
 ] as const;
 
-// The neutral palette both schemes start from (warm greys).
 const NEUTRALS: Record<
   ResolvedScheme,
   Record<
@@ -86,7 +84,6 @@ const NEUTRALS: Record<
     background: "#171612",
     foreground: "#eee9df",
     card: "#211f1a",
-    // Menus and popovers float a clear step above the (washed) page.
     popover: "#312e28",
     secondary: "#2b2923",
     muted: "#25231e",
@@ -96,8 +93,6 @@ const NEUTRALS: Record<
   },
 };
 
-// Lightness and relative chroma of each derived role, per scheme. Tuned so
-// the classic accents keep the look of 0.1.0.
 const ROLE = {
   light: {
     strong: [0.56, 1],
@@ -121,8 +116,6 @@ const ROLE = {
   },
 } as const;
 
-// Chroma caps keep loud flag colors pleasant: accent text stays as calm as
-// the classic accents, large areas stay soft.
 const MAX_CHROMA = { strong: 0.12, tint: 0.055 } as const;
 
 function role(
@@ -137,7 +130,6 @@ function role(
 
 function ensureAll(color: string, backgrounds: string[], ratio = 4.5) {
   let result = color;
-  // Each pass can only move further from the backgrounds, so this settles.
   for (let pass = 0; pass < 4; pass++)
     for (const background of backgrounds)
       result = ensureContrast(result, background, ratio);
@@ -169,8 +161,6 @@ export function themeTokens(
         : tinted(value, theme.tint, dark ? 0.32 : 0.22),
     ]),
   ) as (typeof NEUTRALS)[ResolvedScheme];
-  // In dark, menus lean towards the theme so they belong to the page they
-  // float over, while staying lighter than it.
   if (dark)
     neutrals.popover = fromOklch({
       l: toOklch(NEUTRALS.dark.popover).l,
@@ -189,7 +179,6 @@ export function themeTokens(
       ? role(seed, roles.wash)
       : mix(neutrals.background, neutrals.card, 0.5),
   );
-  // Bars (header, composer) and fields sit a step off the page in dark.
   const panel = dark ? neutrals.background : neutrals.card;
   const field = dark
     ? mix(neutrals.background, neutrals.card, 0.86)
@@ -203,7 +192,6 @@ export function themeTokens(
     neutrals.secondary,
     ...washes,
   ];
-  // Pills, chips, the default button and the selected nav row.
   const fill = mix(soft, neutrals.card, 0.72);
   const accentSurfaces = [soft, softer, fill, hover, active, bubble, bubble2];
 
@@ -257,8 +245,6 @@ export function themeTokens(
   };
 }
 
-// Text and the backgrounds it is drawn on, for the contrast test: each pair
-// must read at 4.5:1 or more in every theme and scheme.
 export function textPairs(tokens: ThemeTokens) {
   const page = [
     "panel",

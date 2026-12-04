@@ -1,4 +1,3 @@
-// Theme names (General settings) and holiday touches.
 export const themesEnUS = {
   colorsGroup: "Colors",
   prideGroup: "Pride",

@@ -96,7 +96,6 @@ test("JSON and form bodies lose secret fields at any depth", () => {
     redactBody("username=owner&password=hunter2&remember=1"),
     `username=owner&password=${REDACTED}&remember=1`,
   );
-  // Bodies without secrets come back as they were sent.
   const plain = '{ "message": "Invalid username or password" }';
   assert.equal(redactBody(plain), plain);
   assert.equal(redactBody("a=1&b=2"), "a=1&b=2");
@@ -119,7 +118,6 @@ test("text loses credentials, JWTs, long tokens and secret pairs", () => {
     redactText("token aB3dE5gH7jK9mN1pQ3sT5vX7zA9cE1gH2 issued"),
     `token ${REDACTED} issued`,
   );
-  // Words, sentences and hex hashes stay.
   const message =
     "Login failed: invalid username or password (request 3f9a8c0d1e2f3a4b5c6d7e8f9a0b1c2d)";
   assert.equal(redactText(message), message);

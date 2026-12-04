@@ -2,24 +2,15 @@ import { useEffect, useReducer } from "react";
 import type { Chat, ChatSummary } from "../../src/shared/types";
 import { createChatDraft } from "./chat-state-actions";
 
-// Which chat the panel shows: a stored chat, or the composer's draft until
-// its first message is stored.
 type ChatSelection = {
   activeChatId: string;
   draftChat?: Chat;
-  // Counts the times the user opened a chat, so opening the chat already
-  // shown still scrolls it to the end.
   openCount: number;
 };
 
 export type ChatSelectionAction =
-  // A new draft chat.
   | { type: "create"; chat: Chat }
-  // A chat the user picked, imported or forked. `request` marks a pick from
-  // the history or a link (see openCount).
   | { type: "open"; chatId: string; request?: boolean }
-  // The stored chat list changed. `draft` is the chat to show when the open
-  // chat is gone.
   | { type: "listChanged"; chats: ChatSummary[]; draft: Chat };
 
 export function chatSelectionReducer(
@@ -44,7 +35,6 @@ export function chatSelectionReducer(
       activeChatId: action.draft.id,
       draftChat: action.draft,
     };
-  // The draft leaves once it is stored.
   return stored(draftId) ? { ...state, draftChat: undefined } : state;
 }
 
@@ -53,8 +43,6 @@ export function initialChatSelection(title: string): ChatSelection {
   return { activeChatId: draftChat.id, draftChat, openCount: 0 };
 }
 
-// The selection, kept valid as the stored chat list changes: the open chat
-// closed elsewhere gives way to a new draft.
 export function useChatSelection(
   chats: ChatSummary[] | undefined,
   newChatTitle: string,

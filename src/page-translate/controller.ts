@@ -1,6 +1,3 @@
-// One page's translation: finds its paragraphs, translates those on and near
-// the screen first, shows each translation as it arrives, and takes it all
-// away again for "Show original".
 import {
   PAGE_TRANSLATE_ERROR,
   PAGE_TRANSLATE_PORT,
@@ -25,22 +22,12 @@ import { removeAll } from "./render";
 import { hideToast, showToast } from "./toast";
 import { createUnits, type Unit } from "./units";
 
-// Viewport plus one screen above and two below.
 const NEAR_MARGIN = "100% 0px 200% 0px";
-// Pages with less text than this are translated all at once.
 const SMALL_PAGE_CHARS = 5_000;
-// Translations kept for this page's session, by source text, so content the
-// page shows again (virtual lists, re-renders) is translated at once.
 const MEMORY_ENTRIES = 2_000;
-// How long sending waits for the observers to tell which new paragraphs are
-// on screen (they report each new one once, in the next frame; a page that
-// gets no frames doesn't wait longer).
 const VISIBILITY_WAIT_MS = 250;
-// One frame: how long sending waits for the observers' reports.
 const FRAME_MS = 16;
-// A note for the same problem shows at most this often.
 const TOAST_INTERVAL_MS = 10_000;
-// Errors after which no more paragraphs are sent.
 const HALTING_ERRORS = new Set<string>([
   PAGE_TRANSLATE_ERROR.refused,
   PAGE_TRANSLATE_ERROR.unavailable,
@@ -57,8 +44,6 @@ function remember(text: string, translation: string) {
     memory.delete(memory.keys().next().value as string);
 }
 
-// `onState`: the page is translated now, or not. `onStarted`: the session
-// has its settings (or failed to start), so translations are on their way.
 export function createController(
   onState: (translated: boolean) => void,
   onStarted: () => void,
@@ -77,8 +62,6 @@ export function createController(
     session = undefined;
     onState(false);
   }
-  // The page put a new body in place of the translated one: it is
-  // translated from the start, as a page that loaded.
   function restart() {
     session?.stop();
     session = begin();
@@ -97,22 +80,16 @@ export function createController(
 }
 
 type SessionEvents = {
-  // The session can't go on: the page goes back to its original.
   onFatal: () => void;
   onStarted: () => void;
-  // What the session translates left the page.
   onReplaced: () => void;
 };
 
 function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
   const queue = createQueue();
-  // Units sent and waiting for a translation, by source text: identical
-  // paragraphs are sent once.
   const sent = new Map<string, Set<Unit>>();
-  // Each batch's source texts by item id.
   const batches = new Map<number, Map<number, string>>();
   let config: PageTranslateSessionConfig | undefined;
-  // The last session's engine; a session after a reconnect keeps a switch.
   let engine: PageTranslateEngine | undefined;
   let port: chrome.runtime.Port | undefined;
   let nextBatch = 1;
@@ -123,16 +100,11 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
   let flushTimer: number | undefined;
   const toasts = new Map<string, number>();
   const targets = new Map<Element, Set<Unit>>();
-  // Watched elements the visibility observer hasn't reported yet, and since
-  // when sending waits for them.
   const unreported = new Set<Element>();
   let waitingSince = 0;
 
-  // Unknown until the session's settings arrive (nothing shows before).
   const language = () => config?.targetLanguage ?? "";
   const root = document.body || document.documentElement;
-  // Single-page routers show the next page by replacing <body> (or the
-  // whole <html>); the session's root is then gone from the page.
   const page = new MutationObserver(() => {
     if (!root.isConnected) onReplaced();
   });
@@ -143,8 +115,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
     {
       added(unit) {
         let set = targets.get(unit.target);
-        // A watched element reports no change for a new paragraph in it: the
-        // paragraph is where the others are.
         const sibling = set?.values().next().value;
         if (sibling) {
           unit.near = sibling.near;
@@ -191,13 +161,10 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
       for (const entry of entries)
         for (const unit of targets.get(entry.target) || []) {
           unit.near = entry.isIntersecting;
-          // A translation for a paragraph that wasn't rendered (a collapsed
-          // section) shows when the paragraph does.
           if (unit.translation !== undefined && !unit.placement)
             presenter.request(unit);
           if (unit.near || smallPage) enqueue(unit);
           else if (unit.state === "queued") {
-            // Out of reach before its turn: wait until it comes back.
             queue.delete(unit.id);
             unit.state = "idle";
           }
@@ -212,7 +179,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
       for (const unit of targets.get(entry.target) || []) {
         unit.visible = entry.isIntersecting;
         if (unit.state === "queued") enqueue(unit);
-        // Sent before it was known to be on screen: it shows as waiting.
         else if (unit.visible && unit.state === "sent" && !unit.element)
           presenter.request(unit);
       }
@@ -220,8 +186,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
     scheduleFlush();
   });
 
-  // Translations from this page's earlier sessions, for the same engine
-  // and language.
   const memoryKey = (text: string) =>
     config && `${config.engine}|${config.targetLanguage}|${text}`;
 
@@ -245,7 +209,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
 
   function scheduleFlush() {
     if (flushTimer !== undefined) return;
-    // Lets the observers report everything that changed in this frame.
     flushTimer = window.setTimeout(() => {
       flushTimer = undefined;
       flush();
@@ -255,10 +218,7 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
   function flush() {
     if (halted) return;
     if (!port) connect();
-    // Batches wait for the session's limits.
     if (!config) return;
-    // Paragraphs on screen go first, so sending waits until the observers
-    // have said which those are.
     if (unreported.size) {
       const now = performance.now();
       waitingSince ||= now;
@@ -276,9 +236,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
       for (const item of items) {
         const unit = units.units.get(item.id);
         if (!unit) continue;
-        // A control's label isn't sent unless menus and buttons are
-        // translated (styles tell some controls, such as a link drawn as a
-        // button).
         if (presenter.place(unit)?.form === "skip") {
           unit.state = "skipped";
           continue;
@@ -311,7 +268,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
 
   function show(unit: Unit, translation: string) {
     unit.state = "done";
-    // A translation that repeats its source adds nothing to show.
     const source = unit.paragraph.source;
     if (
       compact(translation) === source.text ||
@@ -353,7 +309,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
         config = event.config;
         engine = config.engine;
         setView(config);
-        // Waiting paragraphs translated before show at once.
         for (const unit of units.units.values())
           if (unit.state === "queued") enqueue(unit);
         flush();
@@ -391,8 +346,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
         return;
       case "error":
         onStarted();
-        // The session couldn't start: the page goes back to its original,
-        // with the note on it.
         if (event.batch === undefined) onFatal();
         else if (HALTING_ERRORS.has(event.kind)) halted = true;
         toast(event.kind, event.message, event.theme);
@@ -400,9 +353,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
     }
   }
 
-  // The batch is over: paragraphs it didn't translate failed (their
-  // spinners and unfinished text go), or, when the connection closed, wait
-  // to be asked for again.
   function endBatch(batch: number, outcome: "failed" | "idle") {
     for (const text of batches.get(batch)?.values() || []) {
       for (const unit of sent.get(text) || []) {
@@ -429,8 +379,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
     port?.postMessage(request);
   }
 
-  // The port closes when the background restarts or the page goes into the
-  // back/forward cache; the next request opens a new one.
   function connect() {
     port = getBrowserApi().runtime.connect({ name: PAGE_TRANSLATE_PORT });
     port.onMessage.addListener(handle);
@@ -438,7 +386,6 @@ function startSession({ onFatal, onStarted, onReplaced }: SessionEvents) {
       port = undefined;
       config = undefined;
       for (const batch of [...batches.keys()]) endBatch(batch, "idle");
-      // Paragraphs still on or near the screen are asked for again.
       for (const unit of units.units.values())
         if (unit.state === "idle" && (unit.near || smallPage)) enqueue(unit);
       if (queue.size) scheduleFlush();

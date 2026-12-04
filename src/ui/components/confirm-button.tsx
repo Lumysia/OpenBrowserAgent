@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./button";
 
-// A destructive action that asks once: the first press turns the button
-// into "Confirm" with a Cancel next to it, the second press runs it.
 export function ConfirmButton({
   children,
   confirmLabel,

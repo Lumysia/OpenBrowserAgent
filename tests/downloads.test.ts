@@ -328,7 +328,6 @@ test("the step title says what happened, and a failed download looks failed", ()
     done({ action: "cancel", id: 1 }, record({ status: "canceled" }))[0],
     "Canceled",
   );
-  // The download that needs the user most names the step.
   assert.equal(
     done(download, record({}), record({ id: 2, status: "failed" }))[0],
     "Download failed",
@@ -344,8 +343,6 @@ test("the step title says what happened, and a failed download looks failed", ()
     "https://x.test/report.pdf",
     false,
   ]);
-  // A tool error: the title says what failed; the model's text stays in
-  // the details.
   assert.deepEqual(
     step(download, { error: "url must be an http or https URL of the file." }),
     ["Download failed", "https://x.test/report.pdf", true],

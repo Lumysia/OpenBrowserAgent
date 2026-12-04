@@ -14,10 +14,6 @@ import {
   startSmartBar,
 } from "./smart-bar-page.mjs";
 
-// Permission before a provider receives the user's content: the provider
-// form's required checkbox, the side panel's question before a send, the
-// smart bar's, and local endpoints that never ask. A host name the browser
-// resolves to the fixture stands in for a remote provider.
 const REMOTE = "ai.consent.test";
 const PAGE = `<!doctype html><title>Consent</title>
 <style>body{font:16px/1.4 sans-serif;margin:20px}p{width:420px}</style>
@@ -69,7 +65,6 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
             ),
         ),
       );
-      // The provider from an older version asks for permission.
       assert.ok(
         await options.call(
           (text) =>
@@ -93,7 +88,6 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         ),
         agreement,
       );
-      // Edits save as they are made; the API key waits for the box.
       await typeText(options, "sk-remote", 'input[type="password"]');
       await poll(() =>
         options.call(

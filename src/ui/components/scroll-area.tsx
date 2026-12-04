@@ -1,9 +1,6 @@
 import * as React from "react";
 import { cn } from "../utils";
 
-// `inset` pads the viewport by --scroll-inset and pulls the area out by the
-// same amount, so shadows and focus rings of the content are not clipped while
-// the content keeps its place in the layout.
 const ScrollArea = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & {

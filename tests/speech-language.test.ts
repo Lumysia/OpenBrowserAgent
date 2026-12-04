@@ -27,7 +27,6 @@ import {
 const runs = (text: string) =>
   scriptRuns(text).map(({ text, script }) => [text.trim(), script]);
 
-// A detector that knows a few phrases and is unsure about the rest.
 const detector =
   (known: Record<string, string>): DetectLanguage =>
   async (text) => {
@@ -66,11 +65,9 @@ test("mixed text splits where the script changes, if it matters", () => {
     ["machine learning", "latin"],
     ["这个领域。", "han"],
   ]);
-  // A single acronym, a short word or a number stays in the sentence.
   assert.deepEqual(runs("我用 API 调用了 3 次 ok。"), [
     ["我用 API 调用了 3 次 ok。", "han"],
   ]);
-  // Kanji next to kana are Japanese.
   assert.deepEqual(runs("私は漢字を勉強します。"), [
     ["私は漢字を勉強します。", "kana"],
   ]);
@@ -85,7 +82,6 @@ test("mixed text splits where the script changes, if it matters", () => {
   assert.deepEqual(runs("Привет, как дела?"), [
     ["Привет, как дела?", "cyrillic"],
   ]);
-  // A short lead-in joins what follows.
   assert.deepEqual(runs("OK 好的，没问题。"), [["OK 好的，没问题。", "han"]]);
   assert.deepEqual(runs("  42  "), [["42", undefined]]);
   assert.deepEqual(runs("   "), []);
@@ -94,7 +90,6 @@ test("mixed text splits where the script changes, if it matters", () => {
 test("each piece gets a language from its script and the hints", async () => {
   const pieces = (text: string, hints: string[], detect?: DetectLanguage) =>
     speechPieces([{ text, hints }], detect);
-  // Chinese takes the hint's region.
   assert.deepEqual(await pieces("今天天气很好。", ["fr", "zh-TW"]), [
     { text: "今天天气很好。", lang: "zh-TW" },
   ]);
@@ -110,13 +105,11 @@ test("each piece gets a language from its script and the hints", async () => {
   assert.deepEqual(await pieces("Привіт, як справи?", ["en", "uk-UA"]), [
     { text: "Привіт, як справи?", lang: "uk-UA" },
   ]);
-  // Latin script: the detector when it is sure, with the hint's region.
   const detect = detector({ Bonjour: "fr", Hello: "en" });
   assert.deepEqual(
     await pieces("Bonjour tout le monde.", ["en-US", "fr-CA"], detect),
     [{ text: "Bonjour tout le monde.", lang: "fr-CA" }],
   );
-  // Unsure, unavailable or failing: the first Latin-script hint, else English.
   assert.deepEqual(await pieces("Guten Tag.", ["zh-CN", "de-DE"], detect), [
     { text: "Guten Tag.", lang: "de-DE" },
   ]);
@@ -130,7 +123,6 @@ test("each piece gets a language from its script and the hints", async () => {
   assert.deepEqual(await pieces("Hello there.", ["zh-CN", "ja"]), [
     { text: "Hello there.", lang: "en" },
   ]);
-  // Hints that are no language tags are skipped.
   assert.deepEqual(await pieces("Hello there.", ["not a tag", "en_GB"]), [
     { text: "Hello there.", lang: "en-GB" },
   ]);
@@ -193,14 +185,12 @@ test("the browser detector is used only when it is ready", async () => {
   };
   const detect = languageDetect(() => api);
   assert.equal(await detect("Bonjour"), undefined);
-  // Never downloads the model: no create() while it isn't available.
   assert.deepEqual(calls, ["availability"]);
   availability = "available";
   assert.deepEqual(await detect("Bonjour"), [
     { detectedLanguage: "fr", confidence: 0.9 },
   ]);
   await detect("Salut");
-  // Created once, then reused.
   assert.deepEqual(calls, ["availability", "availability", "create"]);
   assert.equal(await languageDetect(() => undefined)("Bonjour"), undefined);
 });
@@ -225,7 +215,6 @@ test("voices: the exact tag, then the same language, else none", () => {
   assert.equal(chooseVoice(voices, "en-GB")?.name, "UK");
   assert.equal(chooseVoice(voices, "en-AU")?.name, "UK");
   assert.equal(chooseVoice(voices, "en")?.name, "US local");
-  // Plain Chinese is Mandarin in simplified script; zh-Hant prefers Taiwan.
   assert.equal(chooseVoice(voices, "zh")?.name, "China");
   assert.equal(chooseVoice(voices, "zh-TW")?.name, "Taiwan");
   assert.equal(chooseVoice(voices, "zh-Hant")?.name, "Taiwan");
@@ -235,7 +224,6 @@ test("voices: the exact tag, then the same language, else none", () => {
     missingVoiceLanguages(voices, ["en-US", "ja", "ja-JP", "zh", "ko"]),
     ["ja", "ko"],
   );
-  // No voice list at all: nothing to tell.
   assert.deepEqual(missingVoiceLanguages([], ["ja"]), []);
 });
 
@@ -248,7 +236,6 @@ const input = (change: Partial<ReadAloudInput>): ReadAloudInput => ({
 });
 
 test("translations are read in their target language", async () => {
-  // The target is the reply language, not the UI language.
   assert.equal(smartBarTranslationLanguage("de-DE", "zh"), "de-DE");
   assert.equal(smartBarTranslationLanguage("de-DE", "de"), "en");
   assert.deepEqual(
@@ -265,7 +252,6 @@ test("translations are read in their target language", async () => {
     ),
     [{ text: "Das Wetter ist schön.", lang: "de-DE" }],
   );
-  // Text already in the reply language becomes English.
   assert.deepEqual(
     await readResultPieces(
       input({
@@ -282,28 +268,23 @@ test("translations are read in their target language", async () => {
     ),
     [{ text: "Hello everyone, how are you?", lang: "en" }],
   );
-  // The source is detected from its text; the page language is a hint.
   assert.deepEqual(await readSourcePieces(input({})), [
     { text: "今天天气很好，我们去公园散步吧。", lang: "zh" },
   ]);
 });
 
 test("a text's language is known only from evidence, never guessed", async () => {
-  // The script tells it.
   assert.equal(await textLanguage("时间", undefined), "zh");
-  // Latin script: the detector, else a page language written in Latin.
   assert.equal(
     await textLanguage("Bonjour", "en", detector({ Bonjour: "fr" })),
     "fr",
   );
   assert.equal(await textLanguage("time", "en-GB", detector({})), "en-GB");
-  // Nothing but the UI language or a non-Latin page language: unknown.
   assert.equal(await textLanguage("time", undefined, detector({})), undefined);
   assert.equal(await textLanguage("time", "zh-CN"), undefined);
 });
 
 test("a translation is read in the language the run asked for", async () => {
-  // The run sent "en": the entry is Chinese, though the page says Chinese.
   const pieces = await readResultPieces(
     input({
       source: "time",

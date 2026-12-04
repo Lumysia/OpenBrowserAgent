@@ -45,38 +45,27 @@ import { createTermMemory, type TermMemory } from "./term-memory";
 
 type Post = (event: PageTranslateEvent) => void;
 
-// For failures outside a session; sessions use the extension's theme.
 const DEFAULT_TOAST_THEME = pageToastTheme(undefined, undefined);
 
 type Session = {
   chain: EngineChain;
-  // The engine chosen in the settings, which the chain may have left.
   selected: PageTranslateEngine;
   target: string;
   language: string;
   theme: PageToastTheme;
-  // The language the page declares for the text it sends, and one that is
-  // only a hint: the document's language says what a page's own text is
-  // in, not what its videos say.
   pageLanguage?: string;
   languageHint?: string;
   pageTitle?: string;
   pageDescription?: string;
   content?: PageTranslateContent;
-  // Subtitles only: the lines asked for so far, the latest last, for
-  // telling the language of the next ones.
   heard?: string;
   terms: TermMemory;
 };
 
-// Characters of a video's subtitles a session keeps in `heard`.
 const HEARD_CHARS = 2_000;
 
 let pruned = false;
 
-// One page's translation: its engine and target language are fixed when it
-// starts (an engine that fails hands over to its fallback once); batches run
-// as the page asks for them.
 export function createPageSession(post: Post, signal: AbortSignal) {
   let session: Promise<Session> | undefined;
   return (request: PageTranslateRequest) => {
@@ -101,7 +90,6 @@ export function createPageSession(post: Post, signal: AbortSignal) {
     session
       .then(
         (current) => runBatch(current, { items, context }, batch, post, signal),
-        // The session's own error was reported when it started.
         () => undefined,
       )
       .catch((error) => {
@@ -134,7 +122,6 @@ async function startSession(
     preferences.colorScheme,
     preferences.accentColor,
   );
-  // The page switched to the fallback engine in an earlier session.
   const switched =
     !!request.engine &&
     PAGE_TRANSLATE_FALLBACK[settings.engine] === request.engine;
@@ -249,7 +236,6 @@ async function runBatch(
   }
   if (!pending.length) return;
   const sources = new Map(pending.map((item) => [item.id, item.text]));
-  // Saved under the engine that translated them: a switch can happen mid-batch.
   const fresh: Array<{
     engine: TranslationEngine;
     source: string;
@@ -280,7 +266,6 @@ async function runBatch(
     });
   try {
     await run(pending);
-    // Items a model left out get one more try, on their own.
     const missing = pending.filter((item) => !delivered.has(item.id));
     if (missing.length && missing.length < pending.length && !signal.aborted)
       await run(missing);

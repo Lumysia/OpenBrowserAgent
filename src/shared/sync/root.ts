@@ -2,13 +2,6 @@ import { isRecord } from "../values";
 import { gunzip, gzip, isBlobHash, jsonBytes, bytesText } from "./codec";
 import { compareClocks, isClock, type Clock } from "./hlc";
 
-// The root file: the only remote file that is ever overwritten. It lists
-// every synced record. Small values live inline (`data`); large ones live in
-// immutable blobs named by the SHA-256 of their content (`blob`). Deletions
-// are records too (`deleted`), so a missing record or blob never means
-// "deleted". Records of encrypted collections hold `sealed` instead of
-// `data`, readable with the key of the root's `keyring` (keys.ts).
-
 export const ROOT_FORMAT = "openbrowseragent.sync.v3";
 const ROOT_FORMAT_VERSION = /^openbrowseragent\.sync\.v(\d+)$/;
 
@@ -21,24 +14,14 @@ export type SyncRecord = {
   clock: Clock;
   deleted?: true;
   data?: unknown;
-  // `data` encrypted (base64 of IV and AES-GCM ciphertext).
   sealed?: string;
   blob?: string;
-  // Payload bytes of the blob.
   size?: number;
-  // Per device id, the clock of its newest change this version includes
-  // besides its own (it was made from, or merged with, a version holding
-  // it). A device knows the record holds a change it pushed when the
-  // record's clock or one of these is exactly that change's clock.
   seen?: Clock[];
 };
 
-// Blobs a writer stopped referring to; any device deletes them a day later.
 type GarbageEntry = { blob: string; since: number };
 
-// What a device needs, with the sync passphrase, to read sealed records:
-// the PBKDF2 salt and iterations, and a known text sealed with the key, so a
-// wrong passphrase is told apart from a right one.
 export type Keyring = { salt: string; iterations: number; check: string };
 
 export type Root = {
@@ -49,9 +32,6 @@ export type Root = {
   keyring?: Keyring;
 };
 
-// A root this version cannot use. A newer format stops sync until this
-// device is updated; anything else (an older format, a damaged file) is
-// replaced by the next write (see the engine).
 export class SyncFormatError extends Error {
   constructor(
     message: string,
@@ -73,8 +53,6 @@ const RECORD_ID_PATTERN = /^[a-z][a-z-]*\/[^\s]{1,400}$/;
 
 const isRecordId = (id: string) => RECORD_ID_PATTERN.test(id);
 
-// A root is applied only after every part of it checked out: a truncated or
-// foreign file must never turn into deletions or overwrite local data.
 export function validateRoot(value: unknown): Root {
   if (!isRecord(value))
     throw new SyncFormatError("Sync root is not an object.");
@@ -153,7 +131,6 @@ export async function decodeRoot(bytes: Uint8Array) {
   return validateRoot(parsed);
 }
 
-// The newest clock in a root, so this device's next clocks order after it.
 export function maxRootClock(root: Root) {
   let max: Clock | undefined;
   for (const record of Object.values(root.records))
@@ -161,7 +138,6 @@ export function maxRootClock(root: Root) {
   return max;
 }
 
-// Blobs a root refers to.
 export function referencedBlobs(root: Root) {
   const blobs = new Set<string>();
   for (const record of Object.values(root.records))

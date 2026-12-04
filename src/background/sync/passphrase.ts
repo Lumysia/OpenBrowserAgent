@@ -11,10 +11,6 @@ import {
 } from "../../shared/sync/keys";
 import type { Keyring } from "../../shared/sync/root";
 
-// Sets the sync passphrase on this device. With a passphrase on the server
-// that this device has no key for, it must be that one; otherwise (none
-// yet, or a change on a device that has the key) a new keyring is made,
-// which the next round writes and seals the keys with. Turns key sync on.
 export async function setPassphrase(
   context: SyncContext,
   passphrase: string,

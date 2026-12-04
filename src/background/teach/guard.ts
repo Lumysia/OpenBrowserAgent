@@ -2,9 +2,6 @@ import { sessionOfTab, teachSessions } from "../../shared/teach/records";
 import { TEACH_STATE } from "../../shared/teach/types";
 import { USER_ERROR_CODE, UserError } from "../../shared/user-errors";
 
-// The agent does not work in a tab while the user records it: a run does
-// not start there, page tools refuse it (see run-chat.ts, run-tab.ts), and
-// tools that take tab ids directly (closing, grouping) refuse it too.
 export async function refuseRecordingTabs(
   tabIds: Iterable<number | undefined>,
 ) {
@@ -21,7 +18,6 @@ export function refuseRecordingTab(tabId: number | undefined) {
   return refuseRecordingTabs([tabId]);
 }
 
-// The tabs among `tabIds` that are not being recorded.
 export async function notRecording(tabIds: number[]) {
   const sessions = await teachSessions.get();
   return tabIds.filter(

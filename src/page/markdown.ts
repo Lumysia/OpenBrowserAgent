@@ -1,10 +1,6 @@
 import { compact } from "../shared/text";
 import { children, headingLevel, isBlock, isHidden, roleOf } from "./dom";
 
-// Readable page text as Markdown for `read`: headings, paragraphs, lists,
-// tables, quotes, code, and links with their URLs. Navigation chrome is left
-// out; the snapshot covers it.
-
 const SKIPPED_ROLES = new Set([
   "navigation",
   "banner",
@@ -12,7 +8,6 @@ const SKIPPED_ROLES = new Set([
   "search",
 ]);
 
-// `origin`: links on it are written as paths; empty keeps every link whole.
 export function pageMarkdown(
   root: Element = document.body,
   origin = location.origin,

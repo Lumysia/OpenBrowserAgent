@@ -2,33 +2,21 @@ import type { QuickJSContext } from "quickjs-emscripten-core";
 import { errorMessage } from "../error-message";
 import { guestString } from "./guest-string";
 
-// QuickJS is built without Intl (ECMA-402), and its toLocaleString and
-// localeCompare ignore locales and options. The guest gets Intl from the
-// browser instead: each call goes to the host's Intl as JSON, so formats,
-// time zones and locale data are the browser's, at no bundle cost. Guest
-// objects keep only their constructor arguments; the host makes the real
-// object again for each call.
-
-// The longest request the guest may send (its arguments as JSON).
 const REQUEST_MAX_CHARS = 1_000_000;
 
 type Value = unknown;
 type Request = {
-  // An Intl constructor and its arguments, with a member to get or call.
   type?: string;
   init?: Value[];
   member?: string;
   get?: boolean;
-  // A static function of a constructor (supportedLocalesOf) or of Intl.
   static?: string;
   fn?: string;
-  // A locale-sensitive method of a built-in value.
   builtin?: keyof typeof BUILTINS;
   value?: Value;
   args?: Value[];
 };
 
-// The locale-sensitive methods of built-ins that take locales and options.
 const BUILTINS = {
   date: {
     of: (value: Value) => new Date(Number(value)),
@@ -60,8 +48,6 @@ const intl = () => Intl as unknown as Record<string, unknown>;
 const isFunction = (value: unknown): value is (...args: Value[]) => Value =>
   typeof value === "function";
 
-// What the host's Intl has, read from it rather than listed here, so a
-// browser that adds to Intl gives the guest the same.
 export function intlShape(): Shape {
   const constructors: Shape["constructors"] = {};
   const functions: string[] = [];
@@ -91,7 +77,6 @@ export function intlShape(): Shape {
   return { constructors, functions };
 }
 
-// JSON cannot carry these; both sides mark them.
 function revive(_key: string, value: Value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const marked = value as Record<string, Value>;
@@ -154,8 +139,6 @@ function answer(request: Request, shape: Shape): Value {
     throw new TypeError(`Intl.${request.type} has no ${member}.`);
   if (request.get) return instance[member];
   const result = (instance[member] as (...values: Value[]) => Value)(...args);
-  // Segments: an iterable whose items repeat the whole input; the guest
-  // puts the input back.
   if (request.type === "Segmenter" && member === "segment")
     return Array.from(
       result as Iterable<Record<string, Value>>,
@@ -164,7 +147,6 @@ function answer(request: Request, shape: Shape): Value {
   return result;
 }
 
-// Answers one guest request (JSON) with JSON: { value } or { error }.
 export function callIntl(text: string, shape: Shape) {
   try {
     return encodeResult(answer(JSON.parse(text, revive) as Request, shape));
@@ -179,9 +161,6 @@ export function callIntl(text: string, shape: Shape) {
   }
 }
 
-// The guest's Intl and locale methods, set up from the host function and
-// the shape. Arguments are copied as JSON when an object is made, as the
-// real constructors read them then.
 const INTL_PRELUDE = `(function (call, shapeJson) {
   "use strict";
   const shape = JSON.parse(shapeJson);
@@ -274,7 +253,6 @@ const INTL_PRELUDE = `(function (call, shapeJson) {
       }[member]));
 })`;
 
-// Gives the guest Intl and locale-aware built-ins backed by the host's.
 export function installIntl(context: QuickJSContext) {
   const shape = intlShape();
   const call = context.newFunction("intl", (handle) => {

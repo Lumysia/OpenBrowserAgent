@@ -1,6 +1,3 @@
-// Lucide's circle-check and circle-alert, the icon set of the side panel and
-// the smart bar, as plain SVG: page notes render without React (importing
-// lucide-react would bring React into every page script that shows one).
 type IconNode = [tag: string, attributes: Record<string, string>][];
 
 export const PAGE_TOAST_ICONS: Record<"info" | "error", IconNode> = {

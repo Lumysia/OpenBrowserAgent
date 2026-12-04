@@ -20,9 +20,7 @@ export const settingsZhTW: SettingsMessages = {
   smartBarCommand: "為選取的文字顯示智慧工具列",
   translatePageCommand: "翻譯此頁面或顯示原文",
   sidePanelShortcutHint: "請在瀏覽器的快速鍵設定中選擇按鍵，例如 {keys}。",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "快速鍵：{shortcut}",
     none: "尚未設定快速鍵",
     change: "變更快速鍵",

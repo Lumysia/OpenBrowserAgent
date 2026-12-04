@@ -12,8 +12,6 @@ import {
 } from "./smart-bar-page.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// What a page's own scripts can do to the bar: never open it, press its
-// buttons or read what it shows.
 const PAGE = `<!doctype html><title>Smart bar</title>
 <style>body{font:16px/1.4 sans-serif;margin:20px}p{display:block;width:420px;margin:0 0 24px}</style>
 <p id="text">The quick brown fox jumps over the lazy dog.</p>
@@ -43,8 +41,6 @@ const PAGE = `<!doctype html><title>Smart bar</title>
       .length;
 </script>`;
 
-// The async clipboard is turned off by the page's own permissions policy, so
-// Copy takes the fallback; the page records what its copy listeners see.
 const COPY_PAGE = {
   headers: { "Permissions-Policy": "clipboard-write=()" },
   html: `<!doctype html><title>Copy</title>
@@ -92,8 +88,6 @@ test("smart bar security", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         const reached = await page.call(async (extensionId) => {
           const wait = (ms) =>
             new Promise((resolve) => setTimeout(resolve, ms));
-          // A page dispatching WXT's own "newer script started" event must not
-          // tear down the extension's listeners.
           document.dispatchEvent(
             new CustomEvent(
               `${extensionId}:smart-bar:wxt:content-script-started`,
@@ -111,7 +105,6 @@ test("smart bar security", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         }, browser.id);
         assert.equal(reached, 0);
         assert.equal(await barState(page), "none");
-        // The user's own selection still works, and the page can't reach in.
         await selectText(page, "#text");
         await poll(async () => (await barState(page)) === "toolbar");
         assert.equal(await page.call(() => window.reachableRoots()), 0);
@@ -156,7 +149,6 @@ test("smart bar security", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
               !`${selection}${data}`.includes("SECRET_MODEL_OUTPUT"),
           ),
         );
-        // The user's selection and focus stay where they were.
         assert.deepEqual(await copyPage.call(() => window.fieldState()), field);
         assert.equal(await readClipboard(session), "SECRET_MODEL_OUTPUT");
       },
@@ -166,7 +158,6 @@ test("smart bar security", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
   }
 });
 
-// Through an extension page, which may read the clipboard.
 async function readClipboard({ browser, options, extensionUrl }) {
   await browser.browser.send("Browser.grantPermissions", {
     origin: extensionUrl("").slice(0, -1),

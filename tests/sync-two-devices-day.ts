@@ -1,9 +1,3 @@
-// A scripted day of use on two devices, against a server that ignores
-// If-Match when the suite has one (a write may then replace another): chats
-// continued, regenerated and deleted on either device, settings edited at
-// once, a device closed with unsent edits for two days, a lost root-write
-// answer, a long reply, a provider rename, recommended MCP servers and default
-// workspaces. Both devices must end with the same, expected data.
 import assert from "node:assert/strict";
 import { renameProviderDraft } from "../entrypoints/options/provider-drafts";
 import { loadContent } from "../src/background/sync/service";
@@ -50,7 +44,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
   return { "a day of use: both devices end with the same data": dayOfUse };
 
   async function dayOfUse() {
-    // a's next root PUT lands and its answer is lost.
     const losing = { armed: false };
     const failA: FailingFetch = {
       loseAnswer: (method, path) => {
@@ -93,8 +86,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
       }
       throw new Error(`${on.name}: rounds keep failing`);
     }
-    // At once: on a server that ignores If-Match, one write may replace
-    // the other.
     const both = () => Promise.all([sync(a), sync(b)]);
     const twice = async () => {
       await both();
@@ -119,7 +110,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     const replaceLast = (on: Device, id: string, msg: string) =>
       saveChat(on, id, [...local(on, id).slice(0, -1), [msg, clock.now]]);
 
-    // Morning: the laptop (a) starts two chats and sets things up.
     await a.set(PREFS, { theme: "light", fontSize: 14 });
     await a.set(PROVIDER, {
       openai: { apiKey: "k1", model: "gpt-a" },
@@ -133,8 +123,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     });
     await add(a, "c1", "u1", "r1");
     await add(a, "c2", "u1", "r1");
-    // Both run the default agent before b first syncs: each creates its
-    // workspace.
     const defaultAgent = { id: DEFAULT_AGENT_ID } as Agent;
     await onDevice(a, () => workspaceForAgent(defaultAgent, true));
     await onDevice(b, () => workspaceForAgent(defaultAgent, true));
@@ -142,7 +130,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     await sync(b, "edit");
     await openAll(b);
 
-    // The desktop (b) continues c1; the laptop regenerates c2's reply.
     await add(b, "c1", "u2", "r2");
     await replaceLast(a, "c2", "r1-regen");
     await b.set(PROVIDER, {
@@ -154,7 +141,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     await openAll(a);
     await openAll(b);
 
-    // Midday: a third chat on b, a reply on a, both edit settings at once.
     await add(b, "c3", "u1", "r1");
     await add(a, "c1", "u3", "r3");
     await a.set(PROVIDER, {
@@ -166,10 +152,8 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     await openAll(a);
     await openAll(b);
 
-    // Evening: b is closed with edits not uploaded yet.
     await replaceLast(b, "c3", "r1-regen");
     await b.set(PREFS, { ...b.get<object>(PREFS), fontSize: 18 });
-    // Two days pass; a keeps working (the server collects old blobs).
     for (let day = 0; day < 2; day++) {
       offset += DAY / 2;
       await add(a, "c2", `u${day + 2}`, `r${day + 2}`);
@@ -182,14 +166,12 @@ export function dayOfUseCases(baseA: string, baseB: string) {
       await sync(a, "edit");
       await sync(a);
     }
-    // b reopens.
     await sync(b);
     await openAll(b);
     await twice();
     await openAll(a);
     await openAll(b);
 
-    // A root write on a whose answer is lost, then a regenerates.
     await add(a, "c1", "u4", "r4");
     losing.armed = true;
     await sync(a, "edit");
@@ -198,7 +180,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     await sync(b);
     await openAll(b);
 
-    // A long reply streams on a while b edits another chat.
     const streaming = new Set<string>();
     a.env.runActive = (id: string) => streaming.has(id);
     const t0 = clock.now;
@@ -230,7 +211,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     await twice();
     await openAll(b);
 
-    // a renames a provider while b adds a model to it.
     await onDevice(a, () =>
       storage.provider.update((state) => ({
         ...state,
@@ -251,7 +231,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
     );
     await twice();
 
-    // a deletes c3 while b has it open; b's panel saves its copy again.
     await openAll(b);
     const copy = structuredClone(b.get<ChatContent>(`${CHATS}/c3`));
     await onDevice(a, () => deleteChats(["c3"]));
@@ -261,8 +240,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
       await onDevice(b, () => saveChatContent("c3", copy, copy));
     await twice();
 
-    // a adds and sets up a recommended MCP server; b, before its next
-    // round, adds one of its own (neither had stored the list).
     await onDevice(a, () =>
       storage.mcpServers.update((list) => [
         ...list,
@@ -282,8 +259,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
         { ...createMcpServerDraft("b"), id: "mcp_b", url: "https://b" },
       ]),
     );
-    // a's new agent remembers something; b has the agents page open,
-    // which creates a workspace for it as soon as the agent arrives.
     const x = createAgentDraft("X");
     await onDevice(a, async () => {
       await storage.agents.update((list) => [...list, x]);
@@ -344,7 +319,6 @@ export function dayOfUseCases(baseA: string, baseB: string) {
   }
 }
 
-// As browser storage holds it (fields set to undefined are not stored).
 function snapshot(on: Device) {
   const list = (on.get<Array<{ id: string }>>(CHATS) ?? [])
     .map((item) => item.id)

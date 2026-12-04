@@ -15,13 +15,6 @@ import {
   VIDEO_TAG,
 } from "./video-subtitles-fixture.mjs";
 
-// Subtitles translated by the browser's built-in translator on a page whose
-// declared language is the site's interface language (Chinese here), not
-// the video's. The translator is faked in the background: it records the
-// language pair of each line it translates and, like Chrome's, has no pair
-// from a language into itself. The language detector is missing, or unsure
-// of every line, as on a profile that hasn't downloaded its model.
-
 const ENGLISH = [
   "The river was high that spring.",
   "Okay.",
@@ -48,8 +41,6 @@ const page = (title, track) =>
 ${VIDEO_TAG}>${track}</video>
 </body></html>`;
 
-// A player that draws its captions as page text, in a box it marks as
-// English.
 const drawn = `<!doctype html><html lang="zh-CN"><head><title>Drawn captions</title>${STYLE}</head><body>
 <div id="player" style="position:relative;width:640px;height:360px">
 ${VIDEO_TAG.replace('style="', 'autoplay loop style="')}></video>
@@ -83,12 +74,9 @@ const PAGES = {
   "/zh-ui/drawn": drawn,
 };
 
-// `detector`: "missing", or "unsure" (a right guess with low confidence).
-// Translations saved before are cleared: each case translates its lines.
 async function fakeTranslator(detector) {
   await new Promise((resolve, reject) => {
     const open = indexedDB.open("page-translations");
-    // None saved yet: the database isn't made here.
     open.onupgradeneeded = () => open.transaction.abort();
     open.onerror = () => resolve();
     open.onsuccess = () => {
@@ -132,8 +120,6 @@ test(
   "built-in translator: subtitles on a page in another language",
   { timeout: BROWSER_TEST_TIMEOUT },
   async (t) => {
-    // Every request the AI model fixture gets: none, as the built-in
-    // translator translates alone.
     let modelRequests = 0;
     const model = fixtureTranslator();
     const session = await startSubtitles({
@@ -147,7 +133,6 @@ test(
       },
     });
     const { browser, url, clickMenuItem, worker } = session;
-    // Each case in a tab of its own address, which the menu click finds.
     let opened = 0;
     const open = async (path, detector) => {
       await worker.call(fakeTranslator, detector);
@@ -159,7 +144,6 @@ test(
       });
       return tab;
     };
-    // Each line's translation, from the start of the video.
     const shownLines = async (tab, lines) => {
       const shown = [];
       for (const [index, line] of lines.entries()) {
@@ -204,8 +188,6 @@ test(
         async () => {
           const tab = await open("/zh-ui/unlabeled", "missing");
           await seek(tab, 1);
-          // The built-in translator can't tell the source: its note, in a
-          // closed shadow root.
           const note = formatMessage(messages.errors.unavailable, {
             engine: messages.engines.browser,
           });

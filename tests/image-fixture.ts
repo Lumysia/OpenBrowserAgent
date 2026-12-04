@@ -5,7 +5,6 @@ import { NO_SYNC_BACKEND_ID } from "../src/shared/sync-backends";
 import { DEFAULT_SYNC_STATUS } from "../src/shared/sync/state";
 
 export function imageModelFixture() {
-  // Sync off: the fixture provider's missing key is not a locked one.
   mock.method(
     storage.activeSyncBackendId,
     "get",

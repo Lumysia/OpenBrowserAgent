@@ -2,13 +2,8 @@ import { sameJson } from "../src/shared/sync/codec";
 import type { StorageArea } from "../src/shared/sync/env";
 import type { StorageChanges } from "../src/shared/sync/track";
 
-// One in-memory `chrome` for unit tests: storage areas that behave like the
-// real ones (key lists, defaults, change events), tabs with an active tab,
-// events and ports. Tests add the other APIs they need on top.
-
 type Listener = (...args: never[]) => unknown;
 
-// A chrome.events.Event; `emit` calls its listeners as the browser would.
 export function eventListeners<
   T extends Listener = (...args: never[]) => void,
 >() {
@@ -32,16 +27,12 @@ type StorageKeys = string | string[] | Record<string, unknown> | null;
 
 export type MemoryArea = StorageArea & {
   data: Record<string, unknown>;
-  // Called with each set's or remove's changes, after it resolves.
   listeners: Array<(changes: StorageChanges) => void>;
-  // The keys of every set and remove call, changed or not.
   writes: string[][];
   get(keys?: StorageKeys): Promise<Record<string, unknown>>;
   clear(): Promise<void>;
 };
 
-// A storage area that reports each set or remove as one change event, after
-// the call resolves (as storage.onChanged does).
 export function memoryArea(): MemoryArea {
   const data: Record<string, unknown> = {};
   const listeners: Array<(changes: StorageChanges) => void> = [];
@@ -68,7 +59,6 @@ export function memoryArea(): MemoryArea {
     writes,
     async get(keys?: StorageKeys) {
       if (keys == null) return structuredClone(data);
-      // An object gives defaults for the keys that are not stored.
       const defaults =
         typeof keys === "object" && !Array.isArray(keys) ? keys : {};
       const list =
@@ -102,8 +92,6 @@ export function memoryArea(): MemoryArea {
 
 export type FakeTab = Partial<chrome.tabs.Tab> & { id: number };
 
-// Tabs in memory, with one active tab. `get` fails for a missing tab like
-// the browser does; `update` with `active` switches the active tab.
 export function fakeTabs(initial: FakeTab[] = [], active = initial[0]?.id) {
   const tabs = new Map<number, chrome.tabs.Tab>();
   const state = { active, nextId: 1, tabs };
@@ -179,7 +167,6 @@ export function fakeTabs(initial: FakeTab[] = [], active = initial[0]?.id) {
   return { api, state };
 }
 
-// A runtime port; `posted` holds what the code under test sent through it.
 export function fakePort(name = "fake") {
   const posted: unknown[] = [];
   const onMessage =
@@ -195,8 +182,6 @@ export function fakePort(name = "fake") {
   return { port, posted, onMessage, onDisconnect };
 }
 
-// Two connected ports: a message posted on one arrives at the other's
-// listeners copied and a microtask later, as between extension pages.
 export function fakePortPair(name = "fake") {
   const ends = [fakePort(name), fakePort(name)] as const;
   ends.forEach((end, index) => {
@@ -210,9 +195,6 @@ export function fakePortPair(name = "fake") {
   return ends;
 }
 
-// Installs a fresh `chrome` with local, sync and session storage and the
-// shared storage.onChanged event; `extra` adds or replaces APIs. Returns the
-// areas and the installed object.
 export function installChrome(extra: Record<string, unknown> = {}) {
   const local = memoryArea();
   const sync = memoryArea();
@@ -229,7 +211,6 @@ export function installChrome(extra: Record<string, unknown> = {}) {
   return { local, sync, session, chrome: fake };
 }
 
-// Runs with `fake` as `chrome` until the returned restore is called.
 export function swapChrome(fake: Record<string, unknown>) {
   const previous = globalThis.chrome;
   Object.assign(globalThis, { chrome: fake });

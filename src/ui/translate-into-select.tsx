@@ -14,11 +14,8 @@ import {
 import { useMessages, useUiLanguage } from "./messages";
 import { useStoredState } from "./useStoredState";
 
-// Select value for "follow the extension's language"; stored as "".
 const FOLLOW_INTERFACE = "interface";
 
-// The stored "Translate into" (page translation's target) and its setter;
-// undefined while the preferences load. "" is the extension's language.
 export function useTranslateInto() {
   const [preferences, setPreferences] = useStoredState(storage.preferences);
   const value =
@@ -35,7 +32,6 @@ export function useTranslateInto() {
   return [value, set] as const;
 }
 
-// The "Translate into" choice; nothing while the preferences load.
 export function TranslateIntoSelect({
   variant,
 }: {
@@ -69,13 +65,11 @@ export function TranslateIntoSelect({
   );
 }
 
-// Chinese is named by its script ("Simplified Chinese"), as people choose it.
 const NAMED_BY_SCRIPT: Record<string, string> = {
   "zh-CN": "zh-Hans",
   "zh-TW": "zh-Hant",
 };
 
-// Language names in the extension's language.
 function displayNames(language: string | undefined) {
   let names: Intl.DisplayNames | undefined;
   try {

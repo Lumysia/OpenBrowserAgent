@@ -80,8 +80,6 @@ export const localCommandTool: ToolDefinition = {
   },
 };
 
-// A task's state and its output after `offset` (characters received so
-// far), at most the last OUTPUT_SHOWN of them.
 function taskResult(value: unknown, offset: number): ToolResult {
   const record = value as Record<string, unknown>;
   if (record.state === "missing" && !record.taskId)

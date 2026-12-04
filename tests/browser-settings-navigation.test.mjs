@@ -7,10 +7,6 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { clickElement } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 
-// Settings in six pages, with each group's sub-pages listed under it in the
-// sidebar: older pages' links land on their sub-page, the sidebar opens
-// sub-pages and groups, and General lists the keyboard shortcuts.
-
 const t = enUS;
 
 const GROUPS = ".settings-nav:not(.settings-nav-sub) > li > .nav-link";
@@ -38,7 +34,6 @@ test(
         (key) => chrome.storage.local.set({ [key]: "en-US" }),
         STORAGE_KEYS.language,
       );
-      // An older page's link.
       await page.call(() => (location.hash = "#/smart-bar"));
       await poll(
         async () => (await texts(page, ".nav-link")).length > 0,
@@ -53,7 +48,6 @@ test(
         t.settings.advanced,
         t.common.help,
       ]);
-      // Every group's sub-pages are always listed.
       assert.deepEqual(await texts(page, SUB_PAGES), [
         t.options.agents,
         t.options.skills,
@@ -64,8 +58,6 @@ test(
         t.options.localExecutionBridges,
         t.settings.troubleshooting,
       ]);
-      // The old Smart bar page is a sub-page of On pages now: it is the
-      // current page, and its group is marked as holding it.
       assert.equal(await page.call(() => location.hash), OPTIONS_HASH.smartBar);
       assert.deepEqual(await texts(page, '.nav-link[aria-current="page"]'), [
         t.smartBar.settingsTitle,
@@ -77,7 +69,6 @@ test(
         await page.call(() => !!document.querySelector('[role="tablist"]')),
         false,
       );
-      // Only the site list the smart bar's mode uses.
       const siteLists = () =>
         page.call(
           (names) =>
@@ -110,7 +101,6 @@ test(
         (await texts(page, "h1")).includes(t.contextMenu.settingsTitle),
       );
 
-      // Skills, from the sidebar.
       await clickElement(page, SUB_PAGES, { text: t.options.skills });
       await poll(
         async () =>
@@ -119,7 +109,6 @@ test(
       await poll(async () =>
         (await texts(page, "h1")).includes(t.options.skills),
       );
-      // A group's label opens its first sub-page.
       await clickElement(page, GROUPS, { text: t.settings.advanced });
       await poll(
         async () => (await page.call(() => location.hash)) === OPTIONS_HASH.mcp,
@@ -131,7 +120,6 @@ test(
         t.options.mcpServers,
       ]);
 
-      // Debug is Troubleshooting under Advanced.
       await page.call((hash) => (location.hash = hash), "#/debug");
       await poll(
         async () =>
@@ -141,8 +129,6 @@ test(
         (await texts(page, "h1")).includes(t.settings.troubleshooting),
       );
 
-      // General: the extension's language first, then the translation
-      // language, then the shortcuts.
       await page.call((hash) => (location.hash = hash), OPTIONS_HASH.general);
       await poll(async () =>
         (await texts(page, ".settings-section-title")).includes(

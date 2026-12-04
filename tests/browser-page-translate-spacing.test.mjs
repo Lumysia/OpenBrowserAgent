@@ -11,11 +11,6 @@ import {
   TRANSLATION_SPACE_AFTER,
 } from "../src/page-translate/render.ts";
 
-// The space around block translations: a gap under the source, and space
-// after the translation that sets the pair apart from what comes next, at
-// least TRANSLATION_SPACE_AFTER where the page keeps less, the page's own
-// where it keeps more. Only where that space joins the page's margins: not
-// in flex layouts, at the end of a padded box, or for inline translations.
 const ITEM = (n) =>
   `Item ${n} is a sentence long enough to read as content in the list.`;
 const PAGE = `<!doctype html><html lang="en"><head><title>Spacing</title>
@@ -39,9 +34,6 @@ td{padding:4px}
 <table><tr><td id="cell">North</td><td>A steep climb over loose rock near the top.</td></tr></table>
 </body></html>`;
 
-// The translation in `selector`: its gap under the source text, and the
-// distance from its bottom to the next block's top (or to the bottom of
-// its box's content when nothing follows).
 function spacing(page, selector) {
   return page.call((selector) => {
     const element = document.querySelector(selector);
@@ -97,7 +89,6 @@ test(
 
       await t.test("the gap under the source", async () => {
         const item = await spacing(page, "#plain li");
-        // Computed margins keep fractions of a pixel.
         assert.ok(
           Math.abs(item.gap - parseFloat(TRANSLATION_GAP) * item.fontSize) <
             0.5,
@@ -122,9 +113,7 @@ test(
       await t.test(
         "the page's larger space is kept, not added to",
         async () => {
-          // The paragraph's own margin, moved under the translation.
           assert.equal((await spacing(page, "#spaced-1")).after, 40);
-          // The next block's margin above it collapses with the space after.
           assert.equal((await spacing(page, "#flat-2")).after, 30);
         },
       );
@@ -143,8 +132,6 @@ test(
       await t.test(
         "flex items and inline translations keep their margins",
         async () => {
-          // Only the space the page kept under the link, moved under its
-          // translation.
           const link = await spacing(page, "#nav a");
           assert.ok(
             link.end < em(TRANSLATION_SPACE_AFTER, link.fontSize),

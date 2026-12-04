@@ -9,14 +9,9 @@ import type { RunContext } from "../tools/types";
 import { typeForName } from "../../shared/mime";
 import { baseName, safeSegment, withExtension } from "./filenames";
 
-// Files made from what the agent has: text or bytes it writes, or a source
-// in the read tool's terms. Errors are messages for the model.
-
 export type FileContent = { blob: Blob; name: string };
 
 const DEFAULT_TYPE = "text/plain";
-// Excel reads a CSV without a byte order mark in the system's legacy code
-// page, which garbles anything outside ASCII.
 const BOM_TYPES = /^text\/(csv|tab-separated-values)/;
 const DATA_URL = /^data:([^;,]*)(;[^,]*)?,/;
 
@@ -82,7 +77,6 @@ function attachmentFile(attachment: UploadedAttachment): FileContent {
   );
 }
 
-// A file from a source the read tool names (SAVE_SOURCES_HELP).
 export async function fileFromSource(
   run: RunContext,
   value: string,

@@ -23,8 +23,6 @@ import { togglePageTranslation } from ".";
 
 type Sender = chrome.runtime.MessageSender;
 
-// The button's script, in top frames while it is on, except on the sites it
-// is hidden on.
 export function registerPageButton() {
   registerWhile(
     {
@@ -39,8 +37,6 @@ export function registerPageButton() {
   );
 }
 
-// Page button messages; false for other messages. Only a tab's top frame
-// has the button.
 export function handlePageButtonMessage(
   message: unknown,
   sender: Sender,

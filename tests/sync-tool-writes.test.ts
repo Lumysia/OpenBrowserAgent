@@ -16,10 +16,6 @@ import {
 } from "./sync-fixtures";
 import { swapChrome } from "./fake-chrome";
 
-// Background agent tools edit synced lists. A sync round that stores
-// another device's change while a tool waits (on an MCP server, a native
-// host) or between its read and its write must not be undone by the tool.
-
 type Item = { id: string };
 const ids = (on: Device, key: string) =>
   on.get<Item[]>(key).map((item) => item.id);
@@ -32,7 +28,6 @@ function pair() {
   return { clock, a, b };
 }
 
-// Both devices hold `items`; b adds `added`, which a has not downloaded yet.
 async function addedElsewhere(key: string, items: Item[], added: Item) {
   const { clock, a, b } = pair();
   await a.set(key, items);
@@ -44,12 +39,10 @@ async function addedElsewhere(key: string, items: Item[], added: Item) {
   return { clock, a, b };
 }
 
-// The tool runs against a's storage.
 function useDevice(t: TestContext, on: Device, extra: object = {}) {
   t.after(swapChrome({ storage: { local: on.env.local }, ...extra }));
 }
 
-// a's poll downloads b's addition; then both devices keep it.
 async function downloads(on: Device, key: string, id: string) {
   await on.sync();
   return on.get<Item[]>(key).some((item) => item.id === id);
@@ -98,7 +91,6 @@ test("review4 B1: an MCP server added on another device survives an agent's MCP 
   t.after(() => {
     globalThis.fetch = previousFetch;
   });
-  // While the MCP server answers, a's poll downloads s3.
   globalThis.fetch = (async () => {
     clock.now += 1000;
     downloaded = await downloads(a, MCP, "s3");
@@ -114,7 +106,6 @@ test("review4 B1: an MCP server added on another device survives an agent's MCP 
   await keptEverywhere(clock, a, b, MCP, "s3");
 });
 
-// The download lands right after the tool read the list.
 function downloadAfterFirstRead(on: Device, key: string, id: string) {
   const area = on.env.local;
   const get = area.get.bind(area);
@@ -155,8 +146,6 @@ test("review4 B1: a skill added on another device survives an agent's skill edit
   await keptEverywhere(clock, a, b, SKILLS, added);
 });
 
-// Whole-value writes of synced data undo changes stored meanwhile; synced
-// items only offer `update` and the explicit `replace`.
 test("review4 B1: synced storage items have no blind set", () => {
   const synced = new Set(
     SYNC_COLLECTIONS.flatMap((collection) => collection.keys),

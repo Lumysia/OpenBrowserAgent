@@ -17,21 +17,14 @@ import type { SyncEnv } from "./env";
 import { tickClock, type HlcState } from "./hlc";
 import type { SyncRecord } from "./root";
 
-// The local side of a round: what local data holds now (with changes the
-// edit listener missed recorded first), and writing remote records into it
-// together with their clocks.
-
 export type Projection = Copy;
 
-// Payload bytes of bodies seen this round, by hash, for uploading.
 export type Payloads = Map<string, Uint8Array>;
 
 export function bodyBytes(collection: Collection, body: unknown) {
   return collection.body === "bytes" ? (body as Uint8Array) : jsonBytes(body);
 }
 
-// A local entry as a record's content. A body that was not read (or is not
-// held: a chat never opened here) is the one its clock entry records.
 export async function project(
   collection: Collection,
   entry: LocalEntry,
@@ -57,10 +50,8 @@ export const idsWithPrefix = (
 };
 
 export type Snapshot = {
-  // Per record id: the local copy (null: not here).
   copies: Map<string, Projection | null>;
   clocks: Map<string, ClockEntry>;
-  // Records that must not upload yet (a reply still streaming).
   held: Set<string>;
 };
 
@@ -70,9 +61,6 @@ const emptySnapshot = (): Snapshot => ({
   held: new Set(),
 });
 
-// Read the enabled collections with their clocks. A copy that differs from
-// its clock entry is a change the edit listener did not record (the
-// background stopped meanwhile): it is recorded now.
 export async function readLocal(
   env: SyncEnv,
   device: string,
@@ -121,19 +109,9 @@ export type LocalWrite = {
   recordId: string;
   record: SyncRecord;
   body?: unknown;
-  // The clock entry stored with it.
   entry: ClockEntry;
 };
 
-// Write remote (or merged) records into local data with their clock
-// entries, in one storage call. Under the clock lock, a record is written
-// only while its clock entry is still the one the snapshot holds (a change
-// recorded since, even a first one, wins) and its copy is still the one the
-// round compared. A copy that differs from its unchanged clock entry is a
-// change no edit event recorded (a chat body saved as the background
-// stopped): it is recorded now. Skipped records are compared again next
-// round. Returns the record ids written; the snapshot follows them.
-// `bodies`: the bodies the round read, kept for the merged changes.
 export async function applyToLocal(
   env: SyncEnv,
   device: string,
@@ -194,8 +172,6 @@ export async function applyToLocal(
             await recordMissed(id, now);
           return false;
         }
-        // Content stored here meanwhile (a chat opened) that is not the new
-        // version: the record is written with its content next round.
         const write = byId.get(id)!;
         return !(
           write.body === undefined &&

@@ -21,9 +21,6 @@ type Question = {
   answer: (allowed: boolean) => void;
 };
 
-// The models a send uses, as the background picks them: the chat's (the
-// agent's own, else the selected one), the helper model and, for a new
-// chat, the title's.
 function sendModelChoices(
   providers: ProviderState,
   preferences: Preferences,
@@ -38,9 +35,6 @@ function sendModelChoices(
   ];
 }
 
-// Before a send, the providers it would use that lack the user's permission
-// to receive their content are asked about one by one, above the composer.
-// Nothing is sent unless the user agrees to each.
 export function useProviderConsent(
   providers: ProviderState | undefined,
   preferences: Preferences | undefined,
@@ -79,7 +73,6 @@ export function useProviderConsent(
       onAnswer={question.answer}
     />
   );
-  // `titled`: the send starts a chat, which then gets a generated title.
   const confirmSend = (titled: boolean) =>
     confirmProviders(
       sendModelChoices(
@@ -102,7 +95,6 @@ function ProviderConsentPrompt({
   const t = useMessages();
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
-  // Focus moves to the question and back where it was (the composer).
   useEffect(() => {
     const previous = document.activeElement;
     ref.current?.focus();

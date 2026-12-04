@@ -1,9 +1,5 @@
 import { isRecord } from "../../shared/values";
 
-// What a capture records on one tab, from the debugger's events. Entries
-// stay as Chrome reported them; redaction happens when they are written
-// for the model (capture-text.ts).
-
 export const CAPTURE_KINDS = [
   "console",
   "exceptions",
@@ -12,7 +8,6 @@ export const CAPTURE_KINDS = [
 ] as const;
 export type CaptureKind = (typeof CAPTURE_KINDS)[number];
 
-// The newest entries a recording keeps per tab, and frames per WebSocket.
 export const CAPTURE_LIMITS = {
   entries: 500,
   frames: 100,
@@ -42,8 +37,6 @@ export type HttpEntry = {
   redirects: Array<{ url: string; status: number }>;
   finished: boolean;
   failure?: { errorText: string; canceled: boolean; reason?: string };
-  // An error response's body, kept when it arrived: Chrome drops bodies
-  // when the page navigates, as pages often do after a failed request.
   errorBody?: { text: string } | { note: string };
 };
 
@@ -98,12 +91,9 @@ const ID_PREFIX: Record<CaptureEntry["kind"], string> = {
 export type Recording = {
   include: Set<CaptureKind>;
   entries: CaptureEntry[];
-  // Entries the ring dropped to stay within CAPTURE_LIMITS.entries.
   dropped: number;
-  // Network entries by Chrome's requestId, while they are kept.
   byRequest: Map<string, HttpEntry | SocketEntry>;
   counters: Record<string, number>;
-  // Sent headers that came before their request's requestWillBeSent.
   earlyHeaders: Map<string, Headers>;
 };
 
@@ -162,7 +152,6 @@ const frameLocation = (frame?: CallFrame) =>
   frame?.url ? `${frame.url}:${(frame.lineNumber ?? 0) + 1}` : undefined;
 
 function stackTop(stack: unknown): CallFrame | undefined {
-  // An async stack has its frames on a parent.
   for (let item = stack; isRecord(item); item = item.parent) {
     const frames = item.callFrames;
     if (Array.isArray(frames) && frames.length) return frames[0];
@@ -181,7 +170,6 @@ function initiatorText(initiator: Record<string, any> = {}) {
   return [initiator.type || "other", at].filter(Boolean).join(" ");
 }
 
-// One console argument as DevTools would print it, briefly.
 function remoteText(value: Record<string, any>): string {
   if (value.type === "string") return value.value;
   if ("value" in value) return String(value.value);
@@ -205,8 +193,6 @@ const CONSOLE_LEVEL: Record<string, string> = {
   assert: "error",
 };
 
-// Applies one debugger event to the recording. Returns whether it was one
-// the recording keeps.
 export function recordEvent(
   recording: Recording,
   method: string,
@@ -262,8 +248,6 @@ export function recordEvent(
       return true;
     }
     case "Network.requestWillBeSentExtraInfo": {
-      // The headers as sent, cookies included; they come before or after
-      // requestWillBeSent.
       const entry = http(params.requestId);
       if (entry) entry.requestHeaders = params.headers || entry.requestHeaders;
       else early(recording, params.requestId, params.headers);
@@ -276,7 +260,6 @@ export function recordEvent(
       entry.statusText = params.response.statusText;
       entry.mimeType = params.response.mimeType;
       entry.type = params.type || entry.type;
-      // Headers from responseReceivedExtraInfo are the raw ones.
       entry.responseHeaders ??= params.response.headers;
       return true;
     }
@@ -380,7 +363,6 @@ export function recordEvent(
     }
     case "Log.entryAdded": {
       const entry = params.entry || {};
-      // A failed request's message repeats its HTTP entry.
       if (!include.has("console") || entry.networkRequestId) return false;
       add<ConsoleEntry>(recording, {
         kind: "console",
@@ -397,8 +379,6 @@ export function recordEvent(
       const details = params.exceptionDetails || {};
       add<ExceptionEntry>(recording, {
         kind: "exception",
-        // "Uncaught" or "Uncaught (in promise)", then the error with its
-        // stack.
         text: [
           details.text,
           details.exception?.description ?? details.exception?.value,

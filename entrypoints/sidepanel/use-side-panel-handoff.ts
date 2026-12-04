@@ -17,7 +17,6 @@ import { handoffSelectedText } from "./selected-text";
 import { continuedChat } from "./side-panel-handoff";
 import { toAttachmentTab } from "./sidepanel-context";
 
-// A request to send in a new chat once that chat is open.
 type HandoffSend = {
   chatId: string;
   content: string;
@@ -26,11 +25,6 @@ type HandoffSend = {
   selectedTexts: SelectedText[];
 };
 
-// Picks up what the smart bar or the context menu sent to this window's side
-// panel, once the chat list has loaded: a page (and selection) to ask about,
-// attached as context with the composer focused; a smart bar result to
-// continue in a new chat; or a request (summarize, search the web) sent at
-// once in a new chat.
 export function useSidePanelHandoff({
   ready,
   openChat,
@@ -106,11 +100,9 @@ export function useSidePanelHandoff({
           composer.value.length,
         );
       });
-    // A notification of a task: its run's chat, or the task list.
     if (handoff.task === SIDE_PANEL_TASK.openChat)
       return openChat(handoff.chatId);
     if (handoff.task === SIDE_PANEL_TASK.openTasks) return showTasks();
-    // Settings → Skills: check a recorded skill again.
     if (handoff.task === SIDE_PANEL_TASK.checkSkill)
       return checkSkill(handoff.skillId);
     if (handoff.task === SIDE_PANEL_TASK.continue) {
@@ -127,7 +119,6 @@ export function useSidePanelHandoff({
         return;
       }
       if (!isSidePanelRequest(handoff)) return;
-      // The linked page is the subject; the page it was on is not attached.
       const tabs =
         tab && handoff.task !== SIDE_PANEL_TASK.summarizeLink ? [tab] : [];
       const request = sidePanelRequest(handoff, t, language, !!tabs.length);
@@ -161,7 +152,6 @@ export function useSidePanelHandoff({
   }, [canSend, currentChatId, pending, send]);
 }
 
-// The page's tab, when the extension can read it.
 async function handoffTab(handoff: SidePanelHandoff) {
   if (handoff.tabId === undefined) return null;
   const tab = await getBrowserApi()
@@ -177,9 +167,6 @@ async function handoffTab(handoff: SidePanelHandoff) {
   );
 }
 
-// The side panel of the window the request came from takes the handoff.
-// Where the browser has no side panel, the panel page runs as a tab and
-// takes any; elsewhere such a tab takes none.
 async function isForThisPanel(handoff: SidePanelHandoff) {
   const api = getBrowserApi() as typeof chrome & { sidebarAction?: object };
   if (await api.tabs.getCurrent()) return !api.sidePanel && !api.sidebarAction;

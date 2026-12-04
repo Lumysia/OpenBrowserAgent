@@ -3,8 +3,6 @@ import { test } from "node:test";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// Real Chromium is the only place where layout, hit-testing, form defaults
-// and inline handlers behave as they do for users.
 const PAGE = `<title>OBA tool fixture</title>
 <h1>Fixture heading</h1>
 <p id="intro">Read the <a href="/docs">documentation</a> before you start.<sup><a href="#note-1">[1]</a></sup></p>
@@ -16,9 +14,6 @@ const PAGE = `<title>OBA tool fixture</title>
 <button id="count" onclick="window.counter=(window.counter||0)+1">Count</button>
 <div id="note" style="margin-top:3000px">Far below: the secret word is pelican.</div>`;
 
-// Editable content: a plain one, and an editor that keeps its own model of
-// the text (it inserts typed text itself on beforeinput, renders after a
-// microtask, and puts its model back over any other change to its DOM).
 const EDITORS = `<title>Editors</title>
 <div id="plain" contenteditable role="textbox" aria-label="Plain">old text</div>
 <div id="model" contenteditable role="textbox" aria-label="Model">old text</div>
@@ -367,7 +362,6 @@ test(
             /\[Output truncated: showed \d+ of \d+ characters\. The full output is stored as "art-[0-9a-f]+"/,
           );
           assert.ok(!/Row 2999/.test(snapshot));
-          // Handles belong to their chat, so the read runs in the same chat.
           const [auto, read] = await fixture.run((body) => {
             const results = body.messages.filter(
               (message) => message.role === "tool",

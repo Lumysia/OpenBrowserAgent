@@ -1,10 +1,5 @@
 import type { Chat, ChatMessage } from "../../src/shared/types";
 
-// Whether a reply's run is over. A reply stored without an end whose run the
-// background does not have (it died, or ran on another device) is over too;
-// the panel learns that when it reattaches and keeps it in `stopped`
-// instead of storing an end, which would change a message no one changed.
-
 export type StoppedRuns = ReadonlySet<string>;
 
 function startedWithoutEnd(message: ChatMessage) {
@@ -17,13 +12,11 @@ function startedWithoutEnd(message: ChatMessage) {
   );
 }
 
-// A failed tool does not end the run: the model goes on after it.
 export function messageRunEnded(message: ChatMessage, stopped: boolean) {
   const metrics = message.metadata?.runMetrics as { endedAt?: unknown };
   return stopped || !!metrics?.endedAt;
 }
 
-// The latest reply whose run may still be going in the background.
 export function resumableAssistantMessage(chat: Chat, stopped: StoppedRuns) {
   return [...chat.messages]
     .reverse()

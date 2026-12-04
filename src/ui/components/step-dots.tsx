@@ -1,8 +1,5 @@
 import { cn } from "../utils";
 
-// Where a multi-step flow stands: one dot per step, the current one wide,
-// the ones before it filled. `label` names the list; `stepLabel` says each
-// step for screen readers ("Step 2 of 4: …").
 export function StepDots({
   steps,
   current,

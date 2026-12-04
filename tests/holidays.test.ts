@@ -13,7 +13,6 @@ import { UI_LANGUAGES } from "../src/shared/ui-languages";
 const uiLocales = () =>
   UI_LANGUAGES.map(({ code }) => [code, getMessages(code)] as const);
 
-// Local dates, as the device sees them.
 const on = (year: number, month: number, day: number) =>
   holidayOn(new Date(year, month - 1, day))?.id;
 
@@ -52,7 +51,6 @@ test("New Year spans the year boundary, late into the eve", () => {
 });
 
 test("nothing festive on days of mourning", () => {
-  // Trans Day of Remembrance.
   for (const year of [2026, 2027, 2030])
     assert.equal(on(year, 11, 20), undefined);
 });
@@ -63,7 +61,6 @@ test("the switch turns every holiday touch off", () => {
     assert.equal(holidayOn(date, false), undefined);
     assert.equal(burstHoliday("", date, false), undefined);
   }
-  // The typing indicator then shows only the usual phrases.
   assert.deepEqual(typingPhrases(["a", "b"], undefined), ["a", "b"]);
 });
 

@@ -5,9 +5,6 @@ import {
 } from "../../../src/shared/teach/types";
 import { formatMessage } from "../../../src/shared/text";
 
-// A recorded step in a line for the user: what was done to which element,
-// named the way the page names it (never a typed value).
-
 function targetName(step: TeachStep, t: Messages) {
   const target = step.target;
   const name =

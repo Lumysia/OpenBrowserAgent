@@ -6,8 +6,6 @@ import { poll, settled } from "./chromium.mjs";
 import { startSmartBar } from "./smart-bar-page.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// The chat follows a streaming answer only while the reader stays at the
-// bottom: a small scroll up stops it, also when the answer ends.
 const LINES = 120;
 
 test(
@@ -56,14 +54,9 @@ test(
             `Line ${line} of a long answer.`,
           ),
         );
-      // Following while at the bottom.
       await shown(LINES / 2);
       await poll(async () => (await position()).fromBottom <= 2);
 
-      // A small move up, by the scrollbar (no wheel event). Made once the
-      // list has stayed put for two frames, so the panel's own scrolls have
-      // all delivered their scroll events: one in the same frame would merge
-      // with this move. Done again if the panel scrolled in the same frame.
       const moveUp = () =>
         panel.call(() => {
           const list = document.querySelector(".messages");

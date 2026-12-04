@@ -98,7 +98,6 @@ export function LocalExecutionBridgesPage() {
       showTested(bridgeId);
       return true;
     } catch (error) {
-      // Stored as the error's own text and code, localized when shown.
       updateBridge(bridgeId, localExecutionBridgeTestResult(error));
       return false;
     } finally {
@@ -106,8 +105,6 @@ export function LocalExecutionBridgesPage() {
     }
   }
 
-  // From the installer's output: the bridge it set up (the same host and
-  // shell config again updates it), then its test.
   async function addFromInstaller(fields: InstallerFields) {
     let bridgeId = "";
     await storage.localExecutionBridges.update((current) => {

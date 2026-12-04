@@ -8,9 +8,6 @@ import { startTaskExtension, t } from "./browser-tasks-helpers.mjs";
 import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 
-// Settings → Skills offers "Check again" for a recorded draft: it opens the
-// side panel, which runs the skill's check in a new tab and chat.
-
 const PAGE = `<!doctype html><title>Form</title><main><h1>Form</h1><button>Save</button></main>`;
 
 test(
@@ -56,7 +53,6 @@ test(
         text: t.teach.checkAgain,
       });
 
-      // The side panel opens and sends the check run.
       await poll(() =>
         fixture.requests.some((request) =>
           JSON.stringify(request.body).includes(

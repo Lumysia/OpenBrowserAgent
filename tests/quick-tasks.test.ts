@@ -19,8 +19,6 @@ import { providerFixture, reply } from "./provider-fixtures";
 type Body = Record<string, any>;
 type Handler = Parameters<typeof providerFixture>[0];
 
-// A cloud host for the fixture: requests to it go to the local fixture, so
-// the endpoint does not count as local.
 const CLOUD = "https://cloud.example";
 
 async function withFixture<T>(
@@ -92,8 +90,6 @@ async function quickBody(
 }
 
 test("catalog models get the lowest thinking level the catalog lists", async () => {
-  // gpt-5-mini starts at minimal, gpt-5.1 can turn reasoning off ("none"),
-  // gpt-5-pro only takes high; gpt-4o does not reason.
   for (const [modelName, effort] of [
     ["gpt-5-mini", "minimal"],
     ["gpt-5.1", "none"],
@@ -129,7 +125,6 @@ test("catalog models get the lowest thinking level the catalog lists", async () 
   const gemini = async (modelName: string) =>
     (await quickBody("gemini", modelName)).generationConfig?.thinkingConfig;
   assert.deepEqual(await gemini("gemini-2.5-flash"), { thinkingBudget: 0 });
-  // No "minimal" on these: the lowest is low.
   assert.equal((await gemini("gemini-3.1-pro-preview")).thinkingLevel, "LOW");
   assert.equal((await gemini("gemini-3.7-flash")).thinkingLevel, "LOW");
   assert.equal(
@@ -139,12 +134,10 @@ test("catalog models get the lowest thinking level the catalog lists", async () 
 });
 
 test("models the catalog does not know get only what their endpoint defines", async () => {
-  // A local OpenAI-compatible server (llama.cpp, vLLM, SGLang).
   const local = await quickBody("openai", "qwen3.8-flash", { local: true });
   assert.deepEqual(local.chat_template_kwargs, { enable_thinking: false });
   assert.equal(local.reasoning_effort, undefined);
 
-  // The same model on a cloud service: nothing it may not know.
   const cloud = await quickBody("openai", "qwen3.8-flash");
   assert.equal(cloud.chat_template_kwargs, undefined);
   assert.equal(cloud.reasoning_effort, undefined);
@@ -224,7 +217,6 @@ test("a 400 naming a quick field retries once without it, and is remembered", as
       installChrome();
       const model = {
         ...fixtureModel("openai", "fixture-400", fixture.baseUrl),
-        // A configured model keeps what it refused.
         ref: { key: "fixture-400", config: "1" },
       };
       const first = await requestQuickText(
@@ -247,7 +239,6 @@ test("a 400 naming a quick field retries once without it, and is remembered", as
 });
 
 test("Gemini's refusal to turn thinking off falls back to a plain request", async () => {
-  // Pi's catalog lists "off" for Gemini 2.5 Pro, which only thinks.
   const rejectBudget = refuse(400, {
     error: {
       code: 400,
@@ -386,12 +377,10 @@ test("a smart bar request overtakes queued page translation batches", async () =
 
   const smartBar = task("smart bar", QUICK_TASK_PRIORITY.interactive);
   await tick();
-  // It does not wait behind the queued batches.
   assert.deepEqual(started, ["batch 1", "smart bar"]);
 
   releases.get("batch 1")!();
   await tick();
-  // The endpoint is busy with the smart bar request: batch 2 waits for it.
   assert.deepEqual(started, ["batch 1", "smart bar"]);
 
   releases.get("smart bar")!();

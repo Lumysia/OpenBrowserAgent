@@ -16,17 +16,6 @@ import { streamText } from "./provider-fixtures.ts";
 
 export { click } from "./cdp-input.mjs";
 
-// Test helpers for the smart bar on a page. The bar lives in a closed shadow
-// root, out of reach of page scripts; tests reach it through CDP (a DevTools
-// DOM snapshot pierces closed roots) and press it with real CDP input, which
-// the page sees as trusted user input.
-
-// The production build (`npm run build:chrome`) in Chromium, with one fixture
-// server for the test pages and the model. `pages[path]`: HTML, or
-// `{ html, headers }`. The model streams what `answer(prompt, write)` writes.
-// `smartBar`: stored smart bar settings; none means the defaults (off).
-// `launch` holds extra launchExtension options, such as browser preferences;
-// `args`: extra Chromium arguments.
 export async function startSmartBar({
   pages,
   answer,
@@ -40,7 +29,6 @@ export async function startSmartBar({
         return streamText(response, (write) =>
           answer(JSON.stringify(request.body.messages), write),
         );
-      // Pages not listed are blank.
       if (!servePages(pages, request, response))
         response.writeHead(200, { "Content-Type": "text/html" }).end("");
     },
@@ -56,7 +44,6 @@ export async function startSmartBar({
   try {
     if (smartBar?.enabled)
       await contentScriptsRegistered(options, PAGE_SCRIPT.smartBar);
-    // Counts the page scripts' requests to the background.
     const worker = await session.worker();
     await worker.call((prepare) => {
       self.prepares = 0;
@@ -86,14 +73,8 @@ function smartBarSettings(options) {
   );
 }
 
-// How long the page may take to apply the background's answer to a
-// selection. The answer leaves no other trace when it says "no bar".
 export const ANSWER_QUIET_MS = 250;
 
-// After a selection: waits until the page script read it (it does so in the
-// next frame) and, when it asked the background, until the ask arrived and
-// its answer had ANSWER_QUIET_MS to apply. `before` is `prepares()` from
-// before the selection. Resolves with whether the page asked.
 export async function selectionHandled(session, page, before) {
   await nextFrames(page);
   const asked = await poll(
@@ -107,8 +88,6 @@ export async function selectionHandled(session, page, before) {
   return asked;
 }
 
-// Selects `selector` (with `select`) and returns the bar's state once the
-// page handled the selection.
 export async function barAfterSelection(
   session,
   page,
@@ -121,7 +100,6 @@ export async function barAfterSelection(
   return barState(page);
 }
 
-// The text of a field, as the page sees it.
 export function fieldValue(page, selector) {
   return page.call((selector) => {
     const element = document.querySelector(selector);
@@ -129,14 +107,10 @@ export function fieldValue(page, selector) {
   }, selector);
 }
 
-// Runs `fn(root, argument)` in the page with the bar's shadow root, or null
-// when the page has no bar.
 export function inSmartBar(page, fn, argument) {
   return inShadowRoot(page, isSmartBarRoot, fn, argument);
 }
 
-// The page's own bar (frames have their own): a closed root holding a whole
-// html document. The host's tag says nothing; pages could imitate it.
 function isSmartBarRoot(root) {
   return (
     root.shadowRootType === "closed" && root.children?.[0]?.nodeName === "HTML"
@@ -169,8 +143,6 @@ export function resultText(page) {
   );
 }
 
-// Clicks once the element stops moving (the page can resize, e.g. when the
-// side panel opens, and the bar follows).
 export async function clickInBar(page, selector, text) {
   let last;
   const point = await poll(async () => {
@@ -197,7 +169,6 @@ export async function clickInBar(page, selector, text) {
 
 export { pressKey } from "./cdp-input.mjs";
 
-// A click on an empty spot, so a shown bar hides like after a user's click.
 export async function clickAway(page) {
   await page.send("Page.bringToFront");
   await poll(() => page.call(() => !document.hidden));
@@ -205,18 +176,12 @@ export async function clickAway(page) {
   await nextFrames(page);
 }
 
-// A real mouse drag across the element's first line, from its first
-// character to its last one in view.
 export async function selectText(page, selector) {
   await clickAway(page);
   const { from, to } = await page.call((selector) => {
     const element = document.querySelector(selector);
-    // Its start in view, also when the viewport is narrower than it (the
-    // side panel is open).
     element.scrollIntoView({ block: "nearest", inline: "start" });
     const width = document.documentElement.clientWidth;
-    // Each end a quarter into its character: a fixed inset passes the middle
-    // of narrow glyphs (such as a final "l"), which leaves them unselected.
     const glyphs = [];
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     for (let node; (node = walker.nextNode());)
@@ -239,7 +204,6 @@ export async function selectText(page, selector) {
         },
         to: { x: last.right - last.width / 4, y: first.top + first.height / 2 },
       };
-    // Fields and other elements without text nodes.
     const box = element.getBoundingClientRect();
     const y = box.top + 10;
     return {
@@ -248,12 +212,9 @@ export async function selectText(page, selector) {
     };
   }, selector);
   await drag(page, from, to);
-  // The page script reads the selection in the next frame.
   await nextFrames(page);
 }
 
-// A real mouse drag across the first line of a frame's text (body and
-// paragraph margins at their defaults).
 export async function selectInFrame(page, selector) {
   const box = await page.call((selector) => {
     const rect = document.querySelector(selector).getBoundingClientRect();

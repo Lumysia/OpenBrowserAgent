@@ -14,10 +14,6 @@ import {
 import { useMessages } from "../../../src/ui/messages";
 import type { TeachController } from "./use-teach";
 
-// The skill the model wrote, before it is saved: its name, description and
-// instructions (folded away at first) can be changed, so the user sees what
-// the agent will follow; it says what is stored, and saving runs the check
-// unless the user saves a draft.
 export function TeachSaveCard({
   session,
   teach,

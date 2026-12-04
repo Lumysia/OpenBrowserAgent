@@ -1,9 +1,6 @@
 import { createServer } from "node:http";
 import { memoryDav } from "./webdav-fixture.ts";
 
-// The in-memory WebDAV server (webdav-fixture.ts) over HTTP, for browser
-// tests, with the PROPFIND listings the extension's connection test and blob
-// sweep ask for. Every folder exists.
 export async function webDavServer() {
   const server = createServer(async (request, response) => {
     const url = `http://${request.headers.host}${request.url}`;

@@ -13,9 +13,6 @@ import { useMessages } from "../../src/ui/messages";
 
 type Mode = "create" | "change";
 
-// The sync passphrase under the keys switch: set when turning keys on, or
-// changed. The one another device set is entered at the top of the page
-// (SyncUnlockCard).
 export function SyncKeysDetail({
   on,
   keys,
@@ -24,14 +21,11 @@ export function SyncKeysDetail({
 }: {
   on: boolean;
   keys: SyncStatus["keys"];
-  // Keys are being turned on: the passphrase comes first.
   asking: boolean;
   onClose: () => void;
 }) {
   const t = useMessages();
   const [changing, setChanging] = useState(false);
-  // Keys are on but this device has no key and the server has none (the
-  // cloud was cleared): a new one is set.
   const missingKey = on && !!keys && !keys.unlocked;
   const mode: Mode | undefined =
     keys?.onServer && !keys.unlocked

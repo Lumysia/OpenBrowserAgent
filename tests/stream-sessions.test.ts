@@ -29,7 +29,6 @@ test("chat close acknowledges cancellation of detached and attached sessions onl
     assert.deepEqual(response, { ok: true });
     for (const session of [detached, attached]) {
       assert.equal(session.abortController.signal.aborted, true);
-      // Gone: a panel reattaching to it is told it is not running.
       const probe = port();
       sessions.attachStream(probe.port, session.chatId, undefined);
       assert.deepEqual(probe.events, [{ type: "notRunning" }]);
@@ -109,6 +108,5 @@ test("a queued turn's assistant message stores its replay position", () => {
     },
   );
   const metrics = chat.messages.at(-1)?.metadata?.runMetrics as RunMetrics;
-  // Without it, reopening the panel replays turn 1 into this message.
   assert.equal(metrics.streamEventIndex, 42);
 });

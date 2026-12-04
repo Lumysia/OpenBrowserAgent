@@ -1,24 +1,15 @@
-// Reads text aloud with the browser's own voices (Web Speech API): no
-// permission, no network request from the extension. The page shares this
-// frame's speech queue, so it can tell that something is spoken, or stop it,
-// but it can't read the text.
 import type { SpeechPiece } from "../shared/speech-language";
 import { chooseVoice, missingVoiceLanguages } from "../shared/speech-voices";
 
-// Voices load after the page; how long to wait for the list when it's empty.
 const VOICES_WAIT_MS = 1000;
 
 let current: { stop: () => void } | undefined;
 
 type SpeakOptions = {
-  // Runs once when reading finishes, fails or is stopped.
   onEnd: () => void;
-  // Languages no installed voice reads, once per read.
   onMissingVoices?: (languages: string[]) => void;
 };
 
-// Starts reading the pieces `plan` resolves to, each in its own language,
-// replacing anything this frame reads. Returns the stop function.
 export function speak(
   plan: () => Promise<SpeechPiece[]>,
   { onEnd, onMissingVoices }: SpeakOptions,
@@ -44,7 +35,6 @@ export function speak(
     },
   };
   current = handle;
-  // Starts now, not after what the page queued.
   synthesis.cancel();
   Promise.all([plan(), loadVoices(synthesis)]).then(([pieces, voices]) => {
     if (done) return;

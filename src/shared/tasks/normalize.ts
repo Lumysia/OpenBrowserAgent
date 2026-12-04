@@ -37,7 +37,6 @@ function clockTime(value: unknown) {
     : DEFAULT_CLOCK_TIME;
 }
 
-// Only http(s) pages can be watched.
 export function watchableUrl(value: unknown) {
   const text = trimmedString(value);
   try {
@@ -50,9 +49,6 @@ export function watchableUrl(value: unknown) {
   }
 }
 
-// A stored trigger in today's form, keeping fields a newer version added;
-// undefined when it is unusable. A kind this version does not know reads
-// as UNKNOWN_TRIGGER (kept, never run).
 export function normalizeTrigger(value: unknown): TaskTrigger | undefined {
   if (!isRecord(value)) return undefined;
   const extra = Object.fromEntries(
@@ -62,7 +58,6 @@ export function normalizeTrigger(value: unknown): TaskTrigger | undefined {
   );
   const kind = oneOf(TRIGGER_KINDS, value.kind, "once");
   if (value.kind !== kind) {
-    // Read again (an update reads what it writes): stays as it was.
     const storedKind =
       value.kind === UNKNOWN_TRIGGER
         ? trimmedString(value.storedKind) || UNKNOWN_TRIGGER
@@ -92,7 +87,6 @@ function knownTrigger(
     }
     case "interval": {
       const unit = oneOf(INTERVAL_UNITS, value.unit, "hours");
-      // Time tasks follow the watch minimum too: at most once a minute.
       return { kind, unit, every: count(1, 1) };
     }
     case "daily":
@@ -131,8 +125,6 @@ function knownTrigger(
   }
 }
 
-// A stored task in today's form, or undefined when it cannot be one (no
-// id or no usable trigger). Reading never invents a time.
 export function normalizeTask(value: unknown): ScheduledTask | undefined {
   if (!isRecord(value)) return undefined;
   const id = trimmedString(value.id);

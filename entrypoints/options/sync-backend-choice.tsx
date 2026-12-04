@@ -48,10 +48,6 @@ const asChoice = (id: string): Choice =>
     ? (id as Choice)
     : NO_SYNC_BACKEND_ID;
 
-// Where this device syncs: off, the browser account, or a WebDAV server.
-// Browser account sync starts at once; WebDAV starts once its server is
-// filled in and answers. (A sync code from another device sets both; it is
-// pasted under Sync code, further down.)
 export function SyncBackendChoice({
   activeBackendId,
   backends,
@@ -65,8 +61,6 @@ export function SyncBackendChoice({
 }) {
   const t = useMessages();
   const active = asChoice(activeBackendId);
-  // WebDAV can be chosen before its server is set up; it is active once
-  // connected.
   const [choice, setChoice] = useState<Choice>(active);
   const webDav = webDavBackendOf(backends);
 
@@ -118,8 +112,6 @@ export function SyncBackendChoice({
   );
 }
 
-// The WebDAV server's details before it is used: tested and synced in one
-// step, as when joining from setup.
 function WebDavConnect({ backend }: { backend: WebDavSyncBackendConfig }) {
   const join = useSyncJoin();
   const { shown, draft, edit } = useWebDavEdits(backend);

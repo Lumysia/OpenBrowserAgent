@@ -17,7 +17,6 @@ import {
   PAGE_TRANSLATE_ROLE,
 } from "../src/shared/page-translate/context";
 
-// The page's paragraphs as units, in page order, by their element's id.
 function unitsOf(html: string) {
   const { document } = parsePage(html);
   const paragraphs = [
@@ -97,21 +96,15 @@ test("context: the section headings and the text just before a batch", () => {
       ids.map((id) => byId(id)),
       units,
     );
-  // The nearest heading and the nearest higher one above it; the
-  // paragraph just before. The batch's order doesn't matter.
   assert.deepEqual(context("second", "first"), {
     headings: ["Summer", "July"],
     before: "The trail opens in July.",
   });
-  // A heading just before isn't repeated as the text before.
   assert.deepEqual(context("intro"), { headings: ["Summer", "July"] });
-  // Nor is a copy of an item of the batch.
   assert.deepEqual(context("later"), { headings: ["Summer", "July"] });
   assert.equal(context("echo")?.before, "Tell someone where you go.");
-  // A heading in the batch is no context; a section starts at the top.
   assert.deepEqual(context("h1", "old"), undefined);
   assert.deepEqual(context("spring"), { headings: ["Field notes", "Spring"] });
-  // Menus and buttons say nothing about the text after them.
   assert.equal(context("h1"), undefined);
 });
 
@@ -198,7 +191,6 @@ test("AI model prompt: context is reference in the user prompt, the system promp
       "[[end]]",
     ].join("\n"),
   );
-  // Without any context, the items alone.
   assert.equal(
     modelPrompt({ items: [{ id: 1, text: "Hello" }], target: "fr" }).prompt,
     "[[1]]\nHello\n[[end]]",

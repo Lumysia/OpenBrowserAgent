@@ -85,7 +85,6 @@ async function addBridge(input: Input) {
     ),
   ]);
   await storage.localExecutionBridges.update((bridges) => [...bridges, bridge]);
-  // A generated secret is shown once so the user can copy it to the host.
   return finish(bridge.id, input.test === true, !secret);
 }
 
@@ -148,8 +147,6 @@ async function testBridge(bridgeId: string): Promise<Input> {
       ...diagnose(bridge, error),
     };
   }
-  // Stored on the bridge as stored now, unless its connection changed
-  // during the test.
   const tested = await updateById(
     storage.localExecutionBridges,
     bridgeId,
@@ -208,11 +205,8 @@ function safeBridge(bridge: Bridge, includeSecret = false) {
   };
 }
 
-// Chrome's text when the native host is not installed for this browser;
-// it gives no code for it.
 const HOST_MISSING = /not found|not registered/i;
 
-// Turn a failed test into the one setup step that fixes it.
 function diagnose(bridge: Bridge, error: unknown) {
   const code = error instanceof BridgeHostError ? error.code : undefined;
   if (code === BRIDGE_ERROR.unknownShellConfig)

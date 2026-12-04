@@ -1,13 +1,9 @@
 import type { Messages } from "../../src/shared/i18n";
 import { escapeHtml } from "./markdown-engine";
 
-// Images the extension made itself: attachments, screenshots, generated images.
 const LOCAL_IMAGE_URL = /^(data:image\/|blob:)/i;
 const REMOTE_IMAGE_URL = /^https?:\/\/[^/?#\s]+/i;
 
-// Images in model output can point anywhere, and loading one sends its URL,
-// which a prompt-injected page can fill with private data. Only images the
-// extension made itself (data: and blob: URLs) load without a click.
 export function renderMarkdownImage(
   href: string,
   title: string | null,

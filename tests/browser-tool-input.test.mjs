@@ -3,8 +3,6 @@ import { test } from "node:test";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// Input that needs a real browser: native dialogs, trusted (debugger) input,
-// tab groups and full-page capture.
 const PAGES = {
   "/page": "<title>Page</title><p>Some text</p>",
   "/shadow": "<title>Shadow</title><p>Another page</p>",

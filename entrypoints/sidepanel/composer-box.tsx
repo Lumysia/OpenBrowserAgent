@@ -21,12 +21,7 @@ import { useMessages } from "../../src/ui/messages";
 
 const SLASH_PICKER_ID = "slash-skill-picker";
 
-export function ComposerBox({
-  // Opens the file picker for attachments.
-  onPickFiles,
-}: {
-  onPickFiles: () => void;
-}) {
+export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
   const t = useMessages();
   const { streaming, editingMessageId, cancelEditMessage } = useChat();
   const {

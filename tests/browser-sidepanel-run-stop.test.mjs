@@ -16,8 +16,6 @@ import { streamText } from "./provider-fixtures.ts";
 const t = getMessages("en-US");
 const labels = t.sidepanel.runStop;
 
-// Each prompt makes the fixture model end its reply one way. The ones that
-// wait are let go by the test (`release`).
 const waiting = {};
 const release = (prompt) => waiting[prompt]?.();
 const REPLIES = {
@@ -88,7 +86,6 @@ test(
         await sendComposer(panel);
       };
 
-      // A stream that breaks mid-answer, with a message queued meanwhile.
       await send("BREAK please");
       await poll(async () => (await page()).text.includes("ALPHA"));
       await send("QUEUED please");
@@ -100,8 +97,6 @@ test(
       assert.equal(count(state.text, "Partial ALPHA answer"), 1);
       assert.equal(state.notices.length, 1);
       assert.equal(state.notices[0].error, true);
-      // The queued message went as its own request, after the cut reply
-      // and the note that it was cut.
       const queued = fixture.requests.find((request) =>
         latestUserText(request).includes("QUEUED"),
       );
@@ -110,7 +105,6 @@ test(
         new RegExp(MODEL_STOP_NOTE.error.replace(/[[\].]/g, "\\$&")),
       );
 
-      // A reply cut at the output limit: Continue asks the model to go on.
       await send("LENGTH please");
       state = await poll(async () => {
         const value = await page();
@@ -126,10 +120,8 @@ test(
         return value.text.includes("EPSILON") && !value.streaming && value;
       });
       assert.equal(count(state.text, "Long DELTA text"), 1);
-      // Only the chat's latest response offers Continue.
       assert.ok(state.notices.every((notice) => !notice.continue));
 
-      // Stop: the response says it was stopped.
       await send("STOPME please");
       await poll(async () => (await page()).text.includes("ZETA"));
       await clickElement(panel, ".stop-button");

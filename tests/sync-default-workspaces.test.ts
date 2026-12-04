@@ -50,7 +50,6 @@ function writeFile(agent: Agent, path: string, content: string) {
   };
 }
 
-// A, then B, each with agent X; A's X has a memory B has not seen.
 async function agentWithMemory() {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -68,7 +67,6 @@ async function agentWithMemory() {
   return { a, b, x, server, clock };
 }
 
-// The next rounds on both devices, then what each has.
 async function settle(a: Device, b: Device, agentId: string) {
   await b.sync("edit");
   await a.sync();
@@ -76,8 +74,6 @@ async function settle(a: Device, b: Device, agentId: string) {
   return [files(a, agentId), files(b, agentId)];
 }
 
-// Two browsers each run the default agent before they first sync (or
-// while agent sync is off): each creates the default agent's workspace.
 test("review7 D1: two devices creating the same default workspace get no conflict copies", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -92,10 +88,6 @@ test("review7 D1: two devices creating the same default workspace get no conflic
     assert.deepEqual(result, DEFAULT_FILES);
 });
 
-// B has the agents page open (its effect stores a workspace for every agent
-// that has none, on every change of agents/workspaces). A round on B stores
-// the agents collection, then the workspaces collection: the page reacts
-// to the first write in between.
 test("review7 D2: a default workspace the agents page creates before the real one arrives does not replace it", async () => {
   const { a, b, x } = await agentWithMemory();
   let page: Promise<unknown> | undefined;
@@ -117,9 +109,6 @@ test("review7 D2: a default workspace the agents page creates before the real on
     assert.deepEqual(result, expected);
 });
 
-// The same window, with B running agent X (run-chat stores its workspace)
-// while the workspace record waits for its missing content: the run's own
-// edit stays, A's memory too, and no default file conflicts.
 test("review7 D2: agent X running on B before its workspace arrived keeps both devices' edits", async () => {
   const { a, b, x, server } = await agentWithMemory();
   const root = await decodeRoot(server.root!);
@@ -154,7 +143,6 @@ test("files with equal content never get a conflict copy", () => {
       mergeFiles(base, mine, theirs, "theirs", "x").map((entry) => entry.path),
       ["a.md", "b.md", "b.conflict-x.md"],
     );
-  // Saved again with the same text: unchanged, so the other side's edit wins.
   assert.deepEqual(
     mergeFiles(
       [file("a.md", "v1", 0)],
@@ -182,12 +170,10 @@ test("two workspaces that never agreed merge from the default files", () => {
     md("MEMORY.md", "# Memory\n\ntea\n", 1),
     md("USER.md", "# User\n\n", 1),
   ];
-  // MEMORY.md and USER.md sync with the settings, the other files apart.
   const prompt = (files: Array<{ path: string }>) =>
     files.filter((entry) => isPromptFile(entry.path));
   const other = (files: Array<{ path: string }>) =>
     files.filter((entry) => !isPromptFile(entry.path));
-  // Untouched defaults were never edited (time 0), whichever record is newer.
   const merged = workspaces.mergeBodies!(
     undefined,
     prompt(real),
@@ -195,12 +181,10 @@ test("two workspaces that never agreed merge from the default files", () => {
     "theirs",
     "x",
   );
-  // They lose to the real edits.
   assert.deepEqual(merged, [
     md("MEMORY.md", "# Memory\n\ntea\n", 1),
     md("USER.md", "# User\n\n", 0),
   ]);
-  // NOTES.md, which the real workspace removed, stays removed.
   const files = syncCollection("workspace-files")!;
   assert.deepEqual(
     files.mergeBodies!(
@@ -212,7 +196,6 @@ test("two workspaces that never agreed merge from the default files", () => {
     ),
     [],
   );
-  // Other collections keep every file without a base.
   const skills = syncCollection("skill-files")!;
   assert.equal(
     (skills.mergeBodies!(undefined, real, defaults(9), "theirs", "x") as [])

@@ -10,14 +10,7 @@ import {
 } from "../src/shared/code-sandbox/protocol";
 import { createWorkerRunner } from "../src/shared/code-sandbox/worker-runner";
 
-// The sandboxed page: an opaque origin with no extension APIs and no
-// network (see CODE_SANDBOX_CSP). The page that embeds it sends the Worker's
-// source, the interpreter and a MessagePort once; runs then travel over the
-// port. Only the embedding extension page can talk to it: the init message
-// must come from the parent window and from the extension's origin (the
-// page's own origin is opaque, but its URL keeps the extension's).
 export default defineUnlistedScript({
-  // Browsers without sandboxed pages (Safari) do not ship the page.
   exclude: ["safari"],
   main() {
     window.addEventListener("message", function init(event) {

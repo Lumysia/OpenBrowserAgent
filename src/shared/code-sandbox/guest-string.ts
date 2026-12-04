@@ -1,12 +1,7 @@
 import type { QuickJSContext, QuickJSHandle } from "quickjs-emscripten-core";
 
-// What a run may still hand back, in characters, and whether something was
-// already cut.
 export type Budget = { left: number; cut: boolean };
 
-// A guest string copied out of the interpreter, at most `max` characters:
-// the length is read first and a longer string is cut inside the guest, so
-// the host never copies more than it keeps.
 export function guestString(
   context: QuickJSContext,
   handle: QuickJSHandle,

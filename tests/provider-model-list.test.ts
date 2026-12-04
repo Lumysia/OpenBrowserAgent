@@ -44,7 +44,6 @@ test("OpenAI-compatible endpoints list models at /models with a bearer key", () 
       { name: "named", contextLength: undefined },
     ],
   );
-  // Compatible servers that answer with `models`, or with plain names.
   assert.deepEqual(
     parseModelList("openrouter", { models: ["a", "b"] }).map(
       (model) => model.name,
@@ -160,7 +159,6 @@ test("listing models names them after the provider and needs its permission", as
   assert.equal(url, "http://127.0.0.1:9/v1/models");
   assert.deepEqual(init?.headers, { authorization: "Bearer k" });
 
-  // A remote endpoint without permission gets no request, not even the key.
   await assert.rejects(
     listModels({
       providerId: "remote",

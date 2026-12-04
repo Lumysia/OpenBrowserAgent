@@ -14,9 +14,6 @@ import {
 import { readKey, type SyncEnv } from "./env";
 import { mergeChatBodies } from "./merge-content";
 
-// Chats: the list of summaries is the record data; each chat's content is a
-// blob, downloaded only on devices that open that chat.
-
 const CHATS = STORAGE_KEYS.chats;
 const contentKey = chatContentKey;
 
@@ -67,8 +64,6 @@ export const chatsCollection: Collection = {
       complete: true,
     };
   },
-  // Under the locks of the list and of each content key written, the ones
-  // the app saves with.
   write(env, changes, hooks) {
     const { verify, commit, step } = writeHooks(env, hooks);
     const locks = [CHATS, ...changes.map((change) => contentKey(change.id))];
@@ -99,7 +94,6 @@ export const chatsCollection: Collection = {
           if (entry.body !== undefined) bodies[contentKey(id)] = entry.body;
         }
         if (!written.size) return written;
-        // Unchanged chats keep their place; new ones follow.
         const next = [
           ...summaries
             .filter((chat) => byId.has(chat.id))
@@ -118,8 +112,6 @@ export const chatsCollection: Collection = {
       return written;
     });
   },
-  // A reply still streaming here uploads once it has finished, however long
-  // it takes. One whose run died (or ran elsewhere) is not held.
   hold: (id, env) => !!env.runActive?.(id),
   mergeBodies: (base, mine, theirs, newer) =>
     mergeChatBodies(
@@ -137,8 +129,6 @@ export const chatsCollection: Collection = {
   },
 };
 
-// Chat attachments: an index of metadata in storage (the record data) and
-// the bytes in IndexedDB (the blob), downloaded when a chat shows them.
 const INDEX = STORAGE_KEYS.chatAttachments;
 
 const indexOf = (value: unknown) =>

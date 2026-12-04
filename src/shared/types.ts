@@ -27,10 +27,7 @@ export type ProviderConfig = {
   baseUrl?: string;
   models?: ModelConfig[];
   imageModels?: ModelConfig[];
-  // The user's permission to send their content to the endpoint at `host`
-  // (see provider-consent.ts); valid only while the endpoint stays there.
   consent?: ProviderConsent;
-  // How quick tasks turn thinking down on this endpoint (thinking-switch.ts).
   thinkingSwitch?: ThinkingSwitch;
 };
 
@@ -45,21 +42,16 @@ export type Preferences = {
   selectedAgentId?: string;
   selectedImageModelId?: string;
   colorScheme?: ColorScheme;
-  // A theme id (see theme/themes.ts); unknown values show the default.
   accentColor?: ThemeId;
   autoScroll?: boolean;
-  // Seasonal details on well-known days (see holidays.ts).
   holidayTouches?: boolean;
   autoRetry?: boolean;
   maxToolSteps?: number;
   reasoningEffort?: ReasoningEffort;
-  // Model for auxiliary requests such as compaction; unset uses the chat's
-  // own model.
   helperModelId?: string;
   smartBar?: SmartBarSettings;
   contextMenu?: ContextMenuSettings;
   pageTranslate?: PageTranslateSettings;
-  // Pauses every scheduled task and watch (on every device).
   tasksPaused?: boolean;
 };
 
@@ -88,15 +80,10 @@ export type Agent = {
   name: string;
   description?: string;
   icon?: AgentIconId;
-  // Instructions added to the system prompt.
   prompt: string;
   toolGroups: ToolGroup[];
-  // Unset uses the model picked in the composer.
   modelId?: string;
-  // Private files (memory, user notes) that persist across chats.
   workspace: boolean;
-  // May use acting tools (click, type, downloads, …) when it runs on its own
-  // for a scheduled task or a watch. Missing (agents of 0.2.0) reads as off.
   actUnattended?: boolean;
   builtin?: boolean;
   createdAt: number;
@@ -124,24 +111,17 @@ export type Skill = {
   name: string;
   description: string;
   files: SkillFile[];
-  // Set only on the skills that ship in the code (BUILTIN_SKILLS).
   builtin?: boolean;
   createdAt?: number;
   updatedAt?: number;
 };
 
-// auto: listed in the system prompt, the model reads it when a request fits;
-// manual: used only when the user picks it; off: unavailable.
 export type SkillInvokeMode = "auto" | "manual" | "off";
 
 export type SkillSettings = Record<string, { invoke: SkillInvokeMode }>;
 
-// A skill the user picked for a message; the run resolves its body when it
-// starts.
 export type PickedSkill = Pick<Skill, "id" | "name" | "description">;
 
-// SKILL.md frontmatter `metadata` (Agent Skills: a string map), such as a
-// recorded skill's source and status (see shared/teach/skill-files.ts).
 export type SkillMetadata = Record<string, string>;
 
 export type SkillFileKind = "markdown" | "text" | "asset" | "script";
@@ -166,7 +146,6 @@ export type LocalExecutionBridgeConfig = {
   timeoutMs?: number;
   lastTestedAt?: number;
   lastTestError?: string;
-  // Set when the error is one the extension knows, so it shows localized.
   lastTestErrorCode?: UserErrorCode;
   createdAt: number;
   updatedAt: number;
@@ -210,13 +189,10 @@ export type ImageGenerationJob = {
 
 export type SelectedElement = {
   success: boolean;
-  // Ref of the element for page tools ("sel-…").
   ref?: string;
   innerText?: string;
   outerHTML?: string;
   tagName?: string;
-  // Where it is on the page by structure (see page/structural-path.ts), and the
-  // page's address: what a watch of this element reads.
   path?: string;
   pageUrl?: string;
   value?: string;
@@ -227,11 +203,8 @@ export type SelectedElement = {
   imageDataUrl?: string;
 };
 
-// Text the user selected on a page, sent with a message as context. Kept in
-// the message's `selectedTexts` metadata.
 export type SelectedText = {
   text: string;
-  // The page's tab, when the extension can read it.
   tabId?: number;
   pageTitle?: string;
   pageUrl?: string;
@@ -262,10 +235,8 @@ export type RunMetrics = {
   endedAt?: number;
   streamEventIndex?: number;
   outputCharacters?: number;
-  // Provider-reported totals over every model request of the run.
   usage?: TokenUsage;
   modelCalls?: number;
-  // Input tokens (cached included) of the run's largest single request.
   largestInputTokens?: number;
   stopReason?: RunStopReason;
 };
@@ -295,8 +266,6 @@ export const CHAT_PART_STATE = {
   outputError: "output-error",
 } as const;
 
-// How far a tool part has got, for merging two copies of it: the later
-// state wins; other states rank lowest.
 const TOOL_STATE_ORDER: readonly string[] = [
   CHAT_PART_STATE.inputStreaming,
   CHAT_PART_STATE.inputAvailable,
@@ -312,7 +281,6 @@ export type ChatPart = {
   id: string;
   type: "text" | "reasoning" | "summary" | "notice" | ToolPartType;
   text?: string;
-  // What a notice part reports (see run-stop.ts).
   kind?: ChatNoticeKind;
   append?: boolean;
   toolName?: string;
@@ -324,21 +292,15 @@ export type ChatPart = {
     | (typeof CHAT_PART_STATE)["outputAvailable"]
     | (typeof CHAT_PART_STATE)["outputError"];
   input?: unknown;
-  // Structured details for the side panel.
   output?: unknown;
-  // What the model received for the call (see shared/tool-results).
   result?: ToolModelResult;
-  // The model response that made the call; parallel calls share it.
   step?: string;
   error?: string;
 };
 
 export type ToolModelResult = {
-  // The text of the result, as the model got it.
   text: string;
-  // An image came with the text; images are not kept.
   image?: boolean;
-  // Artifact handle of the full output, kept when the text is long.
   artifact?: string;
 };
 
@@ -380,10 +342,7 @@ export const AI_TEXT_CHUNK_TYPE = {
   textNoteStart: "text-note-start",
   textNoteDelta: "text-note-delta",
   textNoteEnd: "text-note-end",
-  // A compaction summary that replaced earlier context of the run.
   contextSummary: "context-summary",
-  // Parts of a reply step that was requested again after its connection
-  // dropped; the new attempt replaces them.
   discardParts: "discard-parts",
 } as const;
 
@@ -392,7 +351,6 @@ export type SendMessagesBody = {
   modelId?: string;
   language?: string;
   uploadedAttachments?: UploadedAttachment[];
-  // A sub-agent chat, whose agent cannot start further sub-agents.
   subAgent?: boolean;
 };
 
@@ -446,8 +404,6 @@ export type AiStreamResponse = (
       createdAt: number;
     }
   | { type: "end"; stopReason?: RunStopReason }
-  // Answer to attachStream: the background has no run of that chat (it died,
-  // or it runs on another device).
   | { type: "notRunning" }
   | { type: "error"; error: string }
   | { type: "title"; title: string }
@@ -463,8 +419,6 @@ export type QuestionToolQuestion = {
   options: QuestionToolOption[];
   multiple?: boolean;
   custom?: boolean;
-  // A check run asks to submit a form through this ref; the options are
-  // the product's own (shared/teach/check.ts).
   confirmSubmit?: string;
 };
 

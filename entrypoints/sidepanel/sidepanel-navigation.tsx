@@ -7,8 +7,6 @@ import {
 } from "react";
 import type { TaskDraft } from "../../src/shared/tasks/edit";
 
-// Which view the side panel shows: the chat, its history, or the task list
-// (with a task form prefilled from a chat when one asked for it).
 export type SidepanelViewState =
   | { name: "chat" }
   | { name: "history" }

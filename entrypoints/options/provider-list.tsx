@@ -18,7 +18,6 @@ import { providerTypeLabel } from "../../src/ui/provider-display";
 import { ProviderAccordion } from "./provider-accordion";
 import { useProviders } from "./use-providers";
 
-// The AI providers: add one, and edit each in its own row.
 export function ProviderList() {
   const t = useMessages();
   const { providers, addProvider, updateProvider, deleteProvider, modelAdded } =
@@ -64,8 +63,6 @@ export function ProviderList() {
   );
 }
 
-// The kinds of AI provider that can be added. `placeholder` shows while
-// none is chosen.
 export function ProviderTypeSelect({
   value,
   placeholder,

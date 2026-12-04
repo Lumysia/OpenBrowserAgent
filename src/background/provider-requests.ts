@@ -26,8 +26,6 @@ async function testModel({
   config,
   modelName,
 }: TestProviderModelRequest) {
-  // providerModel stops a provider without the user's permission, as for
-  // every other request.
   const model = providerModel({
     providerId,
     provider: config,
@@ -36,14 +34,12 @@ async function testModel({
   await requestText(model, MODEL_CHECK);
 }
 
-// The models the provider's endpoint lists, named "<provider> / <label>".
 export async function listModels({
   providerId,
   config,
 }: Pick<ListProviderModelsRequest, "providerId" | "config">): Promise<
   ModelConfig[]
 > {
-  // The request carries the user's API key, so it goes only where chat may.
   assertProviderConsent(providerId, config);
   const type = providerTypeFromId(providerId, config.type);
   const listed = new Map<string, ListedModel>();
@@ -81,7 +77,6 @@ export function handleProviderRequestMessage(
     request?.type !== LIST_PROVIDER_MODELS
   )
     return false;
-  // The extension's own pages only, never a content script in a web page.
   if (
     sender.id !== chrome.runtime.id ||
     !sender.url?.startsWith(chrome.runtime.getURL(""))

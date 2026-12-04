@@ -6,16 +6,12 @@ export type UsageMetrics = Pick<
   "usage" | "modelCalls" | "largestInputTokens"
 >;
 
-// Provider-reported usage per model request, summed for one assistant
-// message. Input counts cached and cache-write tokens, as providers bill them.
 export function createUsageMeter() {
   let metrics: UsageMetrics = {};
   return {
-    // A new assistant message (queued input consumed) starts its own totals.
     reset() {
       metrics = {};
     },
-    // Totals of a run made for this one (a sub-agent's).
     add(other: UsageMetrics): UsageMetrics {
       metrics = {
         usage: addTokenUsage(metrics.usage, other.usage),

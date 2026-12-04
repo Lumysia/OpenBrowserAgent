@@ -11,26 +11,14 @@ import {
   type Transport,
 } from "./transport";
 
-// WebDAV layout under the configured folder:
-//   root.json.gz             the only file ever overwritten (If-Match)
-//   root.prev.json.gz        the root it replaced, written just before it:
-//                            an upload that stops halfway (some servers
-//                            store an empty file first) loses nothing
-//   blobs/<h>/<hash>.gz      immutable content, named by SHA-256
-// One hex character of sharding keeps folders small while a full listing
-// (the weekly orphan sweep) stays at 17 requests.
-
 const ROOT_NAME = "root.json.gz";
 const PREVIOUS_ROOT_NAME = "root.prev.json.gz";
 const BLOBS = "blobs";
-// Root writes that lost a race: a stale If-Match, or another client still
-// writing the file (Koofr answers overlapping PUTs with 423 Locked).
 const REFUSED_WRITES: Record<number, "conflict" | "busy"> = {
   412: "conflict",
   423: "busy",
 };
 const PROBE_NAME = ".openbrowseragent-probe";
-// RFC 9110 entity-tag without the weak prefix.
 const STRONG_ETAG = /^"[\x21\x23-\x7e\x80-\xff]*"$/;
 
 export const strongEtag = (value: string | null) =>
@@ -38,9 +26,6 @@ export const strongEtag = (value: string | null) =>
 
 const blobPath = (hash: string) => `${BLOBS}/${hash[0]}/${hash}.gz`;
 
-// A request that gets no complete answer in time fails, so a server that
-// hangs never holds up sync (or the work queued behind a round). Uploads
-// get extra time per byte for slow connections.
 const REQUEST_TIMEOUT_MS = 30_000;
 const UPLOAD_BYTES_PER_MS = 25;
 
@@ -88,9 +73,6 @@ export function createWebDavTransport(
     );
   }
 
-  // Folders are created on the first 404/409, deepest first: a missing
-  // parent (409) is created before trying again. A parallel MKCOL of the
-  // same folder can fail (WsgiDAV answers 500), so creations are shared.
   const creating = new Map<string, Promise<void>>();
   function ensureFolder(path: string): Promise<void> {
     let pending = creating.get(path);
@@ -118,8 +100,6 @@ export function createWebDavTransport(
         body: toArrayBuffer(bytes),
       });
     let response = await send();
-    // The folder is missing, or was removed meanwhile (a cloud clear on
-    // another device): create it and try again, twice at most.
     for (
       let attempt = 0;
       attempt < 2 &&
@@ -149,7 +129,6 @@ export function createWebDavTransport(
     return parseMultistatus(await response.text(), url(path));
   }
 
-  // The copy of the previous root, if it is there and good.
   async function readPrevious() {
     const response = await request(PREVIOUS_ROOT_NAME);
     if (!response.ok) {
@@ -252,14 +231,11 @@ export function createWebDavTransport(
       await remove(PREVIOUS_ROOT_NAME);
       await remove(`${BLOBS}/`);
     },
-    // Connection test plus what writes rely on: strong ETags and a refused
-    // stale If-Match. Leaves nothing behind.
     async check() {
       let listing = await request("", {
         method: "PROPFIND",
         headers: { Depth: "0" },
       });
-      // A folder that does not exist yet is created (its parent must exist).
       if (listing.status === 404) {
         const created = await request("", { method: "MKCOL" });
         if (!created.ok) await fail(created, "create folder");
@@ -300,7 +276,6 @@ export function createWebDavTransport(
 
 type ListedEntry = { path: string; folder: boolean; modifiedAt?: number };
 
-// Children of a PROPFIND Depth 1 answer, by name relative to `parent`.
 export function parseMultistatus(xml: string, parent: string): ListedEntry[] {
   const entries: ListedEntry[] = [];
   const parentPath = new URL(parent).pathname.replace(/\/?$/, "/");

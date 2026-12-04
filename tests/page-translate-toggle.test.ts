@@ -4,8 +4,6 @@ import { togglePageTranslation } from "../src/background/page-translate";
 import { PAGE_SCRIPT } from "../src/shared/page-scripts";
 import { installChrome } from "./fake-chrome";
 
-// A tab whose page never answers; `scriptable`: whether the browser lets the
-// extension run scripts there.
 function installTab(scriptable: boolean) {
   const injected: unknown[] = [];
   const badges: string[] = [];
@@ -19,7 +17,6 @@ function installTab(scriptable: boolean) {
       }) => {
         if (!scriptable) throw new Error("Cannot access contents of the page");
         injected.push(details.files ?? details.args);
-        // The page note's script answers that it showed the note.
         return [{ frameId: 0, result: true }];
       },
     },

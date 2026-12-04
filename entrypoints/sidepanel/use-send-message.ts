@@ -33,7 +33,6 @@ import type { useParallelChatStreams } from "./use-parallel-chat-streams";
 type SendOptions = {
   queued?: boolean;
   resendMessage?: ChatMessage;
-  // A context menu or smart bar request: its own tabs and instruction.
   request?: SendRequest;
 };
 
@@ -46,9 +45,6 @@ type SendMessage = (
 type Streams = ReturnType<typeof useParallelChatStreams>;
 type MessageEdit = ReturnType<typeof useMessageEdit>;
 
-// Sends the composer's message (or a queued message, a resend, a request):
-// checks it can go, asks for provider consent, stores the chat with the new
-// messages, clears the composer and starts the stream.
 export function useSendMessage(state: {
   chats: ReturnType<typeof useChats>;
   activeChatId: string;
@@ -113,7 +109,6 @@ export function useSendMessage(state: {
       }
       return;
     }
-    // Asks first when a provider it uses lacks the user's permission.
     if (!(await state.confirmConsent(!currentChat?.messages.length))) return;
     inFlight.current.add(sendChatId);
     void celebrateSend(state.preferences).catch(console.warn);

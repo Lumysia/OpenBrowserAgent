@@ -19,9 +19,6 @@ import { useTasks } from "./use-tasks";
 
 type Editing = { id?: string; draft?: Partial<TaskDraft> } | undefined;
 
-// The task list, a view next to chat history: each task's schedule, state,
-// last result (its chat) and next run, with create, edit, pause/resume, run
-// now and delete.
 export function TasksPanel({
   agents,
   defaultAgentId,
@@ -32,9 +29,7 @@ export function TasksPanel({
 }: {
   agents: Agent[];
   defaultAgentId: string;
-  // The page the user is on, offered for a new watch.
   pageUrl?: string;
-  // A task prefilled from a chat.
   draft?: Partial<TaskDraft>;
   onOpenChat: (chatId: string) => void;
   onBack: () => void;

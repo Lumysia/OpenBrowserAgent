@@ -5,10 +5,6 @@ import {
 import { compact } from "../shared/text";
 import { namedFrom, roleOf } from "./dom";
 
-// Reads a form field's secret-field signals (shared/teach/secret-fields.ts)
-// from the page, so the recorder, the agent's snapshot and its actions
-// decide "secret" by one rule.
-
 const MASK_PROPERTY = "-webkit-text-security";
 
 function labelsText(element: Element) {
@@ -22,7 +18,6 @@ function labelsText(element: Element) {
     : "";
 }
 
-// The page hides what is typed with CSS instead of type=password.
 function isMasked(element: Element) {
   const value = getComputedStyle(element).getPropertyValue(MASK_PROPERTY);
   return !!value && value.trim() !== "none";
@@ -57,8 +52,6 @@ export function isSecretElement(element: Element, wasPassword = false) {
   return isSecretField(secretFieldSignals(element, wasPassword));
 }
 
-// What the agent is shown of a field's value: masked when the field is
-// secret.
 export const SECRET_VALUE_MASK = "•••";
 
 export function shownFieldValue(element: Element, value: string) {

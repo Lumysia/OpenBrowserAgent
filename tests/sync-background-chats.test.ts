@@ -38,11 +38,6 @@ import {
 } from "./sync-fixtures";
 import { swapChrome } from "./fake-chrome";
 
-// Background rewrites of chats (the seventh fix): app paths that store a
-// chat although the user changed nothing in it. Sync counts such a write as
-// an edit made here, so a message deleted on another device comes back
-// (an edit wins over a delete) or an older copy replaces a newer one.
-
 const CHATS = STORAGE_KEYS.chats;
 
 function pair() {
@@ -57,14 +52,11 @@ const listed = (on: ReturnType<typeof device>) =>
   (on.get<ChatSummary[]>(CHATS) ?? []).map((chat) => chat.id);
 const contentOf = (on: ReturnType<typeof device>, id: string) =>
   on.get<ChatContent>(`${CHATS}/${id}`);
-// Longer than the 15 minutes after which a running chat used to upload.
 const LONG_RUN_MS = 16 * 60_000;
-// A run that started this long ago, its list entry untouched since.
 const startedAgo = (ms: number) => ({ updatedAt: Date.now() - ms });
 
 test("fix7 P1: opening a chat whose run died stores nothing, so the reply deleted elsewhere stays deleted", async () => {
   const { clock, a, b } = pair();
-  // A's run died (the browser closed mid-reply) a while ago.
   await storeChat(
     a,
     "X",
@@ -75,13 +67,11 @@ test("fix7 P1: opening a chat whose run died stores nothing, so the reply delete
   await b.sync();
   assert.deepEqual(messageIds(b, "X"), []);
   assert.deepEqual((await openChatContent(b, "X"))?.messages.length, 2);
-  // On A the user sends the message again: the dead reply is replaced.
   clock.now += 60_000;
   await storeChat(a, "X", {
     messages: [userMessage("u1", 1), reply("a2", 3, "Hello", 4)],
   });
   await a.sync("edit");
-  // B opens the chat before its next sync: the panel reattaches to the run.
   clock.now += 60_000;
   const stopped = await reattachToRun(b, "X", "a1");
   await b.sync();
@@ -103,7 +93,6 @@ test("fix7 P2: a reply streaming for longer than the stale time is not uploaded 
   await a.sync("edit");
   await b.sync();
   assert.deepEqual(listed(b), [], "nothing of the running chat uploaded");
-  // The reply finishes.
   clock.now += 60_000;
   a.env.runActive = () => false;
   await storeChat(a, "X", {
@@ -131,9 +120,6 @@ test("fix7 P2: a chat whose run is not running here uploads at once", async () =
   assert.deepEqual(listed(b), ["X"]);
 });
 
-// The lost answer: the partial copy of a long reply reached B, B's panel
-// ended that run when the chat was opened, after A's reply had finished.
-// B's change is newer, so the partial copy replaced the answer everywhere.
 test("fix7 P1+P2: a long reply is never replaced by a partial copy closed on another device", async () => {
   const { clock, a, b } = pair();
   a.env.runActive = (id) => id === "X";
@@ -175,11 +161,9 @@ test("fix7 P2: the background's sync holds exactly the chats with a run in progr
     const session = createStreamSession("X");
     assert.equal(env.runActive?.("X"), true);
     assert.equal(env.runActive?.("Y"), false);
-    // Finished: kept a while for a panel to replay, no longer running.
     scheduleSessionCleanup(session);
     assert.equal(env.runActive?.("X"), false);
   } finally {
-    // Its timers would keep the test process alive.
     abortSession("X");
     restore();
   }
@@ -204,13 +188,11 @@ test("fix7 P3: a reply that finds a known source again leaves it as it is", asyn
   await a.sync("edit");
   await b.sync();
   await openChatContent(b, "X");
-  // On A the user edits the message: the reply and its source go.
   clock.now += 60_000;
   await storeChat(a, "X", {
     messages: [userMessage("u1b", 4), reply("a2", 5, "Other", 6)],
   });
   await a.sync("edit");
-  // On B, before it syncs, a reply's tool reads the same page again.
   const readAgain = {
     id: "p1",
     type: toolPartType("read_page"),
@@ -218,7 +200,6 @@ test("fix7 P3: a reply that finds a known source again leaves it as it is", asyn
     output: { _sources: [source("source_1", s1.url!, "second")] },
   };
   clock.now += 60_000;
-  // B's reply is stored with the source list it merged into.
   await onDevice(b, async () => {
     const base = (await readLocalChatContent("X"))!;
     const summary = (await storage.chats.get()).find(
@@ -241,7 +222,6 @@ test("fix7 P3: a reply that finds a known source again leaves it as it is", asyn
 
 test("fix7 guard: saving a chat keeps the stored form of the messages it did not change", async () => {
   const { clock, a, b } = pair();
-  // Stored by an earlier version: no parts list, an empty tool text.
   const legacy = {
     messages: [
       { id: "u1", role: "user", content: "u1", createdAt: 1, extra: 1 },
@@ -261,12 +241,9 @@ test("fix7 guard: saving a chat keeps the stored form of the messages it did not
   await a.sync("edit");
   await b.sync();
   await openChatContent(b, "X");
-  // A deletes the reply.
   clock.now += 60_000;
   await a.set(`${CHATS}/X`, { messages: [legacy.messages[0]] });
   await a.sync("edit");
-  // B's panel edits the first message of its loaded (normalized) copy,
-  // adds one and saves it.
   clock.now += 60_000;
   await onDevice(b, async () => {
     const base = (await readLocalChatContent("X"))!;
@@ -288,7 +265,6 @@ test("fix7 guard: saving a chat keeps the stored form of the messages it did not
   await a.sync();
   for (const on of [a, b]) {
     assert.deepEqual(messageIds(on, "X"), ["u1", "u2"], on.name);
-    // What loading dropped of the edited message stays.
     assert.deepEqual(
       contentOf(on, "X").messages[0],
       { ...legacy.messages[0], content: "u1!" },
@@ -299,7 +275,6 @@ test("fix7 guard: saving a chat keeps the stored form of the messages it did not
 
 test("fix7 guard: a list save keeps the stored form of the chats it did not change", async () => {
   const { clock, a, b } = pair();
-  // Y's entry was stored by an earlier version (no kind).
   await a.set(CHATS, [
     { id: "X", title: "X", kind: "normal", createdAt: 1, updatedAt: 1 },
     { id: "Y", title: "Y", createdAt: 2, updatedAt: 2 },
@@ -309,7 +284,6 @@ test("fix7 guard: a list save keeps the stored form of the chats it did not chan
   clock.now += 60_000;
   await a.set(CHATS, [a.get<ChatSummary[]>(CHATS)[0]]);
   await a.sync("edit");
-  // B renames X.
   clock.now += 60_000;
   await onDevice(b, () =>
     storage.chats.update((chats) =>

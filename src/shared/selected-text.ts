@@ -1,7 +1,6 @@
 import type { SelectedText } from "./types";
 import { xmlBlock, xmlTag } from "./xml";
 
-// The selections a sent message carries; older messages have none.
 export function selectedTextsFromMetadata(
   metadata: Record<string, unknown> | undefined,
 ): SelectedText[] {
@@ -16,8 +15,6 @@ export function selectedTextsFromMetadata(
     : [];
 }
 
-// Text the user selected on a page, with the page it came from, as the
-// agent gets it.
 export function renderSelectedText(selection: SelectedText) {
   return xmlBlock("selected_text", [
     selection.tabId !== undefined

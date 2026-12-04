@@ -6,11 +6,6 @@ import type {
 import { ToggleTile } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 
-// The active page's tools as one row of tiles: translate the page (on while
-// it is translated; again shows the original), the smart bar on this site,
-// and translated subtitles for this page's video. Every tile is always
-// there; where it can't work it is unavailable and its tooltip says why.
-// `state` undefined while it loads, null without a page.
 export function PageToolTiles({
   state,
   change,
@@ -21,7 +16,6 @@ export function PageToolTiles({
   const t = useMessages();
   const labels = t.pageTools;
   const web = !!state?.host;
-  // Loading: unavailable, without a reason yet.
   const reason =
     state === undefined ? undefined : web ? undefined : labels.notWebPageReason;
   const subtitlesReason = web && !state?.video ? labels.noVideo : reason;

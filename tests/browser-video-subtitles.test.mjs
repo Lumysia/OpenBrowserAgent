@@ -29,8 +29,6 @@ const captionRequests = (fixture) =>
   fixture.requests.filter((request) => request.url.startsWith("/api/captions"))
     .length;
 
-// Translated video subtitles with the AI engine, on each kind of player:
-// the original line on top, its translation below, in our own layer.
 test(
   "translated video subtitles",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -74,14 +72,12 @@ test(
             original: lineAt(30),
             translation: `FR: ${lineAt(30)}`,
           });
-          // The browser draws nothing itself while ours shows.
           assert.equal(
             await page.call(
               () => document.getElementById("video").textTracks[0].mode,
             ),
             "hidden",
           );
-          // Bounded lookahead: nothing beyond the window was sent.
           const sent = batches.flat();
           const limit = 31 + SUBTITLE_WINDOW.aheadSeconds;
           assert.ok(sent.includes(lineAt(30)));
@@ -89,8 +85,6 @@ test(
             !sent.some((text) => Number(/(\d+)/.exec(text)?.[1]) > limit),
             `sent beyond ${limit} s: ${sent.join(" | ")}`,
           );
-          // The model reads them as subtitles of this video, with the lines
-          // said before.
           const prompt = prompts.find((item) =>
             item.includes(`[[1]]\n${lineAt(30)}`),
           );
@@ -100,14 +94,12 @@ test(
             /^Said just before the items: Line at 20 seconds\. Line at 25 seconds\.$/m,
           );
 
-          // A seek far ahead: the lines there are translated then.
           await seek(page, 171);
           assert.equal(
             (await shownLine(page, lineAt(170))).translation,
             `FR: ${lineAt(170)}`,
           );
 
-          // The menu again turns them off and gives the track back.
           await clickMenuItem(CONTEXT_MENU_ID.translateSubtitles, pageUrl, {
             srcUrl: url("/blank.webm"),
           });
@@ -126,8 +118,6 @@ test(
         const pageUrl = url("/streamed");
         const page = await browser.open(pageUrl);
         await clickMenuItem(CONTEXT_MENU_ID.translateSubtitles, pageUrl);
-        // Cues the player adds later are translated when the playhead gets
-        // there.
         await poll(() =>
           page.call(
             () =>
@@ -163,7 +153,6 @@ test(
               : null;
           });
           assert.equal(shown.translation, `FR: ${shown.original}`);
-          // The player's own line is hidden, its controls aren't.
           assert.equal(
             await page.call(
               () =>
@@ -179,7 +168,6 @@ test(
             ),
             "1",
           );
-          // In the player's fullscreen the layer goes along.
           await page.send("Runtime.evaluate", {
             expression: "document.getElementById('player').requestFullscreen()",
             userGesture: true,
@@ -198,7 +186,6 @@ test(
           );
           assert.ok(await subtitles(page));
           await page.call(() => document.exitFullscreen());
-          // "Show original" takes the subtitles away and gives the line back.
           await clickMenuItem(CONTEXT_MENU_ID.translatePage, pageUrl);
           await poll(async () => (await subtitles(page)) === null);
           await poll(() =>
@@ -212,10 +199,6 @@ test(
         },
       );
 
-      // Bullet comments over a live video change all the time, like
-      // captions drawn as page text, but are many lines, move across the
-      // video, or keep being added: never taken for captions, and left as
-      // they are.
       for (const path of ["/danmaku", "/danmaku-pool"])
         await t.test(
           `bullet comments (${path}), from the menu: not captions`,
@@ -247,9 +230,6 @@ test(
           await seek(page, 46);
           const before = captionRequests(fixture);
           await clickMenuItem(CONTEXT_MENU_ID.translateSubtitles, pageUrl);
-          // Nothing to read yet. Once the observer is in the page, the
-          // player's CC button loads its file, and that copy is read: it
-          // isn't fetched again.
           await poll(() => hasCaptionObserver(page));
           await click(page, await elementCenter(page, "#cc"));
           await poll(() => page.call(() => window.loaded === 40));
@@ -292,7 +272,6 @@ test(
             (await shownLine(page, "Stub line at 45 seconds.")).translation,
             "FR: Stub line at 45 seconds.",
           );
-          // The player's own copy was read, not fetched again.
           assert.equal(captionRequests(fixture) - before, 1);
           await page.send("Page.close");
         },
@@ -336,8 +315,6 @@ test(
             page.call(
               () => document.getElementById("caption-line").textContent,
             );
-          // Not by themselves: the player's lines change a few times and stay
-          // as they are.
           const first = await poll(drawnLine);
           await poll(async () => {
             const now = await drawnLine();
@@ -361,8 +338,6 @@ test(
             ),
             "1",
           );
-          // The menu starts them (it doesn't turn off the ones waiting for
-          // captions), and turns them off again.
           await clickMenuItem(CONTEXT_MENU_ID.translateSubtitles, pageUrl);
           const shown = await poll(async () => {
             const value = await subtitles(page);
@@ -390,15 +365,11 @@ test(
           );
           await poll(() => frame.call(() => window.loaded > 0));
           await seek(frame, 31);
-          // From the caption file, not its thumbnail track (loaded after
-          // it), and once: the lines the player draws aren't translated
-          // again.
           assert.deepEqual(await shownLine(frame, lineAt(30)), {
             original: lineAt(30),
             translation: `FR: ${lineAt(30)}`,
           });
           assert.ok(askedFor(lineAt(30)) - before <= 1);
-          // The watermark is no line.
           await seek(frame, 2);
           await poll(async () => (await subtitles(frame)) === null);
           assert.equal(await unchangedFor(() => subtitles(frame)), null);
@@ -423,7 +394,6 @@ test(
             });
           await toggle();
           await poll(async () => (await subtitles(page)) === null);
-          // They stay off for this video when it plays on.
           await seek(page, 36);
           await page.call(() => document.getElementById("video").play());
           await poll(() =>
@@ -450,8 +420,6 @@ test(
               mobile: false,
             });
           await resize(1200);
-          // Over the player, never past its edges, whatever size it has
-          // laid itself out to.
           const placedIn = async (width) => {
             const player = await page.call((width) => {
               const rect = document
@@ -474,20 +442,15 @@ test(
           await seek(page, 31);
           await shownLine(page, lineAt(30));
           assert.ok(await poll(() => placedIn(1200)));
-          // Paused: the player lays itself out after the window's resize.
           await resize(900);
           assert.ok(await poll(() => placedIn(900)));
-          // Playing.
           await page.call(() => document.getElementById("video").play());
           await resize(1300);
           assert.ok(await poll(() => placedIn(1300)));
-          // Small: both lines still fit in the player.
           await resize(420);
           assert.ok(await poll(() => placedIn(420)));
           await resize(1200);
           assert.ok(await poll(() => placedIn(1200)));
-          // The page scrolls: the layer is over the player at once, with no
-          // frame in between, playing and paused.
           for (const paused of [false, true]) {
             if (paused)
               await page.call(() => document.getElementById("video").pause());

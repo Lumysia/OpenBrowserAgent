@@ -1,11 +1,3 @@
-// The page translation button on an edge of the page: translates the page
-// or shows the original, like the menu item. Registered on every page while
-// it is on (see background/page-translate/button.ts), top frame only, and
-// shown only where the page isn't already in the "Translate into" language
-// (or is translated). Kept small: the page translation script is injected only when pressed.
-// It follows the page's state through the isolated world it shares with
-// that script, whatever started the translation. Only the user's own
-// pointer and keys count: page events are never trusted.
 import { getBrowserApi } from "../shared/browser-api";
 import {
   claimPageScript,
@@ -34,17 +26,13 @@ import { pageTextSample } from "./page-text";
 import { createView, ICONS, setIcon, type PageButtonView } from "./view";
 
 const INSTALLED = Symbol.for("oba.pageTranslateButton");
-// Its middle stays this far from the viewport's corners: the whole button
-// and its close control are always inside.
 const CORNER_MARGIN_PX = 28;
-// What the button changes in storage, and what it shows from it.
 const WATCHED_KEYS = [
   STORAGE_KEYS.preferences,
   STORAGE_KEYS.language,
   STORAGE_KEYS.pageTranslateButtonPosition,
 ];
 
-// The area fixed elements are placed in: the viewport without scroll bars.
 function viewportSize(): Size {
   const root = document.documentElement;
   return {
@@ -53,8 +41,6 @@ function viewportSize(): Size {
   };
 }
 
-// The page's language from its lang attribute and, where the browser's
-// on-device detector is ready, a sample of its text.
 async function readPageLanguage() {
   const declared = document.documentElement.lang || undefined;
   const sample = pageTextSample(PAGE_LANGUAGE_SAMPLE_CHARS);
@@ -73,15 +59,11 @@ export function installPageButton() {
   const shared = pageTranslateShared();
   let view: PageButtonView | undefined;
   let config: PageButtonConfig | undefined;
-  // Where the user put it here, ahead of the stored copy.
   let position: PageButtonPosition | undefined;
-  // Where a drag has it now.
   let dragPoint: DragPoint | undefined;
   let requesting = false;
   let icon: keyof typeof ICONS | undefined;
-  // A newer copy of this script took over (the extension was updated).
   let replaced = false;
-  // The page's language once read (undefined inside when unknown).
   let page: { language: string | undefined } | undefined;
   let readingLanguage = false;
 
@@ -115,7 +97,6 @@ export function installPageButton() {
   function create() {
     const created = createView();
     const { dock, button, close, menu, hideOnSite, hideEverywhere } = created;
-    // The page doesn't see presses meant for the button.
     for (const type of ["pointerdown", "mousedown", "click", "dblclick"])
       dock.addEventListener(type, (event) => event.stopPropagation());
     attachDrag(button, {
@@ -154,7 +135,6 @@ export function installPageButton() {
     const hide = (type: string) => (event: MouseEvent) => {
       if (!event.isTrusted) return;
       void send({ type });
-      // Gone at once; the stored change confirms it.
       config = undefined;
       render();
     };
@@ -250,7 +230,6 @@ export function installPageButton() {
   shared.listeners.add(render);
   document.addEventListener("fullscreenchange", render);
   addEventListener("resize", render);
-  // A press anywhere else closes the menu.
   document.addEventListener(
     "pointerdown",
     (event) => {

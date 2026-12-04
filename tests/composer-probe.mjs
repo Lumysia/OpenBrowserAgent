@@ -1,7 +1,5 @@
 import { readFile } from "node:fs/promises";
 
-// Install a test-only Markdown oracle. Live text stays in the disposable page;
-// neither storage contents nor expected HTML cross CDP back to the test runner.
 export async function installComposerProbe(page, prompt) {
   const parser = await readFile(
     new URL("./marked.umd.js", import.meta.resolve("marked")),
@@ -17,7 +15,6 @@ export async function installComposerProbe(page, prompt) {
 
 async function initializeComposerProbe(prompt) {
   const parse = globalThis.marked.parse;
-  // Stored chats: the list plus each chat's content under `chats/<id>`.
   const storedChats = async () => {
     const stored = await chrome.storage.local.get(null);
     return (stored.chats || []).map((chat) => ({
@@ -83,7 +80,6 @@ async function initializeComposerProbe(prompt) {
       ]),
     };
   }
-  // Exposed only in this disposable test page, also used by negative controls.
   globalThis.__obaComposerProbe = async () => {
     const chats = await storedChats();
     const candidates = chats.flatMap((chat) =>

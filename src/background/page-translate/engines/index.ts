@@ -24,7 +24,6 @@ export async function resolveEngine(
     case PAGE_TRANSLATE_ENGINE.microsoft:
       return microsoftEngine();
     default: {
-      // A UserError says why (no model set up) in the UI language.
       const model = await resolveModel(settings.modelId).catch((error) => {
         throw error instanceof UserError
           ? error

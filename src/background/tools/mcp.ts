@@ -44,7 +44,6 @@ export const mcpServersTool: ToolDefinition = {
   },
 };
 
-// Each enabled tool of a tested MCP server, loadable on demand.
 export function mcpToolDefinitions(
   servers: McpServerConfig[],
 ): ToolDefinition[] {

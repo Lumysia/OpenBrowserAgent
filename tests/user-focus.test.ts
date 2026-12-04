@@ -6,9 +6,6 @@ import { eventListeners, fakeTabs, installChrome } from "./fake-chrome";
 const AGENT = 1;
 const USER = 2;
 
-// The agent's tab in front, the user's tab behind it, and the browser's
-// events; `whileReading` runs while the watch reads the tabs in front, after
-// the browser answered.
 function installBrowser(whileReading = () => {}) {
   const { api, state } = fakeTabs(
     [
@@ -42,7 +39,6 @@ function installBrowser(whileReading = () => {}) {
     },
     webNavigation: { onCreatedNavigationTarget },
   });
-  // The agent's page opens a tab, which the browser brings to the front.
   const openFromAgentPage = async () => {
     const { id } = await api.create({ url: "https://agent.test/more" });
     activate(id!);

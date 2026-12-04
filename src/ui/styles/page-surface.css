@@ -1,6 +1,3 @@
-/* Our surfaces floating over web pages (the smart bar, page notes): above
-   everything the page draws (the top of its stacking order), a popover
-   lifted well off the page, with a faint accent edge. */
 :host {
   --page-layer-top: 2147483647;
 }

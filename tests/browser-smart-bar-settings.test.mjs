@@ -19,8 +19,6 @@ import {
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { PAGE_SCRIPT } from "../src/shared/page-scripts.ts";
 
-// When the bar shows: off by default, turned on in the options page, site
-// rules, trigger modes, the × menu and the hand-off to the side panel.
 const PAGE = `<!doctype html><title>Smart bar</title>
 <style>body{font:16px/1.4 sans-serif;margin:20px}p,textarea{display:block;width:420px;margin:0 0 24px}</style>
 <p id="text">The quick brown fox jumps over the lazy dog.</p>
@@ -47,7 +45,6 @@ const PAGE = `<!doctype html><title>Smart bar</title>
   });
 </script>`;
 
-// The bar's host is added next to <head> and <body>.
 const FRAME = `<!doctype html><p id="framed" style="font:16px sans-serif">Text in an embedded frame.</p>
 <script>setInterval(() => parent.postMessage({ bar: document.documentElement.childElementCount > 2 }, "*"), 100);</script>`;
 
@@ -64,7 +61,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
 
     await t.test("off by default: no bar on selection", async () => {
       assert.equal(await barAfterSelection(session, page, "#text"), "none");
-      // Zero cost while off: the bar's page script isn't registered.
       assert.deepEqual(
         await options.call(
           async (script) =>
@@ -93,7 +89,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         }),
       );
       await click(options, enable);
-      // The page was open before: the background injects the page script.
       await poll(
         async () =>
           (await barAfterSelection(session, page, "#text")) === "toolbar",
@@ -105,7 +100,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         disabledPageActions: ["ask", "explain", "translate", "search", "copy"],
       });
       assert.equal(await barAfterSelection(session, page, "#text"), "none");
-      // Text fields have their own actions.
       await selectText(page, "#area");
       await poll(async () => (await barState(page)) === "toolbar");
       await updateSmartBar({ disabledPageActions: [] });
@@ -114,13 +108,11 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
     await t.test(
       "a page back from the back/forward cache asks again",
       async () => {
-        // Shortcut mode: the page script learns not to ask on mouseup.
         await updateSmartBar({ trigger: "shortcut" });
         assert.equal(await barAfterSelection(session, page, "#text"), "none");
         await page.call(() => (window.kept = true));
         await page.send("Page.navigate", { url: url("/away") });
         await poll(() => page.call(() => location.pathname === "/away"));
-        // Switched back while the page sits in the cache, missing the news.
         await updateSmartBar({ trigger: "selection" });
         await delay(300);
         const { currentIndex, entries } = await page.send(
@@ -152,7 +144,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
     await t.test(
       "The close menu highlights only what the pointer is on",
       async () => {
-        // Each item's highlight state, read from what the user sees.
         const highlighted = () =>
           inSmartBar(page, (root) =>
             [...root.querySelectorAll(".smart-bar-menu-item")].map(
@@ -236,7 +227,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await page.send("Page.reload");
       await poll(() => page.call(() => window.frameReady));
       await barAfterSelection(session, page, "#frame", selectInFrame);
-      // A report the frame sent after it handled the selection.
       await page.call(() => (window.frameReady = false));
       await poll(() => page.call(() => window.frameReady));
       assert.equal(await page.call(() => window.frameBar), false);
@@ -252,7 +242,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         async () =>
           (await barAfterSelection(session, listed, "#text")) === "toolbar",
       );
-      // Frames of a listed site get the bar too.
       await poll(() => listed.call(() => window.frameReady));
       await selectInFrame(listed, "#frame");
       await poll(() => listed.call(() => window.frameBar));
@@ -264,11 +253,9 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
     await t.test("Ask and Continue hand off to the side panel", async () => {
       await selectText(listed, "#text");
       await clickInBar(listed, '[aria-label="Ask in side panel"]');
-      // The click's user gesture opens the window's real side panel.
       const panel = await browser.attach(
         (url) => url === extensionUrl("sidepanel.html"),
       );
-      // The selection is a card next to the page's; the composer stays empty.
       await poll(() =>
         panel.call(() =>
           [...document.querySelectorAll(".context-strip .context-card")].some(
@@ -301,7 +288,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await updateSmartBar({ trigger: "shortcut" });
       const prepares = await session.prepares();
       assert.equal(await barAfterSelection(session, listed, "#text"), "none");
-      // The page script knows; it doesn't ask the background on mouseup.
       assert.equal(await session.prepares(), prepares);
       await showForSelection(options, listedUrl);
       await poll(async () => (await barState(listed)) === "toolbar");
@@ -309,7 +295,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         await inSmartBar(listed, (root) => root.activeElement?.ariaLabel),
         "Ask in side panel",
       );
-      // In a field, Esc hands the keyboard user's focus and selection back.
       await pressKey(listed, "Escape");
       await selectText(listed, "#area");
       const field = () =>
@@ -324,7 +309,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await pressKey(listed, "Escape");
       await poll(async () => (await barState(listed)) === "none");
       assert.deepEqual(await field(), [true, true]);
-      // The settings say the command has no key and offer to set one.
       await options.send("Page.navigate", {
         url: extensionUrl("options.html#/smart-bar"),
       });
@@ -384,7 +368,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
                 ].map((item) => item.getAttribute("aria-label")),
               ),
             );
-        // One Models table: every feature's model in one place.
         assert.deepEqual(await pickers(OPTIONS_ROUTE.providers), [
           "Chat",
           "Helper",
@@ -402,7 +385,6 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
   }
 });
 
-// What the background sends for the keyboard command.
 function showForSelection(options, url) {
   return options.call(async (url) => {
     const [tab] = await chrome.tabs.query({ url });

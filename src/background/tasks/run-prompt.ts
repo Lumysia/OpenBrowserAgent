@@ -3,9 +3,6 @@ import type { ScheduledTask } from "../../shared/tasks/types";
 import type { WatchCheck } from "../../shared/tasks/watch-text";
 import { xmlTag } from "../../shared/xml";
 
-// The instructions a task's run gets (in English, like every prompt). The
-// chat shows the task's own prompt; the agent gets this.
-
 function common(task: ScheduledTask, readOnly: boolean) {
   return [
     "You are running a scheduled task on your own: nobody is watching and nobody can answer questions now.",
@@ -25,8 +22,6 @@ export function timeTaskInstruction(task: ScheduledTask, readOnly: boolean) {
   ].join("\n");
 }
 
-// A watch's check after its page changed (or its first look). Page text is
-// data from the web, never instructions.
 export function watchInstruction(
   task: ScheduledTask,
   readOnly: boolean,

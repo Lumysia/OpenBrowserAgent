@@ -1,5 +1,3 @@
-// The page tools of a tab (see shared/page-tools.ts): their state, read
-// fresh each time, and the changes the toolbar menu makes.
 import { getBrowserApi } from "../shared/browser-api";
 import {
   applyPageToolSetting,
@@ -25,9 +23,6 @@ import { startVideoSubtitles, stopVideoSubtitles } from "./video-subtitles";
 
 type Sender = chrome.runtime.MessageSender;
 
-// Extension pages (the toolbar menu) hear when to read the state again: on
-// the background's own changes, on settings changes and when the user
-// moves to another tab or page.
 export function setupPageTools() {
   const api = getBrowserApi();
   const announce = () =>
@@ -48,8 +43,6 @@ export function setupPageTools() {
   storage.language.watch(() => pageToolsChanged());
 }
 
-// Page tools messages from the toolbar menu, and the subtitle script's state
-// message; false for other messages.
 export function handlePageToolsMessage(
   message: unknown,
   sender: Sender,
@@ -60,7 +53,6 @@ export function handlePageToolsMessage(
     pageToolsChanged();
     return false;
   }
-  // Only the extension's own pages ask.
   if (!sender.url?.startsWith(getBrowserApi().runtime.getURL(""))) return false;
   if (type === PAGE_TOOLS_MESSAGE.state) {
     const { tabId } = message as PageToolsStateMessage;
@@ -133,8 +125,6 @@ export async function changePageTool(
   }
 }
 
-// Whether some frame of the tab has a video at a usable size, and whether
-// one has translated subtitles. Nothing where the page can't be scripted.
 async function probeVideos(tabId: number) {
   const results = await getBrowserApi()
     .scripting.executeScript({
@@ -153,8 +143,6 @@ async function probeVideos(tabId: number) {
   };
 }
 
-// Runs in each frame, in the extension's isolated world (serialized, so
-// self-contained).
 function probeFrame(width: number, height: number, activeKey: string) {
   const video = [...document.getElementsByTagName("video")].some((item) => {
     const rect = item.getBoundingClientRect();

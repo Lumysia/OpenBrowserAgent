@@ -1,11 +1,3 @@
-// A player like those of sites with automatic captions: it loads a json3
-// caption file whose words are timed, and draws its own captions from it
-// as page text, rolling (the words show as they are said, under the line
-// before), rebuilding the box of each line as the next one starts. Over its
-// video it also shows a chapter title and, while a control is pointed at,
-// a tooltip: neither is captions.
-
-// Every five seconds a line of seven words, half a second apart.
 export const ROLLING_WORDS = (seconds) => [
   "Rolling",
   "words",

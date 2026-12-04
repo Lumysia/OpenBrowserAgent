@@ -15,7 +15,6 @@ type Body = {
 const toolNames = (body: Body) =>
   (body.tools || []).map((tool) => tool.name || tool.function?.name);
 
-// One turn: load `workspace` with toolSearch, call a core tool, answer.
 async function loadingTurn(
   provider: "anthropic" | "openai",
   options: { rejectInline?: boolean; history?: ChatMessage[] } = {},
@@ -84,7 +83,6 @@ test("Anthropic: a loaded tool keeps the tool list and declares it after the pre
   assert.equal(bodies.length, 3);
   assert.deepEqual(toolNames(bodies[2]), toolNames(bodies[0]));
   assert.ok(!toolNames(bodies[0]).includes("workspace"));
-  // The first request is a prefix of the third (cache marks move along).
   const unmarked = (value: unknown) =>
     JSON.stringify(value).replace(/,"cache_control":\{[^}]*\}/g, "");
   assert.equal(unmarked(bodies[2].tools), unmarked(bodies[0].tools));
@@ -186,7 +184,6 @@ test("toolSearch lists only tools not loaded yet and says what each load did", a
     agent: { ...setup.options.setup.agent, workspace: true },
     workspace: { agentId: "a", files: [] },
   } as never;
-  // `workspace` was loaded in an earlier turn of the chat.
   const toolSet = createToolSet(run, ["workspace"]);
   const toolSearch = toolSet.find("toolSearch")!;
   assert.doesNotMatch(toolSearch.description, /- workspace:/);
@@ -209,7 +206,6 @@ test("toolSearch lists only tools not loaded yet and says what each load did", a
     "Newly loaded: subAgent. Already available: tabs, workspace. Not found: nope. Call tools directly by these exact names.",
   );
 
-  // Loading it again in the same run: already available, nothing new.
   const again = await toolSearch.execute({ names: ["subAgent"] }, {} as never);
   assert.deepEqual(again.details?.newlyLoaded, []);
   assert.deepEqual(again.details?.alreadyAvailable, ["subAgent"]);

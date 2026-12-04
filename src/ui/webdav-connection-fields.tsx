@@ -6,9 +6,6 @@ type Field = "url" | "username" | "password";
 
 const WEBDAV_URL_EXAMPLE = "https://example.com/dav/";
 
-// The WebDAV server address and sign-in, in Settings and in first-run setup.
-// Settings saves a field when editing ends; setup (`live`) takes every
-// change at once, so its Connect button follows what is typed.
 export function WebDavConnectionFields({
   backend,
   disabled,

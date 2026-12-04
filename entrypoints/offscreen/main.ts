@@ -33,8 +33,6 @@ const TYPES = new Set<string>(Object.values(OFFSCREEN_MESSAGE));
 
 chrome.runtime.onMessage.addListener(
   (message: OffscreenRequest, sender, sendResponse) => {
-    // Only the extension's own pages and service worker, never content
-    // scripts in web pages, may ask.
     if (!TYPES.has(message?.type)) return false;
     if (sender.id !== chrome.runtime.id || sender.tab) return false;
     return respondWith(handle(message), sendResponse);

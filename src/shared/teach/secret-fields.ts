@@ -1,11 +1,3 @@
-// Whether a form field is secret: its value is never kept, not even as an
-// example the user ticks, the skill asks for it at run time or leaves it to
-// the browser's autofill, and the agent's page snapshot shows it masked.
-// Decided from the field's own structure (type, autocomplete tokens, CSS
-// masking, id, name, label, placeholder), never from the site. Errs on the
-// side of secret. The one rule for "secret" everywhere: page code reads the
-// signals with page/secret-field.ts.
-
 import type { TeachStep } from "./types";
 
 export type FieldSignals = {
@@ -16,10 +8,7 @@ export type FieldSignals = {
   name?: string;
   label?: string;
   placeholder?: string;
-  // The field was a password field at some point (a show-password toggle
-  // turns it into a text field).
   wasPassword?: boolean;
-  // The page masks what is typed with CSS (`-webkit-text-security`).
   masked?: boolean;
 };
 
@@ -29,7 +18,6 @@ const SECRET_AUTOCOMPLETE = new Set([
   "one-time-code",
 ]);
 
-// Whole words (after splitting camelCase, snake_case and kebab-case).
 const SECRET_WORDS = new Set([
   "password",
   "passwd",
@@ -60,7 +48,6 @@ const SECRET_WORDS = new Set([
   "tan",
 ]);
 
-// Word sequences.
 const SECRET_PHRASES = [
   "one time code",
   "one time password",
@@ -89,8 +76,6 @@ const SECRET_PHRASES = [
   "número do cartão",
 ];
 
-// Parts of compound words (German) and scripts without spaces between
-// words, or with inflected endings: a substring is enough.
 const SECRET_SUBSTRINGS = [
   "kennwort",
   "passwort",
@@ -120,7 +105,6 @@ const SECRET_SUBSTRINGS = [
   "카드번호",
 ];
 
-// "newPassword_2" → "new password 2".
 export function fieldWords(value: string | undefined) {
   return (value || "")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
@@ -136,7 +120,6 @@ function textIsSecret(value: string | undefined) {
   if (SECRET_SUBSTRINGS.some((part) => lower.includes(part))) return true;
   const words = fieldWords(value);
   if (!words) return false;
-  // "2fa", "cvv2" stay whole once digits are split off.
   const joined = ` ${words} `;
   const compactWords = ` ${words.replace(/(\D) (\d)/g, "$1$2")} `;
   return (
@@ -165,10 +148,6 @@ export function isSecretField(field: FieldSignals) {
   );
 }
 
-// A recorded field step, judged again by the rule from what the recording
-// kept of it: a field the page reported as secret stays secret, and one
-// whose words the rule knows now becomes secret (when an example is ticked
-// and when the skill is saved).
 export function isSecretStep(step: Pick<TeachStep, "target" | "field">) {
   if (!step.field) return false;
   if (step.field.secret) return true;

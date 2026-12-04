@@ -6,9 +6,7 @@ type Props = {
   icon?: ReactNode;
   title: string;
   description?: string;
-  // Shown after the title, e.g. an InfoTip with when to use the setting.
   info?: ReactNode;
-  // "field": a row among form fields, titled like their labels.
   variant?: "card" | "field";
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -57,7 +55,6 @@ export function SettingSwitch({
   );
 }
 
-// `children`: the setting's details, below the switch.
 export function SettingSwitchCard({
   children,
   ...props
@@ -72,8 +69,6 @@ export function SettingSwitchCard({
   );
 }
 
-// A row inside a settings card's list (`settings-toggle-list`): a switch,
-// or `aside` for a setting without one. `children` show below the row.
 export function SettingToggleRow({
   icon,
   title,

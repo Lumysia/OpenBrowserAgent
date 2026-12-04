@@ -19,7 +19,6 @@ import type { ChatContent } from "../../src/shared/types";
 
 export type ChatContentEntry =
   | { status: "loading" }
-  // `unavailable`: the content is on neither this device nor the cloud.
   | { status: "error"; unavailable: boolean }
   | { status: "ready"; content: ChatContent };
 
@@ -28,9 +27,6 @@ type PersistMode = "debounced" | "immediate";
 
 const OWN_WRITE_LIMIT = 4;
 
-// Contents of the chats this page uses (the open chat and chats still
-// streaming), loaded on demand. Each chat persists on its own, so a change
-// rewrites only that chat and notifies only its subscribers.
 export function createChatContentStore(
   onFacts: (chatId: string, facts: Facts) => void,
 ) {
@@ -38,8 +34,6 @@ export function createChatContentStore(
   const listeners = new Map<string, Set<() => void>>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const ownWrites = new Map<string, string[]>();
-  // Per chat, the stored content this page's copy was made from (loaded or
-  // last saved here): a save merges in what was stored since.
   const bases = new Map<string, ChatContent>();
 
   function notify(chatId: string) {
@@ -61,8 +55,6 @@ export function createChatContentStore(
     timers.delete(chatId);
     const current = content(chatId);
     if (!current) return;
-    // Recorded before writing: the change event can precede the write's end.
-    // (Moving inline images to attachments keeps the snapshot.)
     const snapshots = [
       ...(ownWrites.get(chatId) || []),
       chatContentSnapshot(current),
@@ -90,7 +82,6 @@ export function createChatContentStore(
     return Promise.resolve();
   }
 
-  // Another context stored this chat's content (a sync download, a tool).
   function applyStored(chatId: string, value: unknown) {
     const entry = entries.get(chatId);
     if (!entry) return;
@@ -112,8 +103,6 @@ export function createChatContentStore(
     }
     const next = reconcileChatContent(content(chatId), incoming);
     setEntry(chatId, { status: "ready", content: next });
-    // Merged content (e.g. from another device) can change the list facts,
-    // such as the attachments a chat uses.
     onFacts(chatId, contentFacts(next));
   }
 
@@ -140,14 +129,12 @@ export function createChatContentStore(
         if (!set.size) listeners.delete(chatId);
       };
     },
-    // Load once; a failed load is retried on the next call.
     async load(chatId: string): Promise<ChatContent | undefined> {
       const entry = entries.get(chatId);
       if (entry?.status === "ready") return entry.content;
       if (entry?.status !== "loading") setEntry(chatId, { status: "loading" });
       try {
         const loaded = (await loadChatContent(chatId)) ?? { messages: [] };
-        // Set meanwhile (e.g. a new chat) or dropped: keep that.
         if (entries.get(chatId)?.status !== "loading") return content(chatId);
         bases.set(chatId, loaded);
         setEntry(chatId, { status: "ready", content: loaded });
@@ -166,7 +153,6 @@ export function createChatContentStore(
       setEntry(chatId, { status: "ready", content: next });
       return schedule(chatId, mode);
     },
-    // Keep only these chats in memory; the others are stored first.
     retain(chatIds: ReadonlySet<string>) {
       for (const chatId of [...entries.keys()]) {
         if (chatIds.has(chatId) || listeners.has(chatId)) continue;

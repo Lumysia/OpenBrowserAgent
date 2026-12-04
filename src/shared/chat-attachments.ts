@@ -19,10 +19,6 @@ import type { ChatContent, ChatSummary, UploadedAttachment } from "./types";
 
 export { chatAttachmentIds } from "./chat-attachment-ids";
 
-// Chat attachments live in IndexedDB; an index of their metadata in storage
-// (`chat-attachments`) says which exist, and is what sync compares. Bytes of
-// attachments synced from another device are downloaded when first shown.
-
 type AttachmentMetadata = Omit<UploadedAttachment, "dataUrl" | "text"> & {
   version: 1;
   chatId: string;
@@ -78,7 +74,6 @@ export async function writeChatAttachments({
   });
 }
 
-// This device's copy, else the synced copy downloaded now.
 export async function readChatAttachment(
   attachmentId: string,
   signal?: AbortSignal,
@@ -101,7 +96,6 @@ export async function readChatAttachment(
     : index[attachmentId];
 }
 
-// Attachments of removed chats that no retained chat refers to.
 export async function removeChatAttachments(
   chats: ChatSummary[],
   retainedChats: ChatSummary[] = [],

@@ -19,7 +19,6 @@ test(
     let run: ReturnType<typeof setupPiRuntime>;
     const fixture = await providerFixture((request, response, requests) => {
       if (requests.length === 1) {
-        // Edit/Delete are still valid while Pi owns these pending messages.
         sessions.queueMessage(run.session, {
           id: "replacement",
           content: "old draft",
@@ -97,7 +96,6 @@ test(
       );
       assert.doesNotMatch(submitted, /old draft|discard instruction/);
 
-      // Reconnect across the acknowledgement while the provider is silent.
       sessions.detachPort(client);
       const replay: AiStreamResponse[] = [];
       const reconnected = {
@@ -117,11 +115,8 @@ test(
       sessions.attachPortToSession(resumedClient, run.session, ack.sequence);
       assert.deepEqual(resumed, afterAck);
 
-      // A late removal cannot retract submitted input, and must not cause a
-      // second acknowledgement that resurrects an apparently pending row.
       sessions.deleteQueuedMessage(run.session, "replacement");
       sessions.deleteQueuedMessage(run.session, "keep");
-      // New pending input remains editable/deletable during the same latency.
       sessions.queueMessage(run.session, {
         id: "later",
         content: "later draft",

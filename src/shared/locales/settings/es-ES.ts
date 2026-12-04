@@ -21,9 +21,7 @@ export const settingsEsES: SettingsMessages = {
   translatePageCommand: "Traducir esta página o mostrar el original",
   sidePanelShortcutHint:
     "Elige una tecla en la configuración de atajos del navegador, por ejemplo {keys}.",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "Atajo: {shortcut}",
     none: "No hay ningún atajo asignado",
     change: "Cambiar atajo",

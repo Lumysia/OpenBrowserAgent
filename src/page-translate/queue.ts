@@ -1,11 +1,7 @@
-// What to translate next: paragraphs on screen before those just below or
-// above it, each group in page order, in batches sized for the engine.
 import type { PageTranslateBatchLimits } from "../shared/page-translate/protocol";
 
 export const PRIORITY = {
-  // In the viewport.
   visible: 0,
-  // Within a few screens of it.
   near: 1,
 } as const;
 
@@ -18,7 +14,6 @@ type QueuedItem = {
 export function createQueue() {
   const items = new Map<number, QueuedItem>();
   return {
-    // Adds or reprioritizes.
     set(item: QueuedItem) {
       items.set(item.id, item);
     },
@@ -34,8 +29,6 @@ export function createQueue() {
     clear() {
       items.clear();
     },
-    // Takes the next batch: at most `maxItems` items and `maxChars`
-    // characters (a longer item goes alone), `firstItems` for the first.
     take(limits: PageTranslateBatchLimits, first: boolean): QueuedItem[] {
       const ordered = [...items.values()].sort(
         (a, b) => a.priority - b.priority || a.id - b.id,

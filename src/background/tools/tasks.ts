@@ -15,8 +15,6 @@ import { fail, json, ok, schema, type ToolDefinition } from "./types";
 
 const OUTCOMES = ["report", "nothing", "met", "notMet"] as const;
 
-// Only in a scheduled task's own run: how it came out, which decides
-// whether the user is notified.
 export const taskResultTool: ToolDefinition = {
   name: TOOL_NAME.taskResult,
   effects: "read",
@@ -54,10 +52,6 @@ const ACTIONS = [
   "resume",
 ] as const;
 
-// The agent manages the user's scheduled tasks when asked in words ("check
-// this page every hour…", "stop the price watch"). The user asked for it,
-// so what it creates or changes runs as made; it never changes what an
-// agent may do. Not in runs nobody watches.
 export const tasksTool: ToolDefinition = {
   name: TOOL_NAME.tasks,
   group: "tasks",

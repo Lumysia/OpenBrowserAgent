@@ -23,7 +23,6 @@ import {
 
 const SERVICE = "Google Translate";
 
-// When the key-based endpoint last failed for good (refused or broken).
 let keyFailedAt = 0;
 
 export function googleEngine(): TranslationEngine {
@@ -48,8 +47,6 @@ async function translateWithGoogle(request: EngineRequest) {
     results = await translateHtml(html, target, request.signal).catch(
       (error) => {
         if (request.signal.aborted) throw error;
-        // A refused key or a changed response: use the fallback for a while.
-        // A rate limit there may not apply to the fallback, so try it once.
         if (
           error instanceof EngineError &&
           error.kind !== PAGE_TRANSLATE_ERROR.rateLimited &&
@@ -85,7 +82,6 @@ export async function translateHtml(
     ]),
     signal,
   });
-  // [[translation, …], [detected language, …]]
   const translations = Array.isArray(data) ? data[0] : undefined;
   if (
     !Array.isArray(translations) ||
@@ -120,7 +116,6 @@ export async function translateFallback(
     body: body.toString(),
     signal,
   });
-  // [[translation, detected language], …]; one text may come back bare.
   const rows = Array.isArray(data)
     ? html.length === 1 && typeof data[0] === "string"
       ? [data]
@@ -140,10 +135,6 @@ export async function translateFallback(
   return translations as string[];
 }
 
-// Placeholder text as the HTML Google keeps markup in: pairs become
-// `<a i=N>`, atoms `<code i=N>{N}</code>` (as bare text Google rewrites
-// `{N}` to `[N]` or drops it; empty tags get stuck in place), text is
-// escaped.
 export function toGoogleHtml(text: string) {
   return tokenizePlaceholders(text)
     .map((token) =>
@@ -159,18 +150,13 @@ export function toGoogleHtml(text: string) {
 }
 
 const TAG = /<(\/?)([a-z]+)\b([^>]*)>/gi;
-// Google puts a space between a tag and the punctuation after it.
 const SPACE_BEFORE_PUNCTUATION =
   /(<\/b\d+>|\{\d+\})\s+(?=[.,;:!?)\]}…。，、；：！？）」』])/g;
 
-// Google's HTML back to placeholder text. Other tags are Google's own: with
-// some clients it pairs every sentence with the original in `<i>`, which is
-// dropped. An atom's `<code>` comes back as its `{N}`, whatever is in it.
 export function fromGoogleHtml(html: string) {
   const pairs: Array<number | undefined> = [];
   let output = "";
   let last = 0;
-  // Inside an `<i>` or an atom's `<code>`: nothing is kept.
   let skipping = 0;
   for (const match of html.matchAll(TAG)) {
     if (!skipping) output += decodeEntities(html.slice(last, match.index));

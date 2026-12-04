@@ -5,8 +5,6 @@ type UiLanguage = { language: string | undefined; t: Messages };
 
 const UiLanguageContext = createContext<UiLanguage | null>(null);
 
-// The stored UI language, read once at the root of a page (options, side
-// panel) and handed down, instead of each component watching storage.
 export function MessagesProvider({
   language,
   children,
@@ -35,7 +33,6 @@ export function useMessages() {
   return useUiLanguageContext().t;
 }
 
-// The UI language numbers and dates are formatted in (format.ts).
 export function useLocale() {
   return languageOf(useMessages());
 }

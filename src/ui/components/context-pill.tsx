@@ -2,10 +2,6 @@ import * as React from "react";
 import { cn } from "../utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
-// One line of context that goes with a message (a tab, a file, selected
-// text, an element): an icon on a soft tile and a title cut with an
-// ellipsis; the rest (full title, address, size, state) is in the tooltip.
-// With `onClick` it is a button, otherwise plain text.
 export function ContextPill({
   icon,
   imageSrc,
@@ -17,9 +13,7 @@ export function ContextPill({
   className,
   ...props
 }: {
-  // Shown when there is no image, or it fails to load.
   icon?: React.ReactNode;
-  // A favicon (sits on the tile) or, with `imageFill`, a thumbnail.
   imageSrc?: string;
   imageFill?: boolean;
   label: React.ReactNode;
@@ -78,7 +72,6 @@ export function ContextPill({
   );
 }
 
-// Pills in a row that wraps, on the side given by the parent's alignment.
 export function ContextPillList({
   className,
   ...props

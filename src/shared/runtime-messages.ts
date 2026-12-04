@@ -6,10 +6,6 @@ import {
   type UserErrorCode,
 } from "./user-errors";
 
-// The reply to a runtime request between extension pages, the background
-// and the offscreen document. `code` carries a UserError across, so the
-// receiving UI can still show it in its language.
-// A consent error also carries the provider and host its text names.
 export type RuntimeFailure = {
   ok: false;
   error: string;
@@ -20,7 +16,6 @@ export type RuntimeFailure = {
 export type RuntimeReply<T = unknown> =
   { ok: true; value?: T } | RuntimeFailure;
 
-// The error a failure stands for: the UserError it was when it had a code.
 export function failureError(failure: RuntimeFailure) {
   return failure.consent
     ? new ProviderConsentError(failure.consent.providerId, failure.consent.host)
@@ -42,8 +37,6 @@ export function failureReply(error: unknown): RuntimeFailure {
     : { ok: false, error: errorMessage(error) };
 }
 
-// Answers a runtime message with what `work` resolves to. Returns true, which
-// keeps the message channel open until the reply is sent.
 export function respondWith<T>(
   work: Promise<T>,
   sendResponse: (reply: RuntimeReply<T>) => void,
@@ -55,8 +48,6 @@ export function respondWith<T>(
   return true;
 }
 
-// The value of a reply; a failure is thrown again, as the UserError it was
-// when it had a code.
 export function replyValue<T>(
   reply: RuntimeReply<T> | undefined,
   receiver: string,

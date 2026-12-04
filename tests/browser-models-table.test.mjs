@@ -9,17 +9,11 @@ import { clickElement, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 import { providerFixture } from "./provider-fixtures.ts";
 
-// The Models table in Settings shows each feature's choice as the feature
-// uses it: a choice naming no model it can use reads as its "none" label
-// (images: Off), never as an empty select, and the Images row lists the
-// image models too.
-
 const t = getMessages("en-US");
 
 const stored = (page, key) =>
   page.call(async (key) => (await chrome.storage.local.get(key))[key], key);
 
-// What each row's select shows, by its label.
 const rows = (page) =>
   page.call(() =>
     Object.fromEntries(
@@ -106,7 +100,6 @@ test(
         async () =>
           (await stored(setup, STORAGE_KEYS.provider))?.openai?.models?.[0],
       );
-      // On to the end with every default.
       await poll(async () =>
         setup.call(
           (next) =>
@@ -164,7 +157,6 @@ test(
       }),
     });
     const { options, extensionUrl } = session;
-    // Opens the Models table with `preferences` stored.
     async function show(preferences) {
       await options.call((items) => chrome.storage.local.set(items), {
         [STORAGE_KEYS.preferences]: preferences,
@@ -177,7 +169,6 @@ test(
       );
     }
     try {
-      // Ids of models no provider has: each row reads as its none label.
       await show({
         selectedModelId: "gone",
         helperModelId: "gone",
@@ -193,7 +184,6 @@ test(
         [t.settings.modelImages]: t.options.imageModelOff,
       });
 
-      // An image-only model, and a choice stored by the model's name.
       await show({
         selectedModelId: chat.name,
         selectedImageModelId: image.id,
@@ -203,7 +193,6 @@ test(
         [t.settings.modelImages]: modelNameDisplay(image, t),
       });
 
-      // Images with a chat model, which is then deleted in its provider.
       await show({ selectedModelId: chat.id, selectedImageModelId: chat.id });
       await rowsShow(options, {
         [t.settings.modelImages]: modelNameDisplay(chat, t),

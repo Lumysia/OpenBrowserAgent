@@ -10,8 +10,6 @@ export type McpServerConfig = {
   url: string;
   enabled: boolean;
   headers?: Record<string, string>;
-  // Send requests without the browser's Origin header, for servers that
-  // reject browser requests (see mcp-origin-rules).
   omitOrigin: boolean;
   tools?: McpToolConfig[];
   testedAt?: number;
@@ -24,14 +22,10 @@ export type McpToolConfig = {
   name: string;
   description?: string;
   inputSchema?: Record<string, unknown>;
-  // The server's `annotations.readOnlyHint`: the tool does not change its
-  // environment. Missing (not reported, or tested before 0.3.0) counts as
-  // acting.
   readOnlyHint?: boolean;
   enabled: boolean;
 };
 
-// Stored for a server saved without a name.
 const MCP_SERVER_FALLBACK_NAME = "MCP Server";
 
 export function createMcpServerDraft(
@@ -59,8 +53,6 @@ export function normalizeMcpServers(value: unknown): McpServerConfig[] {
     : [];
 }
 
-// `index`: its place in the stored list, which names it when it has no id;
-// without one, a server with no id gets a new one.
 export function normalizeMcpServer(
   value: unknown,
   index?: number,
@@ -79,7 +71,6 @@ export function normalizeMcpServer(
     url: trimmedString(item.url),
     enabled: item.enabled === true && isMcpServerTested(item),
     headers: normalizeHeaders(item.headers),
-    // A preset stored before the field existed keeps the preset's setting.
     omitOrigin:
       typeof item.omitOrigin === "boolean"
         ? item.omitOrigin
@@ -99,14 +90,12 @@ export function isMcpServerTested(value: unknown) {
   );
 }
 
-// What decides how the server is reached; changing any needs a new test.
 const MCP_CONNECTION_KEYS = ["url", "headers", "omitOrigin"] as const;
 
 export function mcpNeedsRetest(patch: Partial<McpServerConfig>) {
   return MCP_CONNECTION_KEYS.some((key) => key in patch);
 }
 
-// A server that has to be tested (again) before it can be turned on.
 export function mcpUntestedPatch(lastTestError = "") {
   return {
     enabled: false,
@@ -116,7 +105,6 @@ export function mcpUntestedPatch(lastTestError = "") {
   } satisfies Partial<McpServerConfig>;
 }
 
-// A server whose test listed `tools`: on, with each tool's earlier choice.
 export function mcpTestedPatch(
   server: Pick<McpServerConfig, "tools">,
   tools: McpToolConfig[],
@@ -129,7 +117,6 @@ export function mcpTestedPatch(
   } satisfies Partial<McpServerConfig>;
 }
 
-// Newly listed tools, keeping whether the user had each one on.
 function mergeMcpTools(existing: McpToolConfig[], next: McpToolConfig[]) {
   const enabledByName = new Map(
     existing.map((tool) => [tool.name, tool.enabled]),

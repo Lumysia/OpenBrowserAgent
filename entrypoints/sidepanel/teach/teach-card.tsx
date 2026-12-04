@@ -12,8 +12,6 @@ import { TeachRecordingCard } from "./teach-recording-card";
 import { TeachSaveCard } from "./teach-save-card";
 import type { TeachController, TeachStartTarget } from "./use-teach";
 
-// Teach mode above the composer: the start form, the recording, the
-// skill being written, the save card, and a check run's outcome.
 export function TeachCard() {
   const { teach } = useComposer();
   const { streaming } = useChat();

@@ -6,8 +6,6 @@ import type { AttachmentTab, SelectedText } from "../../src/shared/types";
 
 const EXCERPT_CHARS = 120;
 
-// The selection a handoff brings, tied to the page's tab when that tab goes
-// with the message.
 export function handoffSelectedText(
   handoff: SidePanelHandoff,
   tab: AttachmentTab | null,
@@ -26,7 +24,6 @@ export function handoffSelectedText(
   };
 }
 
-// Adds a selection; the same text from the same page is not added twice.
 export function addSelectedText(items: SelectedText[], item: SelectedText) {
   return [
     ...items.filter(
@@ -36,7 +33,6 @@ export function addSelectedText(items: SelectedText[], item: SelectedText) {
   ];
 }
 
-// The start of the text on one line, for card and chip titles.
 export function selectedTextExcerpt(text: string) {
   const line = text.replace(/\s+/g, " ").trim();
   return line.length > EXCERPT_CHARS

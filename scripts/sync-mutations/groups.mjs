@@ -1,6 +1,3 @@
-// Sync groups, encrypted keys and damaged roots: what a device without a
-// group's content or key must leave alone, and recovery from a root that
-// cannot be read.
 export default [
   {
     name: "keys are stored on the server without sealing them",

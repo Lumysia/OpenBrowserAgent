@@ -13,13 +13,10 @@ export type ToolReference = {
   title: string;
   url?: string;
   icon: React.ReactNode;
-  // Runs instead of opening `url`.
   action?: () => void;
-  // The accessible name when the title alone does not say what happens.
   label?: string;
 };
 
-// Pages a tool worked on, as links under its part.
 export function toolReferences(
   name: string,
   output: Record<string, unknown>,

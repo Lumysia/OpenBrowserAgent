@@ -15,8 +15,6 @@ import {
 } from "./smart-bar-page.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// Results: streaming into the card, written back into fields, and the keys
-// the bar takes from the page while it shows.
 const PAGE = `<!doctype html><html lang="en"><title>Smart bar</title>
 <style>body{font:16px/1.4 sans-serif;margin:20px}p,textarea,input,div{display:block;width:420px;margin:0 0 24px}</style>
 <p id="text">The quick brown fox jumps over the lazy dog.</p>
@@ -73,8 +71,6 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         prompt.includes(`\\n${wrong}\\n`),
       );
       if (fixed) return write(fixed[1]);
-      // Explain: the second half waits for the test, proving the card
-      // shows text while the answer still streams.
       write("Streamed explanation");
       await released;
       write(" finished.");
@@ -116,12 +112,9 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
           ),
         }));
       const { width, labels } = await card();
-      // The explanation is short: narrower than the card's maximum.
       assert.ok(width < 380, `card is ${width}px wide`);
       assert.ok(labels.includes("Read original aloud"));
       assert.ok(labels.includes("Read result aloud"));
-      // Headless Chromium refuses to speak: the button shows it reads, then
-      // returns to idle when the voice ends or fails.
       await clickInBar(page, '[aria-label="Read result aloud"]');
       await poll(async () => {
         const now = (await card()).labels;
@@ -154,8 +147,6 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         await poll(async () => (await barState(page)) === "toolbar");
         await clickInBar(page, '[aria-label="Fix spelling & grammar"]');
         await poll(() => barHas(page, "button", "Replace"));
-        // The field kept focus: the user types before the selection, the
-        // same text even, so the old place holds the selected text again.
         await pressKey(page, "Home");
         await page.send("Input.insertText", { text: before });
         await clickInBar(page, "button", "Replace");
@@ -208,7 +199,6 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await poll(async () => (await barState(page)) === "none");
       assert.equal(await page.call(() => dialog.open), true);
       assert.equal(await page.call(() => window.escapes), escapes);
-      // With no bar, Esc is the page's again.
       await pressKey(page, "Escape");
       await poll(() => page.call(() => !dialog.open));
       assert.equal(await page.call(() => window.escapes), escapes + 1);
@@ -224,7 +214,6 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         area.focus();
         area.select();
       });
-      // What the background sends for the keyboard command.
       await session.options.call(async (url) => {
         const [tab] = await chrome.tabs.query({ url });
         await chrome.tabs.sendMessage(tab.id, {
@@ -232,7 +221,6 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         });
       }, url("/page"));
       await poll(async () => (await barState(page)) === "toolbar");
-      // Improve, the first action for fields.
       await clickInBar(page, '[role="toolbar"] button');
       await poll(async () => (await resultText(page)).includes("20.000"));
     });
@@ -259,7 +247,6 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await session.options.call(() =>
         chrome.storage.local.set({ language: "en-US" }),
       );
-      // "Top st" of "Top stories", as a quick drag leaves it.
       await page.call(() => {
         document.activeElement?.blur();
         const text = document.getElementById("heading").firstChild;
@@ -282,10 +269,8 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       const body = JSON.stringify(fixture.requests[requests].body);
       assert.match(body, /<text>\\nTop st\\n<\/text>/);
       assert.match(body, /Page title: Smart bar/);
-      // The rest of the word right after the selection, page text around it.
       assert.match(body, /\[\[SELECTION\]\]ories > /);
       assert.match(body, /lazy dog/);
-      // Not field values or script text.
       assert.doesNotMatch(body, /secretpassword|hello wrold|inputEvents/);
       await pressKey(page, "Escape");
     });
@@ -324,7 +309,6 @@ async function replaceWithFix(page, selector) {
   await poll(async () => (await barState(page)) === "toolbar");
   await clickInBar(page, '[aria-label="Fix spelling & grammar"]');
   await poll(() => barHas(page, "button", "Replace"));
-  // Clicking the bar left the focus in the field.
   assert.equal(
     await page.call(
       (selector) => document.activeElement === document.querySelector(selector),

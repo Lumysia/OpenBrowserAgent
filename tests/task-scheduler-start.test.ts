@@ -4,8 +4,6 @@ import { storage } from "../src/shared/storage";
 import { setupTasks } from "../src/background/tasks/scheduler";
 import { reported, schedulerEnv, settle, task } from "./task-scheduler-env";
 
-// The worker's start in its own process: the scheduler starts once.
-
 test("an alarm at the worker's start waits for the cut-off run's recovery", async () => {
   let attempt: number | undefined;
   const env = await schedulerEnv({
@@ -24,7 +22,6 @@ test("an alarm at the worker's start waits for the cut-off run's recovery", asyn
     },
   });
   setupTasks();
-  // The alarm that woke the worker, before the start's recovery ran.
   env.onAlarm.emit({ name: "task:t1" });
   await settle(100);
   assert.equal(env.runs.length, 1, "it runs once");

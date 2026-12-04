@@ -1,5 +1,3 @@
-// Tagged blocks for prompts. Values are escaped so page text cannot close a
-// tag early.
 export function escapeMarkup(value: string) {
   return value
     .replaceAll("&", "&amp;")

@@ -15,13 +15,9 @@ export const BROWSER_SYNC_BACKEND_ID = SYNC_BACKEND_TYPES.browserSync;
 export const WEBDAV_SYNC_BACKEND_ID = SYNC_BACKEND_TYPES.webDav;
 export const NO_SYNC_BACKEND_ID = "local";
 
-// What a backend can hold. Engine and settings read these, never the type.
 export type SyncCapabilities = {
-  // Room for large content: chats, files, attachments.
   largeContent: boolean;
-  // Stored blobs can be listed, so orphans can be swept.
   listsBlobs: boolean;
-  // Other devices' changes are announced (storage events), so nothing polls.
   announcesChanges: boolean;
 };
 
@@ -101,7 +97,6 @@ async function getStoredActiveSyncBackendId() {
   );
 }
 
-// The active backend's configuration; undefined while sync is off.
 export async function getActiveSyncBackendConfig() {
   const activeId = await getStoredActiveSyncBackendId();
   if (activeId === NO_SYNC_BACKEND_ID) return undefined;
@@ -116,9 +111,6 @@ export function syncBackendCapabilities(
   return SYNC_BACKEND_REGISTRY.find((item) => item.type === type)!.capabilities;
 }
 
-// What the sync state belongs to: another folder or account has its own.
-// Spellings of one folder (http or https, host name case, default port, a
-// trailing slash) are the same scope.
 export function syncBackendScope(backend: SyncBackendConfig) {
   if (backend.type !== SYNC_BACKEND_TYPES.webDav) return backend.type;
   return `${backend.type}:${backend.username || ""}@${folderOf(backend.url)}`;
@@ -133,7 +125,6 @@ function folderOf(url: string) {
   }
 }
 
-// The WebDAV backend as stored, or an empty one to fill in.
 export function webDavBackendOf(
   backends: SyncBackendConfig[],
 ): WebDavSyncBackendConfig {
@@ -151,8 +142,6 @@ export function webDavBackendOf(
   };
 }
 
-// The backends with an edit of the WebDAV one: names and user names are
-// trimmed, and an empty name falls back to the default.
 export function withWebDavPatch(
   backends: SyncBackendConfig[],
   patch: Partial<

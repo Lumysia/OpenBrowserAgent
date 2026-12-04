@@ -58,8 +58,6 @@ type Sender = chrome.runtime.MessageSender;
 
 export function setupSmartBar() {
   registerSmartBarTrigger();
-  // The first change after the worker starts is always announced: the
-  // settings it read at startup may already be the changed ones.
   let announced: string | undefined;
   storage.preferences.watch((preferences) => {
     const settings = normalizeSmartBarSettings(preferences.smartBar);
@@ -78,7 +76,6 @@ export function setupSmartBar() {
   });
 }
 
-// Smart bar page messages; false for other messages.
 export function handleSmartBarMessage(
   message: unknown,
   sender: Sender,
@@ -134,15 +131,10 @@ function updateSettings(
   }));
 }
 
-// Site rules follow the site the user is looking at: the tab's top-level
-// host, also for selections in its frames. A blocked site's embeds get no bar,
-// and "Hide on this site" in an embed hides it on that site, not on every site
-// using the embed.
 function siteHost(sender: Sender) {
   return pageHost(sender.tab?.url);
 }
 
-// Page scripts in open tabs stop or resume asking on mouseup.
 async function announceSettings(settings: SmartBarSettings) {
   const message: SmartBarSettingsChangedMessage = {
     type: SMART_BAR_MESSAGE.settingsChanged,
@@ -160,8 +152,6 @@ async function announceSettings(settings: SmartBarSettings) {
   );
 }
 
-// Whether this frame may show the bar now, and what it shows. Loads the bar's
-// UI into the frame the first time. Nothing about the selection is sent.
 async function prepare(
   request: SmartBarPrepareRequest,
   sender: Sender,
@@ -173,8 +163,6 @@ async function prepare(
   const settings = normalizeSmartBarSettings(preferences.smartBar);
   const host = siteHost(sender);
   const tabId = sender.tab?.id;
-  // The right-click menu asked for this selection: the user's explicit
-  // request, also where the bar is off; its toolbar then offers Translate.
   const menu = request.reason === "menu";
   const shown = smartBarActions(settings, request.editable);
   const actions = menu && !shown.length ? [SMART_BAR_ACTION.translate] : shown;
@@ -224,9 +212,6 @@ function promptLanguages(
   };
 }
 
-// "Translate '…'" in the right-click menu: the smart bar's Translate on the
-// selection in the frame the menu was opened in. Pages opened before the
-// bar's script was registered (or with the bar off) get it first.
 export async function translateSelection(
   tab: chrome.tabs.Tab | undefined,
   frameId: number,
@@ -238,8 +223,6 @@ export async function translateSelection(
     action: SMART_BAR_ACTION.translate,
   };
   const api = getBrowserApi();
-  // Only the smart bar's script answers; other scripts of ours in the
-  // frame leave the reply empty.
   const send = () =>
     api.tabs.sendMessage(tabId, message, { frameId }).then(
       (reply: unknown) => reply !== undefined,
@@ -266,13 +249,10 @@ async function showForSelection(tabId: number) {
     () => true,
     () => false,
   );
-  // Pages opened before the smart bar was turned on have no page script.
   if (!sent && (await injectTrigger(tabId)))
     await api.tabs.sendMessage(tabId, message).catch(() => undefined);
 }
 
-// Opens the side panel during the click's user gesture with the selection
-// to ask or search about, or a result to continue.
 function handOff(request: SmartBarOpenSidePanelRequest, sender: Sender) {
   const handoff = sidePanelRequest(request.request);
   if (!handoff) return Promise.reject(new Error("Unknown side panel request"));
@@ -326,7 +306,6 @@ async function runAction(
   signal: AbortSignal,
   post: (event: SmartBarStreamEvent) => void,
 ) {
-  // The bar refuses these itself; never cut them here.
   if (smartBarTextTooLong(request.text))
     throw new Error("Smart bar text too long");
   const [preferences, agents, language] = await Promise.all([
@@ -350,7 +329,6 @@ async function runAction(
         post({ type: "delta", text });
       },
       onRestart: () => post({ type: "restart" }),
-      // Once, until the answer starts.
       onThinking: () => {
         if (answering || thinking) return;
         thinking = true;

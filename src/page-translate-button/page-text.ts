@@ -1,6 +1,3 @@
-// A sample of the page's readable text for the language detector: from its
-// main content when the page marks one, without code, form fields, hidden
-// parts and text marked not to translate.
 const SKIPPED_TAGS = new Set([
   "SCRIPT",
   "STYLE",

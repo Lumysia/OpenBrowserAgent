@@ -38,7 +38,6 @@ test("the context menu is on by default; stored settings are cleaned", () => {
     enabled: true,
     disabledItems: [],
   });
-  // Written by the last release: no contextMenu key at all.
   assert.deepEqual(
     mergePreferences({ autoScroll: false }).contextMenu,
     DEFAULT_CONTEXT_MENU_SETTINGS,
@@ -86,7 +85,6 @@ test("menu entries: one parent, children with their own contexts", () => {
       [CONTEXT_MENU_ID.copyMarkdown, CONTEXT_MENU_ID.parent, notSelection],
     ],
   );
-  // On a selection the titles name it; the page-wide actions don't show.
   const onSelection = entries.filter(
     (entry) =>
       entry.parentId &&
@@ -101,8 +99,6 @@ test("menu entries: one parent, children with their own contexts", () => {
       'Search the web for "%s"',
     ],
   );
-  // The tab strip's menu where the browser has it, never for selections or
-  // links.
   const withTabs = contextMenuEntries(DEFAULT_CONTEXT_MENU_SETTINGS, TITLES, {
     tabContext: true,
   });
@@ -163,7 +159,6 @@ test("smart bar: AI search replaces Summarize, old settings still read", () => {
     "search",
     "copy",
   ]);
-  // Written by the last release, with Summarize turned off.
   const stored = normalizeSmartBarSettings({
     enabled: true,
     disabledPageActions: ["summarize", "explain"] as never,
@@ -188,7 +183,6 @@ const base = {
 
 test("handoffs in an unknown shape are dropped", () => {
   assert.equal(readSidePanelHandoff(undefined), undefined);
-  // The smart bar's handoff before tasks existed.
   assert.equal(
     readSidePanelHandoff({ id: "a", text: "x", createdAt: 1 }),
     undefined,
@@ -227,7 +221,6 @@ test("requests: localized message, English instruction in the reply language", (
   assert.match(page.instruction, /citing your sources/);
 
   const selection = request({ ...base, task: "searchWeb", text: "a\n\nb" });
-  // The text goes with the message as context, not in the message.
   assert.equal(selection.content, "联网搜索所选文本的相关信息");
   assert.match(
     selection.instruction,

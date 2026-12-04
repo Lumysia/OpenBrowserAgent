@@ -11,9 +11,6 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { HEADED, launchExtension, poll } from "./chromium.mjs";
 import { providerFixture, reply, toolResults } from "./provider-fixtures.ts";
 
-// Build first. Real acceptance uses OBA_REAL_MODEL=1, OBA_PROVIDER (default
-// openai), OBA_MODEL, OBA_BASE_URL and optional OBA_API_KEY. Pass secrets
-// through the environment, never command-line literals or repo files.
 const live = process.env.OBA_REAL_MODEL === "1";
 if (live && (!process.env.OBA_MODEL || !process.env.OBA_BASE_URL))
   throw new Error("Real acceptance requires OBA_MODEL and OBA_BASE_URL");
@@ -88,8 +85,6 @@ test(
       const options = await chromium.open(
         `chrome-extension://${chromium.id}/options.html`,
       );
-      // Both rendered: the side panel (one line before a provider exists)
-      // and the settings.
       await poll(() =>
         sidepanel.call(() => !!document.querySelector("#root .sidepanel")),
       );
@@ -125,7 +120,6 @@ test(
           type: AI_STREAM_REQUEST_TYPE,
           chunks: AI_TEXT_CHUNK_TYPE,
         });
-        // No raw model text, URLs, errors, headers or credential-bearing values are logged.
         assert.equal(
           result.ok,
           true,
@@ -135,8 +129,6 @@ test(
         if (!composer) composer = await checkComposer(sidepanel, config);
       }
       if (!live) {
-        // The server sees a canceled stream close a moment after the run
-        // ends, later still on a busy machine.
         await poll(() => cancelConnectionsClosed >= providers.length).catch(
           () => undefined,
         );
@@ -206,8 +198,6 @@ async function runInExtension(config) {
       },
       preferences: { maxToolSteps: 3 },
     });
-    // The background answers an attach to a run it does not have with
-    // notRunning, never an end the panel would store.
     const { type, chunks } = config;
     const request = (chatId, content) => ({
       type: type.sendMessages,
@@ -285,8 +275,6 @@ async function runInExtension(config) {
                         { question: "Continue?", answers: ["Continue"] },
                       ],
                     });
-                  // Queued after the answer: a message queued while the
-                  // question waits is the user's reply instead.
                   if (queue) {
                     port.postMessage({
                       type: type.queueMessage,

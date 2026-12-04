@@ -6,8 +6,6 @@ import { Button, Feedback, Input } from "./components";
 import { useMessages } from "./messages";
 import { useLatest } from "./use-latest";
 
-// Enters the sync passphrase another device set, so synced API keys can be
-// read here. A wrong one says so. `onSkip` leaves the keys locked for now.
 export function SyncUnlockForm({
   onDone,
   onSkip,
@@ -15,7 +13,6 @@ export function SyncUnlockForm({
 }: {
   onDone?: () => void;
   onSkip?: () => void;
-  // Whether the passphrase is being checked.
   onBusyChange?: (busy: boolean) => void;
 }) {
   const t = useMessages();
@@ -27,7 +24,6 @@ export function SyncUnlockForm({
   useEffect(() => latestBusyChange.current?.(busy), [busy, latestBusyChange]);
 
   async function submit() {
-    // Shorter than any passphrase can be: it is not the one.
     if (passphrase.length < SYNC_PASSPHRASE_MIN_LENGTH) return setWrong(true);
     setBusy(true);
     setWrong(false);

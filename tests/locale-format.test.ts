@@ -9,8 +9,6 @@ import {
 import { formatCount, getMessages, languageOf } from "../src/shared/i18n";
 import { formatMessageTime } from "../entrypoints/sidepanel/format";
 
-// ICU versions differ in which space they put between a number and its
-// unit or time marker, so spaces are compared as plain ones.
 function plain(text: string) {
   return text.replace(/\s/g, " ");
 }

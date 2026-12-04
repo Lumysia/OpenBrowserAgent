@@ -7,12 +7,6 @@ import {
   startPageTranslate,
 } from "./page-translate-fixture.mjs";
 
-// Content in the page's interface is translated, its short labels aren't:
-// a page without an article (a header with a pitch, a footer, a dialog laid
-// over the page at load, a sentence with a button in it, a quiz, questions
-// in a tab list, a carousel), and a guide with an article (a table of
-// contents and a column fixed beside it, a note fixed over it, link titles,
-// numbers, boxed headlines next to a pill).
 const edges = `<!doctype html><html lang="en"><head><title>Edges</title>
 <style>
 body{font:16px/1.5 sans-serif;margin:0;background:#fff;color:#222}
@@ -95,8 +89,6 @@ main{margin:0 240px;min-height:100vh;padding:8px}
 <div class="bar"><p id="bar-text">We use cookies to remember your settings.</p><div id="bar-label">Got it</div></div>
 </body></html>`;
 
-// The translation of the element `selector`: our element in it or right
-// after it, or its tooltip.
 function translations(tab, ids) {
   return tab.call(
     (ids) =>
@@ -172,7 +164,6 @@ test(
         Object.values(await translations(tab, labels)),
         labels.map(() => null),
       );
-      // Nothing overflows the dialog or its button.
       assert.deepEqual(
         await tab.call(() => {
           const dialog = document
@@ -198,8 +189,6 @@ test(
         }),
         { inside: true, fits: true },
       );
-      // The button copied into the sentence's translation is the page's
-      // button; the dialog's button still closes it.
       await tab.call(() =>
         document.querySelector("#press oba-translation button").click(),
       );
@@ -211,7 +200,6 @@ test(
         })),
         { saved: "yes", closed: true },
       );
-      // The carousel's next slide is translated once it shows.
       await tab.call(() => document.querySelector("#next").click());
       assert.equal(
         await poll(() =>
@@ -244,8 +232,6 @@ test(
         Object.values(await translations(docs, guideLabels)),
         guideLabels.map(() => null),
       );
-      // Words around a number make it text. Its translation here only adds
-      // the fixture's label and isn't shown (see addsLittle).
       const texts = sent.flat();
       assert.ok(texts.includes("Ep 12: The End"));
       assert.ok(!texts.includes("$24.99"));

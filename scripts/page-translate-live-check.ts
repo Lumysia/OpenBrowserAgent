@@ -1,10 +1,3 @@
-// Checks the free translation engines against the live services: the
-// paragraphs of a real page go through each endpoint, and the script reports
-// whether every paragraph came back with its links and code in place. Not
-// part of the test suite (it uses the network and the services' goodwill);
-// run it when an engine seems broken:
-//
-//   npm run test:page-translate:live -- [url] [language]
 import { parseHTML } from "linkedom";
 import {
   fromGoogleHtml,

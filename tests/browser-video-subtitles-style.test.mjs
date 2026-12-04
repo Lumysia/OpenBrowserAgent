@@ -26,8 +26,6 @@ import {
   startSubtitles,
 } from "./video-subtitles-fixture.mjs";
 
-// The computed look of the subtitle layer's lines, in the page or in the
-// Settings preview (`root`: a shadow root holding a `.layer`).
 function lineLook(root) {
   if (!root) return null;
   const look = (element) => {
@@ -53,7 +51,6 @@ const previewLook = (options) =>
     `() => (${lineLook})(document.querySelector(".subtitle-preview")?.shadowRoot)`,
   );
 
-// A colour as getComputedStyle gives it (an opaque one without its alpha).
 function computed(color) {
   const hex = /^#(..)(..)(..)$/.exec(color);
   if (hex)
@@ -67,19 +64,16 @@ function computed(color) {
 
 const labels = pageTranslateEnUS.subtitles.style;
 
-// One preset of a group in the Settings section, by their names.
 const choose = (options, group, item) =>
   clickElement(options, `[aria-label="${group}"] button`, {
     text: item,
     exact: true,
   });
 
-// A colour field of the Settings section, by its row's title.
 const colorField = (title) => `[role="group"][aria-label="${title}"]`;
 const hexField = (title) =>
   `${colorField(title)} input[aria-label="${labels.hexColor}"]`;
 
-// Types `text` over the hex code of the field `title`, then Enter.
 async function enterHex(options, title, text) {
   await options.call((selector) => {
     const input = document.querySelector(selector);
@@ -139,7 +133,6 @@ test(
             (await previewLook(options)).translation.background,
             computed(subtitleBox(30)),
           );
-          // The opacity slider, by keyboard: all the way up.
           await clickElement(
             options,
             `[role="slider"][aria-label="${labels.background}"]`,
@@ -175,10 +168,8 @@ test(
             look.translation.color === expected.color &&
             look.translation.font === expected.font;
           await poll(async () => matches(await previewLook(options)));
-          // The page that already shows subtitles changes without a reload.
           await poll(async () => matches(await pageLook(page)));
 
-          // All the way down: no box, the text outlined instead.
           await clickElement(
             options,
             `[role="slider"][aria-label="${labels.background}"]`,
@@ -225,7 +216,6 @@ test(
               labels.invalidColor,
             ),
           );
-          // Leaving the field doesn't save it either.
           await options.call(() => document.activeElement.blur());
           assert.equal(
             await unchangedFor(async () => (await storedStyle()).originalColor),
@@ -244,8 +234,6 @@ test(
             async () => (await previewLook(options))?.original.color === yellow,
           );
 
-          // The theme colour: the accent as drawn on dark surfaces, stored
-          // as its hex.
           const accent = subtitleThemeColor(DEFAULT_THEME);
           await clickElement(
             options,
@@ -278,9 +266,6 @@ test(
           });
         },
       );
-      // No Page.close here: the tab is in the background with its video
-      // playing, and Page.close on it timed out on busy runners. Closing
-      // the session closes it with the browser.
     } finally {
       await session.close();
     }

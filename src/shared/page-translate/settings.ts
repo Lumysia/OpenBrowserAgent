@@ -1,5 +1,3 @@
-// Page translation settings. Dependency-free: the page script imports this
-// module.
 import { matchLanguageTag, normalizeLanguageTag } from "../language-tags";
 import { PAGE_TRANSLATE_LANGUAGES } from "./languages";
 import {
@@ -16,9 +14,6 @@ import {
   type SubtitleStyle,
 } from "../video-subtitles/style";
 
-// Where translations come from. `model`: the user's AI provider. `browser`:
-// the browser's on-device translator (Chrome's Translator API). `google`
-// and `microsoft`: the free web endpoints of those services.
 export const PAGE_TRANSLATE_ENGINE = {
   model: "model",
   browser: "browser",
@@ -31,14 +26,11 @@ export type PageTranslateEngine =
 
 export const PAGE_TRANSLATE_ENGINES = Object.values(PAGE_TRANSLATE_ENGINE);
 
-// Engines that send page text to a third-party translation service.
 export const FREE_CLOUD_ENGINES: readonly PageTranslateEngine[] = [
   PAGE_TRANSLATE_ENGINE.google,
   PAGE_TRANSLATE_ENGINE.microsoft,
 ];
 
-// The engine a page continues with when its engine can't translate it: one
-// free service hands over to the other. The others translate alone.
 export const PAGE_TRANSLATE_FALLBACK: Partial<
   Record<PageTranslateEngine, PageTranslateEngine>
 > = {
@@ -46,14 +38,10 @@ export const PAGE_TRANSLATE_FALLBACK: Partial<
   [PAGE_TRANSLATE_ENGINE.microsoft]: PAGE_TRANSLATE_ENGINE.google,
 };
 
-// Whether pages translated with `engine` use the AI model (`modelId`): only
-// with the AI model engine, since no engine falls back to it.
 export function pageTranslateUsesModel(engine: PageTranslateEngine) {
   return engine === PAGE_TRANSLATE_ENGINE.model;
 }
 
-// `bilingual`: the translation under each paragraph. `translation`: only the
-// translation where the page allows it (the original stays in the page).
 export const PAGE_TRANSLATE_DISPLAY = {
   bilingual: "bilingual",
   translation: "translation",
@@ -64,28 +52,16 @@ export type PageTranslateDisplay =
 
 export type PageTranslateSettings = {
   engine: PageTranslateEngine;
-  // The AI engine's model; empty uses the chat's selected model.
   modelId: string;
-  // A language tag; empty follows the extension's language.
   targetLanguage: string;
   display: PageTranslateDisplay;
-  // Also translate the page's menus, buttons, tabs, navigation, sidebars
-  // and footer; off translates the main content only.
   translateMenus: boolean;
-  // Translate the subtitles of every video that has them, on every site,
-  // without being asked. Off: only the right-click menu and "Translate this
-  // page" start them.
   videoSubtitles: boolean;
-  // How translated subtitles look.
   subtitleStyle: SubtitleStyle;
-  // A button on an edge of the page that translates the page or shows the
-  // original, except on the sites listed (each with its subdomains).
   pageButton: boolean;
   pageButtonHiddenHosts: string[];
 };
 
-// The browser's translator by default: where the browser has none, the
-// settings say so and pages say to choose another engine.
 export const DEFAULT_PAGE_TRANSLATE_SETTINGS: PageTranslateSettings = {
   engine: PAGE_TRANSLATE_ENGINE.browser,
   modelId: "",
@@ -128,12 +104,9 @@ export function normalizePageTranslateSettings(
     subtitleStyle: normalizeSubtitleStyle(value?.subtitleStyle),
     pageButton: flag("pageButton"),
     pageButtonHiddenHosts: normalizeHostList(value?.pageButtonHiddenHosts),
-    // An older release's `shortcut` switch is left out: the browser's
-    // shortcut settings turn the key off.
   };
 }
 
-// Where the page button's script is registered; undefined while it is off.
 export function pageButtonMatchPatterns(
   settings: PageTranslateSettings,
 ): SiteMatchPatterns | undefined {
@@ -151,7 +124,6 @@ export function isPageButtonShownOn(
   );
 }
 
-// "Hide on this site".
 export function hidePageButtonOnHost(
   settings: PageTranslateSettings,
   host: string,
@@ -164,9 +136,6 @@ export function hidePageButtonOnHost(
       };
 }
 
-// The one "Translate into" language: pages, video subtitles and the smart
-// bar's Translate and dictionary use it. The setting, else the extension's
-// language, matched to a language the engines know.
 export function translateIntoLanguage(
   settings: PageTranslateSettings,
   uiLanguage: string | undefined,
@@ -178,8 +147,6 @@ export function translateIntoLanguage(
   );
 }
 
-// The page translation language that serves `tag` best (see
-// matchLanguageTag).
 export function matchTargetLanguage(tag: string | undefined) {
   return matchLanguageTag(tag, PAGE_TRANSLATE_TAGS);
 }

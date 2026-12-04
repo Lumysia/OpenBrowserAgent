@@ -1,4 +1,3 @@
-// The background sync service, locks, and runs that hold their chats.
 export default [
   {
     name: "content downloads stored without re-checking the record's version",

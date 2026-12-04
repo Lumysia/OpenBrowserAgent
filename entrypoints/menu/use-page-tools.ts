@@ -10,14 +10,9 @@ import {
 } from "../../src/shared/page-tools";
 import type { RuntimeReply } from "../../src/shared/runtime-messages";
 
-// The page tools of the active tab, read from the background again whenever
-// it says they may have changed (another tab or page, a translation, the
-// settings). undefined until the first read, null without an active tab;
-// `host` is undefined where the page isn't a web page.
 export function usePageTools() {
   const [state, setState] = useState<PageToolsState | null>();
   const tabIdRef = useRef<number>(undefined);
-  // Only the newest read counts.
   const readRef = useRef(0);
 
   const ask = useCallback(

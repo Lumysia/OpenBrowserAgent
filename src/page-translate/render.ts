@@ -1,56 +1,25 @@
-// Translations in the page: one element per paragraph, in the form the
-// space allows (see layout.ts): inside the paragraph's block after its
-// text, or right after the element that holds the source (a headline link,
-// a clamped box); in the tightest spots the translation is the block's
-// tooltip instead. The page's own nodes are left as they are (a tooltip's
-// title and a row's wrap mark are put back as they were); removing ours
-// restores the page.
 import { plainText } from "../shared/page-translate/placeholders";
 import type { Paragraph } from "./blocks";
 import { CONTROL_SELECTOR } from "./chrome";
 import { TRANSLATION_ATTRIBUTE, TRANSLATION_TAG } from "./dom-rules";
 import { buildTranslation, originalOf } from "./serialize";
 
-// The forms that add an element to the page.
 export type ElementForm = "block" | "inline";
 
-// How our element shows.
 export type Look = {
   form: ElementForm;
-  // The faint rule before a block's text, in the margin; left out where the
-  // margin has no room for it (inside cards and cells) and for centred or
-  // end-aligned text, where it would stand apart from the text.
   mark: boolean;
-  // The element the translation goes right after, instead of into the
-  // paragraph's block: the source's wrapper or its clamped box.
   anchor?: Element;
-  // A flex row holding only the source: it wraps, and the translation
-  // takes a line of its own.
   wrap?: Element;
-  // The source's font and colour, for a translation outside the source's
-  // element (it can't inherit them).
   css?: string;
-  // The space around a block translation (see spacing.ts): the space kept
-  // under the source moved under it, and the space setting the pair apart.
   spacing?: string;
-  // The source's clamp: as many lines, or one line with an ellipsis. The
-  // whole translation is then the element's tooltip.
   clamp?: number | "ellipsis";
-  // The link the source is: clicking the translation follows it.
   link?: Element;
-  // The element the translation goes into lays its children out as flex or
-  // grid items: an inline translation there is an item of its own, and its
-  // leading space doesn't show, so it keeps a gap instead.
   item?: boolean;
 };
 
-// The space between the source and a translation under it.
 export const TRANSLATION_GAP = "0.3em";
-// The least space after a block translation, setting the pair apart from
-// what comes next (see spacing.ts).
 export const TRANSLATION_SPACE_AFTER = "0.7em";
-// The rule before a block translation: its width, and its distance from the
-// text; it sits in the margin, this far before the text.
 const MARK_WIDTH_PX = 2;
 const MARK_GAP_PX = 8;
 export const MARK_OFFSET_PX = MARK_WIDTH_PX + MARK_GAP_PX;
@@ -61,13 +30,8 @@ const MARK = "data-oba-mark";
 const CLAMP = "data-oba-clamp";
 const LINK = "data-oba-link";
 const ITEM = "data-oba-item";
-// On a page's flex row while our translation in it takes a line of its own.
 const WRAP = "data-oba-wrap";
 
-// The translation inherits the page's font, size, colour and alignment and
-// starts at the same edge as the source text. A faint rule in the text
-// colour sets it apart in light and dark pages alike; it sits in the margin
-// before the text (as far from it everywhere) and takes no room.
 const CSS = `
 ${TRANSLATION_TAG}[${TRANSLATION_ATTRIBUTE}] {
   display: block;
@@ -131,8 +95,6 @@ ${TRANSLATION_TAG}[${PENDING}]:empty::after {
 }
 `;
 
-// Our style sheet, in the document and in each shadow root with
-// translations.
 const styled = new Set<Element>();
 
 function ensureStyle(node: Node) {
@@ -192,8 +154,6 @@ function prepare(
   return element;
 }
 
-// Where the element goes: after the source's anchor, at the end of the
-// paragraph's block, or right after the paragraph's nodes.
 function place(paragraph: Paragraph, element: HTMLElement, look: Look) {
   ensureStyle(paragraph.parent);
   if (look.anchor) look.anchor.after(element);
@@ -206,9 +166,6 @@ function place(paragraph: Paragraph, element: HTMLElement, look: Look) {
   }
 }
 
-// The line break that ends the line the node is on, if only blank text and
-// elements that don't show are between them: a line of its own goes after
-// it (before it, the break would add an empty line under the translation).
 const UNSHOWN_TAGS = new Set(["LINK", "META", "STYLE", "SCRIPT", "TEMPLATE"]);
 
 function lineBreakAfter(node: Node) {
@@ -223,7 +180,6 @@ function lineBreakAfter(node: Node) {
   return next?.nodeName === "BR" ? next : undefined;
 }
 
-// The rows wrapped for our elements.
 const wrapped = new WeakMap<Element, Element>();
 
 function setWrap(element: Element, row?: Element) {
@@ -236,10 +192,8 @@ function setWrap(element: Element, row?: Element) {
   wrapped.set(element, row);
 }
 
-// The source links of translations outside them.
 const links = new WeakMap<Element, Element>();
 
-// A spinner where the translation will be.
 export function showPending(
   paragraph: Paragraph,
   language: string,
@@ -251,7 +205,6 @@ export function showPending(
   return element;
 }
 
-// The translation so far, as plain text.
 export function showPartial(
   paragraph: Paragraph,
   language: string,
@@ -281,7 +234,6 @@ export function showTranslation(
       translation,
     ),
   );
-  // A clamped translation can be read whole on hover.
   if (element.hasAttribute(CLAMP)) element.title = plainText(translation);
   else element.removeAttribute("title");
   return element;
@@ -293,8 +245,6 @@ export function removeTranslation(element?: HTMLElement) {
   element.remove();
 }
 
-// The translations shown as an element's tooltip: one per paragraph in it,
-// before the title the page gave it.
 type Titled = {
   previous: string | null;
   texts: Map<Tooltip, string>;
@@ -312,7 +262,6 @@ function writeTitle(element: Element, entry: Titled) {
   element.setAttribute("title", title);
 }
 
-// The translation as the block's tooltip.
 export function showTooltip(
   paragraph: Paragraph,
   translation: string,
@@ -321,7 +270,6 @@ export function showTooltip(
   const element = paragraph.parent;
   const text = plainText(translation);
   let entry = titled.get(element);
-  // The page changed the title since: it is the page's own again.
   if (entry && element.getAttribute("title") !== entry.title) entry = undefined;
   if (!entry) {
     entry = {
@@ -337,8 +285,6 @@ export function showTooltip(
   return tooltip;
 }
 
-// The block's own title again once none of its paragraphs shows a tooltip,
-// unless the page has changed it since.
 export function removeTooltip(tooltip?: Tooltip) {
   if (!tooltip) return;
   const { element } = tooltip;
@@ -354,7 +300,6 @@ export function removeTooltip(tooltip?: Tooltip) {
   else element.setAttribute("title", entry.previous);
 }
 
-// Removes everything this script added to the page.
 export function removeAll(document: Document) {
   for (const style of styled) style.remove();
   styled.clear();
@@ -366,13 +311,6 @@ export function removeAll(document: Document) {
     .forEach((element) => element.remove());
 }
 
-// A copied link has the original's address but not the page's click
-// handlers (single-page apps route through them): a plain click goes to the
-// original instead. Clicks with modifier keys open the address as usual.
-// A copied control (a button kept in its sentence) has no handlers at all:
-// a click on it is a click on the original. A translation outside its
-// source link has no link of its own: a plain click on it goes to the
-// source link.
 function followCopy(event: MouseEvent) {
   if (event.defaultPrevented || event.button !== 0) return;
   const target = event.target as Element | null;

@@ -58,7 +58,6 @@ test("the chat label names the model the background would choose", () => {
       models: [{ id: "openai:a", name: "a", displayName: "Work / Alpha" }],
     },
   };
-  // A selection that no longer exists falls back to the first model.
   const choice = chooseChatModel(
     providers,
     { ...DEFAULT_PREFERENCES, selectedModelId: "gone" },

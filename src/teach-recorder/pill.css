@@ -1,14 +1,9 @@
-/* The recording pill, inside its shadow root. Tokens come from tokens.css
-   with :root mapped to .teach-pill-theme, colors from applyTheme() on it,
-   the card from .page-surface like page notes and the smart bar. */
 .teach-pill-theme {
   color: var(--foreground);
   font-size: var(--text-sm);
   line-height: 1.4;
 }
 
-/* Centered at the top, where the page's own notes and the page notes at
-   the bottom are not; only the pill takes clicks. */
 .teach-pill-frame {
   position: fixed;
   top: var(--space-3);

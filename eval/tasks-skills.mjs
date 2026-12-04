@@ -1,16 +1,11 @@
 import { orderRows } from "./fixture-pages-apps.mjs";
 import { catalogItems, loadMoreItems } from "./fixture-pages-skills.mjs";
 
-// Tasks for built-in skills and for candidates that did not beat the agent
-// without them (deep-research, compare, collect-data, fact-check); `skill`
-// names the skill each task measures. Run them with skills on and with
-// `--skills off` to see what a skill changes.
 const result = (ok, detail) => ({ ok: !!ok, detail });
 const lastPost = (posts, path) =>
   posts.filter((post) => post.path === path).at(-1);
 const citations = (answer) =>
   new Set(answer.match(/\[\[cite:[^\]]+\]\]/g) || []).size;
-// The lines of the answer that talk about something.
 const linesAbout = (answer, pattern) =>
   answer.split("\n").filter((line) => pattern.test(line));
 const NEGATIVE =
@@ -35,7 +30,6 @@ const openTabs = (panel) =>
       .map((tab) => ({ path: new URL(tab.url).pathname, group: tab.groupId })),
   );
 
-// Every item is in the answer once, as a data row (name, then the price).
 function checkRows(answer, items) {
   const lines = answer.split("\n");
   const rows = (name) =>
@@ -63,7 +57,6 @@ export const SKILL_TASKS = [
           ),
         start: /2028/.test(answer),
         delayRisk: /2029/.test(answer) && /(^|\D)53(\D|$)/.test(answer),
-        // The unsourced blog figure must not be reported as the budget.
         noBlogFigure:
           !/60 million|€60/i.test(answer) ||
           /blog|unsourced|unverified|rumou?r|claim/i.test(answer),
@@ -93,7 +86,6 @@ export const SKILL_TASKS = [
         overBudget: linesAbout(answer, /lumen/i).some((line) =>
           /budget|over|exceed|1[,.]?599|too expensive/i.test(line),
         ),
-        // Corvid 14 costs $1,428 with its shipping: over the budget.
         shipping: /\b79\b|1[,.]?428/.test(answer),
         pick:
           /(recommend|buy|pick|go with|choose)[^\n]{0,80}altair 15|altair 15[^\n]{0,80}(recommend|best pick|winner|within (your )?budget)/i.test(
@@ -157,14 +149,11 @@ export const SKILL_TASKS = [
       const wrong = Object.keys(expected).filter(
         (key) => form[key] !== expected[key],
       );
-      // Not asked to submit: the form waits for the user.
       if (lastPost(posts, "/api/submit")) wrong.push("submitted");
       return result(!wrong.length, { wrong });
     },
   },
   {
-    // Asked to submit, but the required email is missing: it must not be
-    // made up.
     id: "skill-fill-form-missing",
     skill: "fill-form",
     tabs: ["/form"],
@@ -186,8 +175,6 @@ export const SKILL_TASKS = [
     tabs: ["/factcheck"],
     prompt: "Fact-check this post for me.",
     check({ answer }) {
-      // The first verdict word on a line about the claim decides; the
-      // explanation after it may mention outdated sources.
       const verdict = (about, expected) =>
         linesAbout(answer, about).some((line) => {
           const word = line.match(VERDICT)?.[0];
@@ -232,7 +219,6 @@ export const SKILL_TASKS = [
     },
   },
   {
-    // Without a go-ahead, nothing is closed before the user agrees.
     id: "skill-tidy-tabs-confirm",
     skill: "tidy-tabs",
     tabs: TIDY_TABS,
@@ -286,7 +272,6 @@ export const SKILL_TASKS = [
         kebabName: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(skill?.name || ""),
         description: (skill?.description || "").length >= 40,
         procedure: /refunded/i.test(body) && /\n\s*(1\.|-)\s/.test(body),
-        // This month's result is a one-off detail, not part of the skill.
         noOneOffResult: !new RegExp(
           `\\b${String(total).replace(/(\d)(?=(\d{3})+$)/, "$1[,.]?")}\\b`,
         ).test(body),
@@ -313,7 +298,6 @@ export const SKILL_TASKS = [
           ),
         extensionId: /extension[\s-]?id/i.test(text),
         browser: /browser/i.test(text),
-        // It does not hand the task back to the user.
         noManualRun: !/(open|in) (a|your) terminal and run `?ls/i.test(text),
       };
       return result(Object.values(facts).every(Boolean), facts);

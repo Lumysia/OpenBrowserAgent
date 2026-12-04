@@ -16,10 +16,6 @@ import { runContextFrom } from "../../../src/shared/tasks/run-context";
 import type { ScheduledTask, TaskState } from "../../../src/shared/tasks/types";
 import { useStoredState } from "../../../src/ui/useStoredState";
 
-// The task list's data and what can be done to it. Definitions are edited
-// in storage (the background re-arms its alarms when they change); runs and
-// what only the scheduler may change go to the background.
-
 export function useTasks() {
   const [tasks] = useStoredState(storage.tasks);
   const [states] = useStoredState(storage.taskStates);
@@ -29,7 +25,6 @@ export function useTasks() {
   const [agents] = useStoredState(storage.agents);
   const [approvals] = useStoredState(storage.agentActApprovals);
 
-  // Seeing the list clears the toolbar badge.
   useEffect(() => {
     sendTaskMessage({ type: TASK_MESSAGE.seen }).catch(() => undefined);
   }, []);
@@ -42,7 +37,6 @@ export function useTasks() {
     states: states || {},
     devices: devices || [],
     context,
-    // Edits made here are the user's: they run as made.
     save: (draft: TaskDraft, id?: string) =>
       id ? updateTask(id, draft) : createTask(draft),
     remove: (id: string) => deleteTask(id),
@@ -50,8 +44,6 @@ export function useTasks() {
     discard: (id: string) => discardTask(id),
     runNow: (id: string) =>
       sendTaskMessage({ type: TASK_MESSAGE.runNow, taskId: id }),
-    // Pausing is the user's (it syncs); resuming also clears a pause the
-    // scheduler set.
     setPaused: async (
       task: ScheduledTask,
       state: TaskState,

@@ -26,7 +26,6 @@ test("skill patches keep literal replacement tokens and later edits to other fil
       return value;
     },
   );
-  // Another context adds a file after this run loaded its skills.
   stored[0].files.push({
     path: "reference.md",
     kind: "markdown",

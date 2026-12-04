@@ -13,18 +13,13 @@ import {
 } from "../../shared/user-errors";
 import { EngineError } from "./engines/types";
 
-// The notes a page session shows: why translating failed, and which engine
-// took over.
-
 export function errorEvent(
   error: unknown,
   batch: number | undefined,
   context: {
     language: string;
     theme: PageToastTheme;
-    // The engine in use when it failed.
     kind: PageTranslateEngine;
-    // The engine chosen in the settings.
     selected: PageTranslateEngine;
   },
 ): PageTranslateEvent {
@@ -41,7 +36,6 @@ export function errorEvent(
     messages.engines[context.kind],
   );
   if (error instanceof UserError) message = userErrorText(error, t);
-  // An error from elsewhere (the provider, the browser) adds its own text.
   else if (!(error instanceof EngineError))
     message = errorWithDetail(message, error, t);
   else if (kind === PAGE_TRANSLATE_ERROR.allFailed)
@@ -73,7 +67,6 @@ export function switchMessage(
   );
 }
 
-// {engine}: the engine that failed first; {fallback}: the one after it.
 function engineMessage(
   template: string,
   language: string,

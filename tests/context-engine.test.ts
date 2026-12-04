@@ -14,8 +14,6 @@ const model = piModel({
   modelName: "fixture",
 });
 
-// A run transcript the way Pi builds it: prompt, tools, task, then turns of
-// one tool call and its result.
 function run(contextWindow = 20_000) {
   const summaries: string[] = [];
   const store = memoryArtifacts();
@@ -82,7 +80,6 @@ function run(contextWindow = 20_000) {
     });
     return text;
   }
-  // What `read` returns for a stored output.
   const read = async (handle: string | undefined, offset = 0) => {
     const artifact = await store.get("chat", String(handle));
     return textSlice(String(handle), artifact?.text || "", { offset });
@@ -144,7 +141,6 @@ test("the request prefix stays byte-identical between turns", async () => {
     if (!same) changed++;
     previous = view;
   }
-  // Masking rewrites the prefix only in rare batches, never every turn.
   assert.ok(changed <= 2, `prefix changed ${changed} times`);
 });
 
@@ -314,7 +310,6 @@ test("compaction summarizes the whole span, task first, within the helper's wind
   const [prompt] = prompts;
   assert.ok(prompt, "compacted");
   assert.ok(prompt.length < 16_000 * 0.6 * 3.5 + 2_000);
-  // Older outputs reach it masked (by handle); every call is there.
   const task = prompt.indexOf("FIND-THE-PRICE");
   assert.ok(task > 0 && task < prompt.indexOf('calls find] {"index":0}'));
   assert.ok(!/entries omitted/.test(prompt));

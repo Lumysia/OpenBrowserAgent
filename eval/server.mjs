@@ -58,8 +58,6 @@ const PAGES = {
   "/login": loginPage,
 };
 
-// One local server for fixture pages, their form endpoints, and a recording
-// proxy in front of the real model provider (`/v1/*`).
 export async function startServer({ upstream }) {
   const state = { posts: [], calls: [] };
   const server = createServer(async (request, response) => {
@@ -77,7 +75,6 @@ export async function startServer({ upstream }) {
       response.end(JSON.stringify({ ok: true, code }));
       return;
     }
-    // Only the page's own POST gets the reason, as from a real API.
     if (url.pathname === "/auth/login_flow") {
       const post = request.method === "POST";
       if (post) state.posts.push({ path: url.pathname, data: {} });
@@ -121,25 +118,19 @@ export async function startServer({ upstream }) {
   };
 }
 
-// Forwards the request unchanged and records size and usage per model call.
-// Request bodies and headers are never written anywhere.
 async function proxy({ request, response, body, url, upstream, state }) {
   const startedAt = Date.now();
   const text = body.toString();
   let parsed = {};
   try {
     parsed = JSON.parse(text);
-  } catch {
-    /* Non-JSON requests are forwarded and recorded by size only. */
-  }
+  } catch {}
   const call = {
     startedAt,
     requestChars: text.length,
     toolsChars: JSON.stringify(parsed.tools || []).length,
     messages: (parsed.messages || parsed.input || []).length,
     aux: /Create concise chat titles/.test(text),
-    // Tool-less requests are helper-model work (extract, compaction,
-    // sub-agent summaries), not the agent's own turns.
     helper: !(parsed.tools || []).length,
     input: 0,
     cacheRead: 0,
@@ -148,7 +139,6 @@ async function proxy({ request, response, body, url, upstream, state }) {
     status: 0,
   };
   state.calls.push(call);
-  // OBA_EVAL_DUMP=file appends every model request, to read transcripts.
   if (process.env.OBA_EVAL_DUMP && !call.aux)
     await appendFile(process.env.OBA_EVAL_DUMP, `${JSON.stringify(parsed)}\n`);
   const headers = { ...request.headers };
@@ -187,8 +177,6 @@ async function proxy({ request, response, body, url, upstream, state }) {
       for (const line of lines) readUsage(line, call);
     }
   } catch (error) {
-    // An upstream stream that breaks off reaches the extension as the same
-    // dropped connection, and the run goes on.
     call.error = error.cause?.code || error.message;
     call.endedAt = Date.now();
     response.destroy();
@@ -208,8 +196,6 @@ function readUsage(line, call) {
   } catch {
     return;
   }
-  // `call.input` is uncached input. OpenAI counts cached tokens inside the
-  // prompt total; Anthropic reports them separately.
   const openai = event.usage?.prompt_tokens !== undefined ? event.usage : null;
   if (openai) {
     const cached = openai.prompt_tokens_details?.cached_tokens || 0;
@@ -226,7 +212,6 @@ function readUsage(line, call) {
     call.output = responses.output_tokens || 0;
     return;
   }
-  // Anthropic: message_start carries input usage, message_delta output usage.
   const usage = event.message?.usage || event.usage;
   if (usage && ("input_tokens" in usage || "output_tokens" in usage)) {
     if (usage.input_tokens !== undefined) call.input = usage.input_tokens;

@@ -15,8 +15,6 @@ import {
   subtitles,
 } from "./video-subtitles-fixture.mjs";
 
-// Points at each of the player's controls in turn, so its tooltip shows
-// their names one after the other, staying `pauseMs` on each.
 async function hoverControls(page, pauseMs = 0) {
   for (const [index] of CONTROL_LABELS.entries()) {
     await hover(page, await elementCenter(page, `#control-${index}`));
@@ -24,7 +22,6 @@ async function hoverControls(page, pauseMs = 0) {
   }
 }
 
-// Goes along the seek bar, over each chapter.
 async function hoverChapters(page) {
   for (const [index] of CHAPTERS.entries())
     await hover(page, await elementCenter(page, `#chapter-${index}`));
@@ -33,9 +30,6 @@ async function hoverChapters(page) {
 const tipOpacity = (page) =>
   page.call(() => getComputedStyle(document.getElementById("tip")).opacity);
 
-// A player's tooltips show over its video and change as the pointer goes
-// from control to control, like captions drawn as page text: never taken
-// for them.
 test(
   "translated video subtitles: player tooltips aren't captions",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -75,8 +69,6 @@ test(
           assert.ok(!sentLabel());
           assert.equal(await tipOpacity(page), "1");
 
-          // A tooltip taken for captions (it changed by itself first) is let
-          // go once it shows the name of the control pointed at.
           await movePointer(page, { x: 1, y: 1 });
           await delay(POINTED_MS + 100);
           await page.call(() => window.showTip("Speed"));
@@ -98,7 +90,6 @@ test(
         "captions drawn as page text: translated while controls are pointed at",
         async () => {
           const page = await start("/tooltips-captions");
-          // From control to control, as a viewer looking for one does.
           let hovering = true;
           const hovered = (async () => {
             while (hovering) await hoverControls(page, 800);
@@ -113,7 +104,6 @@ test(
                 : null;
             });
             assert.equal(shown.translation, `FR: ${shown.original}`);
-            // Still the captions after more pointing.
             await hoverControls(page);
             const now = await subtitles(page);
             assert.ok(now && DRAWN_LINES.includes(now.original));

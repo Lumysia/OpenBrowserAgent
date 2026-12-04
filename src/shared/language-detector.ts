@@ -1,7 +1,3 @@
-// The browser's on-device language detector (Chrome 138+), for text whose
-// script doesn't tell its language. Used only when its model is already
-// there: reading aloud never starts a download. Dependency-free: the page
-// scripts import this module.
 import type { DetectLanguage, LanguageDetection } from "./speech-language";
 
 type LanguageDetectorInstance = {
@@ -13,8 +9,6 @@ export type LanguageDetectorApi = {
   create(): Promise<LanguageDetectorInstance>;
 };
 
-// `api` defaults to the global LanguageDetector. The detector is created
-// once; while it is unavailable, every call checks again.
 export function languageDetect(
   api: () => LanguageDetectorApi | undefined = () =>
     (globalThis as { LanguageDetector?: LanguageDetectorApi }).LanguageDetector,

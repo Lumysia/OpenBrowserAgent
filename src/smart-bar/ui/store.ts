@@ -28,36 +28,24 @@ import { selectedTextLanguage } from "./language";
 
 export type SmartBarResult = {
   action: SmartBarGenerateAction;
-  // How to read `text`; the background asks the model for the same.
   format: SmartBarResultFormat;
   text: string;
-  // tooLong: refused before anything was sent; consent: nothing was sent,
-  // the provider needs the user's permission first.
   status: "streaming" | "done" | "error" | "tooLong" | "consent";
-  // The model is thinking and has not started its answer.
   thinking?: boolean;
   error?: string;
   consent?: { providerId: string; host: string };
-  // What the run sent as the selected text's language, for reading aloud.
   sourceLanguage?: string;
 };
 
 type SmartBarState = {
-  // Bumped on every show, so views reset per selection.
   id: number;
   snapshot?: SelectionSnapshot;
   config?: SmartBarPageConfig;
   reason?: SmartBarShowReason;
   result?: SmartBarResult;
-  // A popover in the bar (the × menu) is open. Kept here, not in the
-  // popover: the page script handles Esc before the popover could see it.
   popoverOpen: boolean;
 };
 
-// State of the bar in this frame, outside React so the page script can show
-// it before the first render. A run streams over its own port; closing the
-// port (stop, hide, new run) aborts the request in the background. `host`
-// holds the bar's shadow root.
 export function createSmartBarStore(host: HTMLElement) {
   let state: SmartBarState = { id: 0, popoverOpen: false };
   let port: chrome.runtime.Port | undefined;
@@ -81,7 +69,6 @@ export function createSmartBarStore(host: HTMLElement) {
   const hide = () => {
     if (!state.snapshot) return;
     stop();
-    // Keyboard users return to what they had selected.
     const focusInBar = document.activeElement === host;
     const { snapshot, reason } = state;
     set({
@@ -140,8 +127,6 @@ export function createSmartBarStore(host: HTMLElement) {
     current.onDisconnect.addListener(() => {
       if (port !== current) return;
       port = undefined;
-      // The browser's reason is English; the card says the connection
-      // was lost.
       if (state.result?.status === "streaming")
         updateResult({ status: "error", error: undefined });
     });
@@ -153,8 +138,6 @@ export function createSmartBarStore(host: HTMLElement) {
     });
   };
 
-  // Translate fixes its target language from the selected text's language,
-  // so every run (the frame's first one too) asks the same way.
   const send = async (
     current: chrome.runtime.Port,
     snapshot: SelectionSnapshot,
@@ -169,7 +152,6 @@ export function createSmartBarStore(host: HTMLElement) {
     current.postMessage({ ...request, sourceLanguage });
   };
 
-  // The user agreed in the bar: store the permission, then run again.
   const allowProvider = async () => {
     const { result } = state;
     if (result?.status !== "consent" || !result.consent) return;

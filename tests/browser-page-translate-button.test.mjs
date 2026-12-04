@@ -19,8 +19,6 @@ import {
 } from "./page-translate-fixture.mjs";
 import { hasClass, inShadowRoot } from "./shadow-roots.mjs";
 
-// The button in the page's closed shadow root: where it is and what it says,
-// once it has stopped moving; null while it isn't shown (or still moves).
 function pageButton(page) {
   return inShadowRoot(
     page,
@@ -55,10 +53,6 @@ function pageButton(page) {
   );
 }
 
-// Points at the visible half of the tucked button, near the edge (where a
-// pointer pushed against the side of the screen rests, past where the button
-// stops once out), so it slides out, and returns it once it is out and at
-// rest.
 async function pointAt(page) {
   const { viewport } = await poll(() => pageButton(page));
   await movePointer(page, { x: viewport.width / 2, y: viewport.height / 2 });
@@ -99,7 +93,6 @@ test(
         "/unmarked": articlePage({ paragraphs: 3 }).replace(' lang="en"', ""),
       },
       answer: fixtureTranslator(),
-      // The English pages are in another language than the target.
       preferences: { pageTranslate: { targetLanguage: "fr" } },
     });
     const { browser, url, options, clickMenu, worker } = session;
@@ -119,7 +112,6 @@ test(
         const button = await poll(() => pageButton(page));
         assert.equal(button.edge, "right");
         assert.equal(button.label, "Translate this page");
-        // Half tucked in: its middle on the edge.
         assert.ok(Math.abs(button.x - button.viewport.width) <= 1);
         assert.ok(
           Math.abs(
@@ -174,14 +166,12 @@ test(
               1,
             );
           await mouse("mouseReleased", end, 0);
-          // Nearer the top than the sides: on the top edge, in the middle.
           await movePointer(page, { x: 1, y: height - 1 });
           const dropped = await poll(async () => {
             const button = await pageButton(page);
             return button?.edge === "top" && button.y <= 1 ? button : null;
           });
           assert.ok(Math.abs(dropped.x - width / 2) <= 1);
-          // A drag isn't a click.
           assert.equal(await unchangedFor(() => translationCount(page)), 0);
           assert.deepEqual(
             await poll(() =>
@@ -201,7 +191,6 @@ test(
       );
 
       await t.test("the shortcut toggles", async () => {
-        // A switch stored by an earlier release no longer turns it off.
         await session.setPreferences({ shortcut: false });
         await shortcut(url("/article"));
         await poll(() => translationIn(page, "#intro"));
@@ -215,16 +204,12 @@ test(
         async () => {
           await session.setPreferences({ targetLanguage: "en" });
           await poll(async () => (await pageButton(page)) === null);
-          // The shortcut still translates; the button comes back to show
-          // the original, and goes with it.
           await shortcut(url("/article"));
           await poll(() => translationIn(page, "#intro"));
           await isLabel(page, "Show original");
           await shortcut(url("/article"));
           await poll(async () => (await translationCount(page)) === 0);
           await poll(async () => (await pageButton(page)) === null);
-          // A page that doesn't say its language gets it (the test browser
-          // has no on-device detector ready to read the text).
           const unmarked = await browser.open(url("/unmarked"));
           await poll(() => pageButton(unmarked));
           await unmarked.send("Page.close");
@@ -245,16 +230,13 @@ test(
         await movePointer(page, menu[0]);
         await click(page, menu[0]);
         await poll(async () => (await pageButton(page)) === null);
-        // Elsewhere it still shows.
         const elsewhere = await browser.open(url("/other", "localhost"));
         await poll(() => pageButton(elsewhere));
-        // Not on the next page of the hidden site.
         const again = await browser.open(url("/other"));
         await poll(() => again.call(() => document.readyState === "complete"));
         assert.equal(await unchangedFor(() => pageButton(again)), null);
         await again.send("Page.close");
 
-        // Off: unregistered, and gone from open pages.
         await session.setPreferences({ pageButton: false });
         await poll(async () => (await pageButton(elsewhere)) === null);
         await poll(() =>

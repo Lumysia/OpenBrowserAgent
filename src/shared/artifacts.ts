@@ -1,7 +1,5 @@
 import { idbStore } from "./idb-store";
 
-// Full tool outputs that the model sees only as a preview or a one-line stub.
-// `label` names the source (tool and key arguments) for stubs and `read`.
 export type Artifact = {
   chatId: string;
   handle: string;

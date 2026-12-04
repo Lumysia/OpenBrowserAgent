@@ -1,5 +1,3 @@
-// Planning and merging a round: who wins, mass-delete guards, field and
-// content merges, applying remote versions.
 export default [
   {
     name: "treat a missing blob as deleted",

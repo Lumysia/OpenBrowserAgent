@@ -7,10 +7,8 @@ import {
   type TranslationEngine,
 } from "./engines/types";
 
-// Rate-limit pauses up to this long are waited out; longer ones are reported.
 const MAX_WAIT_MS = 30_000;
 const RATE_LIMIT_RETRIES = 1;
-// Network errors in a row before an engine counts as failing.
 const NETWORK_FAILURES = 2;
 
 export type ActiveEngine = {
@@ -23,30 +21,15 @@ type EngineFallback = {
   resolve: () => Promise<TranslationEngine> | TranslationEngine;
 };
 
-// What to do after a failed request.
-type Decision =
-  // Try again with `chain.current` (the same engine, or the fallback).
-  | "retry"
-  // The fallback failed too.
-  | "exhausted"
-  // No fallback: the engine's own handling applies.
-  | "none";
+type Decision = "retry" | "exhausted" | "none";
 
-// The engine a page session translates with. An engine with a fallback
-// (PAGE_TRANSLATE_FALLBACK) that fails (rate limits, refusals, errors,
-// repeated network errors, unavailable here) hands over to it once, for the
-// rest of the session.
 export type EngineChain = ReturnType<typeof createEngineChain>;
 
 export function createEngineChain(
   primary: ActiveEngine,
   options: {
-    // The other engine to hand over to, if any.
     fallback?: EngineFallback;
-    // The session already handed over to `primary` (the page reconnected
-    // after a switch): another failure ends the session.
     switched?: boolean;
-    // `from` failed with `error`; `to` translates from now on.
     onSwitch?: (
       from: ActiveEngine,
       to: ActiveEngine,
@@ -57,9 +40,7 @@ export function createEngineChain(
   let current = primary;
   let fallback = options.fallback;
   const chained = !!fallback || !!options.switched;
-  // While switching, other failures wait for the new engine.
   let switching: Promise<void> | undefined;
-  // Network errors in a row, per engine.
   const networkFailures = new Map<TranslationEngine, number>();
 
   async function switchEngine(from: ActiveEngine, error: EngineError) {
@@ -78,7 +59,6 @@ export function createEngineChain(
     },
     async failed(active: ActiveEngine, error: EngineError): Promise<Decision> {
       if (switching) await switching;
-      // Another batch already switched away from this engine.
       if (active !== current) return "retry";
       if (!chained) return "none";
       if (error.kind === PAGE_TRANSLATE_ERROR.network) {
@@ -97,13 +77,9 @@ export function createEngineChain(
 }
 
 type TranslateRequest = Omit<EngineRequest, "items" | "onItem"> & {
-  // A finished item and the engine that translated it.
   onItem: (id: number, text: string, engine: TranslationEngine) => void;
 };
 
-// Translates `items` with the chain's current engine: waits out short rate
-// limits, splits oversized requests, and switches to the fallback engine
-// when the current one fails.
 export async function translateItems(
   chain: EngineChain,
   items: EngineRequest["items"],
@@ -127,7 +103,6 @@ export async function translateItems(
     chain.succeeded(active);
   } catch (error) {
     if (request.signal.aborted || !(error instanceof EngineError)) throw error;
-    // Too much text in one request: halves.
     if (error.tooLarge && items.length > 1) {
       const half = Math.ceil(items.length / 2);
       await translateItems(chain, items.slice(0, half), request, attempt);

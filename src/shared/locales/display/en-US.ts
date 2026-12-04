@@ -1,7 +1,5 @@
 import { plural } from "../../plural";
 
-// Words for data the extension shows: counts, provider types, built-in
-// skills and the one-line summaries of tool steps in a chat.
 export const displayEnUS = {
   counts: {
     models: plural({ one: "{count} model", other: "{count} models" }),
@@ -18,7 +16,6 @@ export const displayEnUS = {
     gemini: "Google Gemini",
     ollama: "Ollama (local)",
   },
-  // Recommended MCP servers (mcp-presets.ts), by name: what each offers.
   mcpServerPresets: {
     exa: "Web search and webpage content extraction.",
     parallel: "Web search with excerpts, and webpage fetching.",
@@ -75,8 +72,6 @@ export const displayEnUS = {
       "The agent is working in this tab. Wait until it is done, then record.",
   },
   toolSteps: {
-    // A step that failed; the error text, written for the model, is in
-    // the step's details.
     failed: "Failed",
     page: "Page",
     tabs: plural({ one: "{count} tab", other: "{count} tabs" }),
@@ -96,7 +91,6 @@ export const displayEnUS = {
     results: plural({ one: "{count} result", other: "{count} results" }),
     items: plural({ one: "{count} item", other: "{count} items" }),
     tools: plural({ one: "{count} tool", other: "{count} tools" }),
-    // Workspace files a runCode step saved.
     filesSaved: plural({
       one: "{count} file saved",
       other: "{count} files saved",
@@ -105,8 +99,6 @@ export const displayEnUS = {
       one: "{applied} of {count} edit applied",
       other: "{applied} of {count} edits applied",
     }),
-    // The action a tool step took, by its `action` argument; tabs, workspace,
-    // skills and the other tools share these words.
     actions: {
       open: "Opened",
       switch: "Switched to",
@@ -156,8 +148,6 @@ export const displayEnUS = {
       canceled: "Canceled",
       missing: "Task not found",
     },
-    // The act steps are joined into one line with actStepSeparator, e.g.
-    // "Typed in 2 fields, selected 2 options, clicked 1 element".
     actStepSeparator: ", ",
     actSteps: {
       click: plural({

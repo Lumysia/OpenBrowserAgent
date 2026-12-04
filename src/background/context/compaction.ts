@@ -52,10 +52,6 @@ ${summary}
 
 const MIN_ENTRY_CHARS = 80;
 
-// Plain-text transcript for the summarizer, within `maxChars`. Every entry
-// is kept: the longest ones are shortened first, and only when even short
-// entries cannot all fit are the oldest left out. The task (the first user
-// message) is kept whole up to a quarter of the budget.
 export function renderTranscript(messages: AgentMessage[], maxChars: number) {
   const entries = messages.flatMap((message): string[] => {
     if (message.role === "user") return [`[user]\n${text(message)}`];
@@ -100,7 +96,6 @@ export function renderTranscript(messages: AgentMessage[], maxChars: number) {
   ].join("\n\n");
 }
 
-// The largest per-entry length at which all entries fit `budget`.
 function entryCap(lengths: number[], budget: number) {
   const sorted = [...lengths].sort((a, b) => a - b);
   let remaining = budget;
@@ -119,7 +114,6 @@ function text(message: Extract<Message, { role: "user" | "toolResult" }>) {
     .join("\n");
 }
 
-// At most `max` characters, the mark included.
 function clip(value: string, max: number) {
   if (value.length <= max) return value;
   const mark = `... [${value.length} characters]`;

@@ -1,7 +1,3 @@
-/* Settings sections: providers, models, skills and workspace files, debug
-   tools, and the theme picker. */
-
-/* Providers. */
 .provider-summary {
   display: flex;
   align-items: center;
@@ -90,7 +86,6 @@
   border-top: 1px solid var(--border);
 }
 
-/* Models of a provider: accordion rows. */
 .model-table {
   display: grid;
   gap: var(--space-2);
@@ -163,7 +158,6 @@
   height: 34px;
 }
 
-/* Skills and workspace files. */
 .skill-detail
   :is(
     .ui-label,
@@ -288,7 +282,6 @@
   font-size: var(--text-sm);
 }
 
-/* Debug tools. */
 .debug-tool-list {
   display: grid;
   gap: var(--space-2);
@@ -386,8 +379,6 @@
   }
 }
 
-/* The bridge installer command: one line that scrolls, its copy button
-   always in view. */
 .bridge-install-command {
   display: flex;
   align-items: center;
@@ -410,7 +401,6 @@
   flex: none;
 }
 
-/* The Models table: one model choice per feature, of one width. */
 .models-table .ui-select-trigger {
   width: min(280px, 38vw);
 }

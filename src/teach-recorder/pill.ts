@@ -7,14 +7,10 @@ import pillCss from "./pill.css?inline";
 
 const CSS = pageShadowCss("teach-pill-theme", [], [pillCss]);
 
-// Lucide's square, as on the side panel's stop buttons.
 const STOP_ICON: Parameters<typeof iconSvg>[0] = [
   ["rect", { width: "14", height: "14", x: "5", y: "5", rx: "2" }],
 ];
 
-// "Recording · Stop" on the page while it is recorded, in a closed shadow
-// root out of the page's styles and scripts; always visible, so the user
-// knows the page is recorded. Returns its remover.
 export function showRecordingPill(config: TeachPageConfig, onStop: () => void) {
   const host = document.createElement("div");
   markOwnUi(host);

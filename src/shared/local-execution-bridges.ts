@@ -4,21 +4,14 @@ import { errorMessage } from "./error-message";
 import type { LocalExecutionBridgeConfig } from "./types";
 import { UserError } from "./user-errors";
 
-// The native host name the bridge installer registers
-// (packages/local-execution-bridge, HOST_NAME).
 export const LOCAL_EXECUTION_BRIDGE_DEFAULT_HOST_NAME =
   "openbrowseragent.local_execution_bridge";
-// The shell config ID the installer uses when none is given.
 export const LOCAL_EXECUTION_BRIDGE_DEFAULT_KEY = "default";
 
-// Stored for a bridge saved without a name; the settings show it in the UI
-// language.
 export const LOCAL_EXECUTION_BRIDGE_FALLBACK_NAME = "Execution Bridge";
 
 const SECRET_BYTES = 32;
 
-// Fields that decide whether the bridge reaches the host; changing any of
-// them makes the last test result stale.
 const LOCAL_EXECUTION_BRIDGE_CONNECTION_KEYS = [
   "hostName",
   "hostAddress",
@@ -105,7 +98,6 @@ function clampLocalExecutionBridgeTimeout(value: unknown) {
   );
 }
 
-// The timeout one command runs with: the one asked for, else the bridge's.
 export function localExecutionBridgeCommandTimeout(
   bridge: Pick<LocalExecutionBridgeConfig, "timeoutMs">,
   requested?: unknown,
@@ -131,7 +123,6 @@ export function sameLocalExecutionBridgeConnection(
   );
 }
 
-// The fields to clear with `patch` so a changed connection is tested again.
 export function localExecutionBridgeTestReset(
   patch: Partial<LocalExecutionBridgeConfig>,
 ): Partial<LocalExecutionBridgeConfig> {
@@ -144,8 +135,6 @@ export function localExecutionBridgeTestReset(
     : {};
 }
 
-// The test result to store: passed, or the error as its own text plus its
-// code when it is a known one, so it can be shown in the UI language later.
 export function localExecutionBridgeTestResult(
   error?: unknown,
 ): Partial<LocalExecutionBridgeConfig> {
@@ -162,7 +151,6 @@ export function localExecutionBridgeTestResult(
   };
 }
 
-// The stored test error, as the UserError it was when it had a code.
 export function localExecutionBridgeTestError(
   bridge: Pick<
     LocalExecutionBridgeConfig,

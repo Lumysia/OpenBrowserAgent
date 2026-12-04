@@ -16,7 +16,6 @@ import type { ChatSource } from "../../src/shared/types";
 
 export type MarkdownConfig = {
   sources: ChatSource[];
-  // Footnote ids must be unique per message: several answers can use [^1].
   footnoteIdPrefix: string;
   footnoteHeading: string;
   footnoteBackLabel: string;
@@ -26,18 +25,11 @@ const KATEX_OPTIONS = {
   throwOnError: false,
   strict: "ignore",
   trust: false,
-  // A `$` must be followed by a space or punctuation to close, so prices
-  // such as "$5 and $10" and shell variables stay text.
   nonStandard: false,
 } as const;
 
-// A fresh Marked per lex or render: marked-footnote keeps per-parse state in
-// its instance, and the citation renderer closes over the chat's sources.
 function createMarked(config: MarkdownConfig) {
   return new Marked(
-    // Model HTML is shown as text. Turning off Marked's HTML tokenizers (rather
-    // than escaping in the renderer) also stops raw tags such as <kbd> from
-    // switching the lexer into raw mode, which let later markup through.
     { tokenizer: { html: () => undefined, tag: () => undefined } },
     markedCjkFriendly(),
     markedKatex(KATEX_OPTIONS),
@@ -49,8 +41,6 @@ function createMarked(config: MarkdownConfig) {
         citation(config),
       ],
     },
-    // Registered last so its block tokenizer runs first: it relies on owning
-    // the first token of the document.
     markedFootnote({
       prefixId: config.footnoteIdPrefix,
       description: config.footnoteHeading,
@@ -60,8 +50,6 @@ function createMarked(config: MarkdownConfig) {
   );
 }
 
-// Block and inline tokens for `text`. `links` seeds reference definitions
-// from the rest of the document when only a part of it is lexed.
 export function lexMarkdown(
   config: MarkdownConfig,
   text: string,
@@ -85,11 +73,8 @@ export function renderMarkdownTokens(
 }
 
 const STREAM_CHAR_ANIMATION_LIMIT = 80;
-// One visible character of Marked's escaped text: an entity or a code point.
 const VISIBLE_CHARACTER = /&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|\w+);|[\s\S]/gu;
 
-// Wraps newly revealed characters in animated spans. Marked installs this
-// method on its own renderer, so nested tokens must use the active receiver.
 export function applyStreamingTextRenderer(
   renderer: Renderer,
   animatedFromChar: number,
@@ -115,9 +100,6 @@ export function applyStreamingTextRenderer(
   };
 }
 
-// Runs before the KaTeX extension's own inline rule, whose formula may contain
-// a `$`: in "costs $5 and $10, and $x$" it read "5 and $10, and $x" as one
-// formula. A `$` that does not open a formula here is plain text.
 const dollarInlineMath: TokenizerExtension = {
   name: "dollarInlineMath",
   level: "inline",
@@ -138,8 +120,6 @@ const dollarInlineMath: TokenizerExtension = {
   },
 };
 
-// \( … \) and \[ … \], as many models write math. They produce the KaTeX
-// extension's own tokens, so its renderers draw them.
 const bracketInlineMath: TokenizerExtension = {
   name: "bracketInlineMath",
   level: "inline",

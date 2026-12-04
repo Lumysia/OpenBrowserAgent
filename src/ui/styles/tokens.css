@@ -1,8 +1,4 @@
-/* Design tokens. Colors come from the theme table (src/shared/theme) and are
-   set on this root by applyTheme(); everything else lives here. The smart
-   bar maps :root to its own root element. */
 :root {
-  /* Until applyTheme() runs, the canvas follows the system. */
   color-scheme: light dark;
 
   --font-sans:
@@ -34,8 +30,6 @@
   --radius-xl: 18px;
   --radius-pill: 999px;
 
-  /* Elevation: a contact shadow and an ambient shadow. Elevated surfaces
-     draw their own border; a ring inside it would read as a second line. */
   --elevation-1:
     0 1px 2px var(--shadow-contact),
     0 2px 8px -2px color-mix(in oklab, var(--shadow-ambient) 70%, transparent);
@@ -47,22 +41,15 @@
   --elevation-4:
     0 3px 8px var(--shadow-contact), 0 22px 52px -12px var(--shadow-ambient),
     0 8px 20px -6px var(--shadow-ambient);
-  /* Edges and quiet text of controls that must read as controls (outline
-     buttons, badges, chevrons): a step closer to the text color than
-     --border and --muted-foreground, in either scheme. */
   --border-control: color-mix(in oklab, var(--foreground) 26%, var(--border));
   --muted-control: color-mix(
     in oklab,
     var(--foreground) 40%,
     var(--muted-foreground)
   );
-  /* Accent-colored lift for primary actions and the user's bubble. */
   --glow: 0 8px 18px -4px var(--accent-shadow);
   --glow-strong: 0 10px 24px -4px var(--accent-shadow);
   --inner-highlight: inset 0 1px 0 var(--highlight);
-  /* Hover on controls: an edge toward the accent and a tinted fill, each a
-     step that reads at a glance in either scheme (accent filled controls
-     go to --accent-soft instead). Cards that are choices also lift. */
   --hover-border: color-mix(
     in oklab,
     var(--accent-strong) 50%,
@@ -70,11 +57,7 @@
   );
   --hover-surface: color-mix(in oklab, var(--accent-soft) 40%, var(--card));
   --hover-lift: 0 -1px;
-  /* A chosen option's fill: a step past --hover-surface, so a hovered
-     option never looks more chosen than the chosen one. */
   --selected-surface: color-mix(in oklab, var(--accent-soft) 64%, var(--card));
-  /* Frosted glass: a field that lets what scrolls behind it show through,
-     blurred past reading. */
   --glass-field: color-mix(in oklab, var(--field) 72%, transparent);
   --glass-backdrop: blur(16px) saturate(1.4);
 
@@ -84,10 +67,7 @@
   --duration-slow: 340ms;
   --duration-enter: 520ms;
   --duration-emphasis: 720ms;
-  /* An item fading or collapsing before it leaves the page; timers that
-     unmount it read this (src/ui/motion.ts). */
   --duration-remove: 190ms;
-  /* A focus glow and border fading in and out around a field. */
   --duration-focus: 280ms;
   --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -104,7 +84,6 @@
     rotate var(--duration-fast) var(--ease-out),
     filter var(--duration-fast) var(--ease-standard),
     opacity var(--duration-fast) var(--ease-standard);
-  /* After --transition-colors, so the focus timing wins for these two. */
   --transition-focus:
     border-color var(--duration-focus) var(--ease-standard),
     box-shadow var(--duration-focus) var(--ease-standard);
@@ -119,7 +98,6 @@
   --z-popover: 60;
   --z-tooltip: 100;
 
-  /* Room inside clipping scroll areas for hover shadows and focus rings. */
   --scroll-inset: 8px;
   --compact-panel-width: 420px;
 

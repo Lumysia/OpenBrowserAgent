@@ -1,7 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "../utils";
 
-// A native checkbox with its label text; the whole row toggles it.
 export function Checkbox({
   checked,
   onCheckedChange,

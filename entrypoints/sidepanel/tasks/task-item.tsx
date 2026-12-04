@@ -23,8 +23,6 @@ import { formatRelativeTime } from "../format";
 import { scheduleText, taskStatus } from "./task-display";
 import { TaskApprovalActions } from "./task-approval";
 
-// One task in the list: its title, schedule and state, its last result
-// (opening its chat) and next run, and its actions.
 export function TaskItem({
   task,
   state,
@@ -52,7 +50,6 @@ export function TaskItem({
   const result = state.lastResult;
   const paused = !task.enabled || !!state.pausedBy;
   const mine = task.deviceId === context.deviceId;
-  // A schedule from a newer version: kept and shown, not run or edited.
   const known = isKnownTrigger(task.trigger);
   const waiting = idleReason(task, state, context) === "needsOk";
   const chatId = state.running?.chatId || result?.chatId;

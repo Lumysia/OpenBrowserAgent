@@ -1,8 +1,5 @@
 import type { ChatMessage } from "../shared/types";
 
-// The messages with notes about this turn (the working tab, the current
-// time) added to the context of the latest message, when it is the user's.
-// Only for this run; nothing is stored.
 export function withTurnContext(
   messages: ChatMessage[],
   notes: Array<string | false | undefined>,

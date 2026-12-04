@@ -50,7 +50,6 @@ test("pride themes keep their flag's hues in the large areas", () => {
     const definition = THEMES[theme];
     assert.ok(definition.flag && definition.flag.length >= 3, theme);
     const light = themeTokens(theme, "light");
-    // The bubble gradient spans two hues where the flag gives two.
     if (definition.bubble && definition.bubble[0] !== definition.bubble[1])
       assert.notEqual(light.bubble, light["bubble-2"], theme);
   }
@@ -62,8 +61,6 @@ test("pride themes keep their flag's hues in the large areas", () => {
   assert.notEqual(trans.bubble, trans["bubble-2"]);
 });
 
-// Accent text, icons and pills take a hue the page itself shows, so a
-// label never fights the surface it sits on (no pink on a blue page).
 test("accents share a hue with the page wash in every theme and scheme", () => {
   const distance = (a: number, b: number) =>
     Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
@@ -100,8 +97,6 @@ test("an unknown stored theme shows pink and stays stored as it is", () => {
   assert.deepEqual(themeTokens("sparkle", "dark"), themeTokens("pink", "dark"));
   for (const theme of ALL_THEMES) assert.equal(normalizeTheme(theme), theme);
   assert.equal(normalizeColorScheme("sepia"), "system");
-  // Reading preferences keeps a value this version does not know, so a
-  // newer version's choice survives a round trip through this one.
   const stored = { accentColor: "sparkle" } as unknown as Parameters<
     typeof mergePreferences
   >[0];

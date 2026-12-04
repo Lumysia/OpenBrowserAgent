@@ -1,12 +1,8 @@
 import { errorMessage } from "../../shared/error-message";
 import { queryPattern } from "../../shared/text";
 
-// Matches of a query in a long text, each with its offset and the text
-// around it, so a reader can go to one with read's offset.
-
 export const TEXT_SEARCH_LIMITS = {
   matches: 20,
-  // Characters shown on each side of a match.
   context: 100,
 } as const;
 

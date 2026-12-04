@@ -25,11 +25,6 @@ import { trimmedString } from "../../shared/values";
 import type { Agent } from "../../shared/types";
 import { resumeTask, startTaskRun } from "../tasks/scheduler";
 
-// What the agent's task tool does, on the same edits as the task list
-// (shared/tasks/edit.ts): the user asked for them in the chat, so they
-// are allowed as made. Only an agent's permission to act on its own that
-// was not allowed on this device still waits (see approval.ts).
-
 const RECENT_RUNS = 10;
 
 const AGENT_WAITS_FOR_OK =
@@ -38,11 +33,9 @@ const AGENT_WAITS_FOR_OK =
 type Input = Record<string, unknown>;
 type Outcome = Record<string, unknown> & { error?: string };
 
-// Times in the user's local time with the offset, as the model gives them.
 const iso = (time: number | undefined) =>
   time === undefined ? undefined : localIsoTime(time);
 
-// The task's state in words for the model.
 const STATUS: Record<string, string> = {
   otherDevice: "runs on another device",
   disabled: "paused by the user",
@@ -121,7 +114,6 @@ const notFound = (input: Input): Outcome => ({
   error: `No task with id "${trimmedString(input.id)}". List the tasks to find its id.`,
 });
 
-// The agent named by id or name; undefined names none.
 function namedAgent(agents: Agent[], value: unknown) {
   const name = trimmedString(value).toLowerCase();
   if (!name) return undefined;
@@ -130,8 +122,6 @@ function namedAgent(agents: Agent[], value: unknown) {
   );
 }
 
-// The schedule the input gives: a whole new one with `kind`, or the
-// current one with the fields given changed. Errors are for the model.
 function triggerFrom(
   input: Input,
   current?: ScheduledTask["trigger"],
@@ -164,8 +154,6 @@ function triggerFrom(
   return { trigger };
 }
 
-// A one-time task "in 5 minutes": the time counted from now, so the model
-// need not add to a clock.
 function relativeAt(
   input: Input,
   current?: ScheduledTask["trigger"],
@@ -260,8 +248,6 @@ export async function updateTaskAction(input: Input): Promise<Outcome> {
   return changedResult(saved);
 }
 
-// After a change: what the task is now, whether its runs may act, and
-// whether it still waits for the user's OK.
 async function changedResult(task: ScheduledTask): Promise<Outcome> {
   const view = await snapshot();
   const now = summary(task, view);

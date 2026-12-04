@@ -16,7 +16,6 @@ import {
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 
-// The editable fields of one MCP server and its discovered tools.
 export function McpServerFields({
   server,
   onUpdate,

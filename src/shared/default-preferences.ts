@@ -23,7 +23,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
   autoRetry: true,
   maxToolSteps: DEFAULT_MAX_TOOL_STEPS,
   reasoningEffort: REASONING_EFFORT.default,
-  // Empty: auxiliary requests use the chat's own model.
   helperModelId: "",
   smartBar: DEFAULT_SMART_BAR_SETTINGS,
   contextMenu: DEFAULT_CONTEXT_MENU_SETTINGS,

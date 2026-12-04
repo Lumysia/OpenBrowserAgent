@@ -26,10 +26,6 @@ import {
   watchModel,
 } from "./browser-tasks-helpers.mjs";
 
-// The user's OK on this device: what the agent's task tool creates or
-// changes in a chat runs as asked, with no Allow step; a task that came by
-// sync waits for Allow in the task list.
-
 test(
   "a task the agent creates in a chat runs without an Allow step",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -67,13 +63,11 @@ test(
       assert.equal(task.trigger.kind, "watch");
       assert.equal(task.trigger.everyMinutes, 1);
       assert.equal(task.agentId, "general-agent");
-      // A new watch takes its first look at once: nothing to allow.
       await ranAfter(options, task.id);
       const taskRuns = runStarts(fixture.requests).filter((request) =>
         isTaskRun(request.body),
       );
       assert.equal(taskRuns.length, 1);
-      // The step says what was made, and nothing waits.
       await poll(async () => (await chatText(panel)).includes("Price watch"));
       const text = await chatText(panel);
       assert.ok(!text.includes(t.tasks.status.needsOk));
@@ -84,7 +78,6 @@ test(
         ),
         false,
       );
-      // The result told the model it is scheduled, not waiting.
       const toolResult = fixture.requests
         .flatMap((request) => request.body.messages || [])
         .find((m) => m.role === "tool" && String(m.content).includes(task.id));
@@ -150,9 +143,7 @@ test(
       });
       assert.equal(tasks[0].title, "Evening news");
       assert.deepEqual(tasks[0].trigger, { kind: "daily", time: "18:00" });
-      // The task goes first and its local state right after it.
       await poll(async () => !("old" in (await taskStates(options))));
-      // What the model read: both tasks listed with their ids.
       const results = fixture.requests
         .flatMap((request) => request.body.messages || [])
         .filter((m) => m.role === "tool")
@@ -161,7 +152,6 @@ test(
       assert.match(listed, /"id":"news"/);
       assert.match(listed, /"id":"old"/);
       assert.ok(results.every((text) => !/"waitingForOk":true/.test(text)));
-      // The steps say what was done, in the UI language.
       const steps = t.display.toolSteps.actions;
       await poll(async () => {
         const text = await chatText(panel);
@@ -169,7 +159,6 @@ test(
           (part) => text.includes(part),
         );
       });
-      // The changed task is scheduled in the list, with nothing to allow.
       await openTaskList(panel);
       await poll(async () =>
         (await taskRowText(panel, "news")).includes("Evening news"),
@@ -195,7 +184,6 @@ test(
     const { browser, extensionUrl, fixture, options } = session;
     try {
       const deviceId = await thisDevice(options);
-      // As sync stores it: the definition only, nothing allowed here.
       const task = {
         id: "synced",
         title: "Synced watch",
@@ -212,7 +200,6 @@ test(
         updatedAt: Date.now(),
       };
       await seedTasks(options, [task], { allowed: false });
-      // Notified once, counted on the badge, not run.
       const shown = await poll(async () => {
         const all = Object.keys(await notifications(options));
         return all.length && all;
@@ -227,7 +214,6 @@ test(
       await poll(async () =>
         (await taskRowText(panel, "synced")).includes(t.tasks.status.needsOk),
       );
-      // Run now is off until it is allowed.
       assert.equal(
         await panel.call(
           (label) =>
@@ -243,7 +229,6 @@ test(
         '[data-task-id="synced"] .task-approval-actions button',
         { text: t.tasks.approval.allow, exact: true },
       );
-      // Allowed: the new watch takes its first look at once.
       await ranAfter(options, "synced");
       assert.equal(runStarts(fixture.requests).length, 1);
       await poll(async () => (await badge()) === "");

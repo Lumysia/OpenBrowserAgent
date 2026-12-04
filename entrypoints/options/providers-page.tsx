@@ -18,8 +18,6 @@ import { useStoredState } from "../../src/ui/useStoredState";
 import { ModelSelect, useRoleModels } from "./model-select";
 import { ProviderList } from "./provider-list";
 
-// Each feature's row in the Models table: its name, what it does, what
-// "no choice" means and, while the feature doesn't use a model, why.
 const ROLE_TEXT: Record<
   ModelRole["id"],
   (

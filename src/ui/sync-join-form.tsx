@@ -36,7 +36,6 @@ const ACTION = {
   pulling: "pulling",
 } as const satisfies Partial<Record<SyncJoinPhase, keyof Messages["setup"]>>;
 
-// Where joining sync stands, in words; `failed` adds what to do then.
 export function SyncJoinFeedback({
   phase,
   failed,
@@ -62,7 +61,6 @@ export function SyncJoinFeedback({
   );
 }
 
-// Connects with what was filled in; says what it is doing meanwhile.
 export function SyncJoinButton({
   join,
   ready,
@@ -97,7 +95,6 @@ export function SyncJoinButton({
   );
 }
 
-// The sync code another device copied, and where to find it there.
 export function SyncCodeField({
   value,
   disabled,
@@ -129,8 +126,6 @@ export function SyncCodeField({
   );
 }
 
-// A WebDAV server's details as typed, before they are used: `shown` for
-// the fields, `draft` the backend to connect to.
 export function useWebDavEdits(backend: WebDavSyncBackendConfig) {
   const [edits, setEdits] = useState<WebDavEdits>({});
   return {
@@ -141,9 +136,6 @@ export function useWebDavEdits(backend: WebDavSyncBackendConfig) {
   };
 }
 
-// Joins sync from another device with its sync code. Right after
-// connecting, synced API keys this device can't read yet ask for the sync
-// passphrase: without it, chats with synced providers fail.
 export function SyncJoinForm() {
   const t = useMessages();
   const join = useSyncJoin();
@@ -162,7 +154,6 @@ export function SyncJoinForm() {
       </div>
     );
 
-  // Connected: what happened, and nothing left to press here.
   if (join.phase === "connected")
     return (
       <div className="sync-join-form">
@@ -190,8 +181,6 @@ export function SyncJoinForm() {
   );
 }
 
-// Joining sync with a code is for people with another device, so it stays
-// a link until asked for.
 export function SyncJoinDisclosure() {
   const t = useMessages();
   return (

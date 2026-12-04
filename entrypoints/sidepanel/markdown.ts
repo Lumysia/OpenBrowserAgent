@@ -19,10 +19,6 @@ import {
 } from "./markdown-engine";
 import { renderMarkdownImage } from "./markdown-images";
 
-// DOMPurify's default URI policy plus blob: for images the extension made.
-// A blob: URL only resolves in the origin that created it, so a model cannot
-// point one at outside data. Set once, without hooks: a config per call or a
-// hook makes every sanitize call copy DOMPurify's allow lists.
 const SAFE_URI =
   /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix|blob):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i;
 
@@ -103,8 +99,6 @@ export function renderMarkdownBlock(
   return { html, codeBlocks };
 }
 
-// A settled Mermaid block becomes a slot the side panel draws the diagram
-// into (mermaid-preview.tsx); the source shows only if drawing fails.
 function mermaidSlot(codeIndex: number, language: string) {
   if (!MERMAID_LANGUAGES.has(language.toLowerCase())) return "";
   return `<div class="mermaid-preview-panel" data-mermaid-index="${codeIndex}"></div>`;

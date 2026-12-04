@@ -4,8 +4,6 @@ type Item = chrome.downloads.DownloadItem;
 
 export const EXTENSION_ID = "oba-extension";
 
-// A downloads API over items in memory. `download` makes an in-progress
-// item; tests move it on with `update`, which fires onChanged.
 export function downloadsBrowser() {
   installChrome();
   const items = new Map<number, Item>();
@@ -96,7 +94,6 @@ export function downloadsBrowser() {
   return { items, add, update, requests, canceled, resumed, downloads };
 }
 
-// A finished download of a PDF, changed by `values`.
 export const downloadItem = (values: Partial<chrome.downloads.DownloadItem>) =>
   ({
     id: 3,

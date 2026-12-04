@@ -25,8 +25,6 @@ function optionLabel(t: Messages, value: ThinkingSwitch) {
   }[value];
 }
 
-// How quick tasks ask this provider's models to skip thinking, for provider
-// types that take any OpenAI-compatible server.
 export function ProviderThinkingSwitch({
   t,
   provider,

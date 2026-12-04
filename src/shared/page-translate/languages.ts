@@ -1,16 +1,10 @@
-// Languages pages can be translated into, with the code each engine uses for
-// them. Dependency-free: the page script imports this module.
-
 type PageTranslateLanguage = {
-  // A BCP 47 tag; names come from Intl.DisplayNames in the UI language.
   tag: string;
   google?: string;
   microsoft?: string;
-  // Chrome's Translator API; absent where it has no model.
   browser?: string | null;
 };
 
-// Static data: one row per language.
 export const PAGE_TRANSLATE_LANGUAGES: readonly PageTranslateLanguage[] = [
   { tag: "en" },
   { tag: "zh-CN", microsoft: "zh-Hans", browser: "zh" },
@@ -52,7 +46,6 @@ export const PAGE_TRANSLATE_LANGUAGES: readonly PageTranslateLanguage[] = [
 
 type PageTranslateCodeEngine = "google" | "microsoft" | "browser";
 
-// The engine's code for `tag`, or undefined when the engine lacks it.
 export function engineLanguageCode(
   engine: PageTranslateCodeEngine,
   tag: string,

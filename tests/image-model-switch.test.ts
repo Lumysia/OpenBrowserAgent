@@ -21,7 +21,6 @@ const PROVIDERS: ProviderState = {
   },
 };
 
-// Preferences as 0.2.0-beta.16 stored them, after the migrations.
 async function migrated(stored: Record<string, unknown>) {
   const local = memoryArea();
   local.data[STORAGE_KEYS.provider] = PROVIDERS;
@@ -48,7 +47,6 @@ test("image generation on without a model keeps using the chat's model", async (
   assert.equal(preferences.selectedImageModelId, "chat-b");
   assert.equal(preferences.selectedModelId, "chat-b");
   assert.ok(!("imageGenerationEnabled" in raw));
-  // No chat model chosen either: the first configured model was used.
   const first = await migrated({ imageGenerationEnabled: true });
   assert.equal(first.preferences.selectedImageModelId, "chat-a");
 });
@@ -61,7 +59,6 @@ test("image generation on with a model keeps that model", async () => {
   });
   assert.equal(raw.selectedImageModelId, "image-x");
   assert.ok(!("imageGenerationEnabled" in raw));
-  // A model no longer configured fell back to the chat's model.
   const gone = await migrated({
     imageGenerationEnabled: true,
     selectedModelId: "chat-b",

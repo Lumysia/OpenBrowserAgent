@@ -1,13 +1,6 @@
 import { compact } from "../shared/text";
 import { clip, nameOf, roleOf } from "./dom";
 
-// Where a pointer can reach an element, as a user's would: a point in its
-// visible box where the element on top is the element itself, something
-// inside it, an ancestor of it, or a label of it. When none is, another
-// element covers it.
-
-// Points tried, as shares of the visible box: the centre, then inner
-// points around it.
 const POINTS = [
   [0.5, 0.5],
   [0.25, 0.25],
@@ -23,7 +16,6 @@ const COVER_TEXT_MAX_CHARS = 60;
 
 export type HitPoint = { x: number; y: number; cover?: Element };
 
-// The parent across shadow boundaries.
 const up = (node: Node): Node | null =>
   node.parentNode instanceof ShadowRoot
     ? node.parentNode.host
@@ -35,7 +27,6 @@ function contains(outer: Node, inner: Node) {
   return false;
 }
 
-// The element on top at a point, inside open shadow roots.
 function topAt(x: number, y: number) {
   let hit = document.elementFromPoint(x, y);
   while (hit?.shadowRoot) {
@@ -62,7 +53,6 @@ export function hitPoint(element: Element): HitPoint {
     x: rect.left + rect.width / 2,
     y: rect.top + rect.height / 2,
   };
-  // Out of view or without a box: nothing to test against.
   if (right <= left || bottom <= top) return centre;
   let cover: Element | null = null;
   for (const [sx, sy] of POINTS) {
@@ -76,8 +66,6 @@ export function hitPoint(element: Element): HitPoint {
   return cover ? { ...centre, cover: coverRoot(cover, element) } : centre;
 }
 
-// The cover as a whole: its outermost ancestor that does not hold the
-// covered element (the overlay, not the backdrop's inner box).
 function coverRoot(hit: Element, element: Element) {
   let root = hit;
   for (let node = up(hit); node instanceof Element; node = up(node)) {

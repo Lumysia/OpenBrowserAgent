@@ -11,16 +11,11 @@ import { storage } from "./storage";
 import { STORAGE_KEYS } from "./storage-keys";
 import { focusTab, openOrFocusOptions } from "./tab-navigation";
 
-// Where the guided setup stands in this browser session; undefined before
-// it ran (see resumeSetupProgress).
 export const setupProgress = sessionRecord<SetupProgress | undefined>(
   STORAGE_KEYS.setupProgress,
   () => undefined,
 );
 
-// Setup moved on without the AI provider it added: deleted if the user
-// filled in nothing, as stored then (a form saving its last edit as it
-// closes goes first). Resolves whether it is gone.
 export async function releaseSetupProvider(providerId: string) {
   const next = await storage.provider.update((providers) => {
     const provider = providers[providerId];
@@ -31,13 +26,10 @@ export async function releaseSetupProvider(providerId: string) {
   return !next[providerId];
 }
 
-// Opens setup where it was left; a setup page already open goes on as it is.
 export function openSetup() {
   return openOrFocusOptions(OPTIONS_HASH.welcome);
 }
 
-// Setup from its first step, also in a setup page already open. Run from
-// a settings page (`hash`), setup goes back to it when done.
 export async function restartSetup(hash?: string) {
   const api = getBrowserApi();
   const tabId = hash ? (await api.tabs.getCurrent())?.id : undefined;
@@ -52,9 +44,6 @@ export async function restartSetup(hash?: string) {
   await openSetup();
 }
 
-// Leaves the setup page once it handed over to the side panel: back to the
-// settings page that ran it again (in this tab where setup took its place,
-// else in its own tab, and this one closes), or this tab closes.
 export async function leaveSetup(returnTo: SetupReturn | undefined) {
   const api = getBrowserApi();
   const own = (await api.tabs.getCurrent())?.id;

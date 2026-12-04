@@ -1,13 +1,6 @@
 import { isRecord } from "./values";
 import { canonicalJson } from "./sync/codec";
 
-// How reading names a stored list item. Normalizers read ids and paths with
-// these, and saves (keepStoredForm) use the same ones to tell which stored
-// item each item reading showed came from, so an item reading gave an id or
-// whose path it normalized is still the same item.
-
-// The stored id, else one made up from the item's place and content: two
-// reads of the same data give the same ids.
 export function readId(item: unknown, index: number) {
   const id = isRecord(item) ? item.id : undefined;
   return typeof id === "string" && id ? id : madeUpId(item, index);
@@ -17,7 +10,6 @@ function madeUpId(item: unknown, index: number) {
   return `read-${index}-${hashText(canonicalJson(item) ?? "")}`;
 }
 
-// A file path in one form: separators as "/", no empty segments.
 export function readPath(value: unknown) {
   return (typeof value === "string" ? value : "")
     .trim()
@@ -27,8 +19,6 @@ export function readPath(value: unknown) {
     .join("/");
 }
 
-// The name reading gives the stored item at `index` of a list keyed by
-// `field`; undefined when reading cannot name it.
 export const READ_KEYS: Record<
   string,
   (item: unknown, index: number) => string | undefined
@@ -41,7 +31,6 @@ export const READ_KEYS: Record<
   path: (item) => (isRecord(item) && readPath(item.path)) || undefined,
 };
 
-// 53-bit FNV-style hash (cyrb53), as hex.
 function hashText(text: string) {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;

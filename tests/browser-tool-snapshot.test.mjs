@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { browserToolFixture } from "./browser-tool-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// The states a snapshot shows for fields.
 const PAGES = {
   "/fields": `<title>Fields</title>
 <p><label>Start <input type="date" required></label></p>
@@ -12,8 +11,6 @@ const PAGES = {
 <p><div role="combobox" aria-label="Day picker" aria-readonly="true" aria-required="true" tabindex="0">Choose</div></p>
 <p><label>Agree <input type="checkbox" readonly required></label></p>
 <p><label>Name <input></label></p>`,
-  // Secret fields by the shared rule (shared/teach/secret-fields.ts), with
-  // values the user typed.
   "/secrets": `<title>Secrets</title>
 <p><label>Verification code <input autocomplete="one-time-code" value="731904"></label></p>
 <p><label>Card <input autocomplete="cc-number" value="4111111111111111"></label></p>
@@ -21,7 +18,6 @@ const PAGES = {
 <p><label>Password <input type="password" value="Hidden-2"></label></p>
 <p><label>Expires <select autocomplete="cc-exp-month"><option>01</option><option selected>07</option></select></label></p>
 <p><label>Nickname <input value="Plain-3"></label></p>`,
-  // Icon-only controls: no text, no label.
   "/icons": `<title>Icons</title>
 <p><a href="/config/integrations?tab=all"><svg width="16" height="16"><circle cx="8" cy="8" r="4"/></svg></a></p>
 <p><a href="https://other.test/docs/start"><svg width="16" height="16"><circle cx="8" cy="8" r="4"/></svg></a></p>
@@ -46,14 +42,12 @@ test("snapshot field states", { timeout: BROWSER_TEST_TIMEOUT }, async () => {
     const [snapshot] = await fixture.run([
       { name: "snapshot", args: { tabId } },
     ]);
-    // A field's states, after its ref.
     const states = (label) =>
       snapshot.match(new RegExp(`${label}"? \\[?e\\d+\\]? ([^\\]\\n]*)`))?.[1];
     assert.equal(states('textbox "Start'), 'value="" type=date required');
     assert.equal(states('textbox "Pick a day'), 'value="2026-11-02" readonly');
     assert.equal(states('textbox "Email'), 'value="a@" type=email invalid');
     assert.equal(states('combobox "Day picker'), "readonly required");
-    // HTML ignores readonly on a checkbox.
     assert.equal(states('checkbox "Agree'), "unchecked required");
     assert.equal(states('textbox "Name'), 'value=""');
   } finally {

@@ -42,8 +42,6 @@ import { useChatAttachments } from "./use-chat-attachments";
 import { useUnreadCompletedChats } from "./use-unread-completed-chats";
 import { useUploadedAttachments } from "./use-uploaded-attachments";
 
-// The UI language is read once here; everything below reads it with
-// useMessages().
 export function SidepanelApp() {
   const [language, , languageLoading] = useStoredState(storage.language);
   useDocumentLanguage(language);
@@ -69,8 +67,6 @@ function SidepanelRoot() {
   const [selectedSkills, setSelectedSkills] = useState<PickedSkill[]>([]);
   const chatState = useChats();
   const chats = chatState.summaries;
-  // The composer owns a draft chat before history loads, so text typed early
-  // and an early send keep one chat ID.
   const [selection, dispatchSelection] = useChatSelection(
     chats,
     t.words.newChat,

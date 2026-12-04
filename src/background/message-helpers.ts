@@ -24,16 +24,11 @@ import type {
   UploadedAttachment,
 } from "../shared/types";
 
-// Earlier turns are replayed as plain text, noting the skills the user
-// picked and keeping the text they selected; the latest user message also
-// carries its context: the picked skills' instructions, selected tabs,
-// elements and text, attachments, and sources that can be cited again.
 export function renderMessageText(
   message: ChatMessage,
   options: {
     latest: boolean;
     attachments: UploadedAttachment[];
-    // The skills the run can use, to resolve picked ones.
     skills: Skill[];
   },
 ) {
@@ -89,8 +84,6 @@ function renderLatestUserMessage(
     .join("\n\n");
 }
 
-// Requests made from the context menu or the smart bar say how to carry
-// them out; the message shows only what the user picked.
 function requestInstruction(message: ChatMessage) {
   const instruction = message.metadata?.instruction;
   return typeof instruction === "string" && instruction.trim()
@@ -98,8 +91,6 @@ function requestInstruction(message: ChatMessage) {
     : "";
 }
 
-// A picked skill means "use this skill for this request": its instructions
-// come with the message instead of waiting for the model to read them.
 function renderPickedSkill(picked: PickedSkill, skills: Skill[]) {
   const skill =
     findSkill(skills, picked.id) || findSkill(skills, picked.name || "");

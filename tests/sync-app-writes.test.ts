@@ -19,15 +19,10 @@ import {
 } from "./sync-fixtures";
 import { swapChrome } from "./fake-chrome";
 
-// Pages save from their in-memory copy. A save that lands after a sync
-// download the page has not shown yet must not undo it (third review,
-// speculative 2).
-
 const PREFS = STORAGE_KEYS.preferences;
 const CHATS = STORAGE_KEYS.chats;
 type Prefs = Record<string, unknown>;
 
-// A storage item over a test device, as storage.ts builds it.
 function itemOf<T>(on: Device, key: string) {
   const lock = <R>(run: () => Promise<R>) =>
     on.env.lock(storageLockName(key), run);
@@ -80,12 +75,10 @@ test("an edit keeps fields and list items changed elsewhere since the page read 
       { id: "c", name: "C" },
     ],
   );
-  // Removed elsewhere, edited here: the edit stays.
   assert.deepEqual(
     rebaseEdit(base, [base[0], { id: "b", name: "B2" }], [base[0]]),
     [base[0], { id: "b", name: "B2" }],
   );
-  // Nothing changed elsewhere: the edit as made.
   const edited = { x: [1, 2] };
   assert.equal(rebaseEdit({ x: [1] }, edited, { x: [1] }), edited);
 });
@@ -95,14 +88,12 @@ test("a settings save from a page that missed a sync download keeps the download
   await a.set(PREFS, mergePreferences({}));
   await a.sync("edit");
   await b.sync();
-  // b's settings page has loaded the settings.
   const shown = b.get<Prefs>(PREFS);
   clock.now += 1000;
   await a.set(PREFS, mergePreferences({ accentColor: "blue" }));
   await a.sync("edit");
   clock.now += 1000;
   await b.sync();
-  // Before the page sees the download, the user turns off auto-scroll.
   await storeEdit(itemOf<Prefs>(b, PREFS), shown, {
     ...shown,
     autoScroll: false,
@@ -128,7 +119,6 @@ test("a chat save from a side panel that missed a sync download keeps the downlo
   await b.sync();
   assert.equal(await loadContent(b.context, "chats", "X"), true);
   await b.settle();
-  // b's side panel has the chat open.
   const shown = b.get<ChatContent>(`${CHATS}/X`);
   clock.now += 1000;
   await saveChat(a, "X", [
@@ -139,7 +129,6 @@ test("a chat save from a side panel that missed a sync download keeps the downlo
   clock.now += 1000;
   await b.sync();
   assert.deepEqual(messageIds(b, "X"), ["m1", "a1"]);
-  // The side panel saves its copy with the user's new message.
   t.after(swapChrome({ storage: { local: b.env.local } }));
   const edited = chat("X", [
     ["m1", 1],

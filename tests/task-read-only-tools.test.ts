@@ -15,9 +15,6 @@ import { BUILTIN_TOOLS, readingTool } from "../src/background/tools/registry";
 import type { RunContext, ToolContext } from "../src/background/tools/types";
 import { installChrome } from "./fake-chrome";
 
-// A read-only (unattended) run may only look: tools whose effects depend on
-// the run, such as runCode's saved files, change nothing there.
-
 let quickjs: QuickJSWASMModule;
 before(async () => {
   quickjs = await newQuickJSWASMModuleFromVariant(ng);
@@ -25,7 +22,6 @@ before(async () => {
 
 const AGENT = { ...createAgentDraft("Notes"), id: "notes" };
 
-// The offscreen document, answered in process by the real interpreter.
 function installSandbox() {
   installChrome({
     runtime: {

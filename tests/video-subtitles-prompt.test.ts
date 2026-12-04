@@ -29,7 +29,6 @@ test("subtitles get their own prompt: video title and the lines before", () => {
     /^Said just before the items: We left at nine\.$/m,
   );
   assert.match(subtitles.prompt, /\[\[1\]\]\nSo we went back\./);
-  // The system prompt doesn't change between batches.
   const other = modelPrompt({
     items: items.slice(1),
     target: "de",

@@ -1,4 +1,3 @@
-// Stored settings every shot starts from: light theme, default pink accent.
 export const BASE_PREFERENCES = {
   colorScheme: "light",
   accentColor: "pink",
@@ -6,9 +5,6 @@ export const BASE_PREFERENCES = {
   maxToolSteps: 20,
 };
 
-// The demo AI providers have names in the locale's words and neutral model
-// names: the store counts third-party brand names in screenshots as keyword
-// spam. Ids are the same in every locale.
 const MAIN = "main";
 const LOCAL = "local";
 export const MAIN_MODEL_ID = `${MAIN}:assistant-large`;
@@ -20,9 +16,6 @@ const models = (provider, label, names) =>
     displayName: `${label} / ${name}`,
   }));
 
-// The main AI provider, answering at `baseUrl`. A consent stored for its
-// host keeps the prompt before the first message away; the key is a
-// placeholder that the options page masks and nothing ever receives.
 export function mainProvider(demo, baseUrl, apiKey = "") {
   const label = demo.providers.main;
   return {
@@ -56,7 +49,6 @@ const providers = (demo) => ({
   },
 });
 
-// Seeds the settings shots through the options page itself, then reloads it.
 export async function seedOptions(page, demo) {
   await page.call(
     async (values) => {

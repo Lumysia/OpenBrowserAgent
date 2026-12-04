@@ -13,10 +13,8 @@ test("a tooltip repeats a control's name, maybe with a key or shortened", () => 
   assert.ok(repeatsLabel("Settings", ["Open settings"]));
   assert.ok(repeatsLabel("  full\nScreen ", ["Full screen"]));
   assert.ok(repeatsLabel("Lautstärke", ["", "Lautstärke"]));
-  // Captions that only mention it, or say something else.
   assert.ok(!repeatsLabel("Can you mute the radio over there?", ["Mute"]));
   assert.ok(!repeatsLabel("We waited two days to cross.", ["Play", "Mute"]));
-  // No words: times and numbers.
   assert.ok(!repeatsLabel("1:23", ["1:23"]));
   assert.ok(!repeatsLabel("Play", []));
 });
@@ -53,7 +51,6 @@ test("the control pointed at: the nearest named or interactive element in the pl
     "cc-icon",
     "cc",
   ]);
-  // Not a control, the video's wrappers, or the player itself.
   assert.deepEqual(controlChain(get("plain"), player, video), []);
   assert.deepEqual(controlChain(get("frame"), player, video), []);
   assert.deepEqual(controlChain(player, player, video), []);
@@ -67,7 +64,6 @@ test("the control pointed at: the nearest named or interactive element in the pl
     "Subtitles",
     "",
   ]);
-  // What a control refers to as its description, and its own text.
   assert.ok(
     labelsOf(controlChain(get("chapter"), player, video)).includes(
       "Into the valley",

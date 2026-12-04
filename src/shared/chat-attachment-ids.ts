@@ -1,6 +1,5 @@
 import type { ChatContent, UploadedAttachment } from "./types";
 
-// Attachment ids a chat's content refers to.
 export function chatAttachmentIds(content: ChatContent) {
   const ids = new Set<string>();
   collectAttachmentReferences(content, ids);

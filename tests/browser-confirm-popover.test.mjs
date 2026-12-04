@@ -14,12 +14,6 @@ import {
   thisDevice,
 } from "./browser-tasks-helpers.mjs";
 
-// The confirmation before a destructive icon action (ConfirmIconButton),
-// as the side panel shows it for deleting a task and clearing history:
-// one styled popover with the action as its title, what it does, and
-// Cancel (focused) before the action at the end.
-
-// The open confirmation's layout, read from the page.
 function confirmation(panel) {
   return panel.call(() => {
     const dialog = document.querySelector('[role="alertdialog"]');
@@ -38,7 +32,6 @@ function confirmation(panel) {
       ),
       buttons: buttons.map((button) => button.textContent),
       focused: document.activeElement?.textContent ?? "",
-      // How far the last action ends from the popover's padding.
       endGap:
         last &&
         box.right -
@@ -106,7 +99,6 @@ test(
         ],
       );
       const panel = await openSidePanel(browser, extensionUrl);
-      // A narrow side panel.
       await panel.send("Emulation.setDeviceMetricsOverride", {
         width: 360,
         height: 640,
@@ -121,7 +113,6 @@ test(
         question: t.tasks.actions.deleteConfirm,
         action: t.common.delete,
       });
-      // Escape and Cancel keep the task; the action deletes it.
       await pressKey(panel, "Escape");
       await closed(panel);
       await clickElement(panel, remove);
@@ -142,7 +133,6 @@ test(
         async () =>
           (await storageValue(options, STORAGE_KEYS.tasks)).length === 0,
       );
-      // History's clear all is the same confirmation.
       await clickElement(panel, `[aria-label="${t.sidepanel.backToChat}"]`);
       await clickElement(panel, `[aria-label="${t.sidepanel.chatHistory}"]`);
       await clickElement(panel, `[aria-label="${t.sidepanel.clearAllChats}"]`);

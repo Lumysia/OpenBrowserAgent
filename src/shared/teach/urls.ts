@@ -1,9 +1,3 @@
-// URLs and ids in a recording: only what stays true next time and says
-// nothing private. Queries, fragments and credentials are dropped; path
-// parts that are record ids become `*`; ids a framework generated are not
-// kept at all.
-
-// origin + path, or "" for anything but http(s).
 export function cleanUrl(value: string | undefined) {
   if (!value) return "";
   let url: URL;
@@ -26,27 +20,20 @@ export function hostOf(value: string | undefined) {
   return clean ? new URL(clean).host : "";
 }
 
-// A path part that names one record (an order number, a uuid, a hash)
-// rather than a place on the site.
 function isRecordId(part: string) {
   if (!part) return false;
   let decoded = part;
   try {
     decoded = decodeURIComponent(part);
-  } catch {
-    // Kept as written.
-  }
+  } catch {}
   return (
     /^\d+$/.test(decoded) ||
     /^[0-9a-f]{8,}$/i.test(decoded.replaceAll("-", "")) ||
     looksGenerated(decoded) ||
-    // Long mixed tokens ("aZ3kQ9…").
     (decoded.length >= 16 && /\d/.test(decoded) && /[a-z]/i.test(decoded))
   );
 }
 
-// The page as origin + path with record ids as `*`: "https://shop.test/
-// orders/*/edit".
 export function urlPattern(value: string | undefined) {
   const clean = cleanUrl(value);
   if (!clean) return "";
@@ -58,9 +45,6 @@ export function urlPattern(value: string | undefined) {
   return `${url.origin}${path}`;
 }
 
-// An id or name attribute a framework or build step made up (React's
-// ":r1:", "ember123", "input-4821", a uuid, "x7f3k9"), so it will not be
-// the same next time.
 function looksGenerated(value: string) {
   if (/[:«»]/.test(value)) return true;
   if (/\d{3,}/.test(value)) return true;
@@ -75,7 +59,6 @@ function looksGenerated(value: string) {
     );
 }
 
-// The id or name attribute, if it is worth keeping as a hint.
 export function stableAttribute(value: string | null | undefined) {
   const trimmed = value?.trim() || "";
   if (!trimmed || trimmed.length > 60 || looksGenerated(trimmed)) return "";

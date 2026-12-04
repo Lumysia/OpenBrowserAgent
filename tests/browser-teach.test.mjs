@@ -21,14 +21,6 @@ import { ref } from "./browser-tool-fixture.mjs";
 import { clickElement, MODIFIERS, pressKey, typeText } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 
-// Teach mode end to end on the production build: the user records a task
-// on a local form with real input events (a password field among them),
-// stops, the local model writes the skill, the save card shows it, the
-// check run does it again in its own tab and waits for the user before
-// the final submit, and the skill is saved verified. Nothing the user
-// typed reaches storage, the skill, the chat or a model request, and the
-// agent refuses to work in the tab while it is recorded.
-
 const EMAIL = "ada.private@example.test";
 const PASSWORD = "Hunter2-Secret!";
 const CHECK_PASSWORD = "Check-Pass-77!";
@@ -87,7 +79,6 @@ const ask = (question, options) => ({
   },
 });
 
-// The check run, one call per reply (counted by tool results so far).
 function checkStep(body, done) {
   const tabId = Number(userText(body).match(/in tab (\d+)/)?.[1]);
   const snapshot = { name: TOOL_NAME.snapshot, args: { tabId } };
@@ -119,7 +110,6 @@ function checkStep(body, done) {
         ["Done"],
       ),
     () => snapshot,
-    // Skips asking: act refuses to submit in a check run.
     (text) => ({
       name: TOOL_NAME.act,
       args: {
@@ -180,11 +170,8 @@ const panelHas = (panel, selector, text = "") =>
     [selector, text],
   );
 
-// The tab in front: the side panel runs as a tab here, and a hidden tab
-// does not finish its animations.
 const front = (page) => page.send("Page.bringToFront");
 
-// Everything the extension stored: local and session storage.
 const storedText = (page) =>
   page.call(async () =>
     JSON.stringify([
@@ -204,10 +191,8 @@ test(
     const { browser, fixture, options } = session;
     try {
       const panel = await openSidePanel(browser, session.extensionUrl);
-      // The page opens last, so it is the window's active tab.
       const page = await browser.open(session.url("/form"));
 
-      // Start from the composer's + menu.
       await clickElement(
         panel,
         `.composer-icon-button[aria-label="${t.common.add}"]`,
@@ -219,10 +204,8 @@ test(
       await poll(() => panelHas(panel, ".teach-card", t.teach.start.title));
       await clickElement(panel, ".teach-card button[type=submit]");
       await poll(() => panelHas(panel, ".teach-card", t.teach.recording.empty));
-      // The recorder runs in the page.
       await waitForRecorder(panel, await tabIdOf(panel, "/form"));
 
-      // The demonstration, with real input events.
       await typeText(page, EMAIL, 'input[name="email"]');
       await typeText(page, PASSWORD, 'input[name="password"]');
       await clickElement(page, 'select[name="plan"]');
@@ -231,7 +214,6 @@ test(
       await clickElement(page, 'input[name="terms"]');
       await poll(() => panelHas(panel, ".teach-step", "I agree"));
 
-      // The agent does not work in the tab being recorded.
       const before = fixture.requests.length;
       await front(page);
       await send(panel, "What is on this page?");
@@ -259,11 +241,9 @@ test(
       );
       assert.equal(steps.length, 5, steps.join(" | "));
       assert.match(steps[1], new RegExp(t.teach.recording.secret));
-      // Ordinary input raises no "could not be recorded" warning.
       const recorded = await teachSession(panel, await tabIdOf(panel, "/done"));
       assert.equal(recorded.unrecorded, undefined);
 
-      // Stop: the model writes the skill; the save card shows its name.
       await clickElement(panel, ".teach-card button", {
         text: t.teach.recording.stop,
         exact: true,
@@ -273,7 +253,6 @@ test(
         () => document.querySelector(".teach-card input").value,
       );
       assert.equal(shownName, SKILL_NAME);
-      // The instructions are folded away; open, they show and can be edited.
       await clickElement(panel, ".teach-card .ui-disclosure-trigger");
       await poll(() =>
         panel.call(() =>
@@ -298,7 +277,6 @@ test(
       );
       assert.match(JSON.stringify(writeRequest.body), /secret value withheld/);
 
-      // Save and check: a new tab and a new chat run the skill once.
       await clickElement(panel, ".teach-card button", {
         text: t.teach.save.check,
         exact: true,
@@ -313,7 +291,6 @@ test(
       });
       await clickElement(panel, ".tool-question-stack button[type=submit]");
 
-      // The password goes into the page, never into the chat.
       await poll(() => panelHas(panel, ".tool-question-option", "Done"));
       await poll(() =>
         check.call(
@@ -326,9 +303,6 @@ test(
       await clickElement(panel, ".tool-question-option", { text: "Done" });
       await clickElement(panel, ".tool-question-stack button[type=submit]");
 
-      // It cannot submit before the user confirms: act refused the click
-      // the model tried first, and the question offers the product's own
-      // choices.
       await poll(() =>
         panelHas(panel, ".tool-question-option", t.teach.check.submit),
       );
@@ -352,7 +326,6 @@ test(
         check.call(() => location.pathname === "/done").catch(() => false),
       );
 
-      // Verified, still used only when picked, with automatic use offered.
       await poll(() => panelHas(panel, ".teach-card", t.teach.check.auto));
       const skills = await storageValue(options, STORAGE_KEYS.skills);
       const skill = skills.find((item) => item.name === SKILL_NAME);
@@ -381,8 +354,6 @@ test(
         ),
       );
 
-      // No typed value anywhere: storage (with the skill's files and the
-      // chats), the side panel, any model request.
       const stored = await storedText(options);
       const requests = JSON.stringify(
         fixture.requests.map((request) => request.body),

@@ -7,13 +7,9 @@ import { emptyRoot } from "../src/shared/sync/root";
 import { createWebDavTransport } from "../src/shared/sync/webdav";
 import { memoryArea } from "./fake-chrome";
 
-// What the transports do on bad days: a server that never answers, devices
-// whose clocks are a day off.
-
 const HOUR = 60 * 60_000;
 const DAY = 24 * HOUR;
 
-// A fetch that never answers, unless the request is aborted.
 const silentServer = (async (_input: RequestInfo | URL, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {
     init?.signal?.addEventListener("abort", () =>
@@ -61,13 +57,11 @@ test("browser sync: a device whose clock runs a day ahead keeps another device's
   const time = { now: 1_000_000_000 };
   const writer = createBrowserSyncTransport(area, () => time.now);
   const ahead = createBrowserSyncTransport(area, () => time.now + DAY);
-  // The writer's parts have arrived; its record is still on its way.
   const { payload, hash } = await blob("skill files in flight");
   await writer.putBlob(hash, payload);
   await ahead.writeRoot(rootWithTheme(), undefined);
   assert.ok(`p:${hash}` in area.data, "kept");
   assert.deepEqual(await writer.getBlob(hash), payload);
-  // Nobody referred to them for a day by that device's own clock: gone.
   time.now += 25 * HOUR;
   await ahead.writeRoot(rootWithTheme(), undefined);
   assert.ok(!(`p:${hash}` in area.data), "removed a day later");

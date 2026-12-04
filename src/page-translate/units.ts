@@ -1,6 +1,3 @@
-// The page's paragraphs while it is translated, kept in step with the page:
-// new content is found, and paragraphs whose text changed are translated
-// again once the text has stopped changing.
 import { walkParagraphs, type Paragraph, type WalkOptions } from "./blocks";
 import {
   HIDING_ATTRIBUTES,
@@ -16,20 +13,14 @@ import { boxOf } from "./styles";
 import type { Swap } from "./swap";
 import { yieldToMain } from "./yield";
 
-// `skipped`: a control's label, not sent while menus and buttons aren't
-// translated.
 type UnitState = "idle" | "queued" | "sent" | "done" | "failed" | "skipped";
 
 export type Unit = {
   id: number;
   paragraph: Paragraph;
-  // What the observers watch for this paragraph (an element with a box).
   target: Element;
-  // The translation, and the text so far while it is written.
   translation?: string;
   partial?: string;
-  // How it is shown: its form here (decided when it first shows), our
-  // element, the block's tooltip, or the text swapped in place.
   placement?: Placement;
   element?: HTMLElement;
   tooltip?: Tooltip;
@@ -39,11 +30,8 @@ export type Unit = {
   visible: boolean;
 };
 
-// How long the page's changes must pause before they are looked at, and the
-// longest they wait while the page keeps changing.
 const STABLE_MS = 400;
 const MAX_WAIT_MS = 2_000;
-// Time slices for walking the page.
 const SLICE_MS = 12;
 
 type UnitEvents = {
@@ -59,7 +47,6 @@ export function createUnits(events: UnitEvents, options: WalkOptions) {
   const dirty = new Set<Element>();
   let timer: number | undefined;
   let firstDirtyAt = 0;
-  // The last walk of the whole page.
   let walked: Promise<void> = Promise.resolve();
 
   const register = (paragraph: Paragraph) => {
@@ -84,7 +71,6 @@ export function createUnits(events: UnitEvents, options: WalkOptions) {
     events.removed(unit);
   };
 
-  // Walks `root` in slices; `known` paragraphs (same block, same text) stay.
   const scan = async (root: Element, known: Unit[] = []) => {
     const byKey = new Map<string, Unit[]>();
     for (const unit of known) {
@@ -124,7 +110,6 @@ export function createUnits(events: UnitEvents, options: WalkOptions) {
         ![...dirty].some((other) => other !== root && other.contains(root)),
     );
     dirty.clear();
-    // Paragraphs that left the page.
     for (const unit of [...units.values()])
       if (!unit.paragraph.parent.isConnected) remove(unit);
     for (const root of roots) {
@@ -138,14 +123,11 @@ export function createUnits(events: UnitEvents, options: WalkOptions) {
   const onMutations = (records: MutationRecord[]) => {
     for (const record of records) {
       if (insideOwn(record.target)) continue;
-      // Content the page shows again (a carousel's next slide) is looked
-      // at; content it hides keeps its translations for when it shows.
       if (
         record.type === "attributes" &&
         isHiddenElement(record.target as Element)
       )
         continue;
-      // The page wrote over text we swapped in: its text is the original.
       if (record.type === "characterData") forgetSwapped(record.target as Text);
       if (
         record.type === "childList" &&
@@ -180,15 +162,12 @@ export function createUnits(events: UnitEvents, options: WalkOptions) {
       walked = scan(root);
       await walked;
     },
-    // Runs our own changes to the page's text; the observer doesn't report
-    // them as the page's.
     mute(change: () => void) {
       const pending = observer?.takeRecords();
       if (pending?.length) onMutations(pending);
       change();
       observer?.takeRecords();
     },
-    // Finds the paragraphs again with other options.
     async rescan(root: Element, next: WalkOptions) {
       await walked;
       Object.assign(options, next);
@@ -210,7 +189,6 @@ function insideOwn(node: Node) {
   return !!element?.closest(`[${TRANSLATION_ATTRIBUTE}]`);
 }
 
-// The nearest block around a change: where its paragraphs are found again.
 function blockAncestor(node: Node) {
   let element = node.nodeType === 1 ? (node as Element) : node.parentElement;
   while (element && isInline(element) && element.parentElement)

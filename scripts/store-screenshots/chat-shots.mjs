@@ -27,9 +27,6 @@ import { BASE_PREFERENCES, MAIN_MODEL_ID, mainProvider } from "./seed.mjs";
 const COMPOSER = ".composer-box textarea";
 const TITLE_REQUEST = "Create concise chat titles";
 
-// The chat provider points at the local fixture, which streams the scripted
-// answers; storage is seeded through the extension's own options page.
-// `preferences` adds to the shots' base preferences.
 export async function seedChat(
   chromium,
   fixture,
@@ -65,7 +62,6 @@ const resultText = (result) =>
     ? result.content
     : result.content.map((part) => part.text || "").join("");
 
-// The last line of a Markdown answer as the panel shows it, to wait for.
 const lastLine = (markdown) =>
   markdown
     .split("\n")
@@ -73,8 +69,6 @@ const lastLine = (markdown) =>
     .replace(/\*\*|\[\[cite:[^\]]+\]\]|\{cite\}|^- /g, "")
     .trim();
 
-// One chat shot: the demo page on the left and, on the right, the side panel
-// after a scripted exchange with `agentId`.
 async function chatShot({ demo, agentId, page, prompt, waitFor, handle }) {
   const fixture = await providerFixture((request, response) =>
     JSON.stringify(request.body).includes(TITLE_REQUEST)
@@ -102,8 +96,6 @@ async function chatShot({ demo, agentId, page, prompt, waitFor, handle }) {
         if (element.scrollTop) element.scrollTop = 0;
     });
     await delay(300);
-    // A background tab lays out at its emulated size, and finishes its
-    // transitions, only while it paints.
     await paint(panel);
     const warnings = [
       ...(await chipWarnings(panel)),
@@ -120,8 +112,6 @@ async function chatShot({ demo, agentId, page, prompt, waitFor, handle }) {
   }
 }
 
-// Page titles in sent-context pills end in an ellipsis when they are too
-// long; the demo titles should still fit, so report any that do not.
 function chipWarnings(panel) {
   return panel.call(() =>
     [...document.querySelectorAll(".ui-context-pill-label")]
@@ -130,21 +120,17 @@ function chipWarnings(panel) {
   );
 }
 
-// The whole exchange must show between the header and the composer with
-// what it holds (the attached page).
 function fitWarnings(panel) {
   return panel.call(() => {
     const content = document.querySelector(".messages-content");
     const composer = document.querySelector("footer.composer");
     const header = document.querySelector(".sidepanel-header");
     if (!content || !composer) return ["side panel layout not found"];
-    // Messages, not the empty spacer that keeps room for scrolling.
     const items = [...content.children].filter(
       (item) =>
         item.getBoundingClientRect().height > 0 && item.textContent.trim(),
     );
     const top = items[0].getBoundingClientRect().top;
-    // The last message keeps a minimum height, so measure what it shows.
     const bottom = Math.max(
       ...[...items.at(-1).querySelectorAll("*")]
         .filter(
@@ -155,8 +141,6 @@ function fitWarnings(panel) {
         )
         .map((element) => element.getBoundingClientRect().bottom),
     );
-    // What the composer shows: the attached page and the input, not the
-    // empty row kept for the typing indicator.
     const composerTop = Math.min(
       ...[...composer.children]
         .filter(
@@ -197,7 +181,6 @@ export function askShot(demo) {
           text: ask.answer.replaceAll("{cite}", `[[cite:${id}]]`),
         });
       },
-      // The composer shows the page attached as context for the next message.
       async afterAnswer(panel) {
         await click(panel, ".composer-left .composer-icon-button");
         await click(
@@ -210,7 +193,6 @@ export function askShot(demo) {
   });
 }
 
-// The snapshot ref of the element described by `role "name"`.
 function ref(snapshot, element) {
   const line = snapshot.split("\n").find((item) => item.includes(element));
   const found = line?.slice(line.indexOf(element)).match(/\b(e\d+)\b/)?.[1];

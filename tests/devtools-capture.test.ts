@@ -8,7 +8,6 @@ import { cdpFixture } from "./cdp-fixture";
 
 afterEach(() => mock.restoreAll());
 
-// A run whose end can be played: `end()` runs what tools left for it.
 function runContext() {
   const endings: Array<() => unknown> = [];
   const context = {
@@ -29,7 +28,6 @@ const call = (context: ToolContext, input: Record<string, unknown>) =>
 const JWT =
   "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
 
-// The events Chrome sends for a login page whose API refuses the login.
 function playLogin(f: ReturnType<typeof cdpFixture>) {
   const at = (line: number) => ({
     type: "script",
@@ -322,7 +320,6 @@ test("the run's end stops recording; the entries stay readable", async () => {
   playLogin(f);
   await end();
   assert.equal(f.attached.size, 0);
-  // Events after the end are not recorded.
   playLogin(f);
   const { text } = await call(runContext().context, { action: "captured" });
   assert.match(

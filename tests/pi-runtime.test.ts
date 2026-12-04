@@ -11,7 +11,6 @@ import { providerFixture, reply, toolResults } from "./provider-fixtures";
 
 installPiRuntimeBrowser();
 
-// The tool-call fields of a stream chunk (typed `unknown` on the port).
 type ToolChunk = { toolCallId?: string; state?: string; input?: unknown };
 const toolChunk = (chunk: unknown) => chunk as ToolChunk;
 type OpenAiTool = { function: { name: string } };
@@ -45,8 +44,6 @@ test("Pi executes real extension tools, bounds tool turns, and keeps usage", asy
   try {
     await runPiAgent(run.options);
     assert.equal(fixture.requests.length, 4);
-    // Tools stay declared, byte for byte, so the cached prefix holds; the
-    // call past the step limit is refused in its result instead.
     assert.ok(fixture.requests[0].body.tools.length);
     for (const request of fixture.requests)
       assert.deepEqual(request.body.tools, fixture.requests[0].body.tools);
@@ -58,7 +55,6 @@ test("Pi executes real extension tools, bounds tool turns, and keeps usage", asy
       JSON.stringify(toolResults(fixture.requests[1])),
       /Fixture tab/,
     );
-    // The model is told what is left of its tool steps.
     assert.match(
       JSON.stringify(toolResults(fixture.requests[1])),
       /1 tool step left: leave room to check the result and answer/,
@@ -80,7 +76,6 @@ test("Pi executes real extension tools, bounds tool turns, and keeps usage", asy
         (part) => part?.type === "reasoning" && part.text === "Inspecting.",
       ),
     );
-    // Each call is announced once without argument snapshots, then executed.
     const states = (id: string) =>
       run.session.events.flatMap((event) =>
         event.type === "chunk" && toolChunk(event.chunk).toolCallId === id
@@ -216,7 +211,6 @@ test("question wait survives a panel reconnect, accepts an answer and can be abo
           sessions.detachPort(client);
           assert.equal(run.session.agent.state.isStreaming, true);
           sessions.attachPortToSession(client, run.session, event.sequence);
-          // An empty answer keeps waiting; the real one resolves the call.
           sessions.answerQuestion(run.session, "ask", []);
           sessions.answerQuestion(run.session, "ask", [
             { question: "Pick", answers: ["A"] },

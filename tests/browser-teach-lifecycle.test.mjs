@@ -16,9 +16,6 @@ import {
 import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 
-// One recording at a time, and a recording that ends without the user (its
-// tab closed) waits in the side panel until they choose to write it.
-
 const PAGE = (title) =>
   `<!doctype html><title>${title}</title><main><h1>${title}</h1><button>Save ${title}</button></main>`;
 
@@ -80,7 +77,6 @@ test(
       await poll(
         async () => (await teachSession(panel, firstId))?.steps.length === 1,
       );
-      // The panel lists it, so its card has its height before the next click.
       await poll(() =>
         panel.call(() =>
           [...document.querySelectorAll(".teach-step")].some((step) =>
@@ -89,7 +85,6 @@ test(
         ),
       );
 
-      // A second recording, in another tab: refused, with the way back.
       const second = await browser.open(session.url("/second"));
       await front(second);
       await openRecordStart(panel);
@@ -110,8 +105,6 @@ test(
       await poll(() => panelHas(panel, t.teach.recording.stop));
       assert.equal(Object.keys(await teachSessions(panel)).length, 1);
 
-      // The recorded tab closes: nothing goes to the model until the user
-      // writes the skill from the side panel.
       await panel.call((id) => chrome.tabs.remove(id), firstId);
       await poll(() => panelHas(panel, t.teach.ended.tabClosed));
       const ended = await teachSession(panel, firstId);

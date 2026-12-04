@@ -10,10 +10,6 @@ import {
 import { useMessages } from "../../src/ui/messages";
 import { ShortcutsSection } from "./shortcuts-section";
 
-// Setup's last step: the keyboard shortcuts as the browser has them now,
-// and, without a model yet, a note that chat needs an AI provider with the
-// way back to that step. "Open side panel" is its forward button; where the
-// side panel can't be opened from here, how to open it.
 export function SetupDoneStep({
   hasChatModel,
   canOpenPanel,

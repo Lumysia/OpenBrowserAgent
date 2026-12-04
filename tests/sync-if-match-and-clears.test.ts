@@ -16,9 +16,6 @@ import {
   type Device,
 } from "./sync-fixtures";
 
-// The third review's repros (U1, P1, M1), kept as tests. Each asserts the
-// correct behaviour.
-
 const CHATS = STORAGE_KEYS.chats;
 const PREFS = STORAGE_KEYS.preferences;
 const PROVIDERS = STORAGE_KEYS.provider;
@@ -27,7 +24,6 @@ type Providers = Record<string, { apiKey: string; model: string }>;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// storage.onChanged reaches the listener `ms` after the write resolves.
 function delayListener(on: Device, ms: number) {
   const original = on.env.local.listeners[0];
   on.env.local.listeners[0] = (changes) =>
@@ -48,7 +44,6 @@ async function joinWithLateEvent(
   clock.now += HOUR;
   const b = device("deviceB", memoryTransport(server), clock, ALL_ON);
   if (delayed) delayListener(b, 20);
-  // The user edits on b as b's first round starts.
   await b.env.local.set({ [key]: edited });
   if (!delayed) await b.settle();
   await runSyncRound(b.context, "startup");
@@ -98,7 +93,6 @@ function ignoringServer() {
   return { clock, server, a, b };
 }
 
-// a writes its change; b, which read the root before, replaces it.
 async function overwrite(
   { clock, server, a, b }: ReturnType<typeof ignoringServer>,
   changeA: () => Promise<unknown>,
@@ -175,7 +169,6 @@ test("review3 M1: a chat body change the listener missed is merged, not stalled"
   assert.equal(await loadContent(b.context, "chats", "X"), true);
   await b.settle();
   clock.now += 1000;
-  // b's last write before the browser closed: content only, no event.
   const content = b.get<{ messages: unknown[] }>(`${CHATS}/X`);
   b.seed(`${CHATS}/X`, {
     messages: [
@@ -190,7 +183,6 @@ test("review3 M1: a chat body change the listener missed is merged, not stalled"
   ]);
   await a.sync("edit");
   clock.now += 60_000;
-  // The stalled chat is reported as waiting.
   const first = await b.sync("poll");
   assert.ok(first.pending > 0, "the missed change is reported");
   for (let i = 0; i < 3; i++) {
@@ -213,7 +205,6 @@ test("review3 P1 control: a message deleted on another device right after it was
   assert.equal(await loadContent(b.context, "chats", "X"), true);
   await b.settle();
   clock.now += 1000;
-  // a sends a1; before a reads the root again, b removes it.
   await saveChat(a, "X", [
     ["m1", 1],
     ["a1", 2],
@@ -248,8 +239,6 @@ test("review3 S1: an app update that read the chat list before a local clear bri
   );
   await a.sync("edit");
   clock.now += 1000;
-  // The side panel updates the list (read, then write) while b's chats
-  // are cleared.
   let cleared: Promise<unknown> | undefined;
   await b.env.lock(storageLockName(CHATS), async () => {
     const list = (await b.env.local.get(CHATS))[CHATS] as Array<{ id: string }>;
@@ -279,7 +268,6 @@ test("review3 P1: clearing local chats before a push is confirmed deletes nothin
   const b = device("deviceB", memoryTransport(server), clock, ALL_ON);
   await saveChat(a, "X", [["m1", 1]]);
   await a.sync("edit");
-  // a's push waits for a read to confirm it; a's chats are cleared first.
   await resetSync(a.env, a.context, false, [CHATS]);
   await a.settle();
   for (let i = 0; i < 2; i++) {
@@ -305,7 +293,6 @@ test("review3: a cloud clear waits for a round, so no root refers to content it 
   const b = device("deviceB", memoryTransport(server), clock, ALL_ON);
   await saveChat(a, "X", [["m1", 1]]);
   let cleared: Promise<unknown> | undefined;
-  // The clear is asked for while a's round uploads, before its root write.
   hooked.hooks.writeRoot = async () => {
     cleared = resetSync(a.env, a.context, true, []);
     await wait(10);

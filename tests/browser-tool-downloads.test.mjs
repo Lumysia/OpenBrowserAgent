@@ -10,9 +10,6 @@ import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 import { poll } from "./chromium.mjs";
 import { sendComposer, typeComposer } from "./browser-composer.mjs";
 
-// Real Chromium downloads files from a local server: the files on disk, the
-// outcomes the agent reads and the side panel's step line are all checked.
-
 const PDF = Buffer.from("%PDF-1.4\n% fixture report\n%%EOF\n");
 const SHEET = Buffer.from("PK\u0003\u0004 fixture sheet bytes");
 const CSV = "id,total\n1,42\n";
@@ -127,8 +124,6 @@ const toolTexts = (body) =>
         : message.content.map((part) => part.text || "").join(""),
     );
 
-// Answers by how many tool results the chat has, so a step may use the
-// results before it (as a function of their texts).
 const stepper = (steps) => (body) => {
   if (JSON.stringify(body).includes(TITLE_REQUEST))
     return { text: "Downloads" };
@@ -155,8 +150,6 @@ test(
   { timeout: 300000 },
   async (t) => {
     const state = {};
-    // The browser's own download folder: a CDP download override would put
-    // every file at the top of its folder under a name of its own.
     const folder = await mkdtemp(join(tmpdir(), "oba-downloads-"));
     const fixture = await browserToolFixture(serve(state), {
       preferences: {
@@ -236,7 +229,6 @@ test(
             /Started a download:\n#\d+ invoice-7\.xlsx: completed/,
           );
           assert.deepEqual(await readFile(path(clicked)), SHEET);
-          // The invoice's outcome was reported, so wait looks for a new one.
           assert.match(none, /No download started within 2 s/);
           const [later, next] = await run([
             {
@@ -403,7 +395,6 @@ test(
           );
           const lines = await panel.call(
             (errorState) =>
-              // A failed step is styled like any failed step.
               [...document.querySelectorAll(".tool-card")].map(
                 (card) =>
                   `${card.dataset.state === errorState ? "[failed] " : ""}${card.innerText.replace(/\s+/g, " ").trim()}`,
@@ -434,8 +425,6 @@ test(
             return item?.filename;
           }, button);
           assert.match(shown, /\/totals\.csv$/);
-          // The act step names what it did and links the file its click
-          // downloaded.
           const actCard = await poll(() =>
             panel.call(() => {
               const card = [...document.querySelectorAll(".tool-card")].find(

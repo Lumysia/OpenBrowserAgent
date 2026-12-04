@@ -7,8 +7,6 @@ export function assistantMessageText(message: ChatMessage) {
   return [contentFallback, partText].filter(Boolean).join("").trim();
 }
 
-// Reply text kept only in `content` (replies stored before parts, or
-// older replies with an error appended), shown above the parts.
 export function assistantMessageContentFallback(message: ChatMessage) {
   const content = message.content.trim();
   if (message.role !== "assistant" || !content || !message.parts?.length)

@@ -3,10 +3,6 @@ import { extractSourcesFromPart, mergeChatSources } from "./chat-sources";
 import { applyPart } from "./chat-stream-parts";
 import { errorNoticePart, RUN_STOP_REASON } from "./run-stop";
 
-// Updates of one chat; each returns the chat unchanged when nothing applies.
-// Streaming updates leave `updatedAt` alone, so the chat list does not change
-// with every chunk; it moves when a message is added or a run ends.
-
 export function appendAssistantContent(
   chat: Chat,
   messageId: string,
@@ -61,8 +57,6 @@ export function appendAssistantPart(
   };
 }
 
-// Removes the parts of a reply step that was requested again. Their text is
-// the latest the reply streamed, so it comes off the end of its content.
 export function discardAssistantParts(
   chat: Chat,
   messageId: string,
@@ -108,8 +102,6 @@ export function updateAssistantRunMetrics(
   };
 }
 
-// The end of a reply's run: when and how it ended, and the error it got,
-// kept as a notice part rather than in the reply's text.
 export function endAssistantRun(
   chat: Chat,
   messageId: string,
@@ -183,7 +175,6 @@ export function appendQueuedMessages(
           runMetrics: {
             startedAt: createdAt,
             outputCharacters: 0,
-            // Reattaching replays only events after this one.
             streamEventIndex: sequence,
           },
         },

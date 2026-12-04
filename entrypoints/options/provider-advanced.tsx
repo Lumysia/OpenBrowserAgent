@@ -19,8 +19,6 @@ import { providerTypeLabel } from "../../src/ui/provider-display";
 import { ProviderBaseUrl } from "./provider-base-url";
 import { ProviderThinkingSwitch } from "./provider-thinking-switch";
 
-// What few people change about a provider: its API style, a named service's
-// base URL and the thinking switch. Nothing to show: no disclosure.
 export function ProviderAdvanced({
   t,
   value,

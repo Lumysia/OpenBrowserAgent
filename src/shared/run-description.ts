@@ -1,7 +1,5 @@
 import { sendRuntimeRequest } from "./runtime-messages";
 
-// The system prompt and tools a run of an agent starts with, computed by the
-// background (which owns the run setup). Used by chat export.
 export const DESCRIBE_RUN = "describeRun";
 
 type ToolSchema = {
@@ -15,9 +13,7 @@ type ToolSchema = {
 
 export type RunDescription = {
   system: string;
-  // Declared from the first request.
   tools: ToolSchema[];
-  // Declared once toolSearch loads them.
   onDemandTools: ToolSchema[];
 };
 

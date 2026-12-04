@@ -1,4 +1,3 @@
-// Design sources: docs/credits.md.
 export const tidyTabs = {
   name: "tidy-tabs",
   description:

@@ -33,10 +33,6 @@ const KIND_ICON: Record<SyncedDataKind, LucideIcon> = {
 
 type Phase = "downloading" | "failed" | "done";
 
-// The returning path's download step: one more sync round (it brings the
-// API keys once the passphrase is in), then what is here now, by kind.
-// A failed round, or no AI provider, offers trying again or going on as a
-// first-time user.
 export function SetupDownloadStep({
   onBusy,
   onNewUser,

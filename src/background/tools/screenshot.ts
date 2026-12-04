@@ -17,19 +17,10 @@ import {
 } from "./screenshot-crop";
 import { fail, schema, type ToolDefinition, type ToolResult } from "./types";
 
-// Screenshots never take the user's tab or window: the debugger and
-// Firefox's captureTab capture a tab in the background. Only a browser with
-// neither (Safari), or a background capture that failed, shows the tab for
-// the capture, then puts the user's tab back; never in a run nobody watches
-// (a scheduled task), which fails instead.
-
-// Longest edge of a full-page screenshot; vision models scale larger images
-// down anyway.
 const FULL_PAGE_MAX_EDGE = 8_000;
 const BACKGROUND_CAPTURE_TIMEOUT_MS = 10_000;
 const CAPTURE_RETRY_MS = 1_000;
 const CAPTURE_ATTEMPTS = 8;
-// Time for a tab brought to the front to paint before the capture.
 const FOREGROUND_PAINT_MS = 150;
 const JPEG = { format: "jpeg", quality: DEFAULT_SCREENSHOT_QUALITY } as const;
 
@@ -97,8 +88,6 @@ export const screenshotTool: ToolDefinition = {
 const NO_BACKGROUND_CAPTURE =
   "The tab could not be captured in the background, and this run runs on its own, so it never brings a tab to the front. Use snapshot or read for the page's content.";
 
-// The visible part; `showTab`: the tab may be shown for a moment when it
-// cannot be captured where it is (else undefined).
 async function visibleShot(
   tab: Tab,
   showTab: boolean,
@@ -109,9 +98,6 @@ async function visibleShot(
   return showTab ? foregroundShot(tab, signal) : undefined;
 }
 
-// The tab's viewport, captured where it is. Undefined when the browser
-// cannot (no debugger or captureTab, or a page the debugger may not attach
-// to).
 async function backgroundShot(tab: Tab, signal?: AbortSignal) {
   const captureTab = (
     getBrowserApi().tabs as typeof chrome.tabs & { captureTab?: CaptureTab }
@@ -134,10 +120,6 @@ async function backgroundShot(tab: Tab, signal?: AbortSignal) {
   }
 }
 
-// A tab in the background has no frame to capture until Chromium makes one
-// for the capture, and it may answer only a repeated request: the request
-// is repeated until one is answered (or the caller's time runs out, which
-// rejects the pending ones).
 function captureViewport(
   send: CdpSend,
   params: Record<string, unknown> = JPEG,
@@ -163,8 +145,6 @@ function captureViewport(
   });
 }
 
-// Shows the tab in its window (without focusing the window), captures it,
-// and gives the window its tab back unless the user moved on meanwhile.
 async function foregroundShot(
   tab: Tab,
   signal?: AbortSignal,
@@ -237,8 +217,6 @@ async function fullPageShot(
 
 type Viewport = { width: number; height: number };
 
-// One element or region of the viewport. The debugger captures just that
-// part at the zoom asked; without it, the visible capture is cropped.
 async function croppedShot(
   tab: Tab,
   input: Record<string, unknown>,
@@ -283,7 +261,6 @@ async function croppedShot(
     if (!capture) return fail(NO_BACKGROUND_CAPTURE);
     image = await cropCapture(capture.image, box, value.viewport.width, zoom);
   }
-  // What one CSS pixel became, read from the image itself.
   const scale = Math.round(((await imageWidth(image)) / box.width) * 100) / 100;
   const per = scale === 1 ? "" : `/${scale}`;
   return {
@@ -301,8 +278,6 @@ async function croppedShot(
   };
 }
 
-// The region through the debugger, in page coordinates; undefined where
-// the debugger can't capture.
 async function debuggerCrop(
   tab: Tab,
   box: Box,

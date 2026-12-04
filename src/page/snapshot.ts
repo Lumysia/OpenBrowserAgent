@@ -17,18 +17,10 @@ import { nameSourceNote } from "./guessed-name";
 import { refFor } from "./refs";
 import { shownFieldValue } from "./secret-field";
 
-// The page as one line per meaningful node:
-//   - heading [e3] h1: Web browser
-//   - paragraph [e4]: A web browser is [application software](e5) for …
-//   - textbox "Email" [e9] value="a@b.c"
-// Interactive elements and text blocks carry refs; generic wrappers add no
-// line. Text stays inline (links as [text](ref)), so nothing is repeated.
-
 type SnapshotMode = "viewport" | "page" | "all";
 
 type SnapshotOptions = {
   mode: SnapshotMode;
-  // Long lists and tables show this many items, with a count of the rest.
   itemCap?: number;
   urls?: boolean;
   maxChars?: number;
@@ -42,7 +34,6 @@ const BLOCK_TEXT_MAX = 2_000;
 const CELL_TEXT_MAX = 200;
 const SELECT_OPTIONS_SHOWN = 8;
 const VIEWPORT_MARGIN = 80;
-// Roles of native fields that take typed text.
 const TEXT_FIELD_ROLES = new Set(["textbox", "searchbox", "spinbutton"]);
 const TEXT_ROLES = new Set([
   "paragraph",
@@ -150,8 +141,6 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
       } else visitChildren(element, depth);
       return;
     }
-    // A wrapper around one control (a list item holding one link) is just
-    // that control.
     const control = soleControl(element);
     if (control) {
       push(depth, controlLine(control, roleOf(control), options));
@@ -224,8 +213,6 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
   return { lines, truncated: full() };
 }
 
-// Page tools read the top document only; a frame's content is named, not
-// shown.
 function frameLine(frame: HTMLIFrameElement) {
   const name = nameOf(frame, "iframe");
   const url = frame.getAttribute("src") ? frame.src : "";
@@ -254,7 +241,6 @@ function controlLine(element: Element, role: string, options: SnapshotOptions) {
   return parts.join(" ");
 }
 
-// ` "Name"`, with where a guessed name came from; "" without a name.
 function quotedName(element: Element, role: string) {
   const named = namedFrom(element, role);
   return named.name
@@ -331,7 +317,6 @@ function controlStates(
   )
     states.push("disabled");
   const field = element as Partial<HTMLInputElement>;
-  // HTML ignores readonly on fields that take no text.
   if (
     (TEXT_FIELD_ROLES.has(role) && field.readOnly === true) ||
     attr("aria-readonly") === "true"
@@ -345,7 +330,6 @@ function controlStates(
   return states.join(" ");
 }
 
-// Inline content as text; controls inside appear with their refs.
 function inlineText(
   node: Node,
   options: Pick<SnapshotOptions, "urls">,
@@ -410,8 +394,6 @@ function hasBlockContent(element: Element): boolean {
 const COUNTED_MIN_ROWS = 20;
 const COUNTED_MAX_VALUES = 8;
 
-// How often each value occurs in columns of few distinct values (a status,
-// a category) of a long table: counting rows by eye is error-prone.
 function columnCounts(table: HTMLTableElement) {
   const rows = Array.from(table.rows).filter((row) => !isHidden(row));
   const head = rows.findIndex(
@@ -450,8 +432,6 @@ function columnCounts(table: HTMLTableElement) {
   return lines;
 }
 
-// Layout tables (cells holding tables or block structure) are walked as
-// ordinary containers instead of rows.
 const LAYOUT_CELL_SELECTOR = [
   ...HEADING_TAGS,
   "ul",
@@ -469,7 +449,6 @@ function isDataTable(table: Element) {
   return true;
 }
 
-// The one interactive element that is all of `element`'s visible content.
 function soleControl(element: Element): Element | undefined {
   let found: Element | undefined;
   const walk = (node: Node): boolean => {

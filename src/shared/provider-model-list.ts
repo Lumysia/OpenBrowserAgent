@@ -11,15 +11,11 @@ import type { ProviderConfig } from "./types";
 import { USER_ERROR_CODE, UserError } from "./user-errors";
 import { recordOf } from "./values";
 
-// Each provider's model list is fetched live from its endpoint: the request
-// and the reading of its answer for each kind of list.
-
 type ModelListRequest = {
   url: string;
   headers: Record<string, string>;
 };
 
-// A model an endpoint lists: the name requests use, and what it tells of it.
 export type ListedModel = {
   name: string;
   label?: string;
@@ -29,32 +25,21 @@ export type ListedModel = {
 type ModelRecord = Record<string, unknown>;
 
 type ModelListProtocol = {
-  // The path on the provider's API, or on the server's root (its base URL
-  // without the type's API path).
   path: string;
   atRoot?: boolean;
   headers?: Record<string, string>;
-  // The listed models, in the endpoint's order.
   parse: (data: unknown) => ListedModel[];
-  // Lists that come in pages: the query of every page (the largest page
-  // the API serves), and the cursor of the page after `data`; none after
-  // the last.
   pageQuery?: Record<string, string>;
   nextPage?: (data: unknown) => Record<string, string> | undefined;
 };
 
 type PageCursor = Record<string, string>;
 
-// More pages than any provider has models for; a server that keeps
-// answering with another page stops here.
 export const MODEL_LIST_MAX_PAGES = 20;
 
-// Anthropic's API requires a version; this is the one its models list has.
 const ANTHROPIC_VERSION = "2023-06-01";
 
 const MODEL_LISTS: Record<ProviderModelList, ModelListProtocol> = {
-  // OpenAI's /models, and the compatible servers that answer with `models`
-  // or plain names.
   openai: {
     path: "/models",
     parse: (data) =>
@@ -87,7 +72,6 @@ const MODEL_LISTS: Record<ProviderModelList, ModelListProtocol> = {
           : [];
       }),
   },
-  // Only the models that generate content (not embedding models).
   gemini: {
     path: "/models",
     pageQuery: { pageSize: "1000" },
@@ -114,7 +98,6 @@ const MODEL_LISTS: Record<ProviderModelList, ModelListProtocol> = {
           : [];
       }),
   },
-  // Ollama's own API at the server's root, beside the OpenAI one.
   ollama: {
     path: "/api/tags",
     atRoot: true,
@@ -126,7 +109,6 @@ const MODEL_LISTS: Record<ProviderModelList, ModelListProtocol> = {
   },
 };
 
-// The request for the first page of the list, or the one at `cursor`.
 export function modelListRequest(
   type: ProviderId,
   config: Pick<ProviderConfig, "baseUrl" | "apiKey">,
@@ -160,7 +142,6 @@ export function parseModelList(type: ProviderId, data: unknown) {
   return MODEL_LISTS[providerModelList(type)].parse(data);
 }
 
-// Where the list goes on after the page `data`; undefined after the last.
 export function nextModelListPage(
   type: ProviderId,
   data: unknown,
@@ -168,8 +149,6 @@ export function nextModelListPage(
   return MODEL_LISTS[providerModelList(type)].nextPage?.(data);
 }
 
-// The entries of the first of `keys` that holds a list; a plain name stands
-// for `{ name }`.
 function entries(data: unknown, ...keys: string[]): ModelRecord[] {
   if (!data || typeof data !== "object") return [];
   const record = data as ModelRecord;

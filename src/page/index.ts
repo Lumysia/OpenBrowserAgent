@@ -24,14 +24,8 @@ import { searchResults } from "./search-results";
 import { renderLines, snapshotLines } from "./snapshot";
 import { reveal } from "./step-result";
 
-// The in-page side of the page tools, installed once per document in the
-// extension's isolated world. Every method takes plain JSON and returns
-// plain JSON (or a promise of it); `refFloor` keeps refs unique across
-// documents and tabs.
-
 const PAGE_ITEM_CAP = 50;
 const FULL_PAGE_MAX_CHARS = 400_000;
-// A page taller than the window by this share scrolls (and says where).
 const SCROLLS_SHARE = 1.2;
 
 type Args = Record<string, unknown> & { refFloor?: number };
@@ -59,8 +53,6 @@ function snapshot(args: Args) {
         itemCap: optionalNumber(args, "itemCap"),
       }),
     };
-  // The whole page when it fits; otherwise `page` caps long lists and
-  // tables, and auto shows the viewport plus the whole page for read and find.
   const full = page(body);
   if (scope === "page" && full.length > capChars)
     return { scope, text: scrollNote() + page(body, PAGE_ITEM_CAP) };
@@ -69,8 +61,6 @@ function snapshot(args: Args) {
   return { scope: "viewport", text: viewport(body, urls, {}), full };
 }
 
-// Where the page is scrolled, when it can scroll: content that loads on
-// scroll only exists after scrolling.
 function scrollNote() {
   const height = document.documentElement.scrollHeight;
   if (height <= innerHeight * SCROLLS_SHARE) return "";
@@ -89,16 +79,12 @@ function viewport(
   return `${header}\n${renderLines(snapshotLines(body, { mode: "viewport", urls, ...caps }))}`;
 }
 
-// Limits come from the caller (the background's tool policy), never a
-// second default here.
 function requiredNumber(args: Args, name: string) {
   const value = Number(args[name]);
   if (!Number.isFinite(value)) throw new Error(`Missing ${name}`);
   return value;
 }
 
-// The viewport's size and, for a ref, the element's box in it after
-// scrolling it into view: what a screenshot crops to.
 function box(args: Args) {
   const viewport = { width: innerWidth, height: innerHeight };
   if (!args.ref) return { viewport };
@@ -120,10 +106,7 @@ const methods: Record<string, (args: Args) => unknown> = {
   markdown: () => ({
     text: pageMarkdown(document.body || document.documentElement),
   }),
-  // The page's main content with whole links, for copying.
   mainMarkdown: () => ({ text: mainMarkdown(document, "") }),
-  // What a watch compares: the text of the element at `selector` (null
-  // when the page has none), else the page's main content.
   watchedText: (args) => {
     const selector = String(args.selector || "");
     if (!selector) return { text: mainMarkdown(document, "") };
@@ -169,8 +152,6 @@ export function installPageAgent() {
     __obaPageAgent?: (method: string, args: Args) => Promise<PageAgentReply>;
   };
   if (scope.__obaPageAgent) return;
-  // Methods may answer later (typing waits for the editor to render);
-  // executeScript passes the promise's value back.
   scope.__obaPageAgent = async (method, args) => {
     raiseFloor(args?.refFloor);
     takeRefNotes();

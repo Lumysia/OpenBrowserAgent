@@ -55,12 +55,8 @@ import type {
   SyncBackendConfig,
 } from "./types";
 
-// Every value lives in storage.local. Sync runs in the background: it notices
-// changes through storage events and writes other devices' changes back
-// into the same keys, under the same per-key lock as `set` and `update`.
 type ItemOptions<T> = {
   normalize?: (value: T) => T;
-  // Runs after a write with the previous and the stored value.
   afterSet?: (previous: T, next: T) => Promise<void>;
 };
 
@@ -96,10 +92,6 @@ function createItem<T>(
     key,
     get,
     set: (value: T) => lock(() => write(value)),
-    // Read-modify-write across extension contexts: agent tools in the
-    // background and the options editor both edit workspaces. Stores only
-    // what the updater changed (see keepStoredForm); nothing when it changed
-    // nothing.
     update(updater: (current: T) => T) {
       return lock(async () => {
         const { stored, value: current } = await read();
@@ -132,10 +124,6 @@ function createItem<T>(
   };
 }
 
-// A synced value: a sync round may store another device's change in it at
-// any time, so a whole value computed from an earlier read would undo that
-// change. It is changed with `update` (by id, from what is stored then);
-// `replace` is only for values meant to replace everything there.
 function createSyncedItem<T>(
   key: string,
   init: () => T,
@@ -147,8 +135,6 @@ function createSyncedItem<T>(
 
 type Updatable<T> = { update(updater: (current: T) => T): Promise<T> };
 
-// Change the item `id` of a synced list, from what is stored while the
-// key's lock is held. Returns the changed item; undefined when it is gone.
 export async function updateById<T extends { id: string }>(
   item: Updatable<T[]>,
   id: string,
@@ -162,7 +148,6 @@ export async function updateById<T extends { id: string }>(
   return next.find((entry) => entry.id === id);
 }
 
-// Remove the item `id` of a synced list. Returns whether it was there.
 export async function removeById<T extends { id: string }>(
   item: Updatable<T[]>,
   id: string,
@@ -219,7 +204,6 @@ export const storage = {
     () => [],
     { normalize: normalizeWorkspaces },
   ),
-  // The user's own skills; built-ins come from the code (skill-catalog).
   skills: createSyncedItem<Skill[]>(STORAGE_KEYS.skills, () => [], {
     normalize: normalizeSkills,
   }),
@@ -246,8 +230,6 @@ export const storage = {
     STORAGE_KEYS.shouldShowUpdateToast,
     () => false,
   ),
-  // Chat list; each chat's content is stored apart (see chat-storage), and
-  // leaves with its list entry.
   chats: createSyncedItem<ChatSummary[]>(STORAGE_KEYS.chats, () => [], {
     normalize: normalizeChatSummaries,
     afterSet: removeContentOfRemovedChats,
@@ -291,7 +273,6 @@ export const storage = {
     () => [],
     { normalize: normalizeTaskDevices },
   ),
-  // This device's id among taskDevices; empty until the background sets it.
   taskDeviceId: createItem<string>(STORAGE_KEYS.taskDeviceId, () => ""),
   taskDeviceSyncId: createItem<string>(STORAGE_KEYS.taskDeviceSyncId, () => ""),
   agentActApprovals: createItem<AgentActApprovals>(
@@ -299,7 +280,6 @@ export const storage = {
     () => ({}),
     { normalize: normalizeAgentActApprovals },
   ),
-  // Written only by sync (src/shared/sync/device.ts); read here.
   syncDeviceId: createItem<string>(STORAGE_KEYS.syncDeviceId, () => ""),
   taskStates: createItem<TaskStates>(STORAGE_KEYS.taskStates, () => ({}), {
     normalize: normalizeTaskStates,

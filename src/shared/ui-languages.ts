@@ -1,9 +1,5 @@
 import { matchLanguageTag } from "./language-tags";
 
-// The languages of the extension's UI: the code stored in
-// `storage.language`, and the name in the language itself. Other tags are
-// served by the closest of these (resolveLanguage). The messages are in
-// i18n.ts.
 export const UI_LANGUAGES = [
   { code: "en-US", label: "English" },
   { code: "zh-CN", label: "简体中文" },
@@ -22,8 +18,6 @@ export const DEFAULT_UI_LANGUAGE: UiLanguage = "en-US";
 
 const CODES: readonly UiLanguage[] = UI_LANGUAGES.map(({ code }) => code);
 
-// The UI language that serves `language` (any BCP 47 tag, e.g. the
-// browser's "fr" or "zh-HK"), else English.
 export function resolveLanguage(language?: string): UiLanguage {
   return (
     (matchLanguageTag(language, CODES) as UiLanguage | undefined) ??

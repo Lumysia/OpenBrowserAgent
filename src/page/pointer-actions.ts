@@ -3,16 +3,9 @@ import { coverLabel, hitPoint } from "./hit-point";
 import { refFor, resolveRef } from "./refs";
 import { describe, failed, ok, reveal, type StepResult } from "./step-result";
 
-// Pointer steps (click, hover, drag) with synthetic events, and the point
-// trusted pointer input uses. A pointer reaches only an element on top: a
-// covered one fails the step unless the step forces it.
-
 type PointerTarget =
   { point: { x: number; y: number }; note?: string } | { error: string };
 
-// Where the pointer goes for an element, scrolled into view unless
-// `scroll` is false: a point where it is on top, or an error naming what
-// covers it. `force` takes the centre, covered or not.
 function pointerTarget(
   element: Element,
   force: boolean,
@@ -98,9 +91,6 @@ export function hover(element: Element, force: boolean): StepResult {
   return ok(target.note);
 }
 
-// Where trusted (debugger) input should land for an element, in viewport
-// coordinates, after scrolling it into view: for keys, focused; for the
-// mouse, a point where it is on top, or an error naming its cover.
 export function inputPoint(
   ref: string,
   options: { focus?: boolean; pointer?: boolean; force?: boolean },
@@ -125,7 +115,6 @@ export function drag(
 ): StepResult {
   const start = pointerTarget(source, force);
   if ("error" in start) return failed(start.error);
-  // Scrolling to the target would move the source.
   const end = pointerTarget(target, force, false);
   if ("error" in end) return failed(end.error);
   const from = mouseInit(start.point);

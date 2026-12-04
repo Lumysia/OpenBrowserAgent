@@ -45,9 +45,6 @@ export function useAutoScroll(
     unbindElementRef.current?.();
     boundElementRef.current = element;
 
-    // Follow new output only while the reader is at the bottom. Any move up
-    // (wheel, touchpad, scrollbar, keys) stops following; coming back down
-    // to the bottom starts again. Our own scrolls only ever go down.
     let lastScrollTop = element.scrollTop;
     function updateStickToBottom() {
       const top = element.scrollTop;
@@ -77,7 +74,6 @@ export function useAutoScroll(
     element.addEventListener("scroll", updateStickToBottom, {
       passive: true,
     });
-    // A wheel up over the list, seen before any element can stop it.
     document.addEventListener("wheel", handleDocumentWheel, {
       capture: true,
       passive: true,
@@ -85,8 +81,6 @@ export function useAutoScroll(
     element.addEventListener("pointerdown", handlePointerDown, {
       passive: true,
     });
-    // Text keeps growing after a message update (the reveal animation,
-    // images, code blocks), so follow the content's size, not only updates.
     const resizeObserver = new ResizeObserver(() => {
       if (autoScrollRef.current === false || !stickToBottomRef.current) return;
       if (distanceFromBottom(element) > AUTO_SCROLL_AT_BOTTOM_PX) {
@@ -155,7 +149,6 @@ export function useAutoScroll(
     )
       return;
 
-    // Only opening a chat or sending a message pulls the reader down.
     if (!stickToBottomRef.current) return;
     const now = performance.now();
     if (
@@ -224,8 +217,6 @@ function messageScrollSignature(messages: Chat["messages"] | undefined) {
   });
 }
 
-// Calls `reset` when the user moves from one chat to another (not when the
-// first chat is chosen), with the panel's current state.
 export function useActiveChatCleanup(
   activeChatId: string | undefined,
   reset: () => void,
@@ -243,9 +234,6 @@ export function useActiveChatCleanup(
   }, [activeChatId, latestReset]);
 }
 
-// Retries a stream that shows no progress for a while. The timer reads the
-// panel's current state when it fires; the retry itself sends the request
-// body the stalled run started with (`bodyFor`).
 export function useAutoRetryStream({
   streaming,
   autoRetry,
@@ -299,7 +287,6 @@ export function useAutoRetryStream({
   }, [activeStreamsRef, autoRetry, lastStreamActivityRef, latest, streaming]);
 }
 
-// Drops empty chats from history.
 export function usePruneEmptyChats(
   chats: ChatSummary[] | undefined,
   setChats: (update: (items: ChatSummary[]) => ChatSummary[]) => unknown,

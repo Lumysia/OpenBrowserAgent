@@ -2,7 +2,6 @@ import * as React from "react";
 import { cn } from "../utils";
 import { Badge } from "./badge";
 
-// A set of large choices, one card each (setup's questions).
 export function ChoiceCards({
   className,
   ...props
@@ -12,8 +11,6 @@ export function ChoiceCards({
   );
 }
 
-// One choice: icon, title, what it means, and an optional badge
-// ("Recommended"). `selected` marks the one chosen.
 export function ChoiceCard({
   icon,
   title,

@@ -1,7 +1,5 @@
 import { plural } from "../../plural";
 
-// Scheduled tasks and page watches: the task list in the side panel, its
-// form, notifications, and the agent permission and settings they use.
 export const tasksEnUS = {
   title: "Tasks",
   untitled: "Untitled task",

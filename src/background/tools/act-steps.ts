@@ -5,10 +5,6 @@ import { withCdp, type CdpSend } from "../cdp";
 import { callMainWorld, callPage, PageError } from "../page-agent";
 import { errorMessage } from "../../shared/error-message";
 
-// The steps of `act`: page steps run in the page with synthetic events;
-// trusted steps (coordinates, `trusted: true`, editors that ignore page
-// typing) use the Chrome debugger for that step only.
-
 export type Step = Record<string, unknown> & { action: string };
 export type StepOutcome = { error?: string; note?: string };
 
@@ -95,9 +91,6 @@ async function waitStep(tabId: number, step: Step, signal?: AbortSignal) {
   return `"${text}" did not appear. Take a snapshot to see the page.`;
 }
 
-// Real input through the debugger. It reaches a tab in the background too;
-// meanwhile the page is told it has focus, as when the user types into it,
-// so pages that check document.hasFocus() or :focus behave.
 async function withInput(
   tabId: number,
   input: (send: CdpSend) => Promise<unknown>,
@@ -119,7 +112,6 @@ async function withInput(
   );
 }
 
-// Typing into editors that ignore synthetic input.
 async function trustedType(tabId: number, step: Step, signal?: AbortSignal) {
   if (!areCdpAvailable())
     return `This editor ignores page-script typing. ${NO_DEBUGGER}`;
@@ -231,8 +223,6 @@ async function trustedKey(tabId: number, step: Step, signal?: AbortSignal) {
       VIRTUAL_KEYS[key] ||
       (key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0),
   };
-  // Chromium runs the default action (submit, insert a character) only
-  // when keyDown carries the text the key produces.
   const text =
     key === "Enter" ? "\r" : key.length === 1 && !(modifiers & 6) ? key : "";
   await withInput(
@@ -250,9 +240,6 @@ async function trustedKey(tabId: number, step: Step, signal?: AbortSignal) {
   return undefined;
 }
 
-// Native dialogs block the page (and every later call into it) until
-// answered. During a batch they are answered at once and reported: dismissed
-// by default, or as the latest dialog step says.
 type DialogRecord = { type: string; message: string; answer: string };
 
 function dialogAnswer(step: Step) {
@@ -304,7 +291,6 @@ export async function watchDialogs(tabId: number, signal?: AbortSignal) {
   );
 }
 
-// Restores the page's own dialogs and returns what the batch answered.
 export async function endDialogs(tabId: number) {
   return callMainWorld(tabId, () => {
     const page = window as unknown as Record<string, unknown> & {
@@ -336,7 +322,6 @@ async function dialogStep(
   signal?: AbortSignal,
 ): Promise<StepOutcome> {
   const accept = dialogAnswer(step) === "accept";
-  // Script arguments must be JSON: null, not undefined.
   const text = step.text === undefined ? null : String(step.text);
   try {
     const watched = await callMainWorld(
@@ -363,7 +348,6 @@ async function dialogStep(
   return answerOpenDialog(tabId, accept, text, signal);
 }
 
-// A dialog that opened outside a batch, through the debugger.
 async function answerOpenDialog(
   tabId: number,
   accept: boolean,

@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// Screenshots of one element or region, through the debugger.
 const PAGES = {
   "/shapes": `<title>Shapes</title><style>body{margin:0;background:#fff}</style>
 <div style="height:1500px"></div>
@@ -23,8 +22,6 @@ test(
       return true;
     });
     const { page } = fixture;
-    // An image's size and the colour of a few of its points, as shares of
-    // its size.
     const pixels = (image, points) =>
       page.call(
         async ({ image, points }) => {
@@ -67,7 +64,6 @@ test(
           args: { tabId, region: { x: 0, y: 0, width: 50, height: 30 } },
         },
       ]);
-      // The button, scrolled to the middle, with an 8px margin, at 2x.
       const box = element.match(
         /viewport x=(\d+) y=(\d+), (\d+)x(\d+) CSS px, at 2x\. Image point \(a, b\) is viewport point \(\1 \+ a\/2, \2 \+ b\/2\)/,
       );

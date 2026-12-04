@@ -32,14 +32,9 @@ import { useOpenSidePanel } from "./use-open-side-panel";
 import type { SetupBusyReport } from "./use-setup-busy";
 import { useSetupProgress } from "./use-setup-progress";
 
-// Where Enter belongs to the control (a button, a field, a list) instead
-// of meaning "Next".
 const OWN_ENTER =
   'a, button, input, select, textarea, form, [contenteditable], [role="button"], [role="combobox"], [role="listbox"], [role="option"], [role="switch"], [role="checkbox"], [role="tab"]';
 
-// The guided setup, opened on install: one thing per step, with Back and
-// Next (Skip while a step isn't done) and dots for where it stands on the
-// path chosen.
 export function SetupWizard() {
   const t = useMessages();
   const s = t.setup;
@@ -55,8 +50,6 @@ export function SetupWizard() {
     keys: syncStatus?.keys,
   };
   const step = progress?.step;
-  // What the step is doing meanwhile, if anything: the forward button says
-  // it and waits.
   const [busy, setBusy] = useState<{ step: SetupStep; reason: string }>();
   const busyReason = busy && busy.step === step ? busy.reason : undefined;
   const reportBusy: SetupBusyReport = (reason) => {
@@ -73,8 +66,6 @@ export function SetupWizard() {
   };
   const latestForward = useLatest(forward ? goForward : undefined);
 
-  // Each step starts at its heading, for keyboards and screen readers.
-  // Reaching the last step finishes setup: the side panel opens from now on.
   useEffect(() => {
     heading.current?.focus();
     if (step === "done") storage.setupDone.set(true).catch(console.warn);
@@ -107,8 +98,6 @@ export function SetupWizard() {
   const steps = setupSteps(progress, facts);
   const back = previousSetupStep(progress, facts);
   const asNewUser = () => goToPath(setupAsNewUser());
-  // Connected: on to the passphrase if the synced keys have one, as the
-  // sync round just stored.
   const synced = async () => {
     const { keys } = await storage.syncStatus.get();
     const next = nextSetupStep({ step: "sync", path: "returning" }, { keys });

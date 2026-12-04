@@ -66,7 +66,6 @@ test("a reply cut at the output limit ends as a length stop, not as an error", a
     assert.ok(streamedText(seen).endsWith(CUT));
     assert.ok(!seen.some((event) => event.type === "error"));
     assert.equal(metrics(seen).at(-1)?.stopReason, RUN_STOP_REASON.length);
-    // The fixture model is not in Pi's catalog: no output limit is sent.
     const body = fixture.requests[0].body;
     assert.equal(body.max_tokens ?? body.max_completion_tokens, undefined);
   } finally {
@@ -144,7 +143,6 @@ test("a stopped run still reports how it ended and its last request's usage", as
     assert.equal(after.at(-1)?.stopReason, RUN_STOP_REASON.aborted);
     assert.equal(after.at(-1)?.usage?.inputTokens, 50);
     assert.equal(after.at(-1)?.modelCalls, 1);
-    // Settled: the session is released and publishes nothing more.
     sessions.scheduleSessionCleanup(run.session);
     const count = seen.length;
     sessions.postToSession(run.session, { type: "end" });

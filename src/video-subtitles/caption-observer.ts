@@ -1,16 +1,3 @@
-// Runs in the page's own world: passes the caption files the page loads to
-// the subtitle script. Registered before the page's scripts on every page
-// while subtitles are always on (so a player's first caption file is seen),
-// else injected when the user starts them. The page can see and change
-// this code and fire the event itself, so it only carries data: the
-// subtitle script parses and checks what it gets, and nothing here can
-// start a translation.
-//
-// It is kept cheap for pages that never show captions: nothing is looked
-// at while the page has no video, and a response is read only when its
-// headers or URL name it a caption file (see caption-filter.ts), and then
-// at most CAPTION_RESPONSE_MAX_CHARS of it; one of a type that names no
-// format ("octet-stream") only when its first bytes start like captions.
 import {
   CAPTION_PEEK_BYTES,
   CAPTION_READING,
@@ -26,7 +13,6 @@ import {
 
 const INSTALLED = Symbol.for("oba.captionObserver");
 
-// What it uses of the page's window (a fake one in tests).
 export type CaptionObserverScope = {
   fetch?: typeof fetch;
   XMLHttpRequest?: typeof XMLHttpRequest;
@@ -58,9 +44,6 @@ export function installCaptionObserver(
     );
   };
 
-  // Reads at most maxChars (plus one chunk) of a copy of the body, so a long
-  // or never-ending response is not buffered whole; when peeking, stops
-  // after the first chunk unless it starts like captions.
   const readHead = async (
     body: ReadableStream<Uint8Array>,
     how: CaptionReading,
@@ -86,9 +69,6 @@ export function installCaptionObserver(
     }
   };
 
-  // The text of a response already in memory as bytes (players that load
-  // files as binary), when it starts like captions and may fit the limit
-  // (each character takes at most 3 bytes in UTF-8).
   const textOf = (buffer: ArrayBuffer) => {
     if (buffer.byteLength > maxChars * 3) return undefined;
     const bytes = new Uint8Array(buffer);
@@ -129,9 +109,7 @@ export function installCaptionObserver(
     };
     try {
       scope.fetch = observedFetch as typeof fetch;
-    } catch {
-      // A page that locked fetch: only XHR is observed.
-    }
+    } catch {}
   }
 
   const prototype = scope.XMLHttpRequest?.prototype;
@@ -164,9 +142,7 @@ export function installCaptionObserver(
           Array.isArray((this.response as { events?: unknown } | null)?.events)
         )
           report(this.responseURL, JSON.stringify(this.response));
-      } catch {
-        // A response the page made unreadable.
-      }
+      } catch {}
     });
     return originalSend.apply(this, args);
   };

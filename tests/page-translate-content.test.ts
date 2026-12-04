@@ -11,9 +11,6 @@ import { metadataOf } from "../src/page-translate/metadata";
 import { buildTranslation } from "../src/page-translate/serialize";
 import { readsAsSentence } from "../src/shared/text";
 
-// What reads as content is translated wherever it is; short labels of the
-// page's interface stay as they are.
-
 function paragraphsOf(html: string, options?: WalkOptions) {
   const { document } = parsePage(html);
   const found = [...walkParagraphs(document.body, options)].filter(
@@ -57,7 +54,6 @@ test("rule 1: a control inside a sentence stays in it, kept as it is", () => {
     found.map((paragraph) => paragraph.source.text),
     ["Press {1} to keep your changes.", "Item name"],
   );
-  // The translation shows a copy of the button where the sentence has it.
   const fragment = buildTranslation(
     document,
     found[0].source,
@@ -66,8 +62,6 @@ test("rule 1: a control inside a sentence stays in it, kept as it is", () => {
   const copy = fragment.querySelector("button")!;
   assert.equal(copy.textContent, "Save");
   assert.equal(copy.id, "");
-  // A button at a paragraph's edge is the page's interface: its own, and
-  // translated only with menus and buttons.
   assert.deepEqual(texts(page, { translateMenus: true }), [
     "Press to keep your changes.",
     "Item name",
@@ -163,7 +157,6 @@ test("rule 6: a number with units or currency is a number; words around one make
     Array(8).fill("number"),
   );
   assert.equal(metadataOf("5 zł", { language: "pl" }), "number");
-  // Without spaces, a number is joined to the words around it.
   assert.equal(metadataOf("6時間12分", { language: "ja" }), "number");
   assert.equal(
     metadataOf("この3年間、商品カタログを変更するたびに再構築していました。", {
@@ -202,7 +195,6 @@ test("rule 7: tabs, options and choices whose label is content", () => {
       "Email me when someone replies to my post",
     ],
   );
-  // Content, not a control: placed like text.
   for (const paragraph of found)
     assert.equal(controlOf(paragraph.parent), null);
 });
@@ -223,7 +215,6 @@ test("rule 8: hidden content is left until it shows", () => {
       .map((paragraph) => paragraph!.source.plain),
     ["The second slide's headline"],
   );
-  // Inside content that is still hidden, nothing.
   const hidden = document.querySelector("[hidden] p")!;
   assert.equal([...walkParagraphs(hidden)].filter(Boolean).length, 0);
 });
@@ -253,7 +244,6 @@ test("rule 9: navigation entries that read as content or name a heading", () => 
       "Read why we rebuilt the whole editor from scratch",
     ],
   );
-  // Entries are placed like text, menu items like controls.
   assert.equal(controlOf(found[3].parent), null);
   const menu = paragraphsOf(page, { translateMenus: true }).found;
   assert.deepEqual(

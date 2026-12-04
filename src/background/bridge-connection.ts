@@ -21,7 +21,6 @@ type BridgePing = {
   localCli?: Record<string, unknown>[];
 };
 
-// An error the bridge host reported, with its code when it sent one.
 export class BridgeHostError extends Error {
   constructor(
     message: string,
@@ -65,7 +64,6 @@ export async function testLocalExecutionBridge(
       reject(error);
     };
     const abort = () => fail(signal?.reason);
-    // The browser's own text, e.g. that the native host is not installed.
     const disconnect = () =>
       fail(new Error(runtime.lastError?.message || "Disconnected."));
     const receive = (value: unknown) => {

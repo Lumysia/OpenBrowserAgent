@@ -39,15 +39,6 @@ import {
 } from "../../shared/sync-backends";
 import type { ServerCheck } from "../../shared/sync/transport";
 
-// When sync runs. All triggers live here in the background:
-// - browser start, and an extension page opening or getting focus (at most
-//   every OPEN_CHECK_MIN_MS);
-// - EDIT_DEBOUNCE_MS after a local edit;
-// - every minute while an extension page is visible (chrome.alarms), for
-//   backends that do not announce changes;
-// - nothing while no extension page is visible; a backend that announces
-//   changes (browser sync, through storage.onChanged) is never polled.
-
 const ALARMS = {
   poll: "sync-poll",
   edit: "sync-edit",
@@ -72,12 +63,10 @@ export function setupSync() {
   );
   const session = api.storage.session ?? api.storage.local;
   let editTimer: ReturnType<typeof setTimeout> | undefined;
-  // Backend changes arrive as several storage events; checks run in order.
   let verifying = Promise.resolve();
   let lastCheck: { scope: string; at: number; result: ServerCheck } | undefined;
   let remoteTimer: ReturnType<typeof setTimeout> | undefined;
 
-  // Rounds wait until data of an earlier sync format is cleaned up.
   const cleaned = cleanUpOldSyncData(env.local).catch((error) =>
     console.warn("Cleaning up old sync data failed", error),
   );
@@ -92,14 +81,11 @@ export function setupSync() {
       () => void request({ reason: "edit" }),
       EDIT_DEBOUNCE_MS,
     );
-    // Backup if the worker stops before the timer fires.
     api.alarms?.create(ALARMS.edit, {
       when: Date.now() + EDIT_DEBOUNCE_MS * 4,
     });
   }
 
-  // Local edits get their clocks (with sync off too, so turning it on
-  // later knows what changed when); a round follows.
   async function recordEdits(changes: StorageChanges) {
     const recorded = await edits.onChanged(changes);
     if (!recorded) return;
@@ -112,7 +98,6 @@ export function setupSync() {
   }
 
   async function visiblePages() {
-    // A background page (Firefox, Safari) sees the pages themselves.
     const views = api.extension?.getViews?.();
     if (views && !api.runtime.getContexts)
       return views.filter((view) => view.document.visibilityState === "visible")
@@ -174,8 +159,6 @@ export function setupSync() {
           message.id,
         );
       case SYNC_MESSAGE.resolveDeletes: {
-        // Prompts of both kinds at once are answered one by one; the round
-        // runs once every one has its answer.
         const asked = ((await loadSyncStatus(env.local)).massDelete ?? []).map(
           (entry) =>
             !!entry.local === !!message.local
@@ -261,13 +244,11 @@ export function setupSync() {
     }
   });
 
-  // States of backends no longer configured are dropped.
   async function forgetRemovedBackends() {
     const backends = await getStoredSyncBackends();
     await pruneSyncStates(env.local, backends.map(syncBackendScope));
   }
 
-  // A new backend: check what safe writes need, once.
   async function verifyServer() {
     await updateSyncStatus(env.local, {
       warnings: [],
@@ -279,7 +260,6 @@ export function setupSync() {
     });
     const context = await syncContext(env);
     if (!context) return;
-    // The setup flow has just checked this server.
     const recent =
       lastCheck?.scope === context.scope &&
       Date.now() - lastCheck.at < RECENT_CHECK_MS;

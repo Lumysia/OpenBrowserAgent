@@ -1,8 +1,6 @@
 import { plural } from "../../plural";
 
-// The downloads tool's step lines in the side panel.
 export const downloadsEnUS = {
-  // The step title: what came of the download(s), once the step is done.
   titles: {
     downloaded: "Downloaded",
     saved: "Saved",
@@ -14,7 +12,6 @@ export const downloadsEnUS = {
     listed: "Listed downloads",
     noneStarted: "No download started",
   },
-  // The step title while it runs, by action.
   running: {
     download: "Downloading",
     save: "Saving",

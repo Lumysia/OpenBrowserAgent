@@ -11,13 +11,10 @@ import {
   type TriggerKind,
 } from "../../../src/shared/tasks/types";
 
-// The task form's fields as text, and the task they make.
-
 export type TaskForm = {
   title: string;
   prompt: string;
   kind: TriggerKind;
-  // A local date and time as <input type="datetime-local"> writes it.
   at: string;
   every: string;
   unit: IntervalUnit;
@@ -37,7 +34,6 @@ export function localDateTime(value: number) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-// The start of the next hour: a sensible first "once" time.
 function nextHour(now: number) {
   const date = new Date(now);
   date.setHours(date.getHours() + 1, 0, 0, 0);

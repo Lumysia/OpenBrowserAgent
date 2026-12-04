@@ -48,7 +48,6 @@ if (platform() === "win32") {
   for (const browser of targets) {
     const { own, fallback } = nativeHostRegistryKeys(browser);
     keys.add(own);
-    // Remove Chrome's key only when it points at a manifest removed here.
     if (fallback && manifests.includes(readRegistryValue(fallback)))
       keys.add(fallback);
   }
@@ -63,8 +62,6 @@ if (platform() === "win32") {
     } else missing.push(key);
   }
 }
-// Registrations can share a runtime/config even when wrappers differ. Keep
-// referenced files until the last known registration is removed.
 for (const browser of browsersFor("all")) {
   const manifest = readJson(join(nativeHostDir(browser), `${HOST_NAME}.json`));
   if (manifest?.name !== HOST_NAME) continue;
@@ -72,7 +69,6 @@ for (const browser of browsersFor("all")) {
     for (const path of Object.values(readInstalledPaths(manifest.path)))
       kept.add(path);
   } catch {
-    // Unknown wrapper ownership is not permission to delete shared files.
     for (const path of Object.values(paths)) kept.add(path);
   }
 }
@@ -83,9 +79,7 @@ try {
     rmdirSync(root);
     removed.push(root);
   }
-} catch {
-  /* A non-empty or locked directory can remain. */
-}
+} catch {}
 console.log(
   JSON.stringify(
     {

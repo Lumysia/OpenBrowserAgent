@@ -70,7 +70,6 @@ test("fingerprints find a value typed on an earlier page, and hold no value", ()
     redactUrl("https://find.test/find/divorce-lawyer-near-me", typed),
     `https://find.test/find/${MARK}`,
   );
-  // Without the key, nothing matches.
   assert.equal(
     redactText(QUERY, {
       key: newFingerprintKey(),

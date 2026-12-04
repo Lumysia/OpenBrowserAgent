@@ -21,7 +21,6 @@ import {
 
 test("subtitles are off by default, also for settings stored by earlier versions", () => {
   assert.equal(DEFAULT_PAGE_TRANSLATE_SETTINGS.videoSubtitles, false);
-  // Written by 0.2.0-beta.10: the retired video button's flag, no switch.
   const stored = {
     ...DEFAULT_PAGE_TRANSLATE_SETTINGS,
     videoSubtitles: undefined,
@@ -111,8 +110,6 @@ test("only responses named caption files by their type or URL are read, unnamed 
 
 const VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello.\n";
 
-// A page window with `videos` videos whose fetch answers `responses` in
-// turn; `cloned` counts the bodies read.
 function fakePage(
   videos: number,
   responses: Array<{ url: string; type: string; body: string | string[] }>,
@@ -122,7 +119,6 @@ function fakePage(
   const scope = {
     fetch: async () => {
       const { url, type, body } = responses.shift()!;
-      // Each string is a chunk of the body; `chunks` counts those read.
       const chunks = typeof body === "string" ? [body] : [...body];
       const stream = new ReadableStream<Uint8Array>(
         {
@@ -181,7 +177,6 @@ test("the caption observer skips other responses without reading them", async ()
   assert.equal(page.counts.cloned, 1);
   assert.deepEqual(page.events, [VTT]);
 
-  // Installed twice (registered, then injected): one wrapper.
   const wrapped = page.scope.fetch;
   installCaptionObserver(page.scope);
   assert.equal(page.scope.fetch, wrapped);
@@ -210,7 +205,6 @@ test("the caption observer peeks at files of an unnamed type, and skips thumbnai
     "",
   ].join("\n");
   const page = fakePage(1, [
-    // Bytes that aren't captions: only the first chunk is read.
     {
       url: "https://cdn.example/seg",
       type: "application/octet-stream",

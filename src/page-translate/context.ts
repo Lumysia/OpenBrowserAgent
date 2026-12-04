@@ -1,7 +1,3 @@
-// What the page tells the AI model about a batch besides its items (see
-// shared/page-translate/context.ts): each item's role, the section headings
-// and the text just before the batch's first item, and the page's
-// description. Read from the page's structure only.
 import { HEADING_SELECTOR } from "../shared/dom-vocabulary";
 import {
   boundedContext,
@@ -17,16 +13,12 @@ import type { Unit } from "./units";
 
 const CAPTION_SELECTOR = "figcaption, caption";
 const LABEL_SELECTOR = "label, legend, dt, th";
-// A heading marked only by its role is a level 2 one unless it says.
 const DEFAULT_HEADING_LEVEL = 2;
-// Roles whose text says nothing about the text after it.
 const NOT_BEFORE: ReadonlySet<PageTranslateRole | undefined> = new Set([
   PAGE_TRANSLATE_ROLE.button,
   PAGE_TRANSLATE_ROLE.menu,
 ]);
 
-// Paragraphs are replaced when the page changes, so their roles are found
-// again then.
 const roles = new WeakMap<Paragraph, PageTranslateRole | null>();
 
 export function roleOf(paragraph: Paragraph): PageTranslateRole | undefined {
@@ -40,7 +32,6 @@ export function roleOf(paragraph: Paragraph): PageTranslateRole | undefined {
 
 function findRole(paragraph: Paragraph): PageTranslateRole | undefined {
   const element = paragraph.parent;
-  // A control whose label is content is a title (see isContentControl).
   if (element.closest(HEADING_SELECTOR) || contentControlOf(element))
     return PAGE_TRANSLATE_ROLE.heading;
   const control = controlOf(element);
@@ -69,9 +60,6 @@ function precedes(a: Unit, b: Unit) {
   );
 }
 
-// The section headings above the batch's first item (the nearest one and
-// the nearest of a higher level above it) and the text just before it,
-// from the page's other paragraphs.
 export function batchContext(
   batch: Unit[],
   units: Iterable<Unit>,
@@ -95,8 +83,6 @@ export function batchContext(
     section.unshift(heading);
     if (section.length >= PAGE_TRANSLATE_CONTEXT_LIMITS.headings) break;
   }
-  // Text the model sees anyway (a copy of an item or of a heading) isn't
-  // repeated.
   const known = new Set(
     [...batch, ...section].map((unit) => unit.paragraph.source.plain),
   );
@@ -110,7 +96,6 @@ export function batchContext(
   });
 }
 
-// The page's own summary of itself.
 export function pageDescription(document: Document) {
   for (const selector of [
     "meta[name=description]",

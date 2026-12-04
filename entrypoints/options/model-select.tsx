@@ -14,12 +14,8 @@ import {
 import { modelNameDisplay } from "../../src/ui/provider-display";
 import { useStoredState } from "../../src/ui/useStoredState";
 
-// Select value for "no model": the setting stays unset.
 const NO_MODEL = "no-model";
 
-// A configured model, or none (shown as `noneLabel`: a default such as the
-// chat's model, or a prompt to pick one). `unavailableReason`: why the choice
-// can't be changed now; the stored choice stays as it is.
 export function ModelSelect({
   t,
   models,
@@ -39,8 +35,6 @@ export function ModelSelect({
   unavailableReason?: string;
   onChange: (modelId: string | undefined) => void;
 }) {
-  // A choice naming none of `models` reads as none, as the feature then
-  // uses none of them.
   const value = namedModel(models, modelId)?.id;
   return (
     <Select
@@ -68,7 +62,6 @@ export function useConfiguredModels() {
   return useMemo(() => configuredModels(providers), [providers]);
 }
 
-// The configured models each feature can use.
 export function useRoleModels() {
   const [providers] = useStoredState(storage.provider);
   return useCallback(

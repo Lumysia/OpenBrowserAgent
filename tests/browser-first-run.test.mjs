@@ -11,12 +11,6 @@ import { clickElement, pressKey, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 import { providerFixture, reply } from "./provider-fixtures.ts";
 
-// First run: installing opens the guided setup at its first step. Each
-// step is one thing (language, new or returning, AI provider, on web
-// pages, done) with Back
-// and Next; every step can be skipped. Until setup is finished, whatever
-// would open the side panel opens setup where it was left.
-
 const t = getMessages("en-US");
 const MODEL = "fixture-model";
 
@@ -50,7 +44,6 @@ const stepDots = (page) =>
 const stored = (page, key) =>
   page.call(async (key) => (await chrome.storage.local.get(key))[key], key);
 
-// The forward button: "Next" or "Skip".
 const forward = (page) =>
   page.call(
     () => document.querySelector(".setup-forward")?.textContent.trim() ?? "",
@@ -58,13 +51,11 @@ const forward = (page) =>
 
 const clickForward = (page) => clickElement(page, ".setup-forward");
 
-// Opens the select labelled `label` and picks `option`.
 async function choose(page, label, option) {
   await clickElement(page, `[role="combobox"][aria-label="${label}"]`);
   await clickElement(page, '[role="option"]', { text: option, exact: true });
 }
 
-// The setup tab the extension opened on install, in English.
 async function openedSetup(session) {
   const { browser, extensionUrl } = session;
   const url = extensionUrl(`options.html${OPTIONS_HASH.welcome}`);
@@ -72,8 +63,6 @@ async function openedSetup(session) {
     (await browser.targets()).some((target) => target.url === url),
   );
   const setup = await browser.attach((target) => target === url);
-  // In front, as the tab the browser opened: a background tab runs no
-  // animations, and controls wait for theirs to end.
   await setup.send("Page.bringToFront");
   await setup.call(
     (key) => chrome.storage.local.set({ [key]: "en-US" }),
@@ -83,8 +72,6 @@ async function openedSetup(session) {
   return setup;
 }
 
-// The extension as just installed, with the setup tab it opened, and a
-// fixture server answering `handle` (none: 404).
 async function launch(
   handle = (_request, response) => response.writeHead(404).end(),
 ) {
@@ -125,7 +112,6 @@ test(
     const { browser, fixture, extensionUrl } = session;
     try {
       const setup = await openedSetup(session);
-      // Step 1 of the first-time path, in the sidebar-less setup page.
       assert.deepEqual(
         await stepDots(setup),
         SETUP_PATH_STEPS.new.map((_, index) =>
@@ -137,7 +123,6 @@ test(
         false,
       );
 
-      // A new language shows at once.
       const de = getMessages("de-DE");
       await choose(setup, t.common.language, "Deutsch");
       await atStep(setup, de.setup.languageTitle);
@@ -147,8 +132,6 @@ test(
       );
       await atStep(setup, t.setup.languageTitle);
 
-      // Enter means Next where it belongs to no control; the step's heading
-      // takes the focus.
       await setup.call(() => document.querySelector(".setup-step h1").focus());
       await pressKey(setup, "Enter");
       await atStep(setup, t.setup.pathTitle);
@@ -157,17 +140,14 @@ test(
         "setup-step",
       );
 
-      // New here: the first-time path.
       await clickElement(setup, ".ui-choice-card", { text: t.setup.pathNew });
       await atStep(setup, t.setup.providerTitle);
       assert.equal(await forward(setup), t.setup.skipStep);
-      // No sync on this path's AI provider step.
       assert.equal(
         await setup.call(() => !!document.querySelector(".sync-join-form")),
         false,
       );
 
-      // A compatible server: its Base URL comes first, next to the API key.
       await choose(setup, t.options.providers, t.display.providerTypes.openai);
       const fields = () =>
         texts(setup, ".setup-provider-form label").then((labels) =>
@@ -213,7 +193,6 @@ test(
       await poll(async () => (await forward(setup)) === t.setup.next);
       await clickForward(setup);
 
-      // On web pages: three switches, as they are by default.
       await atStep(setup, t.setup.pagesTitle);
       const switches = () =>
         setup.call(() =>
@@ -242,7 +221,6 @@ test(
       });
       await clickForward(setup);
 
-      // Done: no note (a model is set), the shortcuts, and the side panel.
       await atStep(setup, t.setup.doneTitle);
       assert.equal(
         await setup.call(() => !!document.querySelector(".setup-note")),
@@ -253,7 +231,6 @@ test(
           row.startsWith(t.settings.openSidePanelCommand),
         ),
       );
-      // Every command is named in the UI language, whatever the browser's.
       const zh = getMessages("zh-CN");
       await setup.call(
         (key) => chrome.storage.local.set({ [key]: "zh-CN" }),
@@ -276,7 +253,6 @@ test(
       );
       await atStep(setup, t.setup.doneTitle);
       assert.equal(await forward(setup), "");
-      // The side panel opens and the setup tab closes.
       await clickElement(setup, "button", { text: t.setup.openPanel });
       await poll(async () => {
         const urls = (await browser.targets()).map((target) => target.url);
@@ -307,9 +283,6 @@ test(
         (url) => url === extensionUrl("background.js"),
         "service_worker",
       );
-      // The toolbar button's popup: the menu once setup is finished, none
-      // before (its click comes to the extension). The panel never opens
-      // by itself from the button.
       const menuIsPopup = () =>
         worker.call(
           async (menu) => (await chrome.action.getPopup({})).endsWith(menu),
@@ -324,7 +297,6 @@ test(
       assert.equal(await panelOpensItself(), false);
       await clickForward(setup);
       await atStep(setup, t.setup.pathTitle);
-      // The question unanswered, Skip goes on as a first-time user.
       assert.equal(await forward(setup), t.setup.skipStep);
       await clickForward(setup);
       await atStep(setup, t.setup.providerTitle);
@@ -337,8 +309,6 @@ test(
         ),
       );
 
-      // Closed, setup opens again where it was from the toolbar button and
-      // from "Ask" in the right-click menu, and the side panel doesn't.
       const page = await browser.open("about:blank");
       const closeTab = async (url) => {
         const target = (await browser.targets()).find(
@@ -381,12 +351,9 @@ test(
       await atStep(setup, t.setup.pagesTitle);
       await clickForward(setup);
       await atStep(setup, t.setup.doneTitle);
-      // Chat needs an AI provider: one note, with the way back.
       assert.deepEqual(await texts(setup, ".setup-note p"), [
         t.setup.noProviderNote,
       ]);
-      // Done: the toolbar button opens the menu from now on, and the panel
-      // without a model is one line to add an AI provider.
       await poll(menuIsPopup);
       assert.equal(await panelOpensItself(), false);
       const panel = await browser.open(panelUrl);
@@ -408,8 +375,6 @@ test(
       await clickForward(setup);
       await atStep(setup, t.setup.providerTitle);
 
-      // General → "Run setup again" starts over, in the setup tab that is
-      // open.
       const general = await browser.open(extensionUrl("options.html"));
       await clickElement(general, "button", { text: t.setup.runAgain });
       await setup.send("Page.bringToFront");
@@ -420,8 +385,6 @@ test(
         1,
       );
 
-      // Done from there: the side panel opens, the setup tab closes and
-      // the settings tab that ran it is in front again.
       await closeTab(panelUrl);
       for (const title of [
         t.setup.pathTitle,

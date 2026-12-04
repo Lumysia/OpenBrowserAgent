@@ -10,13 +10,8 @@ import { cleanUpOldSyncData } from "../src/shared/sync/obsolete";
 import { decodeRoot, ROOT_FORMAT } from "../src/shared/sync/root";
 import { device, memoryServer, memoryTransport } from "./sync-fixtures";
 
-// Upgrading from the last release (sync format v2): local data stays as it
-// is, the old sync settings go (the new groups start from their defaults),
-// and the server's old root is replaced on the first sync.
-
 const OLD_CLOCK = "000001000000000.0000.deviceA";
 
-// What the last release stored (taken from its storage shapes).
 const LAST_RELEASE: Record<string, unknown> = {
   [STORAGE_KEYS.language]: "de-DE",
   [STORAGE_KEYS.preferences]: { colorScheme: "dark" },
@@ -111,7 +106,6 @@ test("upgrading keeps all local data and resets the sync settings", async () => 
   const server = memoryServer();
   const a = device("deviceA", memoryTransport(server), clock);
   for (const [key, value] of Object.entries(LAST_RELEASE)) a.seed(key, value);
-  // The server still holds the last release's root, bridges included.
   server.root = await gzip(
     jsonBytes({
       format: "openbrowseragent.sync.v2",
@@ -149,12 +143,10 @@ test("upgrading keeps all local data and resets the sync settings", async () => 
   );
   assert.equal(a.get(STORAGE_KEYS.syncFormat), ROOT_FORMAT);
 
-  // Once per format: data stored afterwards stays.
   a.seed(`${STORAGE_KEYS.syncState}:test`, { scope: "test" });
   await cleanUpOldSyncData(a.env.local);
   assert.ok(a.get(`${STORAGE_KEYS.syncState}:test`));
 
-  // The first sync replaces the old root; local data stays as it was.
   await a.sync("startup");
   const root = await decodeRoot(server.root!);
   assert.equal(root.format, ROOT_FORMAT);
@@ -163,7 +155,6 @@ test("upgrading keeps all local data and resets the sync settings", async () => 
     type: "openai",
     model: "gpt",
   });
-  // Keys are off by default: no key leaves the device.
   assert.ok(
     !Object.keys(root.records).some((id) => id.startsWith("provider-keys/")),
   );

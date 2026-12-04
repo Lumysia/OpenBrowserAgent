@@ -12,7 +12,6 @@ import {
   Label,
 } from "../../src/ui/components";
 
-// An editable list of site hosts ("example.com").
 export function HostListEditor({
   label,
   hosts,

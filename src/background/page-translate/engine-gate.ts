@@ -1,11 +1,6 @@
-// Per-engine limits shared by every tab: how many requests run at once, and a
-// pause after the service says it is rate-limiting (honouring Retry-After,
-// else backing off from 2 s up to a minute).
-
 type Gate = {
   active: number;
   waiting: Array<() => void>;
-  // No request starts before this time.
   pausedUntil: number;
   backoffMs: number;
 };
@@ -47,7 +42,6 @@ export async function withEngineSlot<T>(
   }
 }
 
-// Pauses the engine after a rate limit; returns how long.
 export function pauseEngine(id: string, retryAfterMs?: number) {
   const current = gate(id);
   current.backoffMs = Math.min(

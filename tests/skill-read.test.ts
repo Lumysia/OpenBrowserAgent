@@ -17,8 +17,6 @@ async function readSkill(body: string, input: Record<string, unknown> = {}) {
     { source: "skill:long", ...input },
     context,
   );
-  // What the model gets: read bounds its own output, so the general cap
-  // must not cut it again.
   const outputs = createToolOutputs("chat", memoryArtifacts());
   const shown = await outputs.accept({
     toolCallId: "call",

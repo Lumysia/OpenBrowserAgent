@@ -21,9 +21,7 @@ export const settingsKo: SettingsMessages = {
   translatePageCommand: "이 페이지 번역 또는 원문 보기",
   sidePanelShortcutHint:
     "브라우저의 단축키 설정에서 키를 고르세요(예: {keys}).",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "단축키: {shortcut}",
     none: "설정된 단축키가 없습니다",
     change: "단축키 변경",

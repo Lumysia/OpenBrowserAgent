@@ -15,11 +15,6 @@ import { pageHeader } from "./page";
 import { textSlice } from "./read";
 import { fail, ok, schema, type ToolDefinition } from "./types";
 
-// Tools on the Chrome debugger: page JavaScript (its own, default-off
-// group) and diagnostics. Both detach after each call, except emulation,
-// which lasts until reset, and capture, which records until stopped or
-// the end of the run.
-
 const available = () => areCdpAvailable();
 
 export const runScriptTool: ToolDefinition = {
@@ -189,10 +184,8 @@ async function emulate(send: CdpSend, args: Record<string, unknown>) {
     throw new Error(
       'Provide viewport, userAgent or colorScheme; to end emulation use {"action":"reset"}.',
     );
-  // What changed, in the order applied, for the receipt.
   const changes: string[] = [];
   if (viewport) {
-    // A phone's screen is its viewport; 0 keeps the real screen size.
     const screen = viewport.mobile
       ? { screenWidth: viewport.width, screenHeight: viewport.height }
       : { screenWidth: 0, screenHeight: 0 };
@@ -253,12 +246,10 @@ const MOBILE_TOUCH_POINTS = 5;
 const EMULATION_NOTE =
   'This lasts until {"action":"reset"}, the debugger detaching, or the tab closing.';
 
-// Clears everything emulate may set: a capture may keep the session.
 async function resetEmulation(send: CdpSend) {
   await send("Emulation.clearDeviceMetricsOverride");
   await send("Emulation.setTouchEmulationEnabled", { enabled: false });
   await send("Emulation.setEmulatedMedia", { features: [] });
-  // An empty user agent ends the override.
   await send("Network.setUserAgentOverride", { userAgent: "" });
 }
 
@@ -271,7 +262,6 @@ async function evaluate(send: CdpSend, args: Record<string, unknown>) {
       worldName: PRODUCT_NAME,
     });
     contextId = world.executionContextId;
-    // Without a context id, Runtime.evaluate would run in the MAIN world.
     if (!Number.isInteger(contextId) || contextId <= 0)
       throw new Error("CDP did not return a valid isolated execution context.");
   }

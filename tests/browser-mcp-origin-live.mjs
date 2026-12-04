@@ -1,8 +1,3 @@
-// Live check against TinyFish's keyless MCP endpoint, which rejects requests
-// with an Origin header: an MCP `initialize` from the built extension succeeds
-// while the preset's "send without browser Origin" option is on and fails
-// once it is off. Three requests in total (the keyless tier allows about 30 a
-// minute). Needs network access; run with `npm run test:browser:mcp-origin`.
 import assert from "node:assert/strict";
 import {
   findMcpServerPreset,
@@ -13,8 +8,6 @@ import { launchExtension, poll } from "./chromium.mjs";
 const URL_ = "https://agent.tinyfish.ai/mcp";
 const RULE_FILTER = "^https:\\/\\/agent\\.tinyfish\\.ai\\/mcp$";
 
-// Evaluated in an extension context: one `initialize`, reduced to what the
-// check needs.
 const initialize = async (url) => {
   const response = await fetch(url, {
     method: "POST",
@@ -40,9 +33,7 @@ const initialize = async (url) => {
   let body = {};
   try {
     body = json ? JSON.parse(json) : {};
-  } catch {
-    /* not JSON */
-  }
+  } catch {}
   return {
     status: response.status,
     protocolVersion: body.result?.protocolVersion,
@@ -62,7 +53,6 @@ try {
   const page = await browser.open(
     `chrome-extension://${browser.id}/options.html`,
   );
-  // Adding the TinyFish preset adds its rule.
   await page.call(
     (server) => chrome.storage.local.set({ "mcp-servers": [server] }),
     mcpServerFromPreset(findMcpServerPreset("builtin_tinyfish")),

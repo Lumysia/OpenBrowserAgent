@@ -36,17 +36,14 @@ test("a question is pending only while its tool runs in a run that goes on", () 
     isQuestionPending(ask(CHAT_PART_STATE.inputAvailable), false),
     true,
   );
-  // The model is still writing the call.
   assert.equal(
     isQuestionPending(ask(CHAT_PART_STATE.inputStreaming), false),
     true,
   );
-  // The run ended, was stopped, or the background lost it.
   assert.equal(
     isQuestionPending(ask(CHAT_PART_STATE.inputAvailable), true),
     false,
   );
-  // The tool returned: answered, the user wrote instead, or it failed.
   for (const part of [
     ask(CHAT_PART_STATE.outputAvailable, answered),
     ask(CHAT_PART_STATE.outputAvailable, { answers: [] }),

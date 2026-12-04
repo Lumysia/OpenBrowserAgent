@@ -107,7 +107,6 @@ export function SmartBarToolbar({
   );
 }
 
-// Arrow keys move between the toolbar's buttons.
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
   if (!step) return;
@@ -130,8 +129,6 @@ function CloseMenu({
     store.subscribe,
     () => store.getState().popoverOpen,
   );
-  // Opened with the pointer, the menu holds focus itself so no item looks
-  // chosen; opened from the keyboard, the first item takes focus.
   const byPointer = useRef(false);
   const choose = (action: () => Promise<unknown>) => {
     void action();
@@ -197,8 +194,6 @@ function CloseMenu({
   );
 }
 
-// The highlight follows the pointer, as in native menus: one item at a time,
-// none once the pointer leaves.
 function focusMenuItem(event: { currentTarget: HTMLElement }) {
   if (event.currentTarget !== activeElementOf(event.currentTarget))
     event.currentTarget.focus();
@@ -221,7 +216,6 @@ function moveMenuFocus(event: KeyboardEvent<HTMLDivElement>) {
   items[(index + step + items.length) % items.length]?.focus();
 }
 
-// The bar lives in a shadow root, where document.activeElement is the host.
 function activeElementOf(node: Node) {
   return (node.getRootNode() as Document | ShadowRoot).activeElement;
 }

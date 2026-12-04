@@ -1,7 +1,3 @@
-// Small color toolkit for the theme table: sRGB hex <-> OKLCH, mixing and
-// WCAG contrast. Everything works on plain hex strings so the results can go
-// straight into CSS variables and tests.
-
 type Oklch = { l: number; c: number; h: number };
 type Rgb = [number, number, number];
 
@@ -16,8 +12,6 @@ function parseHex(hex: string): Rgb {
   ) as Rgb;
 }
 
-// `#rrggbb` (lowercase) from a hex colour as people write it: 3 or 6
-// digits, with or without `#`; undefined for anything else.
 export function parseHexColor(value: unknown) {
   if (typeof value !== "string") return undefined;
   const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());
@@ -73,8 +67,6 @@ function inGamut(rgb: Rgb) {
   return rgb.every((value) => value >= -0.0001 && value <= 1.0001);
 }
 
-// Out-of-gamut colors keep their lightness and hue and lose chroma until
-// they fit, which keeps derived tints from turning muddy or neon.
 export function fromOklch({ l, c, h }: Oklch): string {
   const angle = (h * Math.PI) / 180;
   const lightness = Math.min(1, Math.max(0, l));
@@ -97,7 +89,6 @@ export function fromOklch({ l, c, h }: Oklch): string {
     .join("")}`;
 }
 
-// Mixes in OKLab, like CSS `color-mix(in oklab, a weight%, b)`.
 export function mix(a: string, b: string, weight: number): string {
   const first = linearToOklab(parseHex(a).map(toLinear) as Rgb);
   const second = linearToOklab(parseHex(b).map(toLinear) as Rgb);
@@ -130,8 +121,6 @@ export function contrast(a: string, b: string) {
   return (high + 0.05) / (low + 0.05);
 }
 
-// Moves the color's lightness away from the background until the pair reads
-// at `ratio`, keeping hue and as much chroma as fits.
 export function ensureContrast(color: string, background: string, ratio = 4.5) {
   if (contrast(color, background) >= ratio) return color;
   const base = toOklch(color);

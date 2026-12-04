@@ -33,7 +33,6 @@ type OpenAiExportMessage =
       content?: string | null;
       reasoning_content?: string;
       tool_calls?: OpenAiToolCall[];
-      // Set on the last response of a reply that ended early.
       stop_reason?: CutReason;
       error?: string;
     }
@@ -54,11 +53,6 @@ type OpenAiImportPayload = {
   tool_errors?: unknown;
 };
 
-// The system prompt and tools are the ones a new run of the agent starts
-// with today, as the background builds them. Tool messages hold the text the
-// model received for each call; calls whose result was an error are listed
-// in `tool_errors`, as the format has no field for it. A reply that ended
-// early has `stop_reason` (and `error`) on its last assistant message.
 export async function exportChatAsOpenAiJson(
   chat: Chat | undefined,
   agent: Agent,
@@ -111,7 +105,6 @@ function exportMetrics(chat: Chat) {
   return messages.length ? { messages } : undefined;
 }
 
-// `fallbackTitle` (in the UI language) names a chat whose file name is empty.
 export async function importChatFromOpenAiJson(
   file: File,
   fallbackTitle: string,
@@ -141,7 +134,6 @@ export async function importChatFromOpenAiJson(
 
     const content = stringValue(item.content);
     const previous = messages[messages.length - 1];
-    // The responses of one assistant turn form one chat message.
     if (role === "assistant" && previous?.role === "assistant") {
       previous.content += content;
       previous.parts = [
@@ -248,8 +240,6 @@ function withStopReason(message: ChatMessage): OpenAiExportMessage[] {
   );
 }
 
-// One assistant message per model response, followed by the results of its
-// calls, as the model saw them.
 function assistantPartsToOpenAiMessages(
   message: ChatMessage,
 ): OpenAiExportMessage[] {

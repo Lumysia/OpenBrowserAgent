@@ -6,9 +6,6 @@ export type CdpSend = (
 ) => Promise<Record<string, any>>;
 
 type Debuggee = chrome.debugger.Debuggee;
-// What keeps a session attached between calls: "emulation" (its
-// overrides live only while the debugger stays attached) or "capture"
-// (recording network and console events).
 export type CdpHold = "emulation" | "capture";
 type Retained = {
   target: Debuggee;
@@ -16,15 +13,10 @@ type Retained = {
   holds: Set<CdpHold>;
 };
 
-// Held sessions stay attached until every hold is released, the debugger
-// is detached (the user cancels it, the tab closes) or a call is stopped.
 const retained = new Map<string, Retained>();
 
 const tabKey = (tabId: number) => `tab:${tabId}`;
 
-// targetId, then tabId; callers name the page, there is no default (the
-// active tab may be the user's). `url`/`title` are destinations or
-// labels, never page selectors. The key names the page for either route.
 async function resolveTarget(args: Record<string, unknown>) {
   const targetId =
     typeof args.targetId === "string" ? args.targetId.trim() : "";
@@ -71,8 +63,6 @@ function retain(key: string, target: Debuggee, hold: CdpHold) {
   retained.set(key, { target, onDetach, holds: new Set([hold]) });
 }
 
-// Attach (or reuse a held session), run, then detach unless the session
-// is held. A successful call with `hold` adds that hold.
 export async function withCdp<T>(
   args: Record<string, unknown>,
   run: (send: CdpSend) => Promise<T>,
@@ -84,7 +74,6 @@ export async function withCdp<T>(
   const target = retained.get(key)?.target ?? selected;
   if (!retained.has(key)) {
     await chrome.debugger.attach(target, "1.3");
-    // A late attach after Stop must not stay behind.
     if (signal?.aborted) {
       await detach(target);
       signal.throwIfAborted();
@@ -104,7 +93,6 @@ export async function withCdp<T>(
     succeeded = true;
     return result;
   } finally {
-    // A failed call leaves a held session in place.
     const session = retained.get(key);
     if (signal?.aborted) {
       if (session) await release(key);
@@ -116,9 +104,6 @@ export async function withCdp<T>(
   }
 }
 
-// Releases one hold on a tab's session; the session detaches when no hold
-// is left. `undo` runs on it first, to clear what the hold set rather than
-// rely on the detach alone. Returns whether the hold was there.
 export async function releaseCdp(
   args: Record<string, unknown>,
   hold: CdpHold,
@@ -138,7 +123,6 @@ export async function releaseCdp(
   return true;
 }
 
-// Whether a tab's session is attached and held for `hold`.
 export const isCdpHeld = (tabId: number, hold: CdpHold) =>
   !!retained.get(tabKey(tabId))?.holds.has(hold);
 

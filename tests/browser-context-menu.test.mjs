@@ -14,10 +14,6 @@ import {
   startSmartBar,
 } from "./smart-bar-page.mjs";
 
-// The right-click menu: the items it registers, the settings that change
-// them, and what each item does. Clicks are dispatched to the background's
-// own listener with the data Chrome gives it; the side panel is opened first
-// with a real click (the smart bar's AI search), as opening it needs one.
 const PAGE = `<!doctype html><html lang="en"><title>Menu page</title>
 <style>body{font:16px/1.4 sans-serif;margin:20px}p{width:420px}</style>
 <nav><a href="/elsewhere">Site menu</a></nav>
@@ -28,7 +24,6 @@ const PAGE = `<!doctype html><html lang="en"><title>Menu page</title>
 </main>`;
 
 const MENU = CONTEXT_MENU_ID;
-// Where the page-wide items show: everywhere but on a selection.
 const NOT_SELECTION = [
   "page",
   "frame",
@@ -53,7 +48,6 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
   const { browser, options, extensionUrl, url, setPreferences } = session;
   const pageUrl = url("/page");
   const worker = await session.worker();
-  // Records what the background creates and updates from now on.
   await worker.call(() => {
     const menus = chrome.contextMenus;
     const create = menus.create.bind(menus);
@@ -76,13 +70,11 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       return removeAll(...args);
     };
   });
-  // The page's menu, without the toolbar button's.
   const menuItems = () =>
     worker.call(() =>
       self.menuItems.filter((item) => !item.contexts.includes("action")),
     );
   const setMenu = (contextMenu) => setPreferences({ contextMenu });
-  // Agent runs only: chat titles are asked for too.
   const agentPrompts = () =>
     prompts.filter((prompt) => prompt.includes("<message>"));
   const promptCount = () => agentPrompts().length;
@@ -193,7 +185,6 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       panel = await browser.attach(
         (item) => item === extensionUrl("sidepanel.html"),
       );
-      // The prompt is the request's JSON: a newline in it reads "\n".
       const prompt = await nextPrompt(count);
       assert.match(
         prompt,
@@ -211,7 +202,6 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       );
       assert.match(prompt, /Reply in American English\./);
       assert.match(prompt, new RegExp(`<tab_id>${tabId}</tab_id>`));
-      // The bubble shows the request; the text is a pill under it.
       assert.deepEqual(
         await poll(() =>
           panel.call(() => {
@@ -303,7 +293,6 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         );
         assert.equal(promptCount(), count);
 
-        // Typed and sent: the question, with the text as context.
         await submitComposer(panel, "What is it?");
         const prompt = await nextPrompt(count);
         assert.match(
@@ -339,7 +328,6 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
           permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],
         });
         await page.send("Page.bringToFront");
-        // The right-click the menu came from.
         await clickAt(page, { x: 30, y: 200 }, { button: "right" });
         await click({
           menuItemId: MENU.copyMarkdown,
@@ -426,7 +414,6 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
   }
 });
 
-// The full text of the last sent pill, from the tooltip it opens on hover.
 async function sentPillTooltip(panel) {
   const point = await panel.call(() => {
     const label = [...document.querySelectorAll(".message.user")]

@@ -21,9 +21,7 @@ export const settingsPtBR: SettingsMessages = {
   translatePageCommand: "Traduzir esta página ou mostrar o original",
   sidePanelShortcutHint:
     "Escolha uma tecla nas configurações de atalhos do navegador, por exemplo {keys}.",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "Atalho: {shortcut}",
     none: "Nenhum atalho definido",
     change: "Alterar atalho",

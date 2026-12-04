@@ -3,10 +3,6 @@ import { TOOL_NAME } from "../tool-names";
 import type { Messages } from "../i18n";
 import type { ChatMessage, QuestionToolQuestion } from "../types";
 
-// The check run of a recorded skill: the side panel sends it as a request
-// with the skill picked, in a tab of its own, and the background gives the
-// run the skillCheck tool (see background/tools/skill-check.ts).
-
 export type SkillCheckMetadata = { skillId: string };
 
 export function skillCheckOf(
@@ -37,10 +33,6 @@ export function skillCheckInstruction({
   ].join("\n");
 }
 
-// An ask question that confirms a submit in a check run: whatever options
-// the model gave, the user chooses between the product's own Submit (the
-// first, which allows the submit) and Don't submit, so "confirmed" does not
-// depend on the model's words.
 export function withConfirmSubmitOptions(
   question: QuestionToolQuestion,
   t: Pick<Messages, "teach">,

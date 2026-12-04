@@ -52,7 +52,6 @@ function run(skills: Skill[]) {
 }
 
 test("a changed built-in reaches a profile that already exists", async () => {
-  // A profile from the copy-on-first-run days holds an old built-in copy.
   const own = createSkillPackage({ name: "mine", description: "Mine" });
   browser.local.data.skills = [
     { ...creator, files: [], description: "old text", builtin: true },
@@ -178,7 +177,6 @@ test("a manual skill is left out of the prompt but works when picked", () => {
   assert.match(text, /picked this skill for this request/);
   assert.match(text, /Report for \d{4}-\d{2}-\d{2}: list wins first\./);
   assert.match(text, /<message>\nDo it\n<\/message>/);
-  // Later turns keep a note of the pick, not the instructions.
   const earlier = renderMessageText(message, {
     latest: false,
     attachments: [],
@@ -213,7 +211,6 @@ test("long descriptions are cut and an over-budget list is reported", () => {
   const size = skillListingSize(many);
   assert.ok(size.chars > SKILL_LISTING_MAX_CHARS);
   assert.equal(size.overBudget, true);
-  // Nothing is dropped: every skill is still listed.
   const system = createSystemPrompt({
     agent: DEFAULT_AGENT,
     skills: many,

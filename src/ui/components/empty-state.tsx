@@ -2,21 +2,15 @@ import type { ReactNode } from "react";
 import { cn } from "../utils";
 
 export const EMPTY_STATE_VARIANT = {
-  // A dashed box where a settings list would be.
   card: "card",
-  // A line in place of a list inside a panel or a section.
   plain: "plain",
-  // The greeting of an empty page: a heading and a description.
   hero: "hero",
-  // A muted line inside a form row.
   inline: "inline",
 } as const;
 
 type EmptyStateVariant =
   (typeof EMPTY_STATE_VARIANT)[keyof typeof EMPTY_STATE_VARIANT];
 
-// Stands in for something empty: what is missing, and the action that adds
-// it.
 export function EmptyState({
   icon,
   lead,
@@ -27,7 +21,6 @@ export function EmptyState({
   className,
 }: {
   icon?: ReactNode;
-  // Shown above the title, read by screen readers (unlike the icon).
   lead?: ReactNode;
   title: string;
   description?: string;

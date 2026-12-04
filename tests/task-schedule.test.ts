@@ -1,4 +1,3 @@
-// Clock times are local: run in a zone with DST changes.
 process.env.TZ = "America/New_York";
 
 import assert from "node:assert/strict";
@@ -19,7 +18,6 @@ const local = (...parts: [number, number, number, number?, number?]) =>
 const MINUTE = 60_000;
 
 test("the test runs in a zone with DST", () => {
-  // 2026-03-08 has 23 hours in New York.
   assert.equal(local(2026, 3, 9) - local(2026, 3, 8), 23 * 60 * MINUTE);
 });
 
@@ -39,8 +37,6 @@ test("intervals count from the last run; days keep the clock time", () => {
     ),
     from + 120 * MINUTE,
   );
-  // Across the spring change: two days later at the same clock time, which
-  // is 47 hours.
   assert.equal(
     nextRunAt(
       { kind: "interval", every: 2, unit: "days" },
@@ -82,7 +78,6 @@ test("a clock time skipped by the spring change runs at the first time after it"
 });
 
 test("weekly runs on the chosen days only", () => {
-  // 2026-10-19 is a Monday.
   const weekly: TaskTrigger = { kind: "weekly", time: "18:00", days: [3, 5] };
   const first = nextRunAt(weekly, {
     from: local(2026, 10, 19, 12),
@@ -126,8 +121,6 @@ test("runs missed while the browser was closed make one run, not a backlog", () 
     updatedAt: created,
   };
   const context = { deviceId: "me", allPaused: false };
-  // Last ran on the 1st; the browser was closed for a week: one run is due
-  // (in the past, so at once), and the next one counts from that run.
   const lastRunAt = local(2026, 10, 1, 9);
   const due = plannedRunAt(
     task,

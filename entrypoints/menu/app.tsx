@@ -26,9 +26,6 @@ export function MenuApp() {
   );
 }
 
-// The toolbar button's menu, top to bottom: the extension and Settings, the
-// active page's site and its tools, "Translate into", and the side panel,
-// the most used, nearest the bottom.
 function ToolbarMenu() {
   const t = useMessages();
   const { state, change } = usePageTools();

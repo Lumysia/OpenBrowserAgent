@@ -35,11 +35,9 @@ const ITEMS = [
 
 let nextId = 0;
 
-// An engine that fails with the given errors in turn, then translates.
 function fakeEngine(name: string, failures: EngineError[] = []) {
   const calls: number[][] = [];
   const engine: TranslationEngine = {
-    // A gate of its own per test.
     id: `${name}-${nextId++}`,
     cacheKey: name,
     limits: { concurrency: 4, maxItems: 10, maxChars: 1000, firstItems: 2 },
@@ -109,10 +107,8 @@ test("fallback: a rate-limited free service hands over to the other one", async 
     { from: "google", to: "microsoft", kind: "rateLimited" },
   ]);
   assert.equal(results.get(1), "microsoft:One");
-  // Saved under the engine that translated them.
   assert.equal(producers.get(2), "microsoft");
   assert.equal(chain.current.kind, "microsoft");
-  // The rest of the session stays on the other service.
   await run(chain);
   assert.equal(google.calls.length, 1);
   assert.equal(microsoft.calls.length, 2);
@@ -206,13 +202,10 @@ test("fallback table: free services swap, the other engines translate alone", ()
     google: "microsoft",
     microsoft: "google",
   });
-  // Every engine named in a note has a name in every locale.
   for (const engine of PAGE_TRANSLATE_ENGINES)
     assert.ok(getMessages("en-US").pageTranslate.engineNames[engine]);
 });
 
-// The browser's Translator API as a test sets it up; none when `api` is
-// undefined.
 async function withTranslator<T>(
   api: Record<string, unknown> | undefined,
   run: () => Promise<T>,
@@ -322,7 +315,6 @@ test("session: the built-in translator without a Translator API says to choose a
       error?.type === "error" && error.kind,
       PAGE_TRANSLATE_ERROR.unavailable,
     );
-    // No AI model is set up: asking it would have said to set one up.
     assert.equal(
       error?.type === "error" && error.message,
       "Built-in translator (on device) can't translate this page. Choose another engine in Page translation settings.",

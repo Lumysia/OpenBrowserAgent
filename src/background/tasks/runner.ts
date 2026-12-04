@@ -26,23 +26,15 @@ import {
   taskTabOwner,
 } from "./watch-page";
 
-// One run of a task: for a watch, a cheap read of the page first and a
-// model run only when it changed (or for the first look); for a time task,
-// the model run. Returns what came of it; the scheduler stores it.
 export type RunOutcome = {
   result: TaskResult;
-  // What a watch saw (the scheduler keeps it only after a verdict).
   baseline?: WatchBaseline;
-  // A run failed (it counts towards pausing the task).
   failed: boolean;
-  // It could not reach its page or the network (see RunEnd).
   skipped?: boolean;
 };
 
 export type RunHooks = {
-  // The run's chat exists (it can be followed live).
   onChat(chatId: string): void;
-  // The helper tab the run reads in, closed when the run ends.
   onTab(tabId: number | undefined): void;
 };
 
@@ -85,8 +77,6 @@ async function runAgent(
     messageMetadata: { taskId: task.id },
     onStart: hooks.onChat,
   });
-  // Tabs the run opened (pages it browsed) close with it: nobody is there
-  // to look at them, and the result is in the chat.
   await closeAgentTabs({ chatId: run.chatId });
   const at = Date.now();
   if (question !== undefined)
@@ -111,8 +101,6 @@ async function runAgent(
         summary: firstLine(run.error),
       },
     };
-  // Without its outcome (never reported, or the run broke off after a
-  // partial answer) the run judged nothing: it is shown, not notified.
   const verdict = reported && !run.error ? reported : undefined;
   return {
     failed: false,
@@ -125,7 +113,6 @@ async function runAgent(
   };
 }
 
-// The scheduler runs tasks through this object.
 export const taskRunner = {
   runTimeTask: (task: ScheduledTask, hooks: RunHooks) =>
     runTimeTask(task, hooks),
@@ -136,7 +123,6 @@ export const taskRunner = {
   ) => runWatch(task, baseline, hooks),
 };
 
-// A run that could not reach the page or the network: not a failure.
 function skippedRun(): RunOutcome {
   return {
     failed: false,
@@ -181,8 +167,6 @@ export async function runWatch(
   }
 }
 
-// What a watch makes of the text it read in `tabId`: nothing more when it
-// is unchanged (no model run), else the agent judges the change.
 export async function judgeWatch(
   task: ScheduledTask,
   baseline: WatchBaseline | undefined,

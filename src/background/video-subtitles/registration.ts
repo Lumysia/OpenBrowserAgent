@@ -12,12 +12,6 @@ import {
   type ContentScript,
 } from "../content-script-registration";
 
-// While "Translate video subtitles automatically" is on, every frame of every page gets
-// the subtitle script and the caption observer before the page's own
-// scripts, so the first caption file a player loads is seen (videos are
-// often embedded, also from other sites, so all frames, and frames without
-// their own origin where the browser supports it). Where the browser can't register them,
-// the menu and "Translate this page" still translate subtitles.
 export const VIDEO_SUBTITLE_SCRIPTS: ContentScript[] = [
   {
     id: REGISTERED_SCRIPT_ID.videoSubtitles,

@@ -21,13 +21,6 @@ type Menus = typeof chrome.contextMenus & {
   ContextType?: Record<string, string>;
 };
 
-// The right-click menu, built again when the settings, the language or the
-// active tab's page tools change (its translate items say what they do
-// there). When only titles or states change, the items are updated in
-// place. A service worker's items outlive the worker, so it builds them on
-// install and browser start; a background page's items live as long as the
-// page, so it builds them whenever it starts. Browsers without menus
-// (Safari on iOS) get none.
 export function setupContextMenu() {
   const api = getBrowserApi();
   const menus = api.contextMenus as Menus | undefined;
@@ -62,10 +55,8 @@ export function setupContextMenu() {
   if (!manifest.background?.service_worker) rebuild(false);
   api.runtime.onInstalled.addListener(() => rebuild(true));
   api.runtime.onStartup.addListener(() => rebuild(true));
-  // Also on settings and language changes (see setupPageTools).
   onPageToolsChanged(() => rebuild(false));
   menus.onClicked.addListener(handleClick);
-  // Firefox updates an open menu before it shows.
   const shown = menus as Menus & {
     onShown?: { addListener(listener: () => void): void };
     refresh?: () => void;
@@ -92,18 +83,15 @@ async function menuEntries(menus: Menus) {
       translatePage: state.translated
         ? messages.pageTranslate.menu.showOriginal
         : messages.pageTranslate.menu.translatePage,
-      // The active tab's video has them: the item hides them.
       translateSubtitles: state.subtitles
         ? messages.pageTranslate.subtitles.menuHide
         : messages.pageTranslate.subtitles.menu,
       parent: name || PRODUCT_NAME,
     },
-    // The tab strip's menu: Firefox, Safari 18 and Chrome 150 have it.
     { tabContext: types.includes("tab") },
   );
 }
 
-// The same items in the same places: only titles differ.
 function sameStructure(a: ContextMenuEntry[], b: ContextMenuEntry[]) {
   const shape = (entries: ContextMenuEntry[]) =>
     JSON.stringify(
@@ -139,7 +127,6 @@ function createEntry(menus: Menus, entry: ContextMenuEntry) {
   });
 }
 
-// Side panel items open the panel first, during the click's user gesture.
 function handleClick(
   info: chrome.contextMenus.OnClickData,
   tab?: chrome.tabs.Tab,

@@ -8,18 +8,14 @@ import { TOOL_NAME } from "../../shared/tool-names";
 import { extensionOf, isHtmlType } from "../../shared/mime";
 import { baseName, nameFromUrl } from "./filenames";
 
-// With no file name after this long, the browser is waiting for its Save
-// dialog rather than still choosing a name itself.
 export const CHOOSING_LOCATION_AFTER_MS = 1500;
 const URL_MAX_CHARS = 300;
 const HTML_EXTENSION = /^(x?html?|mhtml?|shtml|php|aspx?|jsp)$/;
 
 const DOWNLOAD_WARNING = {
-  // A web page (often a sign-in or error page) arrived instead of a file.
   htmlPage: "html_page",
 } as const;
 
-// Danger levels that do not hold a download back.
 const HARMLESS_DANGER = new Set([
   "safe",
   "accepted",
@@ -34,7 +30,6 @@ const SCANNING_DANGER = new Set([
   "asyncLocalPasswordScanning",
 ]);
 
-// The browser's interrupt reasons in words a user understands.
 const INTERRUPT_REASONS: Record<string, string> = {
   FILE_FAILED: "the file could not be written",
   FILE_ACCESS_DENIED: "the browser may not write to the download folder",
@@ -91,7 +86,6 @@ function status(item: chrome.downloads.DownloadItem, now: number) {
   return DOWNLOAD_STATUS.inProgress;
 }
 
-// Long data: URLs say only what they hold.
 function shortUrl(url: string | undefined) {
   if (!url) return undefined;
   if (url.startsWith("data:"))
@@ -112,7 +106,6 @@ export function downloadRecord(
     baseName(item.filename) ||
     nameFromUrl(item.finalUrl || item.url) ||
     "download";
-  // A web page where the name or the URL promised another kind of file.
   const html =
     current === DOWNLOAD_STATUS.completed &&
     isHtmlType(item.mime || "") &&
@@ -180,7 +173,6 @@ const WARNING: Record<string, string> = {
     "Warning: the server sent a web page (text/html), not the file; it is probably a sign-in, error or landing page. Check it with read on the URL, or open the URL in a tab",
 };
 
-// One line the model reads: the outcome it must not guess.
 export function downloadLine(record: DownloadRecord) {
   const from =
     record.url && !/^(blob|data):/.test(record.url)

@@ -2,17 +2,7 @@ import { isRecord } from "./values";
 import { READ_KEYS } from "./read-ids";
 import { sameJson } from "./sync/codec";
 
-// What to store for `next`, a change made from `shown` (what reading
-// `stored` gave: defaults filled in, migrated, sorted). Every part the change
-// left as `shown` had it keeps its stored form, so normalizing on read is
-// never written back: a write that changed nothing stores `stored` itself,
-// and one that changed a single list item leaves the others as they were.
-// Otherwise sync would count those rewrites as edits made here, which bring
-// back items deleted on another device and spread an older app version's
-// form of the data. List items match by id.
 export function keepStoredForm<T>(stored: unknown, shown: T, next: T): T {
-  // Never stored: a list read as items filled in on read goes on below
-  // (stored as no items); any other value is stored as the change made it.
   if (stored === undefined && !Array.isArray(shown)) return next;
   if (sameJson(shown, next)) return (stored ?? next) as T;
   if (isRecord(stored) && isRecord(shown) && isRecord(next))
@@ -30,12 +20,10 @@ function keepFields(stored: Fields, shown: Fields, next: Fields) {
   for (const [key, value] of Object.entries(next)) {
     if (!(key in shown)) result[key] = value;
     else if (!(key in stored)) {
-      // Filled in on read and left alone: still not stored.
       if (sameJson(shown[key], value)) continue;
       result[key] = keepStoredForm(undefined, shown[key], value);
     } else result[key] = keepStoredForm(stored[key], shown[key], value);
   }
-  // Dropped on read (a field a newer version added): the change never saw it.
   for (const key of Object.keys(stored))
     if (!(key in shown) && !(key in next)) result[key] = stored[key];
   return result;
@@ -43,13 +31,6 @@ function keepFields(stored: Fields, shown: Fields, next: Fields) {
 
 const ID_FIELDS = Object.keys(READ_KEYS);
 
-// The same rules item by item: an item filled in on read (a built-in
-// agent) that the change left alone is not stored, and an item
-// dropped on read (a kind a newer version added) stays. Where the change
-// reordered the items it was shown, the order is its edit: every item it
-// holds is stored. A stored item is the shown item reading named as it did
-// (READ_KEYS), so one it gave an id or a normalized path is no fill-in, and
-// every stored item is either shown or kept.
 function keepItems(stored: unknown[], shown: unknown[], next: unknown[]) {
   const items = [...shown, ...next];
   const field = ID_FIELDS.find((name) =>
@@ -83,7 +64,6 @@ function keepItems(stored: unknown[], shown: unknown[], next: unknown[]) {
       keep(keepStoredForm(storedById.get(id), before, item), id);
     else keep(item, id);
   }
-  // Each dropped item goes after the stored item it followed.
   let index = 0;
   stored.forEach((item, at) => {
     const id = storedKeys[at];
@@ -94,7 +74,6 @@ function keepItems(stored: unknown[], shown: unknown[], next: unknown[]) {
       if (found >= 0) index = found + 1;
     }
   });
-  // Each item reads back with the id the change gave it, wherever it is now.
   return result.map((item, at) => {
     const id = keys[at];
     return id === undefined || readKey(item, at) === id
@@ -103,7 +82,6 @@ function keepItems(stored: unknown[], shown: unknown[], next: unknown[]) {
   });
 }
 
-// Items by id; an id held twice (merged on read) has no single stored form.
 function uniqueById(items: unknown[], ids: Array<string | undefined>) {
   const byId = new Map<string, unknown>();
   const repeated = new Set<string>();

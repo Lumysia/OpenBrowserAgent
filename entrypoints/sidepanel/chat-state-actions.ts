@@ -20,8 +20,6 @@ export function pruneEmptyChats(chats: ChatSummary[]) {
     : chats;
 }
 
-// A chat about to be stored, and how the list changes around it: empty chats
-// and sub-agent chats the chat no longer links to leave.
 export function prepareChatForList(chat: Chat, chats: ChatSummary[]) {
   const nextChat = pruneStaleChildLinks(chat, chats);
   return {
@@ -138,8 +136,6 @@ export async function forkChatAction({
   openChat(forkId);
 }
 
-// Sub-agent chats the forked messages link to are copied along (their
-// content is loaded for that).
 async function forkLinkedChildren({
   chats,
   loadChat,

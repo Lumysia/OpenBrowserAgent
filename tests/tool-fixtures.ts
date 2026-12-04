@@ -12,7 +12,6 @@ export function deferred<T = void>() {
   });
   return { promise, resolve };
 }
-// The tools' browser: `tabs` exist (loaded), the first one active.
 export function toolBrowser(open: FakeTab[] = [{ id: 1 }]) {
   const tabs = fakeTabs(
     open.map((tab) => ({

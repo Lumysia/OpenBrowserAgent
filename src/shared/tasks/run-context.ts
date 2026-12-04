@@ -4,8 +4,6 @@ import type { Agent, Preferences } from "../types";
 import { agentsAwaitingOk, type AgentActApprovals } from "./approval";
 import type { RunContext } from "./lifecycle";
 
-// What decides on this device whether its tasks run, from what the
-// scheduler, the task list and the agent's task tool each read.
 export function runContextFrom({
   deviceId,
   preferences,

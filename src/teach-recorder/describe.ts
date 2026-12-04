@@ -7,19 +7,11 @@ import { TEACH_LIMITS, type TeachTarget } from "../shared/teach/types";
 import { stableAttribute, urlPattern } from "../shared/teach/urls";
 import { compact } from "../shared/text";
 
-// What a recorded step's element is, by meaning: the role and name the
-// agent's snapshot gives it (page/dom.ts), its label, placeholder, name and
-// id attributes, where a link goes, its container and nearest heading. Never
-// its value or anything the user typed.
-
 const short = (value: string | null | undefined) =>
   clip(compact(value), TEACH_LIMITS.nameChars);
 
-// Inputs that are buttons; every other input is a field.
 const BUTTON_INPUT_TYPES = new Set(["button", "submit", "reset", "image"]);
 
-// A form control the user fills or sets (its change is recorded, not the
-// click into it).
 export function isFormField(element: Element) {
   if (element instanceof HTMLInputElement)
     return !BUTTON_INPUT_TYPES.has(element.type);
@@ -30,7 +22,6 @@ export function isFormField(element: Element) {
   );
 }
 
-// The field a label belongs to, if it is one.
 function labelledField(element: Element) {
   const control = element instanceof HTMLLabelElement ? element.control : null;
   return control && isFormField(control) ? control : undefined;
@@ -47,8 +38,6 @@ function labelOf(element: Element) {
     : "";
 }
 
-// The last heading before the element in its section, or one in an
-// enclosing section: what the user would say the control is "under".
 function headingNear(element: Element) {
   for (
     let node: Element | null = element;
@@ -70,8 +59,6 @@ function headingNear(element: Element) {
   return "";
 }
 
-// The element itself in the page, or the outermost shadow host it sits in:
-// where its container, heading and path are looked up.
 function inDocument(element: Element) {
   let node = element;
   for (let root = node.getRootNode(); root instanceof ShadowRoot;) {
@@ -87,7 +74,6 @@ export function describeElement(element: Element): TeachTarget {
   const link = element.closest("a[href]") as HTMLAnchorElement | null;
   const target: TeachTarget = {
     role,
-    // A link named only by where it goes: `href` says that, cleaned.
     name: named.from === "href" ? "" : short(named.name),
     tag: element.localName,
   };
@@ -114,10 +100,6 @@ export function describeElement(element: Element): TeachTarget {
   };
 }
 
-// The element a click acted on: the nearest control on the event's path
-// (through shadow roots), or the clicked element when it has a short text
-// of its own; undefined for a click into a field (its change is recorded)
-// or on nothing in particular.
 export function clickedElement(path: EventTarget[]) {
   const elements = path.filter(
     (node): node is Element => node instanceof Element,
@@ -134,7 +116,6 @@ export function clickedElement(path: EventTarget[]) {
   return text && text.length <= TEACH_LIMITS.nameChars ? first : undefined;
 }
 
-// What kind of field it is, for the skill: an input's type, or the tag.
 export function inputTypeOf(element: Element) {
   if (element instanceof HTMLInputElement) return element.type;
   if (editingHost(element) === element) return "rich-text";

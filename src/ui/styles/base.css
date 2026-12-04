@@ -46,9 +46,6 @@ a {
   color: inherit;
 }
 
-/* Extension pages are app chrome: nothing is selectable unless it is content
-   people read or copy, which opts back in with .ui-selectable. Inside the
-   smart bar shadow root there is no body, so the page's own rules apply. */
 body {
   -webkit-user-select: none;
   user-select: none;
@@ -61,14 +58,10 @@ textarea,
   user-select: text;
 }
 
-/* One focus ring for everything focusable; components only move it inside
-   (negative offset) where a parent clips. */
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-/* Containers that take focus only to hold it (dialogs, popovers, scroll
-   regions) are not controls. */
 [tabindex="-1"]:focus-visible,
 [role="dialog"]:focus-visible,
 [role="tooltip"]:focus-visible {
@@ -100,7 +93,6 @@ textarea,
   height: 0;
 }
 
-/* Layout helpers shared by both pages. */
 .stack {
   display: flex;
   flex-direction: column;

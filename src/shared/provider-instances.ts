@@ -34,9 +34,6 @@ function newProviderConfig(id: string, type: ProviderId) {
   return normalizeProviderConfig(id, { id, type, models: [], imageModels: [] });
 }
 
-// Whether a provider is still as createProviderConfig made it: no key,
-// model, permission or other setting, its label and base URL the type's.
-// Blank text and empty lists count as unset.
 export function providerUntouched(id: string, provider: ProviderConfig) {
   const config = normalizeProviderConfig(id, provider);
   return sameJson(

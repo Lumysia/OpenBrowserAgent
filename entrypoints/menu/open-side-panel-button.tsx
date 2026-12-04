@@ -7,16 +7,12 @@ import { useMessages } from "../../src/ui/messages";
 import { useCommands } from "../../src/ui/use-commands";
 import { useCurrentWindowId } from "../../src/ui/use-current-window-id";
 
-// The menu's main action, with the side panel's own shortcut. The browser
-// opens the panel only during the click, so the window is looked up before
-// it; the menu closes once the panel is open.
 export function OpenSidePanelButton() {
   const t = useMessages();
   const windowId = useCurrentWindowId();
   const shortcut = useCommands()?.find(
     (command) => command.name === SIDE_PANEL_COMMAND,
   )?.shortcut;
-  // Chromium's panel needs the window.
   const ready = windowId !== undefined || !getBrowserApi().sidePanel?.open;
   return (
     <Button

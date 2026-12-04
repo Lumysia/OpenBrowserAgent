@@ -43,8 +43,6 @@ export function toolLabel(name: string, t: Messages, done = true) {
   return isMcpToolName(name) ? name.split("__").slice(1).join(" · ") : name;
 }
 
-// One line per tool part: what it worked on and what came of it. Tab ids
-// stay in the JSON details only.
 const DETAILS: Record<
   string,
   (input: ToolRecord, output: ToolRecord, t: Messages) => string
@@ -86,7 +84,6 @@ const DETAILS: Record<
       countLabel(t.display.toolSteps.results, output.count),
     ]),
   [TOOL_NAME.screenshot]: (input, output) => pageLabel(output),
-  // Tool ids are code names; the step shows how many, the JSON details which.
   [TOOL_NAME.toolSearch]: (input, output, t) =>
     Array.isArray(output.loaded)
       ? formatCount(t.display.toolSteps.tools, output.loaded.length)
@@ -135,7 +132,6 @@ const DETAILS: Record<
   [TOOL_NAME.generateImage]: (input, output) =>
     stringValue(output.revisedPrompt) || stringValue(input.prompt),
   [TOOL_NAME.runScript]: (input, output) => pageLabel(output),
-  // "120 ms · 2 files saved"
   [TOOL_NAME.runCode]: (input, output, t) =>
     compactJoin([
       typeof output.durationMs === "number"
@@ -146,8 +142,6 @@ const DETAILS: Record<
         : "",
     ]),
   [TOOL_NAME.devtools]: (input, output, t) => actionLabel(input.action, t),
-  // Which task, and for one that still waits for the user's OK (its
-  // agent's permission to act on its own is not allowed here) that it does.
   [TOOL_NAME.tasks]: (input, output, t) =>
     input.action === "list"
       ? compactJoin([
@@ -163,8 +157,6 @@ const DETAILS: Record<
   [TOOL_NAME.skillCheck]: (input) => stringValue(input.summary),
 };
 
-// Tools whose title says what came of the step; the others show their
-// name (toolLabel) and the line from DETAILS.
 const OUTCOMES: Record<
   string,
   (
@@ -175,8 +167,6 @@ const OUTCOMES: Record<
   ) => ToolStepOutcome | undefined
 > = {
   [TOOL_NAME.downloads]: downloadsOutcome,
-  // A question that ended without answers: it failed, the user wrote a
-  // message instead, or the run ended first.
   [TOOL_NAME.ask]: (input, output, t, state) =>
     state !== "running" && !questionToolSubmittedAnswers(output).length
       ? { title: t.sidepanel.questionUnanswered }
@@ -201,8 +191,6 @@ export function toolDisplay(
   const state: ToolStepState = !done ? "running" : errored ? "failed" : "done";
   const outcome = OUTCOMES[name]?.(input, output, t, state);
   const title = outcome?.title || toolLabel(name, t, state !== "running");
-  // A failed step's error is English text for the model; the line says it
-  // failed and the JSON details keep the text.
   const detail =
     outcome?.description ??
     (errored
@@ -234,8 +222,6 @@ function countLabel(message: Plural, value: unknown) {
   return typeof value === "number" ? formatCount(message, value) : "";
 }
 
-// Chats from before occurrences were counted stored the matching lines as
-// `matches`.
 function findCounts(output: ToolRecord, t: Messages) {
   const steps = t.display.toolSteps;
   const lines = output.matchingLines ?? output.matches;

@@ -17,8 +17,6 @@ import { fail, ok, schema, type ToolDefinition } from "./types";
 const WRITE_ACTIONS = ["write", "append", "replace", "delete"];
 const ACTIONS = ["list", ...WRITE_ACTIONS, "search"];
 
-// The agent's private files, memory included: MEMORY.md (lasting facts and
-// lessons) and USER.md (the user's preferences) appear in the system prompt.
 export const workspaceTool: ToolDefinition = {
   name: TOOL_NAME.workspace,
   effects: { byAction: { list: "read", search: "read" } },
@@ -65,7 +63,6 @@ export const workspaceTool: ToolDefinition = {
     if (!path) return fail("path is required.");
     const find = String(input.find ?? "");
     const normalized = normalizeWorkspacePath(path);
-    // The file as it was when the change applied, for the receipt.
     let before: string | undefined;
     const result = await mutateWorkspace(workspace, (current) => {
       before = normalized.ok
@@ -96,12 +93,10 @@ export const workspaceTool: ToolDefinition = {
   },
 };
 
-// An append starts on a new line unless its text already does.
 function appendedText(content: string) {
   return content.startsWith("\n") ? content : `\n${content}`;
 }
 
-// What a change did to the file, for the model and the step's details.
 function writeReceipt(
   action: string,
   path: string,

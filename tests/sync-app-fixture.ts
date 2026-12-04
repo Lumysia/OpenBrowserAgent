@@ -26,9 +26,6 @@ import { attachStreamAction } from "../entrypoints/sidepanel/stream-port";
 import { eventListeners, fakePortPair, swapChrome } from "./fake-chrome";
 import type { Device } from "./sync-fixtures";
 
-// The app's own code (storage items, the side panel's stream handling, the
-// settings pages' helpers) run against one test device's storage.
-
 export async function onDevice<T>(on: Device, run: () => Promise<T>) {
   const restore = swapChrome({
     storage: { local: on.env.local, onChanged: eventListeners() },
@@ -49,7 +46,6 @@ export const userMessage = (id: string, createdAt: number): ChatMessage => ({
   createdAt,
 });
 
-// A reply; without `endedAt` it is still streaming (or its run died).
 export const reply = (
   id: string,
   createdAt: number,
@@ -68,8 +64,6 @@ export const reply = (
   ...extra,
 });
 
-// Stores a chat the way the side panel does: its list entry (with the facts
-// of its content), then its content.
 export async function storeChat(
   on: Device,
   id: string,
@@ -93,11 +87,6 @@ export async function openChatContent(on: Device, id: string) {
   return on.get<ChatContent | undefined>(`${STORAGE_KEYS.chats}/${id}`);
 }
 
-// The side panel showing chat `chatId`, which ends in reply `messageId`
-// without an end: it reattaches to that run in the background, which has no
-// run of that chat (it died, or ran on another device). Whatever the panel
-// stores about the run goes through its usual path (updateChat, then a
-// save of the content over what it loaded).
 export async function reattachToRun(
   on: Device,
   chatId: string,

@@ -126,7 +126,6 @@ export function HistoryPanel({
     );
   }
 
-  // Exporting needs the chat's content, loaded on demand.
   async function exportChat(chatId: string) {
     setExportFailed(false);
     const chat = await onLoadChat(chatId).catch(() => undefined);
@@ -432,8 +431,6 @@ function linkedClosedChatIds(chats: ChatSummary[], closedChatId: string) {
   return ids;
 }
 
-// Deleting every chat, pinned ones included, asks first: it can't be undone
-// and, with chat sync on, reaches every device.
 function ClearAllChatsButton({
   disabled,
   onConfirm,

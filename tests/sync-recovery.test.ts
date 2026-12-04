@@ -14,10 +14,6 @@ import {
   type Device,
 } from "./sync-fixtures";
 
-// Devices that come back after a while: rounds that did not run or failed,
-// a cleared server, a restarted sync state, answers to the mass-delete
-// guard.
-
 const PROVIDERS = STORAGE_KEYS.provider;
 const CHATS = STORAGE_KEYS.chats;
 const HOUR = 60 * 60_000;
@@ -38,7 +34,6 @@ test("the latest edit wins after this device's rounds did not run for days", asy
   await a.set(PROVIDERS, { p1: { apiKey: "v0" } });
   await a.sync("edit");
   await b.sync();
-  // b: sync paused (or off); its edits are only recorded.
   await b.set(PROVIDERS, { p1: { apiKey: "b-day1" } });
   clock.now += 48 * HOUR;
   await a.set(PROVIDERS, { p1: { apiKey: "a-day3" } });
@@ -133,8 +128,6 @@ test("after a cloud clear, a chat's content comes back from the device that has 
   await saveChat(a, "X", [["m1", 1]]);
   await a.sync("edit");
   await b.sync();
-  // Cleared by hand or from a third device; b, which never opened X, runs
-  // first.
   await memoryTransport(server).clear();
   clock.now += 1000;
   await b.sync();
@@ -150,7 +143,6 @@ test("content the server lost is uploaded again by the weekly check of a device 
   await saveChat(a, "X", [["m1", 1]]);
   await a.sync("edit");
   await b.sync();
-  // A server restored from a backup without its blobs.
   server.blobs.clear();
   clock.now += 8 * 24 * HOUR;
   await b.sync();
@@ -167,7 +159,6 @@ test("switching to another backend and back resumes sync in both directions", as
   clock.now += 1000;
   await a.set(PROVIDERS, { p1: { apiKey: "a" }, p3: { apiKey: "a" } });
   await a.sync("edit");
-  // b tries another backend for a while and edits there, after a did.
   const elsewhere = {
     ...b.context,
     scope: "other",
@@ -176,7 +167,6 @@ test("switching to another backend and back resumes sync in both directions", as
   clock.now += 1000;
   await b.set(PROVIDERS, { p1: { apiKey: "b" }, p2: { apiKey: "b" } });
   await runSyncRound(elsewhere, "edit");
-  // Back to the first backend: b resumes instead of joining anew.
   clock.now += 1000;
   await b.sync("startup");
   await a.sync();
@@ -197,7 +187,6 @@ test("a device joining an account where most of its chats were deleted asks firs
   clock.now += 1000;
   await a.set(CHATS, []);
   await a.confirmDeletes(["chats"]);
-  // b joins this account anew (another folder URL for the same server).
   const joined = await runSyncRound({ ...b.context, scope: "new" }, "startup");
   assert.deepEqual(joined.massDelete, [
     { collection: "chats", count: 8, total: 8 },
@@ -212,8 +201,6 @@ test("on joining an account, the newer of two differing values wins", async () =
   await a.set(LANGUAGE, "de-DE");
   await a.sync("edit");
   clock.now += 1000;
-  // b changed p1 after the account did; its language is older than change
-  // tracking (stored without a change being recorded).
   await b.set(PROVIDERS, { p1: { apiKey: "typed on b" } });
   b.seed(LANGUAGE, "fr-FR");
   await b.sync("startup");
@@ -240,7 +227,6 @@ test("keeping local copies after a mass delete reverts no other device's edits",
   await a.sync("edit");
   await b.sync();
   clock.now += 1000;
-  // a deletes six agents and renames one it keeps.
   await a.set(AGENTS, [{ ...agents[6], name: "renamed on a" }, agents[7]]);
   await a.confirmDeletes(["agents"]);
   assert.ok((await b.sync()).massDelete);
@@ -259,13 +245,13 @@ async function deleteChatsElsewhere(waitHours: number) {
   const c = device("deviceC", memoryTransport(server), clock, ALL_ON);
   for (let i = 0; i < 8; i++) await saveChat(a, `c${i}`, [[`m${i}`, i]]);
   await a.sync("edit");
-  await b.sync(); // b holds the chat list only
+  await b.sync();
   clock.now += 1000;
   await a.set(CHATS, []);
   await a.confirmDeletes(["chats"]);
   assert.ok((await b.sync()).massDelete);
   clock.now += waitHours * HOUR;
-  await a.sync(); // collects garbage older than a day
+  await a.sync();
   await b.sync("manual", keep("chats"));
   await c.sync();
   const root = await decodeRoot(server.root!);
@@ -311,7 +297,6 @@ test("a round that fails after applying remote changes does not send them back a
   await a.set(PROVIDERS, { p1: { apiKey: "a1" } });
   await a.sync("edit");
   clock.now += 1000;
-  // b applies a1, then fails to upload its own change.
   await b.set(STORAGE_KEYS.language, "fr-FR");
   failWrite = true;
   await assert.rejects(b.sync("edit"));

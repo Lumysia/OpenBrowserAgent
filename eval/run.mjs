@@ -9,16 +9,6 @@ import { renderReport, summarize } from "./report.mjs";
 import { startServer } from "./server.mjs";
 import { TASKS } from "./tasks.mjs";
 
-// Real-model eval of the production build (`npm run build:chrome` first).
-// Provider settings come from the environment only:
-//   OBA_EVAL_BASE_URL (ending in /v1), OBA_EVAL_API_KEY, OBA_EVAL_MODEL,
-//   OBA_EVAL_PROVIDER (default openai: Chat Completions), OBA_EVAL_CONTEXT_LENGTH (optional).
-// Usage: npm run eval -- [--tasks id,id] [--skip-live] [--out path/name]
-//        [--compare baseline.json] [--extension built-extension-dir]
-//        [--skills off] (turns every built-in skill off, to measure a skill)
-// A frozen build records where it came from, so reports name the build's
-// commit, not the repository's:
-//   cp -r .output/chrome-mv3 DIR && git rev-parse --short HEAD > DIR/build-commit.txt
 const { values: args } = parseArgs({
   options: {
     tasks: { type: "string" },
@@ -30,7 +20,6 @@ const { values: args } = parseArgs({
     skills: { type: "string", default: "on" },
   },
 });
-// "off" runs with every built-in skill turned off.
 const skillSettings =
   args.skills === "off"
     ? Object.fromEntries(
@@ -43,7 +32,6 @@ const buildCommit = await readFile(`${extensionDir}/build-commit.txt`, "utf8")
   .catch(() => {
     if (args.extension)
       throw new Error(`${extensionDir}/build-commit.txt is missing`);
-    // The working tree's own build; dirty when files changed since HEAD.
     const head = execSync("git rev-parse --short HEAD").toString().trim();
     const dirty = execSync("git status --porcelain --untracked-files=no")
       .toString()
@@ -59,7 +47,6 @@ const env = {
 };
 if (!env.baseUrl?.endsWith("/v1") || !env.model)
   throw new Error("Set OBA_EVAL_BASE_URL (ending in /v1) and OBA_EVAL_MODEL");
-// Keep the key out of every child process environment.
 for (const [key, value] of Object.entries(process.env))
   if (env.apiKey && value === env.apiKey) delete process.env[key];
 
@@ -134,8 +121,6 @@ async function runTask(task) {
           targetId: target.id,
         });
     await pages[0].send("Page.bringToFront");
-    // The side panel runs as a background tab of the same window, so its
-    // "current window" active tab is the task page, as in the real panel.
     const panel = await chromium.open(
       `chrome-extension://${chromium.id}/sidepanel.html`,
       { background: true },
@@ -178,10 +163,8 @@ async function runTask(task) {
         ),
       );
     const prepared = await task.prepare?.({ page });
-    // Wait for the active tab to be attached as context.
     await delay(1500);
     const startedAt = Date.now();
-    // Follow-up prompts are sent in the same chat once the previous run ended.
     const runs = [];
     for (const prompt of [task.prompt, ...(task.followUps || [])]) {
       const run = await ask(panel, prompt);
@@ -229,7 +212,6 @@ async function runTask(task) {
   }
 }
 
-// Agent requests and their input tokens, per prompt of a multi-turn task.
 function turnMetrics(runs) {
   const agent = (calls) => calls.filter((call) => !call.aux && !call.helper);
   return runs.map((run, index) => {
@@ -251,7 +233,6 @@ function turnMetrics(runs) {
   });
 }
 
-// Sends `prompt` through the side panel composer and waits for its run.
 async function ask(panel, prompt) {
   await panel.call((text) => {
     const textarea = document.querySelector(".composer-box textarea");
@@ -303,7 +284,6 @@ function callMetrics(calls) {
     agentCachedInputTokens: sum(agent, (call) => call.cacheRead),
     helperCalls: helper.length,
     helperInputTokens: sum(helper, input),
-    // The agent's own largest request; helper requests carry page text.
     largestRequest: largest
       ? { inputTokens: input(largest), chars: largest.requestChars }
       : undefined,
@@ -321,7 +301,6 @@ function callMetrics(calls) {
   };
 }
 
-// Runs in the side panel: the finished run for `prompt`, or undefined.
 async function readRun(prompt) {
   const stored = await chrome.storage.local.get(null);
   const chats = (stored.chats || []).map((chat) => ({

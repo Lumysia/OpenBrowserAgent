@@ -25,18 +25,10 @@ import {
   type Transport,
 } from "./transport";
 
-// The browser account's sync storage holds the same records as WebDAV, one
-// item per record (`r:<id>`), with the root's format and keyring in `m`.
-// Content that does not fit an item (a large
-// record, a blob) is stored gzip+base64 in parts (`p:<hash>` holds the part
-// count, `p:<hash>:<n>` the parts). The browser merges items last-writer-
-// wins and reports changes through storage.onChanged, so nothing polls.
-
 export const BROWSER_SYNC_LIMITS = {
   totalBytes: 102_400,
   itemBytes: 8_192,
   items: 512,
-  // Base64 characters per part, below the item limit with key and quotes.
   partChars: 7_800,
 } as const;
 
@@ -51,7 +43,6 @@ const metaOf = (root: Root): Meta => ({
   ...(root.keyring ? { keyring: root.keyring } : {}),
 });
 
-// The version of what is stored, compared like an ETag.
 const versionOf = (records: Record<string, SyncRecord>, meta: unknown) =>
   sha256Hex(new TextEncoder().encode(canonicalJson({ records, meta })));
 
@@ -59,14 +50,8 @@ type Items = Record<string, unknown>;
 type RecordRef = { clock: string; ref: string };
 type PartsHeader = { parts: number };
 
-// Parts no record refers to yet are kept this long after this device first
-// saw them, by its own clock (another device's clock may be a day off):
-// that device's write may still be arriving. Older ones are left by a write
-// that never landed.
 const UNREFERENCED_PARTS_MS = GARBAGE_GRACE_MS;
 
-// When this device first saw unreferenced parts, by hash. Losing it only
-// starts the wait again.
 export type PartsSeen = {
   load(): Promise<Record<string, number>>;
   save(seen: Record<string, number>): Promise<void>;
@@ -82,7 +67,6 @@ function memoryPartsSeen(): PartsSeen {
 
 export class SyncQuotaError extends Error {}
 
-// Records whose parts have not all arrived yet: try again on the next change.
 export class SyncNotReadyError extends Error {}
 
 const itemSize = (key: string, value: unknown) =>
@@ -127,7 +111,6 @@ export function createBrowserSyncTransport(
   now: () => number = Date.now,
   partsSeen: PartsSeen = memoryPartsSeen(),
 ): Transport {
-  // Records as stored items: inline when they fit, else a part reference.
   async function recordItems(records: Record<string, SyncRecord>) {
     const items: Items = {};
     for (const [id, record] of Object.entries(records)) {
@@ -170,7 +153,6 @@ export function createBrowserSyncTransport(
       if (etag === version) return { status: "unchanged" };
       if (!meta && !Object.keys(records).length) return { status: "missing" };
       try {
-        // Items stored before the format was recorded are an older format.
         const root = validateRoot({
           ...emptyRoot(),
           ...(meta?.keyring ? { keyring: meta.keyring } : {}),
@@ -186,14 +168,9 @@ export function createBrowserSyncTransport(
       const current = await readAll();
       const next = await recordItems(root.records);
       next[META] = metaOf(root);
-      // Parts already stored keep their header (content-addressed, so they
-      // are the same), so unchanged records cost no writes.
       for (const key of Object.keys(next))
         if (key.startsWith(PART) && !key.slice(PART.length).includes(":"))
           next[key] = current[key] ?? next[key];
-      // Parts go once the records that referred to them stop doing so. Parts
-      // no stored record names yet may belong to another device's write
-      // still arriving, so they stay for a day.
       const referenced = partHashes(next);
       for (const record of Object.values(root.records))
         if (record.blob) referenced.add(record.blob);
@@ -220,8 +197,6 @@ export function createBrowserSyncTransport(
             canonicalJson(current[key]) !== canonicalJson(value),
         ),
       );
-      // Everything else in this area is this extension's, including items an
-      // older version stored; what the records no longer need goes.
       const stale = Object.keys(current).filter((key) => !keep(key));
       await guard(async () => {
         if (Object.keys(changed).length) await area.set(changed);
@@ -247,7 +222,6 @@ export function createBrowserSyncTransport(
       const current = await readAll();
       checkQuota({ ...current, ...parts });
       await guard(() => area.set(parts));
-      // Parts this device wrote count as seen now (their record follows).
       const seen = await partsSeen.load();
       seen[hash] ??= now();
       await partsSeen.save(seen);
@@ -258,7 +232,6 @@ export function createBrowserSyncTransport(
       );
       if (keys.length) await area.remove(keys);
     },
-    // Unreferenced parts are removed with every root write.
     listBlobs: async () => [],
     async clear() {
       const keys = Object.keys(await readAll());
@@ -268,7 +241,6 @@ export function createBrowserSyncTransport(
   };
 }
 
-// Hashes of the parts that stored records use (blobs and large records).
 function partHashes(items: Items) {
   const hashes = new Set<string>();
   for (const [key, value] of Object.entries(items)) {
@@ -299,9 +271,6 @@ function checkQuota(items: Items) {
     );
 }
 
-// The browser's write-rate quotas surface as errors (named after the quota
-// properties of chrome.storage.sync); they pause sync like a server's 429,
-// for the minute the quota counts.
 const WRITE_QUOTA_PAUSE_MS = 60_000;
 
 async function guard(write: () => Promise<void>) {

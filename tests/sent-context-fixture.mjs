@@ -3,14 +3,8 @@ import { chatContentKey } from "../src/shared/chat-keys.ts";
 import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 
-// A stored chat whose user messages carry every kind of context a message
-// can be sent with: one tab, three tabs, files (one no longer stored),
-// selected text and a selected element. Shared by the side panel test and
-// before/after screenshots of the pills under the bubble.
-
 export const SENT_CONTEXT_CHAT_ID = "sent-context-chat";
 
-// A favicon in a loud brand-like colour, so a muted one shows.
 const favicon = (color) =>
   `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="${color}"/></svg>`,
@@ -46,7 +40,6 @@ export const SENT_CONTEXT_PAGES = Object.fromEntries(
   ]),
 );
 
-// A 2×2 PNG.
 const IMAGE_DATA =
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DwnyGBgSGBgeE/AwAfhAP9o6lQxQAAAABJRU5ErkJggg==";
 
@@ -83,7 +76,6 @@ export const SENT_CONTEXT_ELEMENT = {
   innerText: "Add to cart",
 };
 
-// The prompts, one per user message, in order.
 export const SENT_CONTEXT_PROMPTS = {
   oneTab: "Summarize this page",
   threeTabs: "Compare these stands",
@@ -91,8 +83,6 @@ export const SENT_CONTEXT_PROMPTS = {
   selection: "Is this true, and what does this button do?",
 };
 
-// `tabs`: the open tabs ({ id, title, url, favIconUrl }) in the order of
-// SENT_CONTEXT_TABS.
 function sentContextMessages(tabs) {
   const time = Date.UTC(2026, 9, 18, 9, 30);
   const user = (key, index, metadata) => ({
@@ -130,8 +120,6 @@ function sentContextMessages(tabs) {
   ];
 }
 
-// Stores the chat and the files it still has (all but `missing`) from an
-// extension page.
 export async function seedSentContextChat(page, tabs) {
   const messages = sentContextMessages(tabs);
   const { image, text } = SENT_CONTEXT_FILES;
@@ -194,8 +182,6 @@ export async function seedSentContextChat(page, tabs) {
   );
 }
 
-// Opens the fixture pages as tabs (from an extension page) and returns them
-// as a message stores attached tabs.
 export async function openSentContextTabs(page, url) {
   return page.call(
     async (tabs) => {
@@ -218,7 +204,6 @@ export async function openSentContextTabs(page, url) {
   );
 }
 
-// Opens the chat in the side panel, from the chat history.
 export async function openSentContextChat(panel, historyLabel) {
   await poll(() =>
     panel.call(() => !!document.querySelector(".composer-box textarea")),

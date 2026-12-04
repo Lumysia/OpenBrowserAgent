@@ -7,9 +7,6 @@ import { observation } from "../src/shared/tasks/watch-text";
 import { UNKNOWN_TRIGGER, type ScheduledTask } from "../src/shared/tasks/types";
 import { installChrome } from "./fake-chrome";
 
-// Editing a task starts it over only when what it does or when it runs
-// really changed; the form saves every field each time.
-
 const here = { deviceId: "me", allPaused: false };
 const HOUR = 60 * 60_000;
 
@@ -24,7 +21,6 @@ async function stored(id: string) {
   return { task, state };
 }
 
-// What the task form saves: the whole draft.
 const formSave = (task: ScheduledTask, patch: Partial<ScheduledTask>) =>
   updateTask(task.id, {
     title: task.title,
@@ -145,14 +141,12 @@ test("a trigger kind or field from a newer version is kept, shown and not run", 
   });
   assert.equal(idleReason(cron, { failures: 0 }, here), "unsupported");
   assert.equal(plannedRunAt(cron, { failures: 0 }, here), undefined);
-  // Edits elsewhere and of the task itself keep the stored form.
   await updateTask("w", { title: "Renamed" });
   await updateTask("c", { title: "Renamed too" });
   const raw = (await local.get("tasks")).tasks as typeof stored;
   assert.equal(raw[0].trigger.mode, "visual");
   assert.deepEqual(raw[1].trigger, stored[1].trigger);
   assert.equal(raw[1].title, "Renamed too");
-  // A new schedule must be one this version runs.
   assert.equal(
     await updateTask("w", {
       trigger: { kind: UNKNOWN_TRIGGER, storedKind: "cron" },

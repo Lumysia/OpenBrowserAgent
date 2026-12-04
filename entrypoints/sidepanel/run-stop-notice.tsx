@@ -10,8 +10,6 @@ const ICONS = {
   [RUN_STOP_REASON.error]: CircleAlert,
 };
 
-// The one line under a response that ended early: why, and (on the chat's
-// latest response) a way to have the model go on.
 export function RunStopNotice({
   cut,
   onContinue,

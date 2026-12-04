@@ -128,8 +128,6 @@ export const actTool: ToolDefinition = {
     try {
       await begin();
     } catch (error) {
-      // A dialog that opened outside a batch blocks the page; a leading
-      // dialog step answers it before the batch starts.
       if (!(error instanceof PageError) || steps[0].action !== "dialog")
         throw error;
       if (!record(0, steps[0], await runStep(tab.id, steps[0], signal)))
@@ -165,8 +163,6 @@ export const actTool: ToolDefinition = {
           pageUrl(current.url || "") !== pageUrl(tab.url)
         ) {
           await waitTabComplete(tab.id, signal);
-          // A route change inside the page keeps its refs; a new document
-          // does not.
           const same = await callPage<boolean>(
             tab.id,
             "sameDocument",
@@ -197,8 +193,6 @@ export const actTool: ToolDefinition = {
     lines.push(...dialogs);
     const after = await api.tabs.get(tab.id);
     let changes: string[] = [];
-    // The focused control and text that changes on its own (a clock):
-    // shown, never a change.
     let notes: string[] = [];
     let fresh = navigated;
     if (!navigated) {
@@ -216,7 +210,6 @@ export const actTool: ToolDefinition = {
         changes = [`(Could not read changes: ${errorMessage(error)})`];
       }
     }
-    // A tab that turned into a download is gone by now.
     const openTabs: chrome.tabs.Tab[] = [];
     for (const id of opened) {
       const current = await api.tabs.get(id).catch(() => undefined);
@@ -270,7 +263,6 @@ export const actTool: ToolDefinition = {
   },
 };
 
-// The viewport after the steps, capped small: act results stay short.
 async function viewportSnapshot(tabId: number, signal?: AbortSignal) {
   const maxChars = tokenChars(CONTEXT_POLICY.actSnapshotTokens);
   try {

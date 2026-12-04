@@ -5,8 +5,6 @@ import { useMessages } from "../../src/ui/messages";
 import { CommandShortcut } from "./command-shortcut";
 import { HostListEditor } from "./host-list-editor";
 
-// The button on pages, with the sites it is hidden on. (The keyboard
-// shortcut is under General → Keyboard shortcuts.)
 export function PageTranslateAccess({
   settings,
   update,

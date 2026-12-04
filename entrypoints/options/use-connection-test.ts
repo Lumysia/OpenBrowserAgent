@@ -8,8 +8,6 @@ import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
 import { errorWithDetail } from "../../src/shared/user-errors";
 import { useMessages } from "../../src/ui/messages";
 
-// Where "Test connection" stands. `failed` says which part failed: reaching
-// the provider and listing its models (`list`), or the model answering.
 export type ConnectionTestResult =
   | { state: "idle" }
   | { state: "testing" }
@@ -17,11 +15,6 @@ export type ConnectionTestResult =
   | { state: "noModels"; message: string }
   | { state: "failed"; stage: "list" | "model"; message: string };
 
-// "Test connection" in setup, on the same requests as the provider editor's
-// "Fetch models" and "Test": without a model yet, list the provider's models
-// and pick the first; then ask the model for an answer. `chooseModel` puts a
-// model on the provider and returns it as stored. A changed kind, address,
-// key or permission starts over.
 export function useConnectionTest(
   providerId: string,
   draft: ProviderConfig,
@@ -44,7 +37,6 @@ export function useConnectionTest(
     setResult({ state: "idle" });
   }, [target]);
 
-  // `typed`: a model name the user entered, tested instead of a listed one.
   async function run(typed?: string) {
     setResult({ state: "testing" });
     let model = typed

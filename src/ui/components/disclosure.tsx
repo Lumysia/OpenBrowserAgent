@@ -3,8 +3,6 @@ import { useId, useState, type ReactNode } from "react";
 import { cn } from "../utils";
 import { Button } from "./button";
 
-// A labelled toggle that shows its content below it: expert settings under
-// "Advanced", or a rarely needed step such as joining sync at first run.
 export function Disclosure({
   label,
   defaultOpen = false,

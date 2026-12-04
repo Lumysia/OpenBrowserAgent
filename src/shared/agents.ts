@@ -1,9 +1,6 @@
 import { DEFAULT_AGENT_ICON_ID } from "./agent-icon-registry";
 import type { Agent } from "./types";
 
-// What an agent may use. Each tool belongs to one group (or to none when
-// every agent needs it); an agent lists the groups it gets. The workspace
-// tool follows the agent's workspace switch instead.
 export const TOOL_GROUPS = [
   "pages",
   "browser",
@@ -22,12 +19,8 @@ export const TOOL_GROUPS = [
 
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
-// Groups that need the Chrome debugger; hidden where it does not exist.
 export const DEBUGGER_TOOL_GROUPS: ToolGroup[] = ["scripts", "devtools"];
 
-// Groups whose tools talk to pages, where a dialog or a hung page could
-// stall the run: their calls are bounded by BROWSER_TOOL_TIMEOUT_MS unless
-// a tool sets its own timeout.
 export const PAGE_TOOL_GROUPS: ToolGroup[] = ["pages", "browser", "web"];
 
 export const DEFAULT_AGENT_ID = "general-agent";
@@ -96,8 +89,6 @@ export function createAgentDraft(name: string): Agent {
   };
 }
 
-// Reading never invents a time: a missing one reads as 0 (unknown), so two
-// reads give the same agents.
 export function normalizeAgents(value: Agent[] | undefined) {
   const agents = Array.isArray(value)
     ? value.filter((agent) => !!agent?.id && typeof agent.name === "string")
@@ -147,8 +138,6 @@ export function isBuiltinAgentId(agentId: string) {
   return BUILTIN_AGENTS.some((agent) => agent.id === agentId);
 }
 
-// Whether a run of this agent nobody watches (a scheduled task or a watch)
-// may use acting tools. Built-in agents never may.
 export function mayActUnattended(agent: Agent) {
   return !agent.builtin && agent.actUnattended === true;
 }

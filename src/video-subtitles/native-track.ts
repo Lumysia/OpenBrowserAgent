@@ -1,10 +1,4 @@
 import { PRODUCT_NAME } from "../shared/config";
-// The lines as the video's own text track, which the browser draws where
-// page content can't go: over a video that is itself fullscreen, and in
-// picture-in-picture. Shown only there; the layer (overlay.ts) covers the
-// rest. Tracks added with addTextTrack can't be removed, so the video keeps
-// one, turned off, after translating stops. A line whose words are timed
-// shows the words said so far, the cue's text changing as they come.
 import type { OverlayContent } from "./overlay";
 
 const own = new WeakSet<TextTrack>();
@@ -29,7 +23,6 @@ export function createNativeTrack(video: HTMLVideoElement) {
   }
 
   return {
-    // Without the original, only the translation shows.
     show(
       content: OverlayContent | undefined,
       until: number,
@@ -44,7 +37,6 @@ export function createNativeTrack(video: HTMLVideoElement) {
       }
       const current = ensure();
       current.mode = "showing";
-      // The browser can't keep unsaid words' place: only what is said shows.
       const original = !showOriginal
         ? ""
         : content.words && content.said !== undefined
@@ -57,8 +49,6 @@ export function createNativeTrack(video: HTMLVideoElement) {
       const next = [original, content.translation].filter(Boolean).join("\n");
       const now = video.currentTime;
       const end = Math.max(until, now + 0.5);
-      // The cue on screen changes in place as words come, without a new
-      // cue each time.
       if (cue && cue.startTime <= now && cue.endTime > now) {
         if (next !== text) cue.text = text = next;
         if (cue.endTime < until) cue.endTime = end;

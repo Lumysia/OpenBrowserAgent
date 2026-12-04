@@ -2,11 +2,6 @@ import * as React from "react";
 import { cn } from "../utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
-// A square on/off tile: an icon over a short label, filled with the accent
-// while on. `tooltip` says what it does, or why it is unavailable. An
-// unavailable tile stays focusable (aria-disabled, not disabled), so the
-// pointer and the keyboard still reach its reason; screen readers read
-// the tooltip as the tile's description.
 const ToggleTile = React.forwardRef<
   HTMLButtonElement,
   Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> & {
@@ -59,7 +54,6 @@ const ToggleTile = React.forwardRef<
           <TooltipTrigger asChild>{tile}</TooltipTrigger>
           <TooltipContent>{tooltip}</TooltipContent>
         </Tooltip>
-        {/* The tooltip for screen readers, also while it is closed. */}
         <span id={descriptionId} className="visually-hidden">
           {tooltip}
         </span>

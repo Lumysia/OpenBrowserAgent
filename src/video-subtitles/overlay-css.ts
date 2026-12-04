@@ -1,15 +1,9 @@
-// The subtitle layer's elements and CSS, for the layer over videos
-// (overlay.ts) and the preview in Settings. The user's style reaches the
-// CSS as custom properties on `.layer` (see subtitleStyleProperties).
 import {
   DEFAULT_SUBTITLE_STYLE,
   subtitleStyleProperties,
   type SubtitleStyle,
 } from "../shared/video-subtitles/style";
 
-// The original line, as a share of the translation's size: the translation
-// is what the reader follows. The lines' boxes touch, so where they meet
-// the video isn't darkened twice and there is no gap between them.
 export const SUBTITLE_LAYER_CSS = `
 :host { all: initial; }
 .layer {
@@ -52,7 +46,6 @@ export function applySubtitleStyle(layer: HTMLElement, style: SubtitleStyle) {
     layer.style.setProperty(name, value);
 }
 
-// The layer with its two lines, in the default style.
 export function createSubtitleLayer() {
   const layer = document.createElement("div");
   layer.className = "layer";

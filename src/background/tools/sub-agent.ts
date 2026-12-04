@@ -5,8 +5,6 @@ import { TOOL_NAME } from "../../shared/tool-names";
 import { runSubAgentChat } from "../sub-agent-run";
 import { fail, schema, type ToolDefinition } from "./types";
 
-// Answers longer than this come back summarized by the helper model, with
-// the full answer stored for read.
 const RESULT_MAX_CHARS = 3_000;
 
 const SUMMARY_SYSTEM =
@@ -68,7 +66,6 @@ export const subAgentTool: ToolDefinition = {
         toolCallId,
         tabId: run.tab.id,
       },
-      // A sub-agent of a run nobody watches runs the same way.
       unattended: run.unattended && {
         readOnly: run.unattended.readOnly,
         needsUser: run.unattended.needsUser,

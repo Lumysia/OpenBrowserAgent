@@ -4,7 +4,6 @@ import { normalizeMcpServers } from "../src/shared/mcp";
 import { keepStoredForm } from "../src/shared/stored-form";
 
 const item = (id: string, value = "v") => ({ id, value });
-// Reading fills in `filled` (a built-in) before the stored items.
 const read = (stored: Array<{ id: string; value: string }> = []) => [
   item("filled"),
   ...stored,
@@ -54,7 +53,6 @@ test("stored items reading dropped stay, in their place", () => {
     item("b"),
     item("c"),
   ]);
-  // Also inside an item's fields (a list a record holds).
   assert.deepEqual(
     keepStoredForm({ list: stored }, { list: shown }, { list: [item("a")] }),
     { list: [item("a"), unknown] },

@@ -7,11 +7,6 @@ import { pageToastTheme } from "../page-toast";
 import { callPage } from "../page-agent";
 import { flashBadge, showPageNote } from "../page-feedback";
 
-// "Copy as Markdown": the page's main content as Markdown, written to the
-// clipboard by the page itself (the click's user activation is there, and
-// no clipboard permission is needed), with a short note on the page. Pages
-// the browser does not let extensions script get a badge on the toolbar
-// button instead.
 export async function copyPageMarkdown(tab: chrome.tabs.Tab | undefined) {
   if (tab?.id === undefined) return;
   const [language, preferences] = await Promise.all([
@@ -43,8 +38,6 @@ export async function copyPageMarkdown(tab: chrome.tabs.Tab | undefined) {
   );
 }
 
-// The page's title as its heading (unless its content starts with one),
-// then its address and its content.
 export function pageDocument(title: string, url: string, text: string) {
   const [first, ...rest] = text.split("\n");
   const [heading, body] = /^# /.test(first)
@@ -53,16 +46,11 @@ export function pageDocument(title: string, url: string, text: string) {
   return [heading, `<${url}>`, body].filter(Boolean).join("\n\n");
 }
 
-// Runs in the page (serialized, so self-contained). The Clipboard API needs
-// a secure, focused page; the copy command is the fallback elsewhere, from a
-// field in a closed shadow root out of the page's styles and scripts.
 async function writeClipboard(text: string) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
-  } catch {
-    // The copy command below.
-  }
+  } catch {}
   const host = document.createElement("div");
   const root = host.attachShadow({ mode: "closed" });
   const selection = document.getSelection();

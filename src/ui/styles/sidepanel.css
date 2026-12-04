@@ -1,4 +1,3 @@
-/* Side panel shell: header, wash, history page and edit mode. */
 .sidepanel {
   position: relative;
   width: 100%;
@@ -32,13 +31,11 @@
 .sidepanel.no-model-mode {
   grid-template-rows: minmax(0, 1fr);
 }
-/* Only the no-model message is centred; the history page fills the panel. */
 .sidepanel.no-model-mode {
   place-items: center;
   padding: var(--space-4);
 }
 
-/* Header bar. */
 .sidepanel-header,
 .history-page-header {
   position: sticky;
@@ -123,7 +120,6 @@
   font-size: var(--text-xs);
 }
 
-/* Editing an earlier message: the rest of the chat steps back. */
 .sidepanel.editing-mode :is(.sidepanel-header, .messages) {
   pointer-events: none;
   opacity: 0.38;
@@ -187,7 +183,6 @@
   line-height: 1.3;
 }
 
-/* Chat history page. */
 .history-page {
   min-width: 0;
   min-height: 0;
@@ -245,7 +240,6 @@
   padding: 8px 12px;
 }
 
-/* History rows arrive one after another and collapse when deleted. */
 .history-item {
   --enter-y: 10px;
   --enter-scale: 0.985;
@@ -275,8 +269,6 @@
 .history-item:nth-child(4) {
   --item-index: 3;
 }
-/* A row with more detail lines than a chat's (a task's schedule, result
-   and next run): it grows to them. */
 .history-item.multiline {
   max-height: none;
 }
@@ -440,7 +432,6 @@
   color: color-mix(in oklab, var(--destructive) 70%, var(--muted-foreground));
 }
 
-/* Stands in for the messages while the open chat loads or failed to. */
 .chat-content-status {
   display: grid;
   justify-items: start;
@@ -457,8 +448,6 @@
   justify-self: end;
 }
 
-/* Task list: rows are multi-line history rows; the form fits the panel. */
-/* Allow / Discard under a list row for a task waiting for the user's OK. */
 .task-approval-actions {
   grid-column: 1 / -1;
   display: flex;

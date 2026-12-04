@@ -44,11 +44,9 @@ test("placeholders: pairs nest, atoms stand alone, models' spacing is tolerated"
       { type: "text", value: "." },
     ],
   );
-  // Reordered pairs are fine; spaces inside markers too.
   assert.ok(
     parsePlaceholders(source, "{ 3 } et < b1 >le <b2>guide</b2></ b1>"),
   );
-  // Missing, extra, duplicated or crossed markers are not.
   for (const wrong of [
     "Voir le guide et {3}.",
     "Voir <b1>le <b2>guide</b2></b1> et {3} {4}.",
@@ -80,14 +78,12 @@ test("[[n]] format: items marked by number", () => {
 test("[[n]] parser: items complete when the next header arrives", () => {
   const parser = createMarkedStreamParser();
   const seen: Array<{ id: number; text: string }> = [];
-  // Closures: an assertion on `seen` narrows its type at the call site.
   const push = (chunk: string) => seen.push(...parser.push(chunk));
   const end = () => seen.push(...parser.end());
   push("Sure! Here is the translation:\n```\n[[2]]\nDeux");
   assert.deepEqual(seen, []);
   assert.deepEqual(parser.partial(), { id: 2, text: "Deux" });
   push(" lignes\nsur deux\n[[");
-  // The half-written header isn't shown as text.
   assert.deepEqual(parser.partial(), { id: 2, text: "Deux lignes\nsur deux" });
   push("1]]\nUn\n");
   assert.deepEqual(seen, [{ id: 2, text: "Deux lignes\nsur deux" }]);
@@ -107,8 +103,6 @@ test("[[n]] parser: missing [[end]], missing and repeated items", () => {
     ...parser.push("[[1]]\nUn\n[[1]]\nEncore un\n[[3]]\n\n[[4]]\nQuatre"),
     ...parser.end(),
   ];
-  // Item 2 is missing, item 3 empty, item 1's repeat ignored; the last item
-  // ends with the stream.
   assert.deepEqual(items, [
     { id: 1, text: "Un" },
     { id: 4, text: "Quatre" },
@@ -127,10 +121,8 @@ test("queue: on screen first, page order, small first batch, size limits", () =>
   const ids = (first = false) =>
     queue.take(limits, first).map((item) => item.id);
   assert.deepEqual(ids(true), [3, 5]);
-  // 10 + 25 chars is over 30: the batch stops before item 2.
   assert.deepEqual(ids(), [1]);
   assert.deepEqual(ids(), [2]);
-  // Longer than a batch: alone.
   assert.deepEqual(ids(), [4]);
   queue.set({ id: 6, text: "f".repeat(5), priority: PRIORITY.visible });
   assert.deepEqual(ids(), [6]);
@@ -142,7 +134,6 @@ test("settings: defaults, cleaned values, the target language", () => {
     mergePreferences({}).pageTranslate,
     DEFAULT_PAGE_TRANSLATE_SETTINGS,
   );
-  // Written by the last release: no pageTranslate key.
   assert.deepEqual(
     mergePreferences({ autoScroll: false }).pageTranslate,
     DEFAULT_PAGE_TRANSLATE_SETTINGS,
@@ -167,7 +158,6 @@ test("settings: defaults, cleaned values, the target language", () => {
       pageButtonHiddenHosts: [],
     },
   );
-  // The browser's translator is the default; an engine already stored stays.
   assert.equal(DEFAULT_PAGE_TRANSLATE_SETTINGS.engine, "browser");
   assert.equal(normalizePageTranslateSettings({}).engine, "browser");
   assert.equal(
@@ -176,7 +166,6 @@ test("settings: defaults, cleaned values, the target language", () => {
     }).pageTranslate?.engine,
     "model",
   );
-  // Settings saved by the last release have no translateMenus.
   assert.equal(
     normalizePageTranslateSettings({ engine: "google", display: "translation" })
       .translateMenus,

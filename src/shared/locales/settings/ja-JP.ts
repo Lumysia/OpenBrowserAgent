@@ -21,9 +21,7 @@ export const settingsJaJP: SettingsMessages = {
   translatePageCommand: "このページを翻訳、または原文を表示",
   sidePanelShortcutHint:
     "ブラウザーのショートカット設定でキーを選んでください（例：{keys}）。",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "ショートカット：{shortcut}",
     none: "ショートカットが設定されていません",
     change: "ショートカットを変更",

@@ -31,8 +31,6 @@ import { downloadSkillZip } from "./skill-import";
 import { SkillFileList } from "./skill-options-components";
 import { useMessages } from "../../src/ui/messages";
 
-// The editor of a user skill or a user's copy of a built-in (`override`).
-// The draft lives with the page so it survives collapsing the item.
 export function SkillEditor({
   skill,
   draft,
@@ -52,7 +50,6 @@ export function SkillEditor({
   onSave: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
-  // A recorded draft: run its check in the side panel.
   onCheck?: () => void;
 }) {
   const t = useMessages();
@@ -162,7 +159,6 @@ export function SkillEditor({
   );
 }
 
-// A built-in skill: read-only; "Customise" makes the user's own copy.
 export function BuiltinSkillDetail({
   skill,
   onCustomize,

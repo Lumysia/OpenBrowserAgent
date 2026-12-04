@@ -23,24 +23,15 @@ type ToolCallOutput = {
   toolName: string;
   input: Record<string, unknown>;
   text: string;
-  // What the output came from, when the tool said (a page, a file).
   source?: Pick<ChatSource, "title" | "url" | "tabId">;
-  // Read-only calls: an identical repeat with identical output is
-  // answered with a reference to the earlier output.
   repeatable: boolean;
-  // The tool bounded its output itself: it is not capped again.
   bounded?: boolean;
 };
 
-// Full text of every tool output of a run, keyed by tool call id. Outputs
-// are stored as artifacts on demand (capped, masked, or repeated), so the
-// model can always get back what it no longer sees.
 export function createToolOutputs(chatId: string, store: ArtifactStore) {
   const outputs = new Map<string, Output>();
   const repeats = new Map<string, { text: string; toolCallId: string }>();
 
-  // The same text is stored once per run and keeps its handle, so a
-  // repeated long snapshot of an unchanged page reads the same.
   const stored = new Map<string, Promise<string>>();
   function storeText(label: string, text: string) {
     let handle = stored.get(text);
@@ -67,9 +58,6 @@ export function createToolOutputs(chatId: string, store: ArtifactStore) {
     store: storeText,
     has: (toolCallId: string) => outputs.has(toolCallId),
     label: (toolCallId: string) => outputs.get(toolCallId)?.label,
-    // What the model receives for a finished call, and the artifact that
-    // keeps the full output when that text is too long to replay in later
-    // turns.
     async accept(call: ToolCallOutput) {
       const text = await shown(call);
       const artifact =
@@ -108,7 +96,6 @@ export function createToolOutputs(chatId: string, store: ArtifactStore) {
     )
       return text;
     const handle = await persist(toolCallId);
-    // Cut at a line end so no line (and no ref) is shown half.
     const cut = text.slice(0, tokenChars(CONTEXT_POLICY.toolOutputCapTokens));
     const preview = cut.slice(
       0,
@@ -118,7 +105,6 @@ export function createToolOutputs(chatId: string, store: ArtifactStore) {
   }
 }
 
-// Tool name plus the arguments and the source that identify the output.
 function outputLabel(
   toolName: string,
   input: Record<string, unknown>,

@@ -5,20 +5,11 @@ import { recordIdOf, SYNC_COLLECTIONS, syncCollection } from "./collections";
 import { readKey, type StorageArea } from "./env";
 import type { Keyring, Root, SyncRecord } from "./root";
 
-// End-to-end encryption of the keys group (API keys, MCP headers). The key
-// is derived from the sync passphrase with PBKDF2-SHA256; records are sealed
-// with AES-GCM under a random IV, bound to their id and clock. The server
-// holds the salt and a sealed check text (the root's keyring), so a wrong
-// passphrase is reported instead of saving garbage. Each device stores the
-// derived key, so the passphrase is asked once per device.
-
 const PASSPHRASE_ITERATIONS = 600_000;
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
 const CHECK_TEXT = "openbrowseragent.sync.keys";
 
-// The key this device derived, for the keyring it belongs to. While a
-// passphrase change is not written yet, `previous` still reads the root.
 export type LocalKeyring = {
   keyring: Keyring;
   key: string;
@@ -94,7 +85,6 @@ async function seal(key: CryptoKey, plain: Uint8Array, context: string) {
   return bytesToBase64(out);
 }
 
-// Undefined when the key or the context does not fit (or it was changed).
 async function unseal(key: CryptoKey, sealed: string, context: string) {
   try {
     const bytes = base64ToBytes(sealed);
@@ -116,7 +106,6 @@ async function unseal(key: CryptoKey, sealed: string, context: string) {
 
 const CHECK_CONTEXT = "keyring";
 
-// A new keyring for `passphrase`, with the key derived from it.
 export async function createKeyring(
   passphrase: string,
   iterations = PASSPHRASE_ITERATIONS,
@@ -133,7 +122,6 @@ export async function createKeyring(
   return { keyring: { salt, iterations, check }, key };
 }
 
-// The key of `keyring` if `passphrase` is its passphrase.
 export async function unlockKeyring(keyring: Keyring, passphrase: string) {
   const key = await deriveKey(passphrase, keyring.salt, keyring.iterations);
   const check = await unseal(
@@ -156,15 +144,10 @@ const isEncrypted = (recordId: string) =>
 const sealContext = (recordId: string, record: SyncRecord) =>
   `${recordId}\n${record.clock}`;
 
-// The keys a round reads and writes sealed records with.
 export type RoundKeys = {
-  // Reads the remote root's sealed records.
   open?: CryptoKey;
-  // Seals the records the next root holds.
   seal?: CryptoKey;
-  // The keyring the next root gets (a new passphrase).
   install?: Keyring;
-  // Encrypted collections can be compared and written this round.
   unlocked: boolean;
 };
 
@@ -189,14 +172,10 @@ export async function roundKeys(
       install: stored.keyring,
       unlocked: true,
     };
-  // The passphrase was changed on another device: it is asked again.
   await removeLocalKeyring(local, scope);
   return { unlocked: false };
 }
 
-// The root with its sealed records readable. Without the key they stay
-// sealed (their collections are not compared); one that does not open with
-// the key is left out, so the next write replaces it.
 export async function openRoot(root: Root, keys: RoundKeys): Promise<Root> {
   if (!keys.unlocked) return root;
   const records = { ...root.records };
@@ -215,18 +194,12 @@ export async function openRoot(root: Root, keys: RoundKeys): Promise<Root> {
   return { ...root, records };
 }
 
-// Whether the root's own setting has the keys group on: a device that has
-// not seen the switch turned on yet never removes the keys.
 export function keysOn(root: Root) {
   const collection = syncCollection("sync-groups")!;
   const record = root.records[recordIdOf(collection, SYNC_GROUPS.keys)];
   return !!record && !record.deleted && record.data === true;
 }
 
-// The next root as stored: readable records of encrypted collections sealed
-// (unchanged ones keep their ciphertext), the keyring installed; with the
-// keys group off, no keyring and no keys at all. `changed`: it differs from
-// `remote` in a way that needs a write even with nothing else to push.
 export async function sealRoot(
   next: Root,
   remote: Root,

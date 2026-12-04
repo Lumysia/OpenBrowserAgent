@@ -7,13 +7,8 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { clickElement, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 
-// The Sync page on browser account sync: one choice of backend, what syncs
-// shown once, settings always sync, chats and files need WebDAV, and turning keys on asks for a passphrase first, which
-// the background checks, stores and writes to the browser's sync storage.
-
 const t = enUS;
 
-// The rows of the data groups, as the page shows them.
 const rows = (page) =>
   page.call(() =>
     [...document.querySelectorAll(".settings-toggle-row")].map((row) => ({
@@ -80,9 +75,7 @@ test(
           backend: STORAGE_KEYS.activeSyncBackendId,
         },
       );
-      // The first page of a new profile takes a while to load.
       await poll(async () => (await rows(page)).length >= 4, 20000);
-      // One choice of where to sync, with browser account sync on.
       const choice = await page.call(() =>
         [...document.querySelectorAll('[role="radio"]')].map((item) => ({
           label: item.textContent.trim(),
@@ -99,7 +92,6 @@ test(
           button.textContent.trim(),
         ),
       );
-      // Another device joins browser account sync by choosing it: no code.
       assert.equal(buttons.includes(t.sync.copyCode), false);
       assert.ok(buttons.includes(t.sync.pasteCode));
       const shown = await rows(page);
@@ -119,7 +111,6 @@ test(
         disabled: false,
       });
 
-      // Turning keys on asks for the passphrase first.
       await clickElement(
         page,
         `[role="switch"][aria-label="${t.sync.groupKeys}"]`,
@@ -152,7 +143,6 @@ test(
         "correct horse battery",
         "correct horse battery",
       );
-      // Set, turned on, and a round wrote the keyring to sync storage.
       await clickElement(page, "button", { text: t.sync.passphraseChange });
       const stored = await page.call(
         async ({ groups, keys, keyring }) => {
@@ -174,8 +164,6 @@ test(
       );
       assert.deepEqual(stored, { on: true, key: true, server: true });
 
-      // WebDAV without a server shows its fields and keeps sync where it
-      // was until it connects; Off hides what syncs.
       const active = () =>
         page.call(
           async (key) => (await chrome.storage.local.get(key))[key],

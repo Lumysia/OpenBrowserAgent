@@ -25,11 +25,6 @@ import type { BlobMerge, Decision } from "./plan";
 import type { Root, SyncRecord } from "./root";
 import type { MassDelete } from "./state";
 
-// Parts of a round's reconciliation: which lazy bodies to keep current,
-// merging records both sides changed, and the mass-delete guards.
-
-// Deleting more than this share of a collection with more than
-// MASS_DELETE_MIN_ITEMS items waits for the user.
 const MASS_DELETE_SHARE = 0.5;
 const MASS_DELETE_MIN_ITEMS = 5;
 
@@ -51,8 +46,6 @@ const appliesDelete = (decision: Decision) =>
 const pushesDelete = (decision: Decision) =>
   decision.kind === "push" && !!decision.record.deleted;
 
-// Lazy records whose body this device holds: their new content is
-// downloaded with them, so the local copy never lags behind its record.
 export async function localBodies(
   env: SyncEnv,
   collections: Collection[],
@@ -83,7 +76,6 @@ export async function mergeRecord(
   id: string,
   decision: Extract<Decision, { kind: "merge" }>,
   payloads: Payloads,
-  // This device's clock entry of the record.
   from: ClockEntry | undefined,
 ) {
   const { transport, device, env } = context;
@@ -96,8 +88,6 @@ export async function mergeRecord(
     const mine = await bodyFor(transport, collection, merge.mine, payloads);
     const theirs = await bodyFor(transport, collection, merge.theirs, payloads);
     if (!mine || !theirs) return undefined;
-    // The version the change was made from: on the server, else kept here
-    // (collected on the server meanwhile).
     const base = merge.base
       ? ((await bodyFor(transport, collection, merge.base, payloads).catch(
           () => undefined,
@@ -140,9 +130,6 @@ export async function mergeRecord(
   return { record, body };
 }
 
-// Collections where the round would delete most items: remote deletions
-// of items this device has, or deletions made here of items the remote has.
-// Parts of items follow the answer for their items.
 export function massDeletes(
   collections: Collection[],
   snapshot: Snapshot,
@@ -187,11 +174,6 @@ export function massDeletes(
   return result;
 }
 
-// The user keeps what remote deletions would remove: this device's copies
-// of exactly those records are uploaded again as new changes. A copy whose
-// content is neither here nor on the server any more (a chat never opened
-// here, deleted elsewhere over a day ago) cannot come back; its deletion is
-// applied.
 export async function keepLocalCopies(
   context: SyncContext,
   collections: Collection[],
@@ -253,8 +235,6 @@ export async function keepLocalCopies(
   }
 }
 
-// The user keeps what deletions made here would remove everywhere: those
-// records come back from the remote copy, in the remote order.
 export function restoreRemoteCopies(
   collections: Collection[],
   remote: Root,

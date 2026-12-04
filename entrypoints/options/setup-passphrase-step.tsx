@@ -4,9 +4,6 @@ import { useMessages } from "../../src/ui/messages";
 import { SyncUnlockForm } from "../../src/ui/sync-unlock-form";
 import { useSetupBusy, type SetupBusyReport } from "./use-setup-busy";
 
-// The returning path's passphrase step, there when synced API keys are
-// sealed with a sync passphrase: the one the other device set unlocks them
-// (a wrong one says so). Skip leaves them locked for now.
 export function SetupPassphraseStep({
   unlocked,
   onBusy,

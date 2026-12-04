@@ -36,10 +36,6 @@ const PROVIDERS = STORAGE_KEYS.provider;
 const BASES = `${STORAGE_KEYS.syncBases}:chats`;
 type Providers = Record<string, { apiKey: string; model: string }>;
 
-// A transport whose next root read comes without a usable ETag: the round
-// merges what it read and stops before uploading anything (as with a
-// server whose ETags turned unreliable, or a round cut off before its
-// upload).
 function stopsBeforeUpload(base: Transport) {
   const state = { armed: false };
   const transport: Transport = {
@@ -54,7 +50,6 @@ function stopsBeforeUpload(base: Transport) {
   return { transport, state };
 }
 
-// b keeps writing until the server collected what no record refers to.
 async function collect(b: Device, clock: { now: number }) {
   clock.now += 2 * DAY;
   for (let i = 0; i < 2; i++) {
@@ -94,12 +89,10 @@ test("review5 R1: a merge never uploaded keeps its base after the server collect
   await b.sync("edit");
   const theirs = (await decodeRoot(server.root!)).records["chats/X"].blob!;
   clock.now += 60_000;
-  // a merges both, but uploads nothing.
   stopping.state.armed = true;
   await a.sync("edit");
   assert.deepEqual(messageIds(a, "X").sort(), ["a1", "b1", "m0", "m1"]);
   assert.ok(a.get<string[]>(BASES).includes(theirs));
-  // b deletes m1; the server collects b's earlier version.
   clock.now += 60_000;
   await saveChat(b, "X", [
     ["m0", t],
@@ -140,7 +133,6 @@ test("review5 R1: copies kept against remote deletions keep their base, also for
   for (const id of ids) await loadContent(c.context, "chats", id);
   await c.settle();
   const shared = (await decodeRoot(server.root!)).records["chats/X0"].blob!;
-  // b deletes every chat; a and c keep theirs, a uploads nothing.
   clock.now += 60_000;
   await b.set(STORAGE_KEYS.chats, []);
   await b.confirmDeletes(["chats"]);
@@ -151,13 +143,11 @@ test("review5 R1: copies kept against remote deletions keep their base, also for
   assert.ok(a.get<string[]>(BASES).includes(shared));
   clock.now += 60_000;
   await c.sync("poll", keep);
-  // c removes a message; the server collects the shared version.
   clock.now += 60_000;
   await saveChat(c, "X0", [["X0m0", t]]);
   await c.sync("edit");
   await collect(c, clock);
   assert.equal(server.blobs.has(shared), false);
-  // a adds a message while its background is stopped (no edit event).
   const { summary, content } = chat("X0", [
     ["X0m0", t],
     ["X0m1", t + 1],
@@ -178,8 +168,6 @@ test("review5 R1: copies kept against remote deletions keep their base, also for
     assert.deepEqual(messageIds(on, "X0").sort(), ["X0a1", "X0m0"], on.name);
 });
 
-// The edit lands while the root write runs, and no event records it (the
-// background stopped): only the push itself keeps the pushed version.
 test("review5 R1: an edit no event recorded, made while a push runs, keeps the pushed version", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -222,7 +210,6 @@ test("review5 R1: an edit no event recorded, made while a push runs, keeps the p
   await a.sync("edit");
   const pushed = (await decodeRoot(server.root!)).records["chats/X"].blob!;
   assert.ok(a.get<string[]>(BASES).includes(pushed));
-  // b removes m1 from the pushed version; the server collects it.
   clock.now += 60_000;
   await b.sync();
   assert.equal(await loadContent(b.context, "chats", "X"), true);
@@ -265,9 +252,6 @@ test("review5 R2: two installs sharing a device id keep each other's concurrent 
     );
 });
 
-// a and b are two installs with the same id; a's change is older than a
-// later change of another record on a, and a waits for no push it made, so
-// nothing tells the copy apart.
 test("review5 R2: a change of the other install is merged even when its clock is not newer than this one's", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -295,8 +279,6 @@ test("review5 R2: a change of the other install is merged even when its clock is
     );
 });
 
-// Both installs took in a clock from a device whose time runs ahead: their
-// next changes get the same wall time and counter.
 test("review5 R2: two installs with the same id never stamp two changes with one clock", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -356,17 +338,14 @@ test("review5 R2: an install that finds its id used elsewhere takes a new one an
   const renamed = a.get<string>(STORAGE_KEYS.syncDeviceId);
   assert.notEqual(renamed, "deviceA");
   assert.deepEqual((await status()).warnings, [SYNC_WARNINGS.clonedDevice]);
-  // The merge made in that round already carries the new id.
   const merged = (await decodeRoot(server.root!)).records["providers/openai"];
   assert.deepEqual(merged.data, { model: "m1", baseUrl: "https://a.test" });
   assert.equal(parseClock(merged.clock)?.device, renamed);
-  // The API key syncs apart, encrypted.
   assert.deepEqual(a.get<Providers>(PROVIDERS).openai, {
     apiKey: "k2",
     model: "m1",
     baseUrl: "https://a.test",
   });
-  // The note stays for a day.
   clock.now += 60_000;
   await runner.request({ reason: "poll" });
   assert.deepEqual((await status()).warnings, [SYNC_WARNINGS.clonedDevice]);
@@ -389,8 +368,6 @@ test("review5 R2: clocks carry a nonce per change and still order by time", () =
   assert.equal(includes({ clock: second }, first), false);
 });
 
-// Records uploaded again after a "keep" answer say what they include, so a
-// device whose push they hold counts it as confirmed.
 test("review5 seen: copies kept against deletions confirm the push they hold", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -413,7 +390,6 @@ test("review5 seen: copies kept against deletions confirm the push they hold", a
   await c.sync("edit");
   clock.now += 60_000;
   await a.sync();
-  // c puts the model back before its next round.
   clock.now += 60_000;
   await c.set(PROVIDERS, providers("m"));
   clock.now += 60_000;
@@ -446,13 +422,10 @@ test("review5 merge: a list reordered on one side keeps that order", () => {
     assert.deepEqual(ids(merged), ["c", "a", "b", "d"]);
     assert.equal(merged.list[2].name, "B");
   }
-  // Both reordered: the preferred side's order.
   const swapped = { list: [item("b"), item("a"), item("c")] };
   assert.deepEqual(ids(mergeChanges(base, swapped, moved)), ["b", "a", "c"]);
 });
 
-// Every clock write keeps the bodies its unconfirmed changes need: none
-// stores the clocks key itself except saveClocks.
 test("review5 R1: clock entries are stored only through saveClocks", () => {
   const files = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>

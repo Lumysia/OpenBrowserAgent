@@ -16,9 +16,6 @@ import {
   type TaskTrigger,
 } from "../../../src/shared/tasks/types";
 
-// How the task list describes a task: its schedule, its state, its last
-// result. Dates and weekday names come from Intl in the UI language.
-
 const WEEK_REFERENCE_SUNDAY = Date.UTC(2023, 0, 1);
 
 export function weekdayName(language: string, day: number) {
@@ -28,7 +25,6 @@ export function weekdayName(language: string, day: number) {
   }).format(WEEK_REFERENCE_SUNDAY + day * 86_400_000);
 }
 
-// "09:00" as the UI language writes a time.
 function clockText(language: string, time: string) {
   const [hours, minutes] = time.split(":").map(Number);
   return formatDateTime(language, new Date(2000, 0, 1, hours, minutes), {
@@ -81,8 +77,6 @@ export type TaskStatus = {
   tone: "running" | "attention" | "paused" | "idle";
 };
 
-// What stops the task from running here, or that it runs now; undefined
-// when it is simply scheduled.
 export function taskStatus(
   t: Messages,
   task: ScheduledTask,
@@ -116,7 +110,6 @@ export function taskStatus(
   return undefined;
 }
 
-// Whether the scheduler (not the user) paused it: "resume" clears that.
 export function pausedByScheduler(state: TaskState) {
   return !!state.pausedBy;
 }

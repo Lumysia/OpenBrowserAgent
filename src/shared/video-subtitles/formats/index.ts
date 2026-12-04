@@ -1,4 +1,3 @@
-// Caption files recognized by their content, never by where they come from.
 import { CAPTION_FILE_LIMITS, type Cue } from "../cues";
 import { looksLikeJson3, parseJson3 } from "./json3";
 import { looksLikeTtml, parseTtml } from "./ttml";
@@ -24,7 +23,6 @@ const FORMATS: Array<{
   { format: CAPTION_FORMAT.json3, looks: looksLikeJson3, parse: parseJson3 },
 ];
 
-// The file's cues, or undefined when it isn't a caption file or has none.
 export function parseCaptionFile(
   text: unknown,
 ): { format: CaptionFormat; cues: Cue[] } | undefined {

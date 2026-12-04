@@ -2,9 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { browserToolFixture } from "./browser-tool-fixture.mjs";
 
-// The built extension runs model code in QuickJS inside the sandboxed page
-// of the offscreen document: results, limits and workspace files are
-// checked end to end through the agent loop.
 const CSV = "item,amount\napples,12.5\npears,7.25\nplums,30\n";
 
 test("runCode computes, stops, isolates and saves files", async (t) => {
@@ -47,7 +44,6 @@ writeFile("out/total.txt", "total=" + total);
       const run = outputs.find((item) => item.name === "runCode").output;
       assert.deepEqual(run.files, [{ path: "out/total.txt", chars: 11 }]);
       assert.equal(typeof run.durationMs, "number");
-      // Chrome runs it in the sandboxed page of the offscreen document.
       assert.equal(run.isolation, "sandboxPage");
     });
 

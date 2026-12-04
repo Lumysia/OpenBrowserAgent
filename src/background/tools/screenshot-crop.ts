@@ -1,23 +1,15 @@
 import { base64ToBytes, bytesToBase64 } from "../../shared/binary";
 import { DEFAULT_SCREENSHOT_QUALITY } from "../../shared/config";
 
-// Crops of the viewport for screenshots of one element or region, in CSS
-// pixels of the viewport, so a point in the image maps back to a point the
-// act tool can click.
-
 export type Box = { x: number; y: number; width: number; height: number };
 
-// Space around an element's box, and the most a crop is enlarged.
 const ELEMENT_MARGIN_PX = 8;
 export const MAX_ZOOM = 4;
-// Longest edge of a crop's image.
 const CROP_MAX_EDGE = 2_000;
 
 const clampTo = (value: number, low: number, high: number) =>
   Math.min(Math.max(value, low), high);
 
-// The part of `box` (grown by `margin`) inside the viewport, in whole
-// pixels; undefined when none of it is.
 export function visibleBox(
   box: Box,
   viewport: { width: number; height: number },
@@ -44,8 +36,6 @@ export const elementBox = (
   viewport: { width: number; height: number },
 ) => visibleBox(rect, viewport, ELEMENT_MARGIN_PX);
 
-// The zoom asked for, from 1 to MAX_ZOOM, and small enough that the image
-// stays within CROP_MAX_EDGE.
 export function cropZoom(requested: unknown, box: Box) {
   const zoom = clampTo(Number(requested) || 1, 1, MAX_ZOOM);
   return Math.min(zoom, CROP_MAX_EDGE / Math.max(box.width, box.height));
@@ -57,7 +47,6 @@ async function bitmapOf(dataUrl: string) {
   return createImageBitmap(new Blob([base64ToBytes(data)], { type }));
 }
 
-// The width in pixels of an image.
 export async function imageWidth(dataUrl: string) {
   const bitmap = await bitmapOf(dataUrl);
   const { width } = bitmap;
@@ -65,7 +54,6 @@ export async function imageWidth(dataUrl: string) {
   return width;
 }
 
-// Crops a capture of the whole viewport to `box`, scaled by `zoom`.
 export async function cropCapture(
   dataUrl: string,
   box: Box,
@@ -73,7 +61,6 @@ export async function cropCapture(
   zoom: number,
 ) {
   const bitmap = await bitmapOf(dataUrl);
-  // Captures are in device pixels.
   const ratio = bitmap.width / viewportWidth;
   const width = Math.round(box.width * zoom);
   const height = Math.round(box.height * zoom);

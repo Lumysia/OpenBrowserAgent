@@ -1,4 +1,3 @@
-/* Toggle group: a segmented control. */
 .ui-toggle-group {
   --toggle-group-radius: var(--radius-lg);
   display: inline-flex;
@@ -9,9 +8,6 @@
   background: color-mix(in oklab, var(--field) 92%, var(--background));
   box-shadow: var(--inner-highlight), var(--elevation-1);
 }
-/* Items are split by a line on their inline-start side. The selected item
-   is marked by its fill alone: the group's border is its only edge, and
-   the lines beside it are hidden. */
 .ui-toggle-group-item {
   position: relative;
   flex: 1 1 0;
@@ -54,9 +50,6 @@
   white-space: nowrap;
 }
 
-/* Grid layout: items wrap onto rows, where a start line would run against
-   the group's edge. So there are no lines: each item is a tile inside the
-   group's padding, its radius concentric with the group's. */
 .ui-toggle-group-grid {
   --toggle-group-inset: var(--space-1);
   --toggle-group-item-min: 42px;

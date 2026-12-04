@@ -5,15 +5,8 @@ import { poll } from "./chromium.mjs";
 import { startPageTranslate } from "./page-translate-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// A model that answers late and in another script, as real ones do: the
-// paragraphs on screen go first even when the page lists them last, they
-// show as waiting until their translation comes, and then it shows.
-
 const REPLY_MS = 1500;
 
-// A small page (sent all at once) whose screen shows the last paragraphs
-// of its source: a side panel with a heading in a one-item flex row and a
-// sentence, after many paragraphs further down the screen.
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <style>
 body { margin: 0; font: 16px/1.5 sans-serif; }
@@ -32,7 +25,6 @@ ${Array.from(
 <div id="sentence">Sign in for stories chosen for your interests.</div></section>
 </main></body></html>`;
 
-// Answers after a while with every word written in CJK, markers kept.
 function slowCjkTranslator(requests) {
   return async (prompt, write) => {
     const messages = JSON.parse(prompt);
@@ -47,8 +39,6 @@ function slowCjkTranslator(requests) {
   };
 }
 
-// The translation shown for the element `selector`, whether it waits, and
-// whether it is on screen.
 function translationOf(browserPage, selector) {
   return browserPage.call((selector) => {
     const source = document.querySelector(selector);
@@ -88,12 +78,10 @@ test(
       });
       await clickMenu(url("/slow"));
       await poll(() => requests.length > 0);
-      // The screen's paragraphs are asked for first.
       assert.deepEqual(requests[0].slice(0, 2), [
         "Picks for you",
         "Sign in for stories chosen for your interests.",
       ]);
-      // Before the answer they show as waiting.
       for (const selector of ["#picks", "#sentence"])
         assert.equal(
           (await poll(() => translationOf(browserPage, selector))).waiting,

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cssDurationMs, DURATION_TOKEN } from "../../src/ui/motion";
 
-// Waits out the --duration-remove animation of the element going away.
 const removeDelayMs = () => cssDurationMs(DURATION_TOKEN.remove);
 
 export function useDeferredRemove(onRemove: () => void) {

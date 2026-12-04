@@ -21,9 +21,6 @@ export function openWorkspaceDraft(
   };
 }
 
-// A completion belongs to the draft that submitted it. Typing during that save
-// remains open against the text we just committed; reopening/switching drafts
-// establishes new ownership and must not be changed by an older completion.
 export function completeWorkspaceDraftSave(
   current: WorkspaceEditorDraft | undefined,
   submitted: WorkspaceEditorDraft,

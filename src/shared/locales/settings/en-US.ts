@@ -1,11 +1,8 @@
-// The settings pages as grouped: their names, tabs and the shared groups on
-// General (keyboard shortcuts, chat behavior) and the models table.
 export const settingsEnUS = {
   providersModels: "AI providers & models",
   agentsSkills: "Agents & skills",
   onPages: "On pages",
   advanced: "Advanced",
-  // Tabs.
   translate: "Translate",
   rightClick: "Right-click menu",
   troubleshooting: "Troubleshooting",
@@ -14,21 +11,15 @@ export const settingsEnUS = {
     "Shortcuts for OpenBrowserAgent’s commands. The browser keeps them; change them in its shortcut settings.",
   shortcutNone: "Not set",
   changeShortcuts: "Change shortcuts",
-  // Where the browser has no page to open for it.
   shortcutsFirefoxHint:
     'To change them, open about:addons, click the gear button and choose "Manage Extension Shortcuts".',
-  // Command titles, in the extension's language (the browser gives them in
-  // its own).
   openMenuCommand: "Open the menu",
   openSidePanelCommand: "Open the side panel",
   smartBarCommand: "Show the smart bar for the selected text",
   translatePageCommand: "Translate this page or show the original",
-  // Where the side panel's command has no keys; {keys}: the suggested ones.
   sidePanelShortcutHint:
     "Pick a key in the browser’s shortcut settings, for example {keys}.",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "Shortcut: {shortcut}",
     none: "No shortcut set",
     change: "Change shortcut",
@@ -43,8 +34,6 @@ export const settingsEnUS = {
   modelHelper: "Helper",
   modelSmartBar: "Smart bar",
   modelTranslation: "Translation",
-  // Why the Translation model can't be chosen; {engine}: the engine's name
-  // inside a sentence (engineNames).
   modelTranslationUnavailable:
     "Page translation uses {engine}, not an AI model. Change the engine in Page translation settings.",
   modelImages: "Images",

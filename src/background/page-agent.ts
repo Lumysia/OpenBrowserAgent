@@ -9,26 +9,13 @@ import { STORAGE_KEYS } from "../shared/storage-keys";
 import type { PageAgentReply } from "../page";
 import type { RunTab } from "./run-tab";
 
-// Background side of the in-page agent (entrypoints/page-agent.ts). Calls
-// into one tab run in order; calls into different tabs run side by side,
-// except that the part handing out refs holds one lock, so the ref floor
-// (which keeps refs unique across documents and tabs) is read and raised
-// without races. Every browser call is bounded: a page blocked by a native
-// dialog never answers, and must not stall other tabs or the run.
-
-// Injecting is quick on any responsive page, so it doubles as a ping.
 const INJECT_TIMEOUT_MS = 5_000;
 const CALL_TIMEOUT_MS = 30_000;
 
 export class PageError extends Error {}
 
-// Element refs count up across pages and service worker restarts, so a ref
-// from an earlier answer never names another element.
 const refFloor = sessionRecord<number>(STORAGE_KEYS.pageRefFloor, () => 0);
-// Held while a call reads the floor and raises it from the page's answer.
 const REF_FLOOR_LOCK = "page-ref-floor";
-// Tabs with a browser call still pending after its timeout: they stay
-// blocked until it returns (when the dialog closes).
 const blockedTabs = new Set<number>();
 
 async function raiseFloor(value: number | undefined) {
@@ -40,7 +27,6 @@ async function raiseFloor(value: number | undefined) {
 
 export type PageTab = { id: number; title: string; url: string };
 
-// The tab a page tool works on: the given id, else the run's tab.
 export async function pageTab(
   runTab: RunTab,
   tabId: unknown,
@@ -61,7 +47,6 @@ function blockedMessage(tabId: number) {
   return `Tab ${tabId} is not responding: a JavaScript dialog (alert, confirm or prompt) is probably open, or the page is busy. Answer a dialog with act steps [{action:"dialog", value:"accept"}] or "dismiss", or ask the user to close it.`;
 }
 
-// Chrome's errors for pages it will not script, in plain words.
 function pageErrorFrom(tabId: number, error: unknown) {
   const message = errorMessage(error);
   if (/error page/i.test(message))
@@ -75,8 +60,6 @@ function pageErrorFrom(tabId: number, error: unknown) {
   return new PageError(message);
 }
 
-// One browser call into a tab, given up after `ms`. A call that is given up
-// keeps the tab marked blocked until it settles.
 async function bounded<T>(
   tabId: number,
   call: () => Promise<T>,
@@ -106,7 +89,6 @@ async function bounded<T>(
   }
 }
 
-// Runs `task` after earlier calls into the same tab.
 function inTabOrder<T>(tabId: number, task: () => Promise<T>): Promise<T> {
   return withLock(`page-tab:${tabId}`, task);
 }
@@ -149,7 +131,6 @@ export function callPage<T = unknown>(
             args: [method, { ...args, refFloor: floor }],
           });
           const value = result?.result as PageAgentReply | undefined;
-          // Raised even when the answer comes after the call was given up.
           await raiseFloor(value?.refCounter);
           return value;
         },
@@ -166,8 +147,6 @@ export function callPage<T = unknown>(
   });
 }
 
-// A self-contained function run in the page's own JavaScript world, in
-// order with the tab's other calls.
 export function callMainWorld<A extends unknown[], R>(
   tabId: number,
   func: (...args: A) => R,

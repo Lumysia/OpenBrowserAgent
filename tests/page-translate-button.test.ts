@@ -25,7 +25,6 @@ import { patternsCover } from "../src/shared/site-hosts";
 test("the page button is on by default, also for settings stored before it", () => {
   assert.equal(DEFAULT_PAGE_TRANSLATE_SETTINGS.pageButton, true);
   assert.deepEqual(DEFAULT_PAGE_TRANSLATE_SETTINGS.pageButtonHiddenHosts, []);
-  // Written by an earlier release: no button or site list fields.
   const stored = {
     engine: "google",
     modelId: "",
@@ -43,8 +42,6 @@ test("the page button is on by default, also for settings stored before it", () 
     pageButton: true,
     pageButtonHiddenHosts: [],
   });
-  // Turned off stays off. The shortcut switch of an earlier release is
-  // dropped: the browser's shortcut settings turn the key off.
   const off = normalizePageTranslateSettings({
     pageButton: false,
     shortcut: false,
@@ -80,7 +77,6 @@ test("the page button's site list is cleaned and hides it on each site with its 
     "docs.example.com",
     "news.example",
   ]);
-  // Already hidden there (also through a listed parent domain): unchanged.
   assert.equal(hidePageButtonOnHost(hidden, "news.example"), hidden);
   assert.equal(hidePageButtonOnHost(hidden, "a.docs.example.com"), hidden);
   assert.equal(
@@ -157,16 +153,12 @@ test("the page's language: the detector when sure, the lang attribute otherwise"
   const sure = (language: string) => [
     { detectedLanguage: language, confidence: 0.9 },
   ];
-  // Only the attribute, or only the detector.
   assert.equal(pageLanguage("en", undefined), "en");
   assert.equal(pageLanguage(undefined, sure("de")), "de");
   assert.equal(pageLanguage(undefined, undefined), undefined);
   assert.equal(pageLanguage("und", undefined), undefined);
-  // A wrong attribute loses to the text.
   assert.equal(pageLanguage("en", sure("ja")), "ja");
-  // The same language: the attribute says more.
   assert.equal(pageLanguage("zh-TW", sure("zh")), "zh-TW");
-  // An unsure guess doesn't count.
   assert.equal(
     pageLanguage("fr", [{ detectedLanguage: "de", confidence: 0.3 }]),
     "fr",
@@ -181,18 +173,14 @@ test("the button is offered on pages not in the target language; unknown pages g
   assert.equal(offerPageTranslation("en-GB", "en"), false);
   assert.equal(offerPageTranslation("de", "en"), true);
   assert.equal(offerPageTranslation(undefined, "en"), true);
-  // Simplified and Traditional Chinese are not the same for translation.
   assert.equal(offerPageTranslation("zh-TW", "zh-CN"), true);
   assert.equal(offerPageTranslation("zh-Hans", "zh-CN"), false);
   const config = { enabled: true, targetLanguage: "en" };
-  // Hidden while the language is still being read.
   assert.equal(pageButtonShown(config, undefined, false), false);
   assert.equal(pageButtonShown(config, { language: "en" }, false), false);
   assert.equal(pageButtonShown(config, { language: "ko" }, false), true);
   assert.equal(pageButtonShown(config, { language: undefined }, false), true);
-  // A translated page keeps it, to show the original.
   assert.equal(pageButtonShown(config, { language: "en" }, true), true);
-  // Off (or hidden on the site) wins.
   assert.equal(
     pageButtonShown({ ...config, enabled: false }, { language: "ko" }, true),
     false,

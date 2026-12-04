@@ -6,9 +6,6 @@ import { BROWSER_TEST_TIMEOUT, startExtension } from "./browser-harness.mjs";
 import { typeText } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 
-// Settings → Local execution bridges: the install command with this
-// extension's ID, and the installer's output pasted to add the bridge.
-
 const OUTPUT = JSON.stringify(
   {
     success: true,
@@ -61,7 +58,6 @@ test(
       assert.equal(bridge.hostName, "openbrowseragent.local_execution_bridge");
       assert.equal(bridge.bridgeKey, "default");
       assert.equal(bridge.secret, "s3cret");
-      // It was tested: no host is installed in the test browser.
       await poll(async () => {
         const [tested] = await page.call(
           async (key) => (await chrome.storage.local.get(key))[key],

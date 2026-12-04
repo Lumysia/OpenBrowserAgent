@@ -6,10 +6,6 @@ import type {
   ProviderState,
 } from "./types";
 
-// Which configured model (and so which provider) a request uses. Pure, so
-// the background's requests and the side panel's checks before a send
-// agree.
-
 export type ModelChoice = {
   providerId: string;
   provider: ProviderConfig;
@@ -18,8 +14,6 @@ export type ModelChoice = {
 
 type Providers = ReturnType<typeof normalizeProviderState>;
 
-// The models of a provider a feature can use: chat models, or for images
-// its image models and then its chat models.
 export type ProviderModels = (provider: ProviderConfig) => ModelConfig[];
 
 export const chatModels: ProviderModels = (provider) => provider.models || [];
@@ -29,8 +23,6 @@ export const imageModels: ProviderModels = (provider) => [
   ...(provider.models || []),
 ];
 
-// The model of `models` a stored choice names: by id, or by the name
-// older choices hold.
 export function namedModel(models: ModelConfig[], modelId: string | undefined) {
   if (!modelId) return undefined;
   return models.find(
@@ -50,8 +42,6 @@ function findModel(
   return undefined;
 }
 
-// The first of `modelIds` that is configured (an agent's own model, then
-// the composer's), else the stored selection, else the first model.
 export function chooseChatModel(
   state: ProviderState,
   preferences: Preferences,
@@ -69,8 +59,6 @@ export function chooseChatModel(
     : undefined;
 }
 
-// The helper model (compaction, extraction and sub-agent summaries); none
-// when it is the chat's own model.
 export function chooseHelperModel(
   state: ProviderState,
   helperModelId: string | undefined,
@@ -78,8 +66,6 @@ export function chooseHelperModel(
   return findModel(normalizeProviderState(state), helperModelId);
 }
 
-// The image model: the one asked for, else the one chosen in Settings.
-// None while no configured model is chosen: image generation is off.
 export function chooseImageModel(
   state: ProviderState,
   preferences: Preferences,
@@ -92,8 +78,6 @@ export function chooseImageModel(
   );
 }
 
-// Every configured model of `models` (chat models), in provider order,
-// the order a choice is looked up in. A model listed twice is the first.
 export function configuredModels(
   state: ProviderState | undefined,
   models: ProviderModels = chatModels,

@@ -27,13 +27,10 @@ test("a notification id carries the task, the chat and the window", () => {
 
 test("a click after the worker restarted opens the panel in the notification's window", async () => {
   const env = await schedulerEnv();
-  // The worker that shows the result knows the focused window (1).
   await runTask("t1", { manual: true });
   assert.equal(env.notifications.length, 1);
   const [shown] = env.notifications;
   assert.equal(parseNotificationId(shown.id)?.windowId, 1);
-  // A new worker, woken by the click: it has not learned the focused
-  // window yet when the click arrives.
   const opened: Array<number | undefined> = [];
   Object.assign(chrome, {
     sidePanel: {

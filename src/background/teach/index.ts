@@ -28,11 +28,6 @@ import type { ExampleReply } from "../../shared/teach/page-protocol";
 import { openCheckTab, redoSteps, saveRecording } from "./save";
 import { writeDraft } from "./writer";
 
-// Teach mode in the background: the recordings (recorder.ts), their drafts
-// (writer.ts) and saving them as skills (save.ts), driven by the side panel
-// and the recording page.
-
-// Longest example value kept.
 const EXAMPLE_CHARS = 200;
 
 type Sender = chrome.runtime.MessageSender;
@@ -59,8 +54,6 @@ function changeStep(
   }));
 }
 
-// The value of a field step from the page that still has it, judged
-// secret or not by the page as it is now.
 async function pageExample(
   session: TeachSession,
   stepId: string,
@@ -79,8 +72,6 @@ async function pageExample(
   return {};
 }
 
-// Whether the example is as asked; false when the page no longer has the
-// value or the field is secret (then the step is marked secret).
 async function keepExample(tabId: number, stepId: string, keep: boolean) {
   const session = sessionOfTab(await teachSessions.get(), tabId);
   const step = session?.steps.find((item) => item.id === stepId);
@@ -103,7 +94,6 @@ async function keepExample(tabId: number, stepId: string, keep: boolean) {
   return !keep || value !== undefined;
 }
 
-// Writes a recording that failed or ended without the user, once they ask.
 async function write(tabId: number) {
   await updateSession(tabId, (session) =>
     session.state === TEACH_STATE.failed || session.state === TEACH_STATE.ended

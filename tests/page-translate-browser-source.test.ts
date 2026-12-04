@@ -15,10 +15,6 @@ import {
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { installChrome } from "./fake-chrome";
 
-// Which language the built-in translator takes each text to be in, without
-// a language detector (one that isn't downloaded yet): what the items and
-// the page declare, and what is only a hint. Like Chrome's, the fake has no
-// pair from a language into itself.
 async function withoutDetector(
   run: (
     translate: (
@@ -63,8 +59,6 @@ const unknownSource = (error: unknown) =>
 
 test("built-in translator: a hint in the target language leaves no text as it is", () =>
   withoutDetector(async (translate) => {
-    // English subtitles, short lines among them, declared by their track
-    // on a site whose interface is in Chinese.
     const english = await translate({
       items: [
         { id: 1, text: "Okay.", language: "en" },
@@ -76,8 +70,6 @@ test("built-in translator: a hint in the target language leaves no text as it is
       [...english.values()],
       ["[en>zh] Okay.", "[en>zh] We waited two days to cross."],
     );
-    // Nothing says what they are in: refused, and the page says the
-    // built-in translator can't translate it.
     await assert.rejects(
       translate({ items: [{ id: 1, text: "Thank you." }], languageHint: "zh" }),
       unknownSource,
@@ -108,7 +100,6 @@ test("built-in translator: a hint in another language is a source to translate f
 
 test("built-in translator: a page's declared language decides as before", () =>
   withoutDetector(async (translate) => {
-    // A page in the target language keeps its text.
     const chinese = await translate({
       items: [{ id: 1, text: "好的。" }],
       pageLanguage: "zh",
@@ -130,7 +121,6 @@ test("built-in translator: subtitles saved apart from the page's text", () => {
   );
 });
 
-// Like a detector given too little text: no answer under 60 characters.
 async function withShortSighted(run: () => Promise<void>) {
   const scope = globalThis as Record<string, unknown>;
   scope.LanguageDetector = {

@@ -21,8 +21,6 @@ Rules:
 Message:
 ${message}`;
 
-// A short title for a new chat. An empty title keeps the chat's own,
-// localized one.
 export async function generateTitle(request: GenerateTitleRequest) {
   const fallback = compactTitle(request.message);
   try {
@@ -37,7 +35,6 @@ export async function generateTitle(request: GenerateTitleRequest) {
   }
 }
 
-// Scripts written without spaces between words, counted by characters.
 const UNSPACED_SCRIPT =
   /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
 

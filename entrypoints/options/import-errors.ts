@@ -4,8 +4,6 @@ import { errorWithDetail, userErrorText } from "../../src/shared/user-errors";
 import { skillTooLargeText } from "../../src/ui/skill-display";
 import { workspaceErrorText } from "./workspace-error-text";
 
-// Why an agent or skill archive could not be imported. The import helpers
-// throw these; the page shows them in the UI language.
 type ImportProblem =
   | { kind: "missingAgentManifest" }
   | { kind: "invalidAgentManifest" }
@@ -35,13 +33,10 @@ function problemText(problem: ImportProblem, t: Messages) {
   }
 }
 
-// "<lead>: <why>", with our own reasons in the UI language and anything
-// else (a broken zip, unreadable JSON) as the error's own text.
 export function importErrorText(lead: string, error: unknown, t: Messages) {
   return errorWithDetail(lead, importErrorDetail(error, t), t);
 }
 
-// Only the reason, for a notice that already names what failed.
 export function importErrorDetail(error: unknown, t: Messages) {
   return error instanceof ImportError
     ? problemText(error.problem, t)

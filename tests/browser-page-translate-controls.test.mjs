@@ -7,9 +7,6 @@ import {
   startPageTranslate,
 } from "./page-translate-fixture.mjs";
 
-// Questions and answers: each question a full-width button that opens its
-// answer, with the same text in a visually hidden heading. Next to them,
-// short buttons that are the page's interface.
 const QUESTIONS = [
   ["account", "Do I have to connect more than one account to use it?"],
   ["saves", "How many saves can I upload?"],
@@ -80,7 +77,6 @@ test(
               answer:
                 button.nextElementSibling.querySelector("oba-translation")
                   ?.textContent,
-              // Under the question, inside the button, which still fits.
               below:
                 !!translation &&
                 translation.getBoundingClientRect().top >=
@@ -104,7 +100,6 @@ test(
           fits: true,
         })),
       );
-      // Short buttons are the page's interface: left as they are.
       assert.deepEqual(
         await tab.call(() =>
           ["#login", "#more"].map(
@@ -118,8 +113,6 @@ test(
         ),
         [0, 0],
       );
-      // A click on the translation is a click on its button: the answer
-      // closes.
       const open = () =>
         tab.call(() => document.querySelector("#saves").className);
       await tab.call(() =>

@@ -13,9 +13,6 @@ import { storage } from "../src/shared/storage";
 import type { ProviderConfig } from "../src/shared/types";
 import { eventListeners, memoryArea, swapChrome } from "./fake-chrome";
 
-// The AI provider setup adds when a kind is picked, and what happens to it
-// when setup goes elsewhere.
-
 const fresh = (extra: ProviderConfig = {}) => ({
   ...createProviderConfig("openai", {}),
   ...extra,
@@ -23,7 +20,6 @@ const fresh = (extra: ProviderConfig = {}) => ({
 
 test("a provider is untouched until anything is filled in", () => {
   assert.equal(providerUntouched("openai", fresh()), true);
-  // As stored before normalizing, and with blanks left by a cleared field.
   assert.equal(
     providerUntouched("openai", { id: "openai", type: "openai" }),
     true,
@@ -32,7 +28,6 @@ test("a provider is untouched until anything is filled in", () => {
     providerUntouched("openai", fresh({ apiKey: " ", label: "" })),
     true,
   );
-  // Another id of the same kind (a second one added).
   const second = createProviderConfig("openai", { openai: fresh() });
   assert.equal(providerUntouched(second.id, second), true);
 
@@ -75,11 +70,9 @@ test("releasing setup's provider deletes it only while untouched", async () => {
     assert.equal(await releaseSetupProvider("openai"), true);
     assert.deepEqual(Object.keys(await storage.provider.get()), ["synced"]);
 
-    // Filled in: it stays.
     assert.equal(await releaseSetupProvider("synced"), false);
     assert.deepEqual(Object.keys(await storage.provider.get()), ["synced"]);
 
-    // Gone already (deleted elsewhere, or replaced by sync).
     assert.equal(await releaseSetupProvider("missing"), true);
   } finally {
     restore();

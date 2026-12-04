@@ -1,14 +1,3 @@
-// Breaks each sync safety guard on purpose and checks that a test fails.
-// The guards live in scripts/sync-mutations/*.mjs, one default-exported list
-// per file: each replaces `from` with `to` in `file` (and every `also`
-// pair), and some test must then fail. `needsServer`: only the two-device
-// WebDAV script notices it.
-//
-//   node scripts/sync-mutations.mjs [<davUrlA> <davUrlB>]
-//
-// With the two URLs (one WebDAV folder through two hosts) the two-device
-// script runs too. Refuses to run on a dirty tree, since every mutation is
-// undone with `git checkout`.
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -47,9 +36,6 @@ const SYNC_TESTS = readdirSync("tests")
 
 const REPORTER = new URL("./test-failures-reporter.mjs", import.meta.url);
 
-// Names of the failed tests. A run that exits non-zero without reporting a
-// failed test (for example a mutation that no longer parses) still counts as
-// caught, under a name that says so.
 function runTests() {
   const unit = spawnSync(
     process.execPath,
@@ -58,7 +44,6 @@ function runTests() {
       "tsx",
       "--test",
       `--test-reporter=${REPORTER.href}`,
-      // A mutation that deadlocks fails its test instead of hanging.
       "--test-timeout=30000",
       ...SYNC_TESTS,
     ],
@@ -103,7 +88,6 @@ for (const mutation of MUTATIONS) {
     continue;
   }
   let source = readFileSync(mutation.file, "utf8");
-  // Some mutations change more than one place of the file.
   for (const { from, to } of [mutation, ...(mutation.also ?? [])]) {
     if (!source.includes(from))
       throw new Error(

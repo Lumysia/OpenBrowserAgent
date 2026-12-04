@@ -2,20 +2,9 @@ import { isOwnUiEvent } from "../shared/page-ui";
 import { TEACH_LIMITS, type TeachUnrecorded } from "../shared/teach/types";
 import { clickedElement } from "./describe";
 
-// What the user did on the page that the recording could not see, so the
-// side panel can warn that steps may be missing:
-// - input the page kept from the recorder (a listener of its own that stops
-//   events before ours): the browser still grants the page user activation
-//   for any trusted press or key, which the recorder sees without the events;
-// - a press on a control whose click never came;
-// - focus moving into an embedded frame, whose steps are not recorded (only
-//   the top frame is).
-
 type UserActivation = { isActive: boolean };
 
 export function watchUnseen(report: (kind: keyof TeachUnrecorded) => void) {
-  // When the recorder last saw trusted input (activation from before the
-  // start counts as seen), and when it last reported.
   let seenAt = Date.now();
   let reportedAt = 0;
   let pressed: { at: number; clicked: boolean } | undefined;
@@ -45,7 +34,6 @@ export function watchUnseen(report: (kind: keyof TeachUnrecorded) => void) {
     onInput(event);
     if (pressed) pressed.clicked = true;
   };
-  // Focus went into an embedded frame (the window lost it to the frame).
   const onBlur = () =>
     setTimeout(() => {
       const active = document.activeElement;
@@ -58,9 +46,6 @@ export function watchUnseen(report: (kind: keyof TeachUnrecorded) => void) {
   const activation = (
     navigator as Navigator & { userActivation?: UserActivation }
   ).userActivation;
-  // Activation that starts with no input seen since the last check (timers
-  // of hidden tabs run late, so the check's own time counts), or lasts
-  // longer than any input seen could have given.
   let wasActive = !!activation?.isActive;
   let checkedAt = Date.now();
   const timer = setInterval(() => {
@@ -80,8 +65,6 @@ export function watchUnseen(report: (kind: keyof TeachUnrecorded) => void) {
 
   const listeners: [string, EventListener][] = [
     ["pointerdown", onPointerDown],
-    // Input the user gave outside the page's events (a select's own popup
-    // takes keys) ends in a change the page sees.
     ...[
       "mousedown",
       "mouseup",

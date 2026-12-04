@@ -18,9 +18,6 @@ import {
   type MemoryServer,
 } from "./sync-fixtures";
 
-// How people use sync: setting up a new browser, trying another backend,
-// clearing data, opening chats while a round waits for the server.
-
 const CHATS = STORAGE_KEYS.chats;
 const PREFS = STORAGE_KEYS.preferences;
 const PROVIDERS = STORAGE_KEYS.provider;
@@ -64,8 +61,6 @@ test("a new browser where a few settings changed joins an account and keeps the 
   await a.set(AGENTS, [{ id: "g1", name: "Researcher", createdAt: 1 }]);
   await a.sync("edit");
   clock.now += 30 * DAY;
-  // A new profile: the user picks dark mode, turns off auto-scroll, opens
-  // the OpenAI form (stored with an empty key) and then turns sync on.
   const b = device("deviceB", memoryTransport(server), clock, ALL_ON);
   await b.set(PREFS, mergePreferences({ colorScheme: "dark" }));
   clock.now += 60_000;
@@ -187,14 +182,12 @@ test("most of a list deleted on this device waits for the user before deleting i
   await a.sync("edit");
   await b.sync();
   clock.now += 1000;
-  // The chat list is gone on b (removed by hand, or by a bug).
   const stored = Object.keys(await b.env.local.get(null));
   for (const key of stored.filter((name) => name.startsWith(CHATS)))
     await b.remove(key);
   const asked = await b.sync("edit");
   assert.deepEqual(asked.massDelete?.[0]?.collection, "chats");
   assert.equal(await deleted(server, "chats"), 0);
-  // "Restore on this device": the chats come back.
   await b.sync("manual", {
     massDelete: { collections: ["chats"], keep: true },
   });
@@ -202,7 +195,6 @@ test("most of a list deleted on this device waits for the user before deleting i
   assert.equal(await deleted(server, "chats"), 0);
   assert.equal(chatIds(b).length, 8);
   assert.equal(chatIds(a).length, 8);
-  // Deleting them again and confirming deletes them everywhere.
   clock.now += 1000;
   await b.set(CHATS, []);
   assert.ok((await b.sync("edit")).massDelete?.length);
@@ -210,7 +202,6 @@ test("most of a list deleted on this device waits for the user before deleting i
     massDelete: { collections: ["chats"], keep: false },
   });
   assert.equal(await deleted(server, "chats"), 8);
-  // a holds them all: its own guard asks before applying.
   assert.ok((await a.sync()).massDelete?.length);
 });
 

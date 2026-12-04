@@ -16,7 +16,6 @@ import type { SmartBarStore } from "./store";
 import { SmartBarToolbar } from "./toolbar";
 import { usePlacement } from "./use-placement";
 
-// The room the bar keeps from the window's edges, for the style sheet.
 const THEME_STYLE = {
   "--smart-bar-margin": `${SMART_BAR_MARGIN}px`,
 } as CSSProperties;
@@ -60,12 +59,8 @@ function SmartBarFrame({
     () => store.getState().result,
   );
   const frameRef = useRef<HTMLDivElement>(null);
-  // The toolbar goes with its selection; a result stays at the viewport edge.
   usePlacement(frameRef, snapshot, result ? undefined : store.hide);
 
-  // Clicks must not take the selection or the field's focus away. The result
-  // text stays selectable; accepted risk: what the user selects there is in
-  // the page's selection too, as the user chose.
   const keepSelection = (event: MouseEvent) => {
     const target = event.target as Element;
     if (!target.closest(".smart-bar-result-text")) event.preventDefault();

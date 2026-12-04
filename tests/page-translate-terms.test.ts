@@ -62,7 +62,6 @@ test("metadata: dates, relative times, numbers and names, in the page's language
       null,
     ],
   );
-  // Dates and relative times in other languages, from the browser's formats.
   assert.deepEqual(kinds(["il y a 3 heures", "mercredi 14 octobre"], "fr"), [
     "date",
     "date",
@@ -71,7 +70,6 @@ test("metadata: dates, relative times, numbers and names, in the page's language
     "date",
     "date",
   ]);
-  // Not a language tag: the user's languages, never one assumed language.
   assert.equal(
     metadataOf("2 days ago", { language: "not a tag" }),
     metadataOf("2 days ago", { language: undefined }),
@@ -83,8 +81,6 @@ test("metadata: names and counts only where the page sets the text apart as a la
     texts.map(
       (text) => metadataOf(text, { language: "en", label, name }) ?? null,
     );
-  // The same shapes are sentences in running text: a title-case phrase, a
-  // German noun, a number of things.
   const shapes = [
     "Ann Lee",
     "By Ann Lee, Bo Chan and Cy Dee",
@@ -94,9 +90,6 @@ test("metadata: names and counts only where the page sets the text apart as a la
     "12 replies",
   ];
   assert.deepEqual(kinds(shapes, false), [null, null, null, null, null, null]);
-  // A label (a link's whole text) has numbers of things; a capitalized name
-  // only where the page marks a name (an author, a byline): a link's
-  // title-case headline has the same shape.
   assert.deepEqual(kinds(shapes, true), [
     null,
     null,
@@ -113,7 +106,6 @@ test("metadata: names and counts only where the page sets the text apart as a la
     "number",
     "number",
   ]);
-  // A number in the language's compact notation is a statistic anywhere.
   assert.deepEqual(
     ["12.5K followers", "1.8M views", "3 new messages"].map(
       (text) => metadataOf(text, { language: "en" }) ?? null,
@@ -168,11 +160,9 @@ test("adds little: only the labels of copied values translated", () => {
     true,
   );
   assert.equal(addsLittle("सगरमाथा (Nepali)", "सगरमाथा（尼泊尔语）"), true);
-  // Names kept inside a real translation.
   assert.equal(addsLittle("Paris Agreement", "Accord de Paris"), false);
   assert.equal(addsLittle("Note: see Paris", "Remarque : voir Paris"), false);
   assert.equal(addsLittle("Nepali: Sagarmatha", "尼泊尔语：萨加玛塔"), false);
-  // No word in the translation.
   assert.equal(
     addsLittle("-5% with 5 percent savings $24.69", "-5% $24.69"),
     true,
@@ -195,14 +185,12 @@ test("term memory: earlier translations with the same names go with later batche
       },
     ],
   );
-  // The same text isn't its own example.
   assert.deepEqual(
     memory.examples(["Kimberly Guilfoyle resigns as US ambassador to Greece"]),
     [],
   );
   assert.deepEqual(memory.examples(["Nothing known"]), []);
 
-  // Bounded: at most so many examples per batch, and names per page.
   for (let index = 0; index < TERM_MEMORY_NAMES + 20; index++)
     memory.remember(`Today in Town${index}`, `今天在 Town${index}`);
   const batch = Array.from(

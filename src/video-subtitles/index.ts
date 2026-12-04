@@ -1,10 +1,3 @@
-// Translated subtitles for the videos in this frame. Registered before the
-// page's scripts on every page while "Translate video subtitles automatically" is on: then
-// every video that shows at a usable size gets them by itself, and shows
-// nothing until the page gives it captions (its text tracks or a caption
-// file). Else injected by the background when the user starts them (the
-// right-click menu, or "Translate this page"). Only the extension's
-// messages and the user's own clicks start or stop them, never the page.
 import { getBrowserApi } from "../shared/browser-api";
 import {
   claimPageScript,
@@ -30,19 +23,12 @@ import { startVideoSession, type VideoSession } from "./video-session";
 
 const INSTALLED = Symbol.for("oba.videoSubtitles");
 const ACTIVE = Symbol.for(VIDEO_SUBTITLES_ACTIVE_KEY);
-// Media events (seen on the document while capturing) that tell a video is
-// there or has changed size.
 const VIDEO_EVENTS = ["loadedmetadata", "play", "playing", "resize"];
 const REMOVED_CHECK_MS = 2_000;
 
-// Who started a video's subtitles: "Show original" leaves the ones that
-// started by themselves, and only the ones the user started read captions
-// drawn as page text.
 type Origin = "always" | "page" | "menu";
 type Started = { session: VideoSession; origin: Origin };
 
-// Subtitles that started by themselves and found nothing yet: the user
-// starting them reads the page's text too, instead of turning them off.
 function isWaiting(started: Started | undefined) {
   return started?.origin === "always" && !started.session.found;
 }
@@ -53,21 +39,15 @@ export function installVideoSubtitles() {
   scope[INSTALLED] = true;
 
   const sessions = new Map<HTMLVideoElement, Started>();
-  // Videos the user turned off from the menu: they stay off for this page
-  // load.
   const declined = new WeakSet<HTMLVideoElement>();
-  // Videos a note was shown for: at most one each.
   const noted = new WeakSet<HTMLVideoElement>();
   let translator: SubtitleTranslator | undefined;
   let configured: Promise<boolean> | undefined;
   let style = DEFAULT_SUBTITLE_STYLE;
-  // No engine to translate with: nothing starts by itself again.
   let halted = false;
   let pointed: WeakRef<HTMLVideoElement> | undefined;
   let removedTimer: number | undefined;
 
-  // Tells the background when the frame's first subtitles start or its
-  // last ones stop.
   function announce() {
     const scope = globalThis as { [ACTIVE]?: boolean };
     const active = sessions.size > 0;
@@ -138,9 +118,6 @@ export function installVideoSubtitles() {
     return true;
   }
 
-  // Whether subtitles start by themselves, asked once the frame has a
-  // video, and again when the settings change; the subtitles shown take
-  // the style that comes with it.
   function config() {
     configured ??= send<VideoSubtitlesConfig>({
       type: VIDEO_SUBTITLES_MESSAGE.config,
@@ -154,7 +131,6 @@ export function installVideoSubtitles() {
     return configured;
   }
 
-  // Starts the subtitles of `videos` that should have them by themselves.
   function startAlways(videos: Iterable<HTMLVideoElement>) {
     const wanted = [...videos].filter(
       (video) => !sessions.has(video) && !declined.has(video),
@@ -183,7 +159,6 @@ export function installVideoSubtitles() {
     document.addEventListener("DOMContentLoaded", scan, { once: true });
   else scan();
 
-  // The right-clicked video, for the menu's "Translate subtitles".
   document.addEventListener(
     "contextmenu",
     (event) => {
@@ -234,7 +209,6 @@ function send<T>(message: { type: string }) {
     );
 }
 
-// A video worth subtitles: shown at a usable size.
 function isWatchable(video: HTMLVideoElement) {
   const rect = video.getBoundingClientRect();
   return (
@@ -257,8 +231,6 @@ function videoAt(x: number, y: number) {
   return undefined;
 }
 
-// The video the user means: the right-clicked one (by its source, or the
-// one under the pointer), else the largest playing one, else the largest.
 function pickVideo(
   srcUrl: string | undefined,
   pointed: HTMLVideoElement | undefined,

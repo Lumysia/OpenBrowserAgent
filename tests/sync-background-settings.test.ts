@@ -30,10 +30,6 @@ import {
   type Device,
 } from "./sync-fixtures";
 
-// Background rewrites of settings (the seventh fix): app paths that store
-// providers, agents or workspaces the user did not change. Sync counts such
-// a write as an edit made here, so what another device deleted comes back.
-
 const WORKSPACES = STORAGE_KEYS.agentWorkspaces;
 const PROVIDERS = STORAGE_KEYS.provider;
 
@@ -65,7 +61,6 @@ test("fix7 P4: a default workspace file the user deleted is not created again", 
   });
   await a.sync("edit");
   await b.sync();
-  // Runs of the agent and the agents page on both devices.
   clock.now += 60_000;
   for (const on of [b, a])
     await onDevice(on, async () => {
@@ -97,15 +92,12 @@ test("fix7 P4: an agent without a workspace still gets one with the default file
   assert.equal(run.files.length, 3);
 });
 
-// Saves the provider form of `providerId` with `edit` applied, the way the
-// providers page stores it.
 async function saveProviderForm(
   on: Device,
   providerId: string,
   edit: (draft: ProviderConfig) => ProviderConfig,
 ) {
   await onDevice(on, async () => {
-    // The form edits the provider as the page lists it (normalized).
     const shown = await storage.provider.get();
     await storeEdit(storage.provider, shown, {
       ...shown,
@@ -121,7 +113,6 @@ const modelIds = (on: Device, providerId: string) =>
 
 test("fix7 P5: saving a provider leaves the models the user did not change as they are", async () => {
   const { clock, a, b } = pair();
-  // Models stored before display names were kept, and one with its own.
   await a.set(PROVIDERS, {
     openai: {
       id: "openai",
@@ -137,14 +128,12 @@ test("fix7 P5: saving a provider leaves the models the user did not change as th
   });
   await a.sync("edit");
   await b.sync();
-  // A deletes two models.
   clock.now += 60_000;
   await saveProviderForm(a, "openai", (draft) => ({
     ...draft,
     models: draft.models!.filter((model) => model.id === "openai:m3"),
   }));
   await a.sync("edit");
-  // B changes the API key before it syncs.
   clock.now += 60_000;
   await saveProviderForm(b, "openai", (draft) => ({ ...draft, apiKey: "k2" }));
   await b.sync("edit");
@@ -154,7 +143,6 @@ test("fix7 P5: saving a provider leaves the models the user did not change as th
     const provider = on.get<ProviderState>(PROVIDERS).openai;
     assert.equal(provider.apiKey, "k2", on.name);
     assert.equal(provider.models![0].displayName, "Work / Team / m3", on.name);
-    // Defaults the page shows are not stored.
     assert.equal("baseUrl" in provider || "imageModels" in provider, false);
   }
 });
@@ -188,7 +176,6 @@ test("fix7 P5: renaming a provider still renames its models", async () => {
 
 test("fix7 P5: saving one provider leaves the other providers as stored", async () => {
   const { clock, a, b } = pair();
-  // `openrouter` was stored by an earlier version: no id, type or label.
   await a.set(PROVIDERS, {
     openai: { id: "openai", type: "openai", label: "OpenAI", models: [] },
     openrouter: { apiKey: "r1", models: [] },
@@ -213,7 +200,6 @@ test("fix7 P5: saving one provider leaves the other providers as stored", async 
 
 test("fix7 guard: a store that changes nothing writes nothing", async () => {
   const { a } = pair();
-  // Stored by an earlier version: normalizing on read changes them.
   const stored = {
     [STORAGE_KEYS.agents]: [{ id: "custom", name: " Mine " }],
     [WORKSPACES]: [
@@ -234,7 +220,6 @@ test("fix7 guard: a store that changes nothing writes nothing", async () => {
       workspaces.map((workspace) => ({ ...workspace })),
     );
     await storage.preferences.update((preferences) => ({ ...preferences }));
-    // Never stored: its defaults stay unstored.
     await storage.skillSettings.update((settings) => ({ ...settings }));
   });
   for (const [key, value] of Object.entries(stored))
@@ -253,7 +238,6 @@ test("fix7 guard: a list save keeps the stored form of the agents it did not cha
   clock.now += 60_000;
   await a.set(STORAGE_KEYS.agents, [a.get<Agent[]>(STORAGE_KEYS.agents)[0]]);
   await a.sync("edit");
-  // B renames agent one on its agents page.
   clock.now += 60_000;
   await onDevice(b, async () => {
     const shown = await storage.agents.get();

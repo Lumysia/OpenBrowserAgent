@@ -35,9 +35,6 @@ export type SummariesUpdater = (
   update: (chats: ChatSummary[]) => ChatSummary[],
 ) => Promise<unknown>;
 
-// The chat list (summaries only) plus the contents of the chats in use. A
-// chat's content loads when it is opened; updates to one chat re-render only
-// that chat's subscribers, and the list only when its entries change.
 export function useChats() {
   const [summaries, setStoredSummaries] = useStoredState(storage.chats, {
     freshUpdates: true,
@@ -81,28 +78,22 @@ export function useChats() {
   const summaryOf = (chatId: string) =>
     summariesRef.current?.find((chat) => chat.id === chatId);
 
-  // A loaded chat (summary plus content), without waiting.
   const getChat = useCallback((chatId: string) => {
     const summary = summaryOf(chatId);
     const content = store.content(chatId);
     return summary && content ? joinChat(summary, content) : undefined;
   }, []);
 
-  // A chat with its content, loading the content if needed.
   const loadChat = useCallback(async (chatId: string) => {
     const content = await store.load(chatId);
     const summary = summaryOf(chatId);
     return summary && content ? joinChat(summary, content) : undefined;
   }, []);
 
-  // Update a loaded chat. Metadata changes reach the list at once; content
-  // is stored on its own.
   const updateChat: ChatUpdater = useCallback(
     (chatId, update, mode = "debounced") => {
       const content = store.content(chatId);
       if (!content) return;
-      // A chat stored a moment ago may not be listed in this render yet; its
-      // content updates (stream chunks) still apply.
       const summary = summaryOf(chatId);
       const chat = joinChat(
         summary ?? { id: chatId, title: "", createdAt: 0, updatedAt: 0 },
@@ -131,14 +122,11 @@ export function useChats() {
     [setSummaries, store],
   );
 
-  // Add or replace whole chats; `list` adjusts the list around them.
   const saveChats = useCallback(
     async (
       chats: Chat[],
       list: (items: ChatSummary[]) => ChatSummary[] = (items) => items,
     ) => {
-      // Content first, so updates to these chats apply as soon as they are
-      // listed.
       const stored = chats.map((chat) =>
         store.set(chat.id, chatContent(chat), "immediate"),
       );
@@ -160,7 +148,6 @@ export function useChats() {
     [setSummaries, store],
   );
 
-  // Store a chat that just got a message, tidying the list around it.
   const storeChat = useCallback(
     (chat: Chat) => {
       const stored = prepareChatForList(chat, summariesRef.current || []);

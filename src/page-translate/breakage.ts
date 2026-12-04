@@ -1,6 +1,3 @@
-// Whether a translation broke the page: the boxes it is checked against,
-// measured before it went in and again after (see layout.ts for where it
-// goes). Only reads styles and boxes.
 import { isOwn } from "./dom-rules";
 import type { Placement } from "./layout";
 import { SUBPIXEL_PX } from "./styles";
@@ -10,18 +7,14 @@ export type AreaBox = {
   height: number;
   container: number;
   overflow: number;
-  // The widths of the box's children (rows with a few items only).
   items: number[];
 };
 
-// Growth that counts as pushing a box.
 const TOLERANCE_PX = 4;
-// Rows with more items than this aren't checked item by item.
 const MAX_ITEMS = 24;
 
 export function measureArea(area: Element): AreaBox {
   const box = area.getBoundingClientRect();
-  // Our own elements aren't items of the page's row.
   const children = Array.from(area.children).filter((child) => !isOwn(child));
   return {
     width: box.width,
@@ -35,19 +28,12 @@ export function measureArea(area: Element): AreaBox {
   };
 }
 
-// The boxes a placement is checked against.
 export function boxesOf(placement: Placement) {
   return [placement.area, placement.row].filter(
     (element): element is Element => !!element,
   );
 }
 
-// How a translation broke the page: `self` (it sticks out of the element it
-// is in or of a box that cuts it off, pushed the other items of its row, or
-// scrolls the page sideways), `area` (its table or row got wider than the
-// room it has) or `line` (an inline translation in a row item wrapped onto
-// more lines: it reads better on a line of its own). Growing taller isn't
-// breaking.
 type Breakage = "self" | "area" | "line" | undefined;
 
 export function breaksLayout(
@@ -58,7 +44,6 @@ export function breaksLayout(
 ): Breakage {
   const box = element.getBoundingClientRect();
   if (!box.width && !box.height) return undefined;
-  // The rule sits in the margin, outside the text's edge.
   const view = element.ownerDocument.defaultView!;
   const style = view.getComputedStyle(element);
   const start = -Math.min(0, parseFloat(style.marginInlineStart) || 0);
@@ -67,7 +52,6 @@ export function breaksLayout(
     box.bottom > limit.bottom + below + SUBPIXEL_PX ||
     box.right > limit.right + SUBPIXEL_PX + (rtl ? start : 0) ||
     box.left < limit.left - SUBPIXEL_PX - (rtl ? 0 : start);
-  // The page's own text may already reach below its box (see overhang).
   if (
     placement.host &&
     outside(placement.host.getBoundingClientRect(), placement.overhang)
@@ -99,8 +83,6 @@ export function breaksLayout(
   }
   const area = placement.area && before.get(placement.area);
   if (area) {
-    // Wider than the room it has now: a box that grows with its content
-    // (a shrink-to-fit heading row) isn't overflowing.
     const now = measureArea(placement.area!);
     if (
       (now.width > area.width + TOLERANCE_PX &&

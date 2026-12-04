@@ -2,11 +2,6 @@ import { CLOCK_LOCK } from "../locks";
 import { STORAGE_KEYS } from "../storage-keys";
 import { readKey, type SyncEnv } from "./env";
 
-// This install's sync device id, which stamps its clocks. It lives in local
-// storage, so a copied browser profile or a backup restored on another
-// computer carries it along: a round that finds a clock of this id this
-// install never made gives it a new one.
-
 const VALID_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 const storedId = async (env: SyncEnv) => {

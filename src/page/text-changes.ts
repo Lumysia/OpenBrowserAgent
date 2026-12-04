@@ -11,25 +11,12 @@ import {
 } from "./dom";
 import { watchMutations } from "./page-mutations";
 
-// Text that appeared or changed during a batch, in the viewport: a question
-// shown after Start, a score, a countdown. Text is grouped by its block:
-// the nearest block element by markup, element with a role, live region,
-// custom element or shadow host. Only the viewport's neighbourhood is read,
-// by markup rather than computed style, so a batch costs the same on long
-// pages; the page's mutations tell whether text that was not read before
-// the batch is new. Text inside controls is left to the control diff.
-
-// Live regions name themselves first: they are how pages announce changes.
 const LIVE_ROLES = new Set(["status", "alert", "timer", "log", "marquee"]);
-// Blocks listed per batch, characters of each, and of the old text shown.
 const TEXT_LISTED = 8;
 const TEXT_LINE_MAX_CHARS = 120;
 const WAS_MAX_CHARS = 40;
 const TICKING_LISTED = 2;
-// Text kept per block for comparing, so long articles stay cheap.
 const STORED_MAX_CHARS = 400;
-// Screens above and below the viewport read before a batch: a click
-// scrolls its target into view.
 const BEFORE_SCREENS = 1;
 
 export type PageTexts = { texts: Map<Element, string>; read: Set<Element> };
@@ -42,7 +29,6 @@ function liveRole(element: Element) {
   return live && live !== "off" ? "live" : "";
 }
 
-// `blocks` caches the answer for one read of the page.
 function blockOf(
   element: Element,
   blocks = new Map<Element, Element>(),
@@ -68,8 +54,6 @@ function blockOf(
 
 let mutations: ReturnType<typeof watchMutations> | undefined;
 
-// The text of every visible block within `screens` of the viewport, and
-// every element read.
 function readTexts(screens: number): PageTexts {
   const top = -innerHeight * screens;
   const bottom = innerHeight * (1 + screens);
@@ -88,14 +72,11 @@ function readTexts(screens: number): PageTexts {
       return;
     }
     if (!(node instanceof Element) || isSkipped(node)) return;
-    // Controls are reported by the control diff, with their state; links
-    // are part of the prose around them.
     if (node.matches(CONTROL_CANDIDATES)) {
       const role = roleOf(node);
       if (isInteractive(node, role) && role !== "link") return;
     }
     const rect = node.getBoundingClientRect();
-    // Boxless elements (display: contents) still hold content.
     if ((rect.width || rect.height) && (rect.bottom < top || rect.top > bottom))
       return;
     read.add(node);
@@ -134,9 +115,6 @@ const label = (block: Element) =>
 
 type Found = { block: Element; text: string; was?: string; rank: number };
 
-// Lines for text in the viewport that is new or changed since `before`.
-// Blocks that also changed in the gap before the batch (clocks,
-// countdowns) are `ticking`: shown once, briefly, and not a change.
 export function textChanges(before: PageTexts, skip: Element[]) {
   mutations?.end();
   const found: Found[] = [];
@@ -145,7 +123,6 @@ export function textChanges(before: PageTexts, skip: Element[]) {
     const was = before.texts.get(block);
     if (was === text || !inView(block)) continue;
     if (skip.some((root) => root.contains(block))) continue;
-    // Not read before the batch: new only when the batch touched it.
     if (!before.read.has(block) && !mutations?.touched(block)) continue;
     if (was !== undefined && mutations?.ticks(block)) {
       ticking.push(`${label(block)}: ${clip(text, WAS_MAX_CHARS)}`);
@@ -160,7 +137,6 @@ export function textChanges(before: PageTexts, skip: Element[]) {
   const line = (item: Found) =>
     `- ${label(item.block)}: ${clip(item.text, TEXT_LINE_MAX_CHARS)}${item.was === undefined ? "" : ` (was: ${clip(item.was, WAS_MAX_CHARS)})`}`;
   const lines: string[] = [];
-  // Page order within each group, as the page reads.
   const group = (title: string, items: Found[]) => {
     if (items.length) lines.push(title, ...items.map(line));
   };

@@ -15,7 +15,6 @@ type Handler = Parameters<typeof providerFixture>[0];
 const ok: Handler = (request, response) =>
   reply(response, request.protocol, { text: "OK" });
 
-// The requests one prompt sends to `provider`'s `modelName` at `effort`.
 async function requests(
   provider: ProviderId,
   modelName: string,
@@ -43,14 +42,11 @@ const first = async (...args: Parameters<typeof requests>) =>
   (await requests(...args))[0];
 
 test("at the default effort, a request asks only to see the model's own thinking", async () => {
-  // Gemini thinks by itself; its thoughts come back only when asked for.
   assert.deepEqual(
     (await first("gemini", "gemini-3-flash-preview", "default")).body
       .generationConfig.thinkingConfig,
     { includeThoughts: true },
   );
-  // A Claude model the catalog marks as thinking by default gets its
-  // thinking summarized instead of omitted.
   const thinksByDefault = await first(
     "anthropic",
     "claude-sonnet-5-5",
@@ -58,7 +54,6 @@ test("at the default effort, a request asks only to see the model's own thinking
   );
   assert.equal(thinksByDefault.body.thinking.type, "adaptive");
   assert.equal(thinksByDefault.body.thinking.display, "summarized");
-  // Other Claude models do not think unless asked, and are not asked.
   for (const modelName of ["claude-opus-4-8", "fixture"])
     assert.equal(
       (await first("anthropic", modelName, "default")).body.thinking,
@@ -75,8 +70,6 @@ test("the user's effort reaches every API in its own fields", async () => {
   });
   assert.deepEqual(adaptive.body.output_config, { effort: "medium" });
 
-  // A model with a thinking budget thinks between tool calls with the
-  // interleaved thinking beta.
   const budget = await first("anthropic", "fixture", "high");
   assert.equal(budget.body.thinking.type, "enabled");
   assert.ok(budget.body.thinking.budget_tokens > 0);
@@ -110,7 +103,6 @@ test("a 400 naming a thinking field retries once without them, and is remembered
   const refused = await requests("gemini", "fixture", "default", handle, ref);
   assert.equal(refused.length, 2);
   assert.equal(refused[1].body.generationConfig?.thinkingConfig, undefined);
-  // The next request leaves them out from the start.
   const later = await requests("gemini", "fixture", "default", handle, ref);
   assert.equal(later.length, 1);
   assert.equal(later[0].body.generationConfig?.thinkingConfig, undefined);

@@ -1,5 +1,3 @@
-// Tool names are part of the side panel/background protocol: the side panel
-// renders tool parts by these names.
 export const TOOL_NAME = {
   tabs: "tabs",
   snapshot: "snapshot",

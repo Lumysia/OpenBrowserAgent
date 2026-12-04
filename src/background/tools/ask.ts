@@ -69,7 +69,6 @@ export const askTool: ToolDefinition = {
     );
     if (!questions.length)
       return fail("Give 1-6 questions, each with at least one option.");
-    // Nobody is there to answer: the task waits for the user instead.
     if (run.unattended) {
       run.unattended.needsUser(
         questions.map((item) => item.question).join(" "),
@@ -112,7 +111,6 @@ export const askTool: ToolDefinition = {
   },
 };
 
-// The refs a check run's user allowed to submit through (check-submit.ts).
 function confirmedSubmits(
   run: RunContext,
   questions: QuestionToolQuestion[],

@@ -241,9 +241,6 @@ test("blocks cover the text without gaps", () => {
   }
 });
 
-// Every reveal frame of a streamed answer: blocks that are no longer the live
-// tail must already show their final HTML, and keep the same object so their
-// memoized component does not render again.
 function checkFrames(text: string, finalFrom = 1) {
   const final = new Map(
     split(text, false).map((block) => [block.key, renderBlock(block)]),
@@ -253,8 +250,6 @@ function checkFrames(text: string, finalFrom = 1) {
   for (let length = 1; length < text.length; length++) {
     const prefix = text.slice(0, length);
     previous = splitMarkdownBlocks(config, prefix, true, previous);
-    // Lexing only the new text gives what lexing the whole answer gives,
-    // except that finished blocks keep ignoring a definition still streaming.
     const fresh = split(prefix, true);
     const liveText = prefix.slice(
       fresh.filter((b) => !b.derived).at(-1)!.start,
@@ -303,7 +298,6 @@ for (const [name, text] of Object.entries({
 }
 
 test("streamed frames never change finished blocks: long answer", () =>
-  // Before their definitions are finished, references cannot resolve yet.
   checkFrames(LONG_ANSWER, LONG_ANSWER.indexOf("```ts") + 1));
 
 test("a reference link resolves once its definition is finished", () => {
@@ -326,8 +320,6 @@ test("the live tail repairs unfinished syntax", () => {
   assert.doesNotMatch(link, /\]\(|<a /);
   assert.match(link, /See the docs/);
   assert.match(live("```python\nprint('a')"), /<pre><code[^>]*>print/);
-  // Prices are not treated as unfinished math.
   assert.doesNotMatch(live("costs $5 and"), /katex/);
-  // A later list item still joins the list above it.
   assert.equal((live("1. first\n\n2").match(/<ol/g) || []).length, 1);
 });

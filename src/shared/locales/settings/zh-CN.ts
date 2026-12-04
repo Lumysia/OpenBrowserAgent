@@ -20,9 +20,7 @@ export const settingsZhCN: SettingsMessages = {
   smartBarCommand: "为选中的文本显示智能工具栏",
   translatePageCommand: "翻译此页面或显示原文",
   sidePanelShortcutHint: "请在浏览器的快捷键设置中选择按键，例如 {keys}。",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "快捷键：{shortcut}",
     none: "未设置快捷键",
     change: "更改快捷键",

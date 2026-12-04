@@ -2,8 +2,6 @@ import { FRAME, PAGE, PANEL, capture, delay, size } from "./browser.mjs";
 
 const dataUrl = (png) => `data:image/png;base64,${png.toString("base64")}`;
 
-// Lays the page and side panel captures side by side with a 1px divider and
-// captures the result, so the output is one opaque 1280x800 frame.
 export async function composeSplit(chromium, left, right) {
   const page = await chromium.open("about:blank");
   try {

@@ -40,7 +40,6 @@ function task(patch: Partial<ScheduledTask> = {}): ScheduledTask {
 }
 
 const here = { deviceId: "me", allPaused: false };
-// A task the user allowed on this device (see approval.ts).
 const fresh: TaskState = { failures: 0, approved: approvalOf(task(), 0) };
 const failedRun = {
   failed: true,
@@ -98,7 +97,6 @@ test("normalization clamps intervals and drops tasks without a usable trigger", 
   assert.equal(read.agentId, "general-agent");
   assert.equal(read.enabled, true);
   assert.equal(read.createdAt, 0);
-  // Fields a newer version adds stay as they are.
   assert.equal((read as Record<string, unknown>).futureField, 1);
 });
 
@@ -122,7 +120,6 @@ test("a task runs only on its own device, and not while paused", () => {
     plannedRunAt(task({ deviceId: "other" }), fresh, here),
     undefined,
   );
-  // A new watch looks at once.
   assert.equal(plannedRunAt(task(), fresh, here), NOW);
 });
 
@@ -175,7 +172,6 @@ test("a watch keeps its baseline through unchanged and failed checks", () => {
     },
     NOW,
   );
-  // No model run: the last result (and its chat) stays what it was.
   assert.equal(unchanged.notice, null);
   assert.equal(unchanged.state.lastResult?.chatId, "c1");
   const met = afterRun(
@@ -268,7 +264,6 @@ test("a watch notifies when its condition comes to hold, not again while it hold
     state = next.state;
   }
   assert.deepEqual(notices, ["met", null, null, "met", null]);
-  // Unchanged, failed and unjudged checks do not reset it.
   for (const end of [
     { failed: false, result: { status: TASK_RESULT.unchanged, at: NOW } },
     failedRun,
@@ -348,7 +343,6 @@ test("a run that could not reach its page is no failure and changes nothing", ()
   assert.equal(next.state.lastResult?.status, TASK_RESULT.notMet);
   assert.equal(next.state.running, undefined);
   assert.equal(next.state.nextRunAt, NOW + 5 * MINUTE);
-  // A one-time task tries again later.
   const once = afterRun(
     task({ trigger: { kind: "once", at: NOW } }),
     fresh,

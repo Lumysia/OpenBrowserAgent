@@ -106,7 +106,6 @@ export function SkillsPage() {
 
   function saveSkill(skill: Skill) {
     const draft = draftFor(skill);
-    // The header's checks say why.
     if (skillTooLarge(draft)) return;
     setSkills((items) =>
       items.map((item) =>
@@ -116,8 +115,6 @@ export function SkillsPage() {
     showSaved(skill.id);
   }
 
-  // A recorded draft is checked in the side panel: opened during the click,
-  // which then runs the check (use-side-panel-handoff.ts).
   function checkAgain(skill: Skill) {
     openSidePanelIn(windowId).catch((error: unknown) =>
       console.warn("Failed to open the side panel", error),
@@ -136,7 +133,6 @@ export function SkillsPage() {
     );
   }
 
-  // Deleting a user's copy of a built-in brings the built-in back.
   function deleteSkill(entry: SkillEntry) {
     const { skill } = entry;
     setSkills((items) => items.filter((item) => item.id !== skill.id));
@@ -278,7 +274,6 @@ function SkillItem({
   const { name } = skillDisplay(skill, t);
   const recorded = recordedSkillInfo(draft);
   const filesNotSynced = useNotSyncedHere(SKILL_FILES);
-  // A skill whose files did not sync to this device is not broken.
   const checks =
     source === "builtin" || (filesNotSynced && !draft.files.length)
       ? []

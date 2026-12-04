@@ -151,7 +151,6 @@ test("a navigation the user made on their own is a step", () => {
     steps.map((step) => step.kind),
     ["click", "navigate"],
   );
-  // The same page again is not another step.
   assert.equal(
     addNavigation(steps, event({ kind: "navigate", page: steps[1].page })).steps
       .length,

@@ -1,7 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "../utils";
 
-// Placeholder block with the shared loading shimmer.
 export function Skeleton({
   loading = true,
   className,

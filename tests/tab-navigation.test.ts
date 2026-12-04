@@ -41,7 +41,6 @@ test("openOrFocusOptions focuses the settings tab already at that place", async 
   });
   await openOrFocusOptions(OPTIONS_HASH.welcome);
   assert.deepEqual(updates, [[4, { active: true }]]);
-  // Elsewhere in settings: the settings tab goes there.
   updates.length = 0;
   await openOrFocusOptions(OPTIONS_HASH.sync);
   assert.deepEqual(updates, [
@@ -58,11 +57,9 @@ test("focusTabOrUrl focuses the tab while it shows the URL, else the URL", async
   const active = async () => (await chrome.tabs.query({ active: true }))[0]?.id;
   await focusTabOrUrl(3, "https://example.test/a");
   assert.equal(await active(), 3);
-  // The tab went elsewhere: the tab at the URL instead.
   await chrome.tabs.update(3, { url: "https://example.test/c" });
   await focusTabOrUrl(3, "https://example.test/b");
   assert.equal(await active(), 4);
-  // Closed, and no tab at the URL: a new tab opens there.
   await focusTabOrUrl(9, "https://example.test/d");
   const opened = (await chrome.tabs.query({ active: true }))[0];
   assert.equal(opened?.url, "https://example.test/d");

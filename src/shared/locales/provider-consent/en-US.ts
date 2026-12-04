@@ -1,6 +1,3 @@
-// Permission to send the user's content to a provider's endpoint: the
-// provider form, the prompt before the first request, and the error a
-// request without it stops with.
 export const providerConsentEnUS = {
   agreement:
     "I agree that content I share in chats (messages, page text, screenshots and files) is sent to {host}.",

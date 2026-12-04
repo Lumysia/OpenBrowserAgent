@@ -1,7 +1,6 @@
 import { trimBlankLines } from "../../shared/format";
 import { cn } from "../utils";
 
-// User-typed plain text: keeps the user's line breaks and wraps long words.
 export function UserText({
   text,
   className,

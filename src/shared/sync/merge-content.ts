@@ -1,19 +1,10 @@
 import { isRecord } from "../values";
 import { sameJson } from "./codec";
 
-// Merges of content both devices changed since they last agreed (`base`,
-// absent when it is unknown). Nothing one side added is lost.
-
 type Keyed = Record<string, unknown>;
 
 type Side = "mine" | "theirs";
 
-// Two values both changed from `base`: each part takes the side that
-// changed it, `preferred`'s where both changed the same value. Objects merge
-// key by key and lists of items with ids item by item, so edits of
-// different keys, items or nested fields all stay. Page saves (the page's
-// edit preferred) and records two devices changed (the newer preferred)
-// merge alike.
 export function mergeChanges<T>(base: unknown, preferred: T, other: T): T {
   return mergeValues(base, preferred, other) as T;
 }
@@ -42,9 +33,6 @@ function mergeValues(base: unknown, preferred: unknown, other: unknown) {
   return preferred;
 }
 
-// `preferred`'s order, unless only the other side reordered the items all
-// three hold; items only one side has follow. An item removed on one side
-// stays removed unless the other side changed it.
 function mergeList(base: Keyed[], preferred: Keyed[], other: Keyed[]) {
   const originals = new Map(base.map((item) => [item.id, item]));
   const preferreds = new Map(preferred.map((item) => [item.id, item]));
@@ -74,16 +62,10 @@ function mergeList(base: Keyed[], preferred: Keyed[], other: Keyed[]) {
   return result;
 }
 
-// A list of objects with string ids (agents, servers, models).
 const isList = (value: unknown): value is Keyed[] =>
   Array.isArray(value) &&
   value.every((item) => isRecord(item) && typeof item.id === "string");
 
-// Three-way merge of keyed entries. An entry changed on one side takes that
-// change; changed on both, the newer side's copy wins and `onLoser` sees the
-// other. Removed on one side and unchanged on the other: removed. Without a
-// base every entry either side has is kept. `same`: entries that hold the
-// same value (equal ones are unchanged, and never conflict).
 function mergeKeyed<T extends Keyed>(
   key: (entry: T) => string,
   base: T[] | undefined,
@@ -106,7 +88,6 @@ function mergeKeyed<T extends Keyed>(
       !original || !theirsEntry || !same(theirsEntry, original);
     if (!mineEntry || !theirsEntry) {
       const present = (mineEntry ?? theirsEntry)!;
-      // Removed on the other side: stays removed unless changed here since.
       if (original && same(present, original)) continue;
       result.set(id, present);
       continue;
@@ -124,8 +105,6 @@ function mergeKeyed<T extends Keyed>(
   return result;
 }
 
-// Order of a merge: the newer side's order, with entries only the other side
-// has placed after the last entry that is not later than them.
 function orderMerged<T extends Keyed>(
   key: (entry: T) => string,
   merged: Map<string, T>,
@@ -160,8 +139,6 @@ const byId = (entry: Keyed) => String(entry.id);
 const createdAt = (entry: Keyed) =>
   typeof entry.createdAt === "number" ? entry.createdAt : 0;
 
-// Chats both devices changed: messages, sources and image jobs are merged by
-// id, so messages added on either device all stay.
 export function mergeChatBodies(
   base: ChatBody | undefined,
   mine: ChatBody,
@@ -187,10 +164,6 @@ export function mergeChatBodies(
 
 type FileEntry = Keyed & { path: string };
 
-// Skill or workspace files both devices edited: the newer edit keeps the
-// path and the other is kept beside it as a conflict copy. Files are equal
-// when all but their edit time is: saving the same text again, or creating
-// the same default file, changes nothing.
 export function mergeFiles<T extends FileEntry>(
   base: T[] | undefined,
   mine: T[],
@@ -226,10 +199,6 @@ export function mergeFiles<T extends FileEntry>(
   return ordered;
 }
 
-// The base of a merge of files that never had one, from the files any
-// device starts with (never edited: time 0): an untouched default file then
-// never replaces an edit. Not where the side holding the default text made
-// the newer edit of that file: it set the file back, and that is an edit too.
 export function defaultsBase<T extends FileEntry>(
   defaults: T[],
   mine: T[],

@@ -3,8 +3,6 @@ import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
 import { cn } from "../utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
-// `layout="grid"` wraps the items onto rows of tiles (set the tile's least
-// width with --toggle-group-item-min); the default is one segmented row.
 const ToggleGroup = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> & {
@@ -25,8 +23,6 @@ const ToggleGroup = React.forwardRef<
 ));
 ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
 
-// `tooltip` explains the option. The item renders through the trigger so the
-// toggle keeps its own `data-state` (on/off) instead of the tooltip's.
 const ToggleGroupItem = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> & {

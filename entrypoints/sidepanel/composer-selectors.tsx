@@ -41,7 +41,6 @@ const REASONING_EFFORT_LABEL = {
   [REASONING_EFFORT.high]: "reasoningEffortHigh",
 } as const satisfies Record<ReasoningEffort, keyof Messages["sidepanel"]>;
 
-// The model, reasoning effort and agent the next message uses.
 export function ComposerSelectors() {
   const t = useMessages();
   const { preferences, setPreferences, configuredModels, agents } =
@@ -157,8 +156,6 @@ export function ComposerSelectors() {
   );
 }
 
-// One composer menu: an outline trigger, disabled while the chat streams,
-// and its popover; at most one composer menu is open.
 function SelectorPopover({
   menu,
   kind,

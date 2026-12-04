@@ -1,8 +1,5 @@
 import { layout, random } from "./fixture-pages.mjs";
 
-// Fixture pages for the built-in skill tasks. The research topic is made up,
-// so answers cannot come from the model's memory.
-
 const SOURCES = {
   council: {
     title:
@@ -53,7 +50,6 @@ const SOURCES = {
 };
 
 export function researchHubPage() {
-  // The audit is linked only from the council decision.
   const links = Object.entries(SOURCES)
     .filter(([id]) => id !== "audit")
     .map(
@@ -113,8 +109,6 @@ const PRODUCTS = ["Mug", "Lantern", "Notebook"];
 const NOUNS = [...PRODUCTS, "Scarf"];
 const PER_PAGE = 12;
 
-// 44 products over four pages; page 3 repeats two featured products from
-// page 2, so a complete list has 44 rows, not 48.
 export function catalogItems() {
   const next = random(71);
   return ADJECTIVES.flatMap((adjective) =>
@@ -151,8 +145,6 @@ export function catalogPage(url) {
   );
 }
 
-// 52 products behind a "Load more" button (12 at a time); the page URL never
-// changes, so the only way to all of them is clicking until it is gone.
 export function loadMoreItems() {
   const next = random(97);
   return [

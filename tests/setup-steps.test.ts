@@ -35,7 +35,6 @@ import {
 const NONE: SetupFacts = { hasChatModel: false, syncOn: false };
 const SEALED = { onServer: true, unlocked: false };
 
-// Walks forward from the first step on `path`, as Next / Skip would.
 function walk(path: SetupPath | undefined, facts: SetupFacts = NONE) {
   const steps: SetupStep[] = [FIRST_SETUP_STEP];
   for (;;) {
@@ -54,7 +53,6 @@ test("a first-time user goes language, the question, AI provider, on web pages, 
     "pages",
     "done",
   ]);
-  // Unanswered, the question leads on the first-time path.
   assert.deepEqual(walk(undefined), walk("new"));
   assert.deepEqual(setupSteps({ step: "language" }, NONE), walk("new"));
   assert.equal(previousSetupStep({ step: "language" }, NONE), undefined);
@@ -67,7 +65,6 @@ test("a first-time user goes language, the question, AI provider, on web pages, 
 });
 
 test("a returning user syncs instead: the AI provider and page steps are skipped", () => {
-  // The passphrase step only when the synced keys are sealed with one.
   assert.deepEqual(walk("returning"), [
     "language",
     "path",
@@ -84,7 +81,6 @@ test("a returning user syncs instead: the AI provider and page steps are skipped
     "download",
     "done",
   ]);
-  // Still there once they are unlocked, and while setup is at it.
   assert.deepEqual(
     setupSteps(
       { step: "download", path: "returning" },
@@ -96,7 +92,6 @@ test("a returning user syncs instead: the AI provider and page steps are skipped
     setupSteps({ step: "passphrase", path: "returning" }, NONE),
     SETUP_PATH_STEPS.returning,
   );
-  // Back across the branch: from the first returning step to the question.
   assert.equal(
     previousSetupStep({ step: "sync", path: "returning" }, NONE),
     "path",
@@ -131,11 +126,9 @@ test("every step but sync can be skipped: Skip until the step is done", () => {
   assert.equal(forward("path"), "skip");
   assert.equal(forward("path", {}, "returning"), "next");
   assert.equal(forward("provider"), "skip");
-  // A model that came through sync counts the same as one added here.
   assert.equal(forward("provider", { hasChatModel: true }), "next");
   assert.equal(forward("pages"), "next");
   assert.equal(forward("done"), undefined);
-  // Sync goes on with its own Connect.
   assert.equal(forward("sync", {}, "returning"), undefined);
   assert.equal(forward("sync", { syncOn: true }, "returning"), "next");
   assert.equal(forward("passphrase", { keys: SEALED }, "returning"), "skip");
@@ -168,7 +161,6 @@ test("setup resumes where this session left it, and starts over from anything el
     step: "language",
   });
   assert.deepEqual(resumeSetupProgress("pages"), { step: "language" });
-  // The path chosen is remembered; a step not on it starts over.
   assert.deepEqual(resumeSetupProgress({ step: "sync", path: "returning" }), {
     step: "sync",
     path: "returning",
@@ -181,7 +173,6 @@ test("setup resumes where this session left it, and starts over from anything el
   assert.deepEqual(resumeSetupProgress({ step: "pages", path: "other" }), {
     step: "pages",
   });
-  // Run again from a settings tab: setup goes back there when done.
   const returnTo = { tabId: 4, hash: "#/" };
   assert.deepEqual(resumeSetupProgress({ step: "done", returnTo }), {
     step: "done",
@@ -210,7 +201,6 @@ test("what sync brought: counts of the kinds there are, built-in agents left out
     { kind: "chats", count: 1 },
   ]);
   assert.equal(syncBroughtNoProvider(data), false);
-  // Nothing came: no AI provider, and no kinds to list.
   assert.deepEqual(syncedDataCounts({ agents: [...BUILTIN_AGENTS] }), []);
   assert.equal(syncBroughtNoProvider({ providers: {} }), true);
 });
@@ -227,7 +217,6 @@ test("setup's smart bar switch: on opens it on a selection, off turns it off", (
   const off = withSmartBarOnSelection(on, false);
   assert.equal(off.enabled, false);
   assert.equal(smartBarOnSelection(off), false);
-  // Shortcut-only is not "on selected text".
   assert.equal(
     smartBarOnSelection({ ...on, trigger: SMART_BAR_TRIGGER.shortcut }),
     false,
@@ -240,10 +229,8 @@ test("setup is finished once its last step was reached or a model is there", () 
   };
   const withoutModel = { p: { type: "openai" as const, models: [] } };
   assert.equal(isSetupFinished(false, {}), false);
-  // A provider setup added but no model yet: still setting up.
   assert.equal(isSetupFinished(false, withoutModel), false);
   assert.equal(isSetupFinished(true, {}), true);
-  // A model that came through sync.
   assert.equal(isSetupFinished(false, withModel), true);
 });
 
@@ -254,7 +241,6 @@ test("an update counts setup as done; a new install starts without it", async ()
   try {
     await runStorageMigrations(true);
     assert.equal(await storage.setupDone.get(), false);
-    // Recorded as done on the new install: a later update leaves it.
     await runStorageMigrations(false);
     assert.equal(await storage.setupDone.get(), false);
   } finally {

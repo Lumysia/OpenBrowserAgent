@@ -9,8 +9,6 @@ import { runJavaScript } from "../src/shared/code-sandbox/engine";
 import { CODE_LANGUAGE } from "../src/shared/code-sandbox/protocol";
 import { CODE_RUN_LIMITS } from "../src/shared/config";
 
-// QuickJS has no Intl: the guest's comes from the host, so it formats,
-// converts time zones and compares as the browser does.
 let quickjs: QuickJSWASMModule;
 before(async () => {
   quickjs = await newQuickJSWASMModuleFromVariant(ng);

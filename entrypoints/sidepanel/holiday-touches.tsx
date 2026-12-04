@@ -37,7 +37,6 @@ const BADGE_ICONS = {
   cake: Cake,
 } as const;
 
-// Today's holiday while the touches are on; follows the date past midnight.
 export function useHoliday() {
   const [preferences] = useStoredState(storage.preferences);
   const [today, setToday] = useState(() => new Date());
@@ -54,7 +53,6 @@ export function useHoliday() {
   return holidayOn(today, preferences.holidayTouches !== false);
 }
 
-// A small badge with the day's name, above the empty chat's greeting.
 export function HolidayBadge() {
   const t = useMessages();
   const holiday = useHoliday();
@@ -94,8 +92,6 @@ function BadgeMark({ badge }: { badge: Badge }) {
   );
 }
 
-// The burst on the first message sent on a holiday: send() reports the
-// send, the composer shows the particles.
 type Burst = { id: number; colors: string[] };
 let currentBurst: Burst | undefined;
 const burstListeners = new Set<() => void>();
@@ -141,8 +137,6 @@ export function HolidayBurst() {
   );
 }
 
-// Fans out upwards from the send button, with a little spread in reach,
-// spin and timing so it doesn't look mechanical.
 function particleStyle(index: number, colors: string[]): CSSProperties {
   const angle = (-160 + (140 * index) / (PARTICLES - 1)) * (Math.PI / 180);
   const reach = 70 + ((index * 37) % 50);

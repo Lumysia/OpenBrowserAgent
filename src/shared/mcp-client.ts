@@ -76,8 +76,6 @@ async function withMcpSession<T>(
     return await run(request);
   } finally {
     if (sessionId) {
-      // Each operation owns its session. Abort must still release server state;
-      // cleanup has its own bounded lifetime and cannot replace the tool result.
       const cleanup = new AbortController();
       const timer = setTimeout(() => cleanup.abort(), 2000);
       try {
@@ -88,7 +86,6 @@ async function withMcpSession<T>(
         });
         await response.body?.cancel();
       } catch {
-        /* Session termination is best effort (servers may return 405). */
       } finally {
         clearTimeout(timer);
       }
@@ -123,7 +120,6 @@ async function readRpcResponse(
       buffer += decoder.decode(value, { stream: !done });
       let match: RegExpExecArray | null;
       while ((match = /\r\n|\r|\n/.exec(buffer))) {
-        // A CRLF can straddle network chunks.
         if (!done && match[0] === "\r" && match.index === buffer.length - 1)
           break;
         const line = buffer.slice(0, match.index);

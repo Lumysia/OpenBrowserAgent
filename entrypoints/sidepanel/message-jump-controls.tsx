@@ -68,8 +68,6 @@ export function MessageJumpControls({
     };
   }, [currentChat?.id, currentChat?.messages.length, messagesRef]);
 
-  // Step between the user's own messages; past the first or last one, go to
-  // the very top or bottom.
   function jump(direction: "previous" | "next") {
     const element = messagesRef.current;
     if (!element) return;

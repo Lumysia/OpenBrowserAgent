@@ -1,7 +1,3 @@
-// How each paragraph's translation shows in the page, following the display
-// setting and the room the page gives it. Changes wait for the next frame
-// and go in together: the page's layout is read once before them and once
-// after, never between two changes.
 import { boxesOf, breaksLayout, measureArea, type AreaBox } from "./breakage";
 import { choosePlacement, tighter, type Form } from "./layout";
 import {
@@ -17,20 +13,15 @@ import {
 import { swapIn, swapOut } from "./swap";
 import type { Unit } from "./units";
 
-// When the page gets no frames (a background tab), changes go in anyway.
 const FRAME_FALLBACK_MS = 100;
 
 type PresenterOptions = {
   language: () => string;
   units: () => Iterable<Unit>;
-  // Runs our changes to the page's own text (see units.mute).
   mute: (change: () => void) => void;
-  // Whether controls' labels are translated too.
   translateMenus: () => boolean;
 };
 
-// Forms that apply to every unit of a kind; hidden and skipped units are
-// decided one by one.
 const SHARED_FORMS = new Set<Form>(["block", "inline", "tooltip"]);
 
 export function createPresenter({
@@ -40,10 +31,7 @@ export function createPresenter({
   translateMenus,
 }: PresenterOptions) {
   const dirty = new Set<Unit>();
-  // Tables and rows a translation made too wide: everything in them shows
-  // as a tooltip.
   const compact = new WeakSet<Element>();
-  // The form of each kind of unit: the tightest any of its units needed.
   const kinds = new Map<string, Form>();
   let translationOnly = false;
   let frame: number | undefined;
@@ -58,15 +46,10 @@ export function createPresenter({
     timer = window.setTimeout(paint, FRAME_FALLBACK_MS);
   }
 
-  // Units whose inline translation filled the line of a row item and
-  // wrapped: they keep a line of their own where their kind continues the
-  // line, also when they are placed again.
   const ownLines = new WeakSet<Unit>();
   const ownLineOf = (unit: Unit, form: Form): Form =>
     ownLines.has(unit) && form === "inline" ? "block" : form;
 
-  // Gives the unit its kind's form, or its kind a tighter form. Returns
-  // the kind when it got tighter.
   function shareForm(unit: Unit) {
     const placement = unit.placement;
     if (!placement?.kind || !SHARED_FORMS.has(placement.form)) return;
@@ -78,7 +61,6 @@ export function createPresenter({
     return known && placement.kind;
   }
 
-  // Units of the kinds, shown in the kinds' forms now.
   function unitsOfKinds(changed: Set<string>) {
     const found = new Set<Unit>();
     if (!changed.size) return found;
@@ -101,8 +83,6 @@ export function createPresenter({
     frame = timer = undefined;
     const batch = new Set(dirty);
     dirty.clear();
-    // Read: the room around paragraphs that show for the first time, and
-    // the areas new translations go into.
     const tightened = new Set<string>();
     for (const unit of batch) {
       unit.placement ??= choosePlacement(
@@ -126,10 +106,8 @@ export function createPresenter({
         if (!before.has(box)) before.set(box, measureArea(box));
     const page = document.documentElement;
     const width = checked.length ? page.scrollWidth : 0;
-    // Write.
     mute(() => batch.forEach(apply));
     if (!checked.length) return;
-    // Read: what the new translations did to the page.
     const pageGrew = page.scrollWidth > width + 1;
     const areas = new Set<Element>();
     const lines = new Set<Unit>();
@@ -148,9 +126,6 @@ export function createPresenter({
       if (lines.size) mute(() => lines.forEach(apply));
       return;
     }
-    // Write: the compact form for the kinds they broke (in their container)
-    // and for the tables and rows they made too wide, also for the
-    // translations already there.
     for (const area of areas) compact.add(area);
     const brokenKinds = new Set<string>();
     for (const { placement } of broken)
@@ -202,7 +177,6 @@ export function createPresenter({
     removeTooltip(unit.tooltip);
     unit.tooltip = undefined;
     if (!inFlow) {
-      // Hidden, or not rendered yet.
       removeTranslation(unit.element);
       unit.element = undefined;
     } else if (translation !== undefined)
@@ -232,7 +206,6 @@ export function createPresenter({
   }
 
   return {
-    // The unit's place in the page, decided now if it wasn't yet.
     place(unit: Unit) {
       unit.placement ??= choosePlacement(
         unit.paragraph,
@@ -241,12 +214,10 @@ export function createPresenter({
       );
       return unit.placement;
     },
-    // Shows the unit's current state in the next frame.
     request(unit: Unit) {
       dirty.add(unit);
       schedule();
     },
-    // Takes the unit's translation out of the page at once.
     forget(unit: Unit) {
       dirty.delete(unit);
       removeShown(unit);
@@ -261,7 +232,6 @@ export function createPresenter({
         if (unit.translation !== undefined) dirty.add(unit);
       schedule();
     },
-    // Places every translation again (controls show or not).
     placeAll() {
       kinds.clear();
       for (const unit of units()) {

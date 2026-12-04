@@ -36,8 +36,6 @@ test("controls: a label that reads as a sentence or a question is content", () =
       <button aria-haspopup="menu">Choose which notifications you want to receive</button>
       <div role="dialog"><button>Accept all cookies and continue to the site</button><button>Accept</button></div>
     </main>`;
-  // The same with menus and buttons translated or not: these are content,
-  // also in a dialog.
   const content = [
     "How many saves can I upload?",
     "How many saves can I upload?",
@@ -57,7 +55,6 @@ test("controls: a label that reads as a sentence or a question is content", () =
     "Accept all cookies and continue to the site",
     "Accept",
   ]);
-  // Content is placed and described as a title, not as a control.
   const [, question] = paragraphsOf(page);
   assert.equal(question.parent.localName, "button");
   assert.equal(question.inline, false);
@@ -106,7 +103,6 @@ test("controls: titles of sections that open and close are content", () => {
       "Clone",
     ],
   );
-  // A title gets its translation on a line of its own however short.
   for (const id of ["summary", "accordion", "toggle"]) {
     const title = found.find((paragraph) => paragraph.parent.id === id)!;
     assert.equal(title.inline, false, id);

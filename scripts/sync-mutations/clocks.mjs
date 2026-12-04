@@ -1,5 +1,3 @@
-// Version clocks: what a change, push or merge includes, seen clocks,
-// device ids and the kept base bodies.
 export default [
   {
     name: "clock diff: every record of a changed key counts as changed",

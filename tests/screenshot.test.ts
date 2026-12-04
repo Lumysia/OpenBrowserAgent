@@ -5,7 +5,6 @@ import { screenshotTool } from "../src/background/tools/screenshot";
 import type { ToolContext } from "../src/background/tools/types";
 import { fakeTabs, installChrome } from "./fake-chrome";
 
-// A browser without the debugger: tab 1 is the agent's, tab 2 the user's.
 function browser(captureTab?: (tabId: number) => Promise<string>) {
   const tabs = fakeTabs(
     [1, 2].map((id) => ({
@@ -68,14 +67,10 @@ test("a browser that captures only the front tab shows it, then puts the user's 
   );
 });
 
-// Without the debugger a crop is cut from the visible capture. Images here
-// are text naming their width: "w=400".
 test("without the debugger, ref and region crops come from the visible capture", async (t) => {
   const image = (width: number) =>
     `data:image/jpeg;base64,${Buffer.from(`w=${width}`).toString("base64")}`;
   const state = browser(async () => image(400));
-  // The page: a 200x100 CSS px viewport (captured at 2x); e1 sticks out
-  // of its right edge, e2 is below it.
   const rects: Record<string, object> = {
     e1: { x: 180, y: 10, width: 40, height: 20 },
     e2: { x: 0, y: 300, width: 40, height: 20 },
@@ -130,7 +125,6 @@ test("without the debugger, ref and region crops come from the visible capture",
     /viewport x=10 y=20, 50x30 CSS px, at 2x\. Image point \(a, b\) is viewport point \(10 \+ a\/2, 20 \+ b\/2\)/,
   );
   assert.equal(region.image?.dataUrl, image(100));
-  // An 8px margin, cut at the viewport's edge.
   const element = await screenshotTool.execute({ ref: "e1" }, context());
   assert.deepEqual(drawn.pop(), [344, 4, 56, 72, 0, 0, 28, 36]);
   assert.match(element.text, /viewport x=172 y=2, 28x36 CSS px, at 1x/);

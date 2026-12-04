@@ -3,15 +3,12 @@ import { test } from "node:test";
 import { createTranslateMode } from "../src/background/page-translate/translate-mode";
 import { memoryArea } from "./fake-chrome";
 
-// A tab's translate mode with session storage in memory; `translated` lists
-// the tabs it asked to translate, in order.
 function setup(area = memoryArea()) {
   const translated: number[] = [];
   const mode = createTranslateMode({
     area,
     translate: async (tabId) => void translated.push(tabId),
   });
-  // A page in tab `tabId` is parsed after a navigation of `transitionType`.
   const navigate = async (tabId: number, transitionType = "link") => {
     await mode.committed({ tabId, frameId: 0, transitionType });
     await mode.ready(tabId);
@@ -26,10 +23,8 @@ test("a tab's later pages are translated after the user translates one", async (
   await mode.set(1, true);
   for (const type of ["link", "typed", "auto_bookmark", "form_submit"])
     await navigate(1, type);
-  // A same-document navigation reports no new commit.
   await mode.ready(1);
   assert.deepEqual(translated, [1, 1, 1, 1, 1]);
-  // Other tabs, and frames inside the page, are not affected.
   await navigate(2);
   await mode.committed({ tabId: 1, frameId: 3, transitionType: "reload" });
   await mode.ready(1, 3);
@@ -90,10 +85,8 @@ test("a tab opened from a translated page starts translated", async () => {
   await mode.opened(7, 1);
   await navigate(7);
   assert.deepEqual(translated, [7]);
-  // From there on it is its own tab: further tabs it opens follow it too.
   await mode.opened(8, 7);
   assert.equal(await mode.isOn(8), true);
-  // A tab opened from an untranslated page does not.
   await mode.opened(9, 2);
   await navigate(9);
   assert.deepEqual(translated, [7]);

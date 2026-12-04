@@ -76,8 +76,6 @@ export function createSkillFile(
   };
 }
 
-// A new SKILL.md with this name, description and body; its frontmatter
-// `metadata` stays unless `metadata` replaces it.
 export function replaceSkillEntryFile(
   skill: Skill,
   name: string,
@@ -107,8 +105,6 @@ export function getSkillMetadata(skill: Skill): SkillMetadata {
   return parseSkillMetadata(getSkillInstruction(skill));
 }
 
-// The skill with its SKILL.md frontmatter `metadata` changed by `patch`
-// (an empty value removes a key); name, description and body stay.
 export function withSkillMetadata(
   skill: Skill,
   patch: SkillMetadata,
@@ -138,7 +134,6 @@ export function toPickedSkill(skill: PickedSkill): PickedSkill {
   return { id: skill.id, name: skill.name, description: skill.description };
 }
 
-// The skills the user picked for a message.
 export function pickedSkillsFromMetadata(
   metadata: Record<string, unknown> | undefined,
 ): PickedSkill[] {
@@ -154,14 +149,11 @@ export function pickedSkillsFromMetadata(
     );
 }
 
-// Variables skills and messages may use, filled in when they are sent.
 export function interpolateSkillVariables(value: string, now = new Date()) {
   const date = now.toISOString().slice(0, ISO_DATE_LENGTH);
   return value.replaceAll("{{ date }}", date);
 }
 
-// Stored skills are the user's own: built-ins come from the code, so stored
-// built-in copies are dropped.
 export function normalizeSkills(value: unknown): Skill[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((skill, index) =>
@@ -171,8 +163,6 @@ export function normalizeSkills(value: unknown): Skill[] {
   );
 }
 
-// `index`: its place in the stored list, which names it when it has no id;
-// without one, a skill with no id gets a new one.
 export function normalizeSkill(
   skill: Partial<Skill> | null | undefined,
   index?: number,
@@ -232,8 +222,6 @@ export function duplicateSkill(skill: Skill, existingNames: string[]): Skill {
   return copySkill(normalized, name);
 }
 
-// A user copy of a skill under `name`; a copy with a built-in's name
-// overrides that built-in.
 export function copySkill(skill: Skill, name = skill.name): Skill {
   const normalized = normalizeSkill(skill);
   const { builtin: _builtin, ...rest } = normalized;
@@ -252,7 +240,6 @@ export function copySkill(skill: Skill, name = skill.name): Skill {
   };
 }
 
-// Characters of a skill's files together (capped at SKILL_MAX_CHARS).
 const skillChars = (skill: Skill) =>
   skill.files.reduce((total, file) => total + file.content.length, 0);
 
@@ -282,8 +269,6 @@ export function skillPackageBytes(skill: Skill) {
   return new TextEncoder().encode(JSON.stringify(normalizeSkill(skill))).length;
 }
 
-// Agent Skills names: lowercase letters, digits and single hyphens, at
-// most SKILL_NAME_MAX_LENGTH characters, no hyphen at either end.
 export function normalizeSkillName(value: string) {
   return value
     .toLowerCase()
@@ -293,8 +278,6 @@ export function normalizeSkillName(value: string) {
     .replace(/-+$/, "");
 }
 
-// `base`, or `base-2`, `base-3`… the first one no skill has; the suffix
-// replaces the end of a name at the length limit.
 export function uniqueSkillName(base: string, existingNames: string[]) {
   const normalized = normalizeSkillName(base) || "skill";
   const taken = new Set(existingNames.map(normalizeSkillName));
@@ -328,8 +311,6 @@ function frontmatterOf(value: string) {
   return value.match(/^---\n([\s\S]*?)\n---\n?/)?.[1];
 }
 
-// The frontmatter's `metadata` map (Agent Skills: string keys and values),
-// one indented `key: value` line each.
 export function parseSkillMetadata(value: string): SkillMetadata {
   const lines = (frontmatterOf(value) || "").split("\n");
   const start = lines.findIndex((line) => /^metadata:\s*$/.test(line));
@@ -343,8 +324,6 @@ export function parseSkillMetadata(value: string): SkillMetadata {
   return metadata;
 }
 
-// A SKILL.md written whole (by the agent or an import) keeps the earlier
-// version's `metadata` when it sets none itself.
 export function keepSkillMetadata(previous: string, next: string) {
   const metadata = parseSkillMetadata(previous);
   if (!Object.keys(metadata).length) return next;
@@ -382,7 +361,6 @@ function yamlScalar(value: string) {
   return JSON.stringify(value);
 }
 
-// A top-level key (nested `metadata` lines are indented).
 function readFrontmatterValue(frontmatter: string, key: string) {
   const line = frontmatter
     .split("\n")

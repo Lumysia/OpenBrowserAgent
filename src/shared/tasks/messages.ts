@@ -1,13 +1,9 @@
 import { getBrowserApi } from "../browser-api";
 import { replyValue, type RuntimeReply } from "../runtime-messages";
 
-// What the task list asks the background, which runs the tasks.
 export const TASK_MESSAGE = {
-  // Run a task now, whatever its schedule.
   runNow: "tasks:runNow",
-  // Resume a task the scheduler paused (failures, or it needed the user).
   resume: "tasks:resume",
-  // The user saw the task list: clear the badge.
   seen: "tasks:seen",
 } as const;
 

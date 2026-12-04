@@ -6,22 +6,14 @@ import { STORAGE_KEYS } from "../shared/storage-keys";
 import { ownerChat, type RunContext } from "./tools/types";
 import { notRecording } from "./teach/guard";
 
-// Tabs the agent opens stay in one tab group per chat, so they never mix
-// with the user's own tabs, and `tabs list` can tell them apart. A group
-// cannot span windows: a chat gets one group in each window it opens tabs
-// in. The record lives in session storage and ends with the browser session.
-
 const GROUP_TITLE_MAX_CHARS = 30;
 
 type ChatTabs = {
   tabs: number[];
   groups: number[];
-  // The title last given to the groups; a different one is the user's.
   title?: string;
 };
 
-// By the chat that owns the tabs. Updates run one at a time: parallel runs
-// must not lose tabs.
 const agentTabs = sessionRecord<Record<string, ChatTabs>>(
   STORAGE_KEYS.agentTabs,
   () => ({}),
@@ -33,7 +25,6 @@ export async function agentTabIds(
   return new Set((await agentTabs.get())[ownerChat(run)]?.tabs || []);
 }
 
-// Opens a tab for the agent and puts it in the chat's group.
 export async function openAgentTab(
   run: Pick<RunContext, "chatId" | "parentChatId">,
   properties: chrome.tabs.CreateProperties,
@@ -42,9 +33,6 @@ export async function openAgentTab(
   return { tab, group: await adoptAgentTab(run, tab) };
 }
 
-// Records a tab the agent opened and puts it in the chat's group of its
-// window. Returns the group's title, or nothing when the browser has no tab
-// groups or the tab cannot be grouped (such as in a popup window).
 export async function adoptAgentTab(
   run: Pick<RunContext, "chatId" | "parentChatId">,
   tab: chrome.tabs.Tab,
@@ -70,7 +58,6 @@ async function groupTab(
 ): Promise<string | undefined> {
   const api = getBrowserApi();
   if (!api.tabs.group || !api.tabGroups || tab.id === undefined) return;
-  // Groups the user closed are gone; a renamed or moved group is still ours.
   const groups = (
     await Promise.all(
       entry.groups.map((id) => api.tabGroups.get(id).catch(() => undefined)),
@@ -104,8 +91,6 @@ async function groupTitle(chatId: string) {
     : title;
 }
 
-// Closes the tabs the agent opened for this chat (never the user's: only
-// tabs recorded here) and forgets them, as a run nobody watches ends.
 export async function closeAgentTabs(
   run: Pick<RunContext, "chatId" | "parentChatId">,
 ) {
@@ -116,7 +101,6 @@ export async function closeAgentTabs(
     delete record[chatId];
     return record;
   });
-  // A tab the user went on to record stays theirs.
   await Promise.all(
     (await notRecording(tabs)).map((tabId) =>
       getBrowserApi()

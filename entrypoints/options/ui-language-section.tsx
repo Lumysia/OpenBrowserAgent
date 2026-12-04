@@ -12,7 +12,6 @@ import {
 import { useMessages } from "../../src/ui/messages";
 import { useStoredState } from "../../src/ui/useStoredState";
 
-// The extension's own language (its menus and settings, not the answers).
 export function UiLanguageSection() {
   const t = useMessages();
   const [language, setLanguage] = useStoredState(storage.language);

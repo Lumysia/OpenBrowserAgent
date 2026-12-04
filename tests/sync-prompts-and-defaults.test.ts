@@ -5,8 +5,6 @@ import { mergePreferences } from "../src/shared/default-preferences";
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { ALL_ON, device, memoryServer, memoryTransport } from "./sync-fixtures";
 
-// The third review's smaller speculative items, confirmed and kept as tests.
-
 const PREFS = STORAGE_KEYS.preferences;
 const PROVIDERS = STORAGE_KEYS.provider;
 const SERVERS = STORAGE_KEYS.mcpServers;
@@ -26,13 +24,10 @@ test("review3 defaults: settings saved as defaults after their key was removed d
   await a.sync("edit");
   await b.sync();
   clock.now += 1000;
-  // The settings key is removed on b (devtools), and the next app save
-  // stores the defaults.
   await b.remove(PREFS);
   await b.confirmDeletes(["preferences"]);
   await b.set(PREFS, mergePreferences({}));
   clock.now += 1000;
-  // a is asked too and applies the deletions.
   await a.confirmDeletes(["preferences"]);
   await a.set(PREFS, mergePreferences({ accentColor: "green" }));
   await a.sync("edit");
@@ -67,7 +62,6 @@ test("review3 answers: each kind of mass-delete prompt for one collection gets i
     (asked.massDelete ?? []).map((entry) => !!entry.local).sort(),
     [false, true],
   );
-  // Keep what a deleted; delete what b deleted.
   await b.sync("manual", {
     massDelete: [
       { collections: ["providers"], keep: true, local: false },
@@ -75,7 +69,6 @@ test("review3 answers: each kind of mass-delete prompt for one collection gets i
     ],
   });
   clock.now += 60_000;
-  // a is asked about b's deletions and applies them.
   await a.confirmDeletes(["providers"]);
   for (const on of [a, b])
     assert.deepEqual(
@@ -123,7 +116,6 @@ test("review3 answers: a prompt asked again keeps its answer while another is op
     { ...asked[0], keep: true },
     asked[1],
   ]);
-  // With every prompt answered, they are asked again.
   assert.deepEqual(
     keepAnswers(asked, [
       { ...asked[0], keep: true },

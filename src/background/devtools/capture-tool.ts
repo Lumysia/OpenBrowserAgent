@@ -9,15 +9,12 @@ import {
 } from "./capture";
 import { CAPTURE_KINDS, type CaptureKind } from "./capture-store";
 
-// The devtools actions that record and read a tab's network and console.
-
 export const CAPTURE_ACTIONS = ["capture", "captured", "request"] as const;
 type CaptureAction = (typeof CAPTURE_ACTIONS)[number];
 
 export const isCaptureAction = (action: string): action is CaptureAction =>
   (CAPTURE_ACTIONS as readonly string[]).includes(action);
 
-// Characters of one request's details per call.
 const DETAIL_MAX_CHARS = 4000;
 
 export const CAPTURE_PARAMETERS = {

@@ -3,9 +3,6 @@ import { stringValue } from "./tool-detail-format";
 
 type ActSteps = Messages["display"]["toolSteps"]["actSteps"];
 
-// What the steps of one act call did, counted per kind in the order they
-// first ran, e.g. "Typed in 2 fields, selected 2 options, clicked 1
-// element".
 export function actStepsSummary(steps: unknown[], t: Messages) {
   const messages: ActSteps = t.display.toolSteps.actSteps;
   const counts = new Map<keyof ActSteps, number>();

@@ -8,20 +8,11 @@ import { IconTooltip } from "./tooltip";
 export type ColorFieldPreset = { value: string; label: string };
 
 export type ColorFieldLabels = {
-  // The swatch that opens the browser's colour picker.
   picker: string;
-  // The hex code's text field.
   hex: string;
-  // Shown while the typed code isn't a colour.
   invalid: string;
 };
 
-// A colour as `#rrggbb`: a swatch opening the browser's colour picker, its
-// hex code to type or paste (with or without `#`, 3 or 6 digits), and quick
-// presets. `onInput` follows the colour while it is being picked or typed;
-// `onChange` saves it once, when the picker closes, the code is entered or
-// a preset is chosen. An entered code that isn't a colour is marked and
-// not saved; Escape restores the saved colour.
 export function ColorField({
   label,
   value,
@@ -31,7 +22,6 @@ export function ColorField({
   onChange,
   className,
 }: {
-  // Names the field for assistive technology, e.g. the row's title.
   label: string;
   value: string;
   presets?: readonly ColorFieldPreset[];
@@ -44,7 +34,6 @@ export function ColorField({
   const picker = React.useRef<HTMLInputElement>(null);
   const [draft, setDraft] = React.useState(value);
   const [picked, setPicked] = React.useState<string>();
-  // Set when a code that isn't a colour was entered; typing clears it.
   const [invalid, setInvalid] = React.useState(false);
   React.useEffect(() => setDraft(value), [value]);
   const typed = parseHexColor(draft);
@@ -63,8 +52,6 @@ export function ColorField({
     else setInvalid(true);
   };
 
-  // React's onChange on a colour input fires on every move in the picker;
-  // the native change event fires once, when the picker closes.
   const latest = React.useRef(commit);
   latest.current = commit;
   React.useEffect(() => {

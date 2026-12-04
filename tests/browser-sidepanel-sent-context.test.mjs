@@ -24,8 +24,6 @@ import {
 const t = getMessages("en-US");
 const PILL = ".sent-context-pills .ui-context-pill";
 
-// Each user message's pills and how they sit against its bubble and the
-// actions row under them.
 function sentContext(panel) {
   return panel.call((selector) => {
     const box = (element) => element.getBoundingClientRect();
@@ -40,7 +38,6 @@ function sentContext(panel) {
           text: pill.textContent,
           button: pill.tagName === "BUTTON",
           unavailable: pill.hasAttribute("data-unavailable"),
-          // One line: the label's text has one line box, inside the pill.
           oneLine:
             label.getClientRects().length === 1 &&
             box(label).height <= rect.height &&
@@ -64,7 +61,6 @@ function sentContext(panel) {
   }, PILL);
 }
 
-// Bubbles pop in and pills slide in; boxes are measured once they are still.
 function animationsDone(panel) {
   return poll(() =>
     panel.call(() =>
@@ -106,7 +102,6 @@ test(
       await seedSentContextChat(options, tabs);
       const panel = await browser.open(extensionUrl("sidepanel.html"));
       await openSentContextChat(panel, t.sidepanel.chatHistory);
-      // Files load from storage after the chat shows.
       await poll(async () =>
         (await sentContext(panel))[2]?.pills.some((pill) => !pill.unavailable),
       );
@@ -131,7 +126,6 @@ test(
           { prompt: SENT_CONTEXT_PROMPTS.oneTab, pills: [tab(0)] },
           {
             prompt: SENT_CONTEXT_PROMPTS.threeTabs,
-            // Two of three, then the count of the rest.
             pills: [tab(1), tab(2), { ...tab(0), text: "+1" }],
           },
           {
@@ -160,7 +154,6 @@ test(
         );
       }
 
-      // Tooltips hold what the line leaves out.
       const host = new URL(session.url("/")).host;
       assert.equal(
         await pillTooltip(panel, SENT_CONTEXT_TABS[0].title),
@@ -176,7 +169,6 @@ test(
         SENT_CONTEXT_TEXT,
       );
 
-      // "+1" shows the rest.
       await clickElement(panel, PILL, { text: "+1", exact: true });
       await poll(async () =>
         (await sentContext(panel))[1].pills.every((pill) => pill.text !== "+1"),
@@ -186,7 +178,6 @@ test(
         SENT_CONTEXT_TABS.slice(1, 4).map((item) => item.title),
       );
 
-      // A tab pill brings its tab to the front.
       const activeTab = () =>
         options.call(
           async () => (await chrome.tabs.query({ active: true }))[0]?.id,

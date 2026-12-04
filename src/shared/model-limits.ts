@@ -2,10 +2,6 @@ import type { ModelChoice } from "./model-choice";
 import type { ProviderState } from "./types";
 import { isRecord, knownValues } from "./values";
 
-// What a model's endpoint refused once, so later requests leave it out from
-// the start instead of failing the same way first: image content,
-// mid-conversation tool declarations, the quick-task thinking fields, the
-// thinking fields of other requests (the user's effort, showing thinking).
 export const MODEL_REFUSAL = {
   images: "images",
   inlineTools: "inlineTools",
@@ -17,14 +13,10 @@ export type ModelRefusal = (typeof MODEL_REFUSAL)[keyof typeof MODEL_REFUSAL];
 
 const REFUSALS: readonly ModelRefusal[] = Object.values(MODEL_REFUSAL);
 
-// One configured model, and the settings its refusals were learned with.
-// Editing the model or its provider's endpoint changes `config`, which
-// forgets them.
 export type ModelRef = { key: string; config: string };
 
 type LearnedLimits = { config: string; refuses: ModelRefusal[] };
 
-// By ModelRef key. Kept on this device only.
 export type LearnedModelLimits = Record<string, LearnedLimits>;
 
 export function modelRef({
@@ -59,7 +51,6 @@ export function withRefusal(
   };
 }
 
-// Drops what was learned for models that are gone or have been edited since.
 export function forgetEditedModels(
   learned: LearnedModelLimits,
   providers: ProviderState,

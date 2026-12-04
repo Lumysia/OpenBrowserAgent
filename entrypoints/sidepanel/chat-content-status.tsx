@@ -9,8 +9,6 @@ import type { CurrentChatStatus } from "./use-current-chat";
 import { HolidayBadge } from "./holiday-touches";
 import { useMessages } from "../../src/ui/messages";
 
-// Shown in place of the messages: while the open chat's content loads, when
-// it could not be loaded, or when the chat has no messages yet.
 export function ChatContentStatus({
   status,
   empty,

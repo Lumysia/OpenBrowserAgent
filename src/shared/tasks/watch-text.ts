@@ -1,7 +1,5 @@
 import { TASK_LIMITS, type WatchBaseline } from "./types";
 
-// What a watch compares: the watched text with runs of spaces folded and
-// blank lines dropped, so reflowed markup is no change.
 export function normalizeWatchedText(text: string) {
   return text
     .split("\n")
@@ -20,8 +18,6 @@ export async function hashText(text: string) {
   ).join("");
 }
 
-// A short key for one line (FNV-1a, 32 bits): it only finds where the text
-// changed; the SHA-256 of the whole text decides whether it did.
 function lineKey(line: string) {
   let hash = 0x811c9dc5;
   for (let index = 0; index < line.length; index++) {
@@ -40,7 +36,6 @@ function lineKeys(lines: string[]) {
   ];
 }
 
-// The first lines, up to `chars` characters in all.
 function linesWithin(lines: string[], chars: number) {
   const kept: string[] = [];
   let used = 0;
@@ -65,7 +60,6 @@ export async function observation(
   };
   if (normalized.length <= TASK_LIMITS.baselineChars)
     return { ...base, text: normalized };
-  // Too long to keep whole: its start and its end, half the cap each.
   const half = Math.floor(TASK_LIMITS.baselineChars / 2);
   const head = linesWithin(lines, half);
   const tail = linesWithin(lines.slice(head.length).reverse(), half).reverse();
@@ -77,8 +71,6 @@ export type WatchCheck =
   | { kind: "unchanged" }
   | { kind: "changed"; before: string; after: string };
 
-// A baseline's lines as far as it kept them: the text of line `index`, or
-// undefined for a line between the kept start and end.
 function keptLines(baseline: WatchBaseline) {
   const head = baseline.text ? baseline.text.split("\n") : [];
   const tail = baseline.tail ? baseline.tail.split("\n") : [];
@@ -95,9 +87,6 @@ function keptLines(baseline: WatchBaseline) {
   };
 }
 
-// Whether the page changed since the baseline, and if so the changed lines
-// of both versions with a little unchanged context, each within the cap.
-// `text`: the whole normalized text now (else the kept copy of `current`).
 export function compareWithBaseline(
   baseline: WatchBaseline | undefined,
   current: WatchBaseline,
@@ -123,8 +112,6 @@ function fullLines(text: string) {
   };
 }
 
-// The lines that differ (common start and end trimmed), widened by
-// `context` unchanged lines on each side.
 function changedLines(
   before: string[],
   after: string[],
@@ -151,8 +138,6 @@ function changedLines(
   };
 }
 
-// Lines `from` to `to`; a run of lines the baseline did not keep shows as
-// one note.
 function regionText(
   line: (index: number) => string | undefined,
   from: number,

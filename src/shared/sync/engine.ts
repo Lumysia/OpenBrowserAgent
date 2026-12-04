@@ -57,7 +57,6 @@ import type { Transport } from "./transport";
 export type SyncContext = {
   env: SyncEnv;
   transport: Transport;
-  // Identifies the backend (type, URL, user), whose caches the round uses.
   scope: string;
   device: string;
   settings: SyncGroupSettings;
@@ -68,14 +67,11 @@ export type RoundReason =
 
 type RoundResult = {
   pending: number;
-  // Records left for later (a reply still streaming).
   held: number;
   checked: boolean;
-  // A root write succeeded.
   wrote: boolean;
   warnings: SyncWarning[];
   massDelete?: MassDelete[];
-  // The keys group as the last root read showed it.
   keys?: KeysStatus;
 };
 
@@ -85,9 +81,6 @@ const MAX_WRITE_ATTEMPTS = 4;
 const WRITE_RETRY_BASE_MS = 100;
 const WRITE_RETRY_JITTER_MS = 400;
 
-// One sync round: read local data with its clocks, read the root (one
-// conditional GET), apply what others changed, upload new blobs and write the
-// merged root with If-Match, merging again when another device wrote first.
 export type RoundOptions = {
   massDelete?: MassDeleteAnswer | MassDeleteAnswer[];
 };
@@ -122,29 +115,21 @@ async function round(
     wrote: false,
     warnings: [],
   };
-  // An edit that changed nothing to upload (or only a streaming reply)
-  // needs no request.
   if (reason === "edit" && !result.pending) return result;
 
-  // Blobs a root this device saw named: one uploaded again may be the one
-  // another device is collecting at that moment.
   const seen = storedBlobs(state.remote?.root ?? emptyRoot());
   try {
-    // The last write was refused for a stale If-Match.
     let conflicted = false;
     for (let attempt = 1; ; attempt++) {
       const sentEtag = state.remote?.etag;
       const read = await transport.readRoot(sentEtag);
       result.checked = true;
-      // The root as stored (sealed keys), and its validator.
       let raw: Root;
       let etag: string | undefined;
       let damaged = false;
       if (read.status === "unchanged") {
         raw = state.remote!.root;
         etag = sentEtag;
-        // A refused If-Match on a root the server still calls unchanged: its
-        // ETags cannot be used for safe writes (an Apache "-gzip" ETag, say).
         if (conflicted) {
           result.warnings.push(SYNC_WARNINGS.unreliableEtags);
           break;
@@ -152,8 +137,6 @@ async function round(
       } else if (read.status === "missing") {
         raw = emptyRoot();
       } else if (read.status === "damaged") {
-        // Rebuilt from the copy of the root it replaced, if that is good,
-        // and from what this device holds; the write below repairs it.
         raw = read.previous ?? emptyRoot();
         etag = read.etag;
         damaged = true;
@@ -174,8 +157,6 @@ async function round(
       const compared = keys.unlocked
         ? collections
         : collections.filter((collection) => !collection.encrypted);
-      // Another install stamps changes with this id (a copied profile, a
-      // restored backup): this one goes on under a new id.
       const issued = issuedClocks(snapshot.clocks.values());
       if (await observeRemote(env, remote, device, issued)) {
         device = await rotateDeviceId(env);
@@ -222,8 +203,6 @@ async function round(
         state.remote = { root: raw, etag };
         break;
       }
-      // Without a strong ETag an existing root cannot be replaced safely
-      // (a damaged one has nothing left to lose).
       if (read.status !== "missing" && !etag && !damaged) {
         result.warnings.push(SYNC_WARNINGS.unreliableEtags);
         state.remote = { root: raw, etag };
@@ -281,7 +260,6 @@ async function round(
       }
     }
   } finally {
-    // Caches only: a round that stops anywhere loses nothing without it.
     await saveSyncState(env.local, state);
   }
   result.pending = countWaiting(snapshot, state.remote?.root);
@@ -298,8 +276,6 @@ function keysStatus(
   return { onServer: !!root.keyring, unlocked: keys.unlocked };
 }
 
-// Records this device has to upload: changes newer than the remote copy,
-// and records the remote never had.
 export function countWaiting(
   snapshot: Pick<Snapshot, "copies" | "clocks"> & { held?: Set<string> },
   root: Root | undefined,
@@ -322,12 +298,6 @@ export function countWaiting(
   return count;
 }
 
-// Changes this device's root writes pushed, once a root read shows what
-// became of them: a push the remote record includes (the same version, or
-// one made from it) is confirmed, and what was changed here since is a
-// change made from it. One another device's write replaced without it (a
-// server that ignores If-Match) confirms nothing: the change stays a change
-// from its old base and merges with the version that replaced it.
 async function settleSent(
   env: SyncEnv,
   remote: Root,
@@ -337,16 +307,12 @@ async function settleSent(
   const held = new Map<string, SyncRecord>();
   for (const [recordId, entry] of snapshot.clocks) {
     const now = remote.records[recordId];
-    // The pushed version as a record (its data kept with it).
     if (entry.sent && now && includes(now, entry.sent.clock))
       held.set(recordId, entry.sent as SyncRecord);
   }
   await updateEntries(env, held, snapshot, confirmedEntry, bodies);
 }
 
-// Clock entries of records a round pushed or found confirmed: `change`
-// gives each one's new entry, also in the snapshot the round goes on with.
-// `bodies`: the round's bodies (a pushed version's is kept with its entry).
 async function updateEntries(
   env: SyncEnv,
   records: Map<string, SyncRecord>,
@@ -370,7 +336,6 @@ async function updateEntries(
     await env.lock(CLOCK_LOCK, async () => {
       const clocks: Clocks = await loadClocks(env.local, collection);
       for (const [id, record] of list) {
-        // Cleared here meanwhile: nothing to update.
         if (clocks[id]) clocks[id] = await change(id, clocks[id], record);
         const recordId = `${collection}/${id}`;
         const read = snapshot.clocks.get(recordId);
@@ -380,12 +345,6 @@ async function updateEntries(
     });
 }
 
-// Bodies of blobs to upload that this round did not read come from local
-// data. A push whose blob is neither on the server nor here waits: a changed
-// body that is gone meanwhile is compared again next round, and a record
-// this device holds no content of (a chat it never opened, re-uploaded after
-// the cloud was cleared) is left to a device that has the content, so no
-// root ever refers to content nobody can download.
 async function localPayloads(
   env: SyncEnv,
   remote: Root,

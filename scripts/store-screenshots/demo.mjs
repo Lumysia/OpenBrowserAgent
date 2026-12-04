@@ -1,7 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
-// Relative to the repository root, the working directory.
 const demoPath = (...parts) => resolve("store/demo", ...parts);
 
 export const DEMO_URLS = {
@@ -23,12 +22,9 @@ const escapeHtml = (value) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-// Fills `{name}` placeholders from `values`.
 export const fill = (text, values) =>
   text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 
-// The booking page offers the next Thursday to Sunday, and the agent books
-// the Friday, all formatted the way the locale writes dates and times.
 function bookingSlots(locale) {
   const friday = new Date();
   friday.setHours(12, 0, 0, 0);
@@ -53,7 +49,6 @@ function bookingSlots(locale) {
   return { dates, times };
 }
 
-// Everything a locale's shots show: page texts, prompts and scripted answers.
 export async function loadDemo(locale) {
   const strings = JSON.parse(
     await readFile(demoPath("strings", `${locale}.json`), "utf8"),
@@ -87,8 +82,6 @@ export async function loadDemo(locale) {
 const lookup = (data, path) =>
   path.split(".").reduce((value, key) => value?.[key], data);
 
-// Renders `store/demo/<page>.html`: `{{path}}` is replaced with the escaped
-// string at that path, and `code` spans become <code>.
 export async function renderPage(page, demo) {
   const template = await readFile(demoPath(`${page}.html`), "utf8");
   return template.replace(/\{\{([\w.]+)\}\}/g, (match, path) => {

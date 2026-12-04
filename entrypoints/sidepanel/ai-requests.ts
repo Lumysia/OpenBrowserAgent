@@ -60,8 +60,6 @@ function createPortCleanup(port: chrome.runtime.Port) {
   return () => {
     try {
       port.disconnect();
-    } catch {
-      // Best-effort cleanup for stale ports.
-    }
+    } catch {}
   };
 }

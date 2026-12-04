@@ -171,7 +171,6 @@ export const extractTool: ToolDefinition = {
       {},
       signal,
     );
-    // The helper model reads at most what fits its window.
     const text = value.text.slice(0, run.helperInputChars);
     const answer = await run.askHelper(
       EXTRACT_SYSTEM,
@@ -191,7 +190,6 @@ export const extractTool: ToolDefinition = {
   },
 };
 
-// "1 matching line", "3 matching lines".
 export function countOf(count: number, noun: string) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }

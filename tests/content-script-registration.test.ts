@@ -9,8 +9,6 @@ import { fakeTabs, installChrome } from "./fake-chrome";
 
 type Registered = chrome.scripting.RegisteredContentScript;
 
-// chrome.scripting with registrations in memory; `injected` lists each
-// executeScript's tab and target.
 function fakeScripting({ originFallback = true } = {}) {
   const registered = new Map<string, Registered>();
   const injected: Array<{
@@ -94,19 +92,15 @@ test("a page script is registered while its setting is on and reaches open web p
   assert.deepEqual(script.excludeMatches, ["*://*.example.org/*"]);
   assert.equal(script.allFrames, false);
   assert.equal(script.persistAcrossSessions, true);
-  // Web pages it covers, top frame only; not the excluded site nor
-  // extension pages.
   assert.deepEqual(scripting.injected, [
     { tabId: 1, allFrames: false },
     { tabId: 4, allFrames: false },
   ]);
 
-  // The same patterns again: nothing to do.
   await syncContentScript(TOP_FRAME, webPagesExcept(["example.org"]));
   assert.deepEqual(scripting.calls, ["register"]);
   assert.equal(scripting.injected.length, 2);
 
-  // A site taken off the list gets the script; the others have it already.
   scripting.injected.length = 0;
   await syncContentScript(TOP_FRAME, webPagesExcept(["example.net"]));
   assert.deepEqual(scripting.calls, ["register", "update"]);
@@ -165,12 +159,10 @@ test("a page script can run before the page's scripts, in the page's world", asy
   const registered = scripting.registered.get(script.id)!;
   assert.equal(registered.runAt, "document_start");
   assert.equal(registered.world, "MAIN");
-  // Open pages get it in the same world.
   assert.deepEqual(
     scripting.injected.map(({ world }) => world),
     ["MAIN", "MAIN", "MAIN"],
   );
-  // Other scripts keep the defaults.
   await syncContentScript(TOP_FRAME, webPagesExcept([]));
   assert.equal(scripting.registered.get(TOP_FRAME.id)?.runAt, "document_idle");
   assert.equal(scripting.registered.get(TOP_FRAME.id)?.world, undefined);

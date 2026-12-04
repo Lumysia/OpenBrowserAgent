@@ -2,11 +2,6 @@ import { defineContentScript } from "wxt/utils/define-content-script";
 import { structuralPath } from "../src/page/structural-path";
 import { markOwnUi } from "../src/shared/page-ui";
 
-// The element picker: the side panel injects it (see injectElementSelector)
-// after setting its prompt and theme on the isolated world's globals. The
-// picked element goes to the side panel as a getSelectedElement message.
-// Never in the manifest.
-
 type SelectorPreferences = {
   colorScheme?: string;
   accent?: { light: string; dark: string };
@@ -29,7 +24,6 @@ type Rect = {
 
 export default defineContentScript({
   registration: "runtime",
-  // Tells the page nothing about the extension.
   noScriptStartedPostMessage: true,
   main() {
     startSelector(globalThis as SelectorGlobals);
@@ -44,7 +38,6 @@ function startSelector(window: SelectorGlobals) {
   const MESSAGE_CANCELLED = "elementSelectorCancelled";
   const Z_INDEX = "2147483647";
   const DIM_OPACITY = 0.42;
-  // The theme's accent per scheme, resolved by the extension.
   const DEFAULT_PREFERENCES = {
     colorScheme: "system",
     accent: { light: "#b96d8b", dark: "#dda1b7" },
@@ -178,7 +171,6 @@ function startSelector(window: SelectorGlobals) {
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    // Page tools accept this value as a ref.
     const ref =
       target.getAttribute("data-oba-selection") ||
       `sel-${Math.random().toString(36).slice(2, 10)}`;
@@ -245,9 +237,7 @@ function startSelector(window: SelectorGlobals) {
         context.drawImage(image, 0, 0);
         return canvas.toDataURL("image/png");
       }
-    } catch {
-      // Cross-origin images may taint canvas; fall back to fetch below.
-    }
+    } catch {}
     try {
       const response = await fetch(src);
       const blob = await response.blob();
