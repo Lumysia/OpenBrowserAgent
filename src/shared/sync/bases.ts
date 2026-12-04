@@ -5,17 +5,6 @@ import type { Collection } from "./collection";
 import { readKey, type SyncEnv } from "./env";
 import type { Payloads } from "./local";
 
-// Writing clock entries, and the bodies their unconfirmed changes need.
-// A change of a collection that merges bodies (chats, skill and workspace
-// files) merges from the version it was made from (`base`), or from its
-// pushed version (`sent`) once that is confirmed. The server collects a blob
-// a day after no record refers to it, so a change waiting longer would merge
-// without it and bring back what the other device removed. Every clock
-// write goes through `saveClocks`, which keeps (in the same storage call)
-// the body of each such version the writer had and drops the bodies no
-// unconfirmed change needs any more.
-
-// `sync-bases:<collection>`: the blobs kept, each body under its own key.
 const basesKey = (collection: string) =>
   `${STORAGE_KEYS.syncBases}:${collection}`;
 const bodyKey = (collection: string, blob: string) =>
@@ -26,7 +15,6 @@ async function keptBlobs(env: SyncEnv, collection: string) {
   return Array.isArray(index) ? (index as string[]) : [];
 }
 
-// Blobs unconfirmed changes may still merge from.
 function neededBlobs(clocks: Clocks) {
   const needed = new Set<string>();
   for (const entry of Object.values(clocks)) {
@@ -38,15 +26,11 @@ function neededBlobs(clocks: Clocks) {
 }
 
 type ClockWrite = {
-  // The clocks differ from the stored ones (else only bodies are kept).
   changed?: boolean;
-  // Written in the same storage call (the data, the HLC state).
   items?: Record<string, unknown>;
-  // Bodies the writer has, by blob: those of needed versions are kept.
   bodies?: Payloads;
 };
 
-// Store a collection's clock entries; the caller holds the clock lock.
 export async function saveClocks(
   env: SyncEnv,
   collection: Collection,
@@ -78,7 +62,6 @@ export async function saveClocks(
   if (stale.length) await env.local.remove(stale);
 }
 
-// The kept body of `blob`, a version an unconfirmed change merges from.
 export async function keptBase(
   env: SyncEnv,
   collection: Collection,
@@ -90,8 +73,6 @@ export async function keptBase(
   return body === undefined ? undefined : { body };
 }
 
-// Storage keys of a collection's clocks and kept bodies, to remove with
-// its data.
 export async function clockKeys(env: SyncEnv, collection: string) {
   return [
     clocksKey(collection),

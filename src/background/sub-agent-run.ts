@@ -31,19 +31,12 @@ type ChatLink = Pick<
   "kind" | "parentChatId" | "parentMessageId" | "parentToolCallId" | "taskId"
 >;
 
-// A chat run by the service worker, whether or not the side panel is open:
-// a sub-agent's (linked to its parent) or a scheduled task's. The chat is
-// stored like any other, and its stream session lets an open side panel
-// follow it live.
 export async function runBackgroundChat(options: {
   agent: Agent;
-  // What the chat shows as the user's message.
   content: string;
-  // What the agent gets instead, when it differs (a task's instructions).
   instruction?: string;
   title: string;
   link: ChatLink;
-  // The tab the run starts on.
   tabId?: number;
   depth: number;
   unattended?: UnattendedRequest;
@@ -120,7 +113,6 @@ export async function runBackgroundChat(options: {
   });
   const abort = () => sessions.abortSession(chat.id);
   options.signal?.addEventListener("abort", abort, { once: true });
-  // A stop that landed while the chat was being created fires no event.
   if (options.signal?.aborted) abort();
   let error: string | undefined;
   let end: { stopReason?: RunStopReason; error?: string } = {};
@@ -138,7 +130,6 @@ export async function runBackgroundChat(options: {
     sessions.postToSession(session, { type: "end" });
   } catch (cause) {
     const stopped = session.abortController.signal.aborted;
-    // The caller gets `error`; the chat shows it in the UI language.
     error = stopped
       ? "The run was stopped."
       : cause instanceof Error
@@ -167,7 +158,6 @@ export async function runBackgroundChat(options: {
   return { chatId: chat.id, answer, error, usage };
 }
 
-// A sub-agent's chat, linked to the tool call that started it.
 export function runSubAgentChat(options: {
   agent: Agent;
   task: string;
@@ -176,7 +166,6 @@ export function runSubAgentChat(options: {
     chatId: string;
     messageId?: string;
     toolCallId: string;
-    // The parent's tab, where the sub-agent starts.
     tabId?: number;
   };
   unattended?: UnattendedRequest;
@@ -205,8 +194,6 @@ export function runSubAgentChat(options: {
   });
 }
 
-// Stores the chat's content and its list entry; a new chat is also linked
-// from its parent.
 async function persist(chat: Chat, created = false) {
   const { facts } = await saveChatContent(chat.id, chatContent(chat));
   await storage.chats.update((items) => {

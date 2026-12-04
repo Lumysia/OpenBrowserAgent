@@ -9,30 +9,15 @@ import type { Preferences } from "../shared/types";
 
 type RegisteredScript = chrome.scripting.RegisteredContentScript;
 
-// A page script registered only while a setting turns it on, so pages pay
-// nothing otherwise. Browsers without dynamic registration don't get it.
 export type ContentScript = {
   id: string;
-  // The built script (see the entrypoint's `registration: "runtime"`).
   file: string;
-  // Every frame, or the top frame only.
   allFrames: boolean;
-  // Also frames without their own origin (about:blank editor frames), where
-  // the browser supports it.
   matchOriginAsFallback?: boolean;
-  // When it runs: once the page has loaded (the default), or before the
-  // page's own scripts.
   runAt?: "document_start" | "document_idle";
-  // The page's own world instead of the extension's isolated one.
   world?: "MAIN";
 };
 
-// Registers `script` for `patterns`, or unregisters it when they are
-// undefined. Registration covers pages loaded from now on; open pages it
-// newly covers get the script here. That includes every covered page after
-// an extension update or reload: the browser drops the registration then,
-// and the old page scripts are cut off. Page scripts guard against running
-// twice, and leave by themselves when their setting turns them off.
 export async function syncContentScript(
   script: ContentScript,
   patterns: SiteMatchPatterns | undefined,
@@ -58,8 +43,6 @@ export async function syncContentScript(
     persistAcrossSessions: true,
   };
   if (existing && samePatterns(existing, registered)) return;
-  // Updated in place: a page loading meanwhile gets the old or the new
-  // registration, never none.
   if (existing)
     await scripting.updateContentScripts([
       { ...registered, matchOriginAsFallback: existing.matchOriginAsFallback },
@@ -79,9 +62,6 @@ export async function syncContentScript(
   );
 }
 
-// Keeps `script` registered where `patterns` says for the stored
-// preferences: once when the background starts, again on each change, one
-// change at a time.
 export function registerWhile(
   script: ContentScript,
   patterns: (preferences: Preferences) => SiteMatchPatterns | undefined,
@@ -98,8 +78,6 @@ export function registerWhile(
   storage.preferences.watch(sync);
 }
 
-// Injects `script` into an open tab's frames; false where the page can't
-// be scripted.
 export function injectContentScript(tabId: number, script: ContentScript) {
   return getBrowserApi()
     .scripting.executeScript({
@@ -121,9 +99,7 @@ async function register(script: RegisteredScript, originFallback: boolean) {
         { ...script, matchOriginAsFallback: true },
       ]);
       return;
-    } catch {
-      // Not supported here: registered without it.
-    }
+    } catch {}
   await scripting.registerContentScripts([script]);
 }
 

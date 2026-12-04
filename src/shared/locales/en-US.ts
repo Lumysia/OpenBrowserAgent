@@ -24,9 +24,7 @@ export const enUS = {
     save: "Save",
     saved: "Saved",
     settings: "Settings",
-    // Label of a code block with no language.
     plainText: "Text",
-    // What failed, then why: {message} is ours, {detail} the reason as reported.
     errorDetail: "{message}: {detail}",
     copy: "Copy",
     copied: "Copied",
@@ -103,7 +101,6 @@ export const enUS = {
       reasoning: "Reasoning",
       estimated: "est.",
       tokenUnit: "tok.",
-      // A rate per second; {value} is a number.
       perSecond: "{value}/s",
       modelCalls: "Model calls",
       largestRequest: "Largest request",
@@ -143,7 +140,6 @@ export const enUS = {
     resendWithoutMissingFiles: "Resend without missing files",
     resendMessage: "Resend",
     forkChat: "Fork chat",
-    // Under a response that ended early (see run-stop.ts).
     runStop: {
       length: "The response was cut off: output limit",
       aborted: "Stopped",
@@ -331,7 +327,6 @@ export const enUS = {
       "Private files for this agent. It always sees MEMORY.md and USER.md and reads others when needed.",
     agentWorkspaceNewFile: "New workspace file",
     agentWorkspaceSaveError: "Couldn’t save the workspace",
-    // Why a workspace file could not be saved; {limit} is a number.
     agentWorkspaceErrors: {
       pathRequired: "Enter a file path.",
       pathTooLong: "A file path can have at most {limit} characters.",
@@ -357,7 +352,6 @@ export const enUS = {
       "Let agents run shell commands on this computer or a remote host through a bridge.",
     localExecutionBridgesEmpty: "No execution bridges yet",
     newLocalExecutionBridge: "New execution bridge",
-    // Shown for a bridge whose name was left empty.
     localExecutionBridgeUntitled: "Execution bridge",
     localExecutionBridgeName: "Execution bridge name",
     localExecutionBridgeDescription: "Description",

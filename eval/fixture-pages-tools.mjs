@@ -1,8 +1,5 @@
 import { layout } from "./fixture-pages.mjs";
 
-// Pages for timed and obstructed interactions, as agent-evaluation sites
-// build them.
-
 export const QUIZ_QUESTIONS = [
   { text: "What is 17 + 25?", options: ["40", "42", "44", "52"], answer: "42" },
   {
@@ -12,11 +9,8 @@ export const QUIZ_QUESTIONS = [
   },
   { text: "What is 9 × 8?", options: ["63", "72", "81", "64"], answer: "72" },
 ];
-// Seconds the quiz allows once started.
 export const QUIZ_SECONDS = 120;
 
-// The question shows only after Start, as text; the answers are buttons
-// replaced for every question, and a countdown ticks while it runs.
 export function quizPage() {
   return layout(
     "Speed quiz",
@@ -66,9 +60,6 @@ quiz.addEventListener("click", (event) => {
   );
 }
 
-// A consent banner covers the page until it is accepted; the report button
-// under it only works after consent, like a click that would land on the
-// banner.
 export function coveredPage() {
   return layout(
     "Quarterly report",
@@ -90,8 +81,6 @@ document.getElementById("download").addEventListener("click", async () => {
   );
 }
 
-// A sign-in form whose API refuses the login and says why only in its
-// response; the page itself shows a generic message.
 export const LOGIN_REFUSAL = {
   password: "harbour-lamp-77",
   address: "192.168.1.50",

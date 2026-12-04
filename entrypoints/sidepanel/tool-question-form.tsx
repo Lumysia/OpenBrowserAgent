@@ -23,9 +23,6 @@ import {
 } from "./question-state";
 import { withConfirmSubmitOptions } from "../../src/shared/teach/check";
 
-// The ask tool's card: the model's questions as a form while the run waits
-// for the answers, then the answers given (none, when nothing waits any
-// more).
 export function QuestionToolForm({
   part,
   active,

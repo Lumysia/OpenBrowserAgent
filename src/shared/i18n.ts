@@ -26,8 +26,6 @@ const MESSAGES: Record<UiLanguage, LocaleMessages> = {
   "pt-BR": ptBR,
 };
 
-// Each plural message knows its locale, so formatCount needs no other
-// state to pick the form and format numbers.
 const PLURAL_LANGUAGE = new WeakMap<Plural, string>();
 const PLURAL_FORMS = new Set(["zero", "one", "two", "few", "many", "other"]);
 for (const [code, messages] of Object.entries(MESSAGES))
@@ -46,8 +44,6 @@ function isPlural(value: object): value is Plural {
   );
 }
 
-// The UI language each set of messages is in, so code that shows them can
-// format numbers and dates to match (format.ts).
 const MESSAGES_LANGUAGE = new Map<LocaleMessages, UiLanguage>(
   Object.entries(MESSAGES).map(([code, messages]) => [
     messages,
@@ -65,12 +61,8 @@ export function languageOf(messages: LocaleMessages): UiLanguage {
 
 export type Messages = LocaleMessages;
 
-// The messages of every UI language, e.g. to recognize text stored in
-// whichever language was on at the time.
 export const ALL_MESSAGES: readonly Messages[] = Object.values(MESSAGES);
 
-// Fills `{count}` into the plural form the message's language uses for it,
-// and any other `{name}` placeholders from `values`.
 export function formatCount(
   message: Plural,
   count: number,

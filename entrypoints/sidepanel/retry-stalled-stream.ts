@@ -8,7 +8,6 @@ import {
 import { STALLED_STREAM_RETRY } from "../../src/shared/model-notes";
 import type { ActiveStream } from "./sidepanel-menu-state";
 
-// Sends a stalled run again with the same agent, model and attachments.
 export function retryStalledStream({
   active,
   chat,
@@ -35,7 +34,6 @@ export function retryStalledStream({
   const retryInstruction: ChatMessage = {
     id: crypto.randomUUID(),
     role: "user",
-    // The background marks it as an internal instruction.
     content: STALLED_STREAM_RETRY,
     createdAt: Date.now(),
     metadata: { internalRetry: true },
@@ -47,7 +45,6 @@ export function retryStalledStream({
       type: AI_STREAM_REQUEST_TYPE.sendMessages,
       chatId: chat.id,
       messageId: crypto.randomUUID(),
-      // The stalled reply goes along, so its finished steps are not redone.
       messages: [
         ...chat.messages.slice(0, assistantIndex + 1),
         retryInstruction,

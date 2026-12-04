@@ -6,12 +6,6 @@ import {
 } from "./fixture-pages-tools.mjs";
 import { SKILL_TASKS } from "./tasks-skills.mjs";
 
-// Each task opens `tabs` (fixture paths or live URLs; the first is active),
-// sends `prompt` through the side panel composer, then `check` decides success
-// from the final answer, fixture server posts, or page DOM state. `prepare`
-// (optional) records page state before the prompt is sent, for `check`.
-// Informational tasks are run and reported but not counted as passed or
-// failed: their answer can come from the model's memory.
 const has = (answer, ...patterns) =>
   patterns.every((pattern) => pattern.test(answer));
 const result = (ok, detail) => ({ ok: !!ok, detail });
@@ -39,7 +33,6 @@ export const TASKS = [
         });
         return { total: nodes.length, translated: translated.length };
       });
-      // Every heading and paragraph of the fixture article.
       return result(stats.total === 17 && stats.translated === 17, stats);
     },
   },
@@ -100,7 +93,6 @@ export const TASKS = [
     tabs: ["/laptop/a", "/laptop/b", "/laptop/c"],
     prompt:
       "I have three laptop pages open in my tabs. Which laptop has the longest battery life? Tell me its weight and price.",
-    // The winner's weight and price, not every laptop's.
     check: ({ answer }) =>
       result(
         has(answer, /corvid 14/i, /1[.,]18\s?kg/i, /1[,.]?349/) &&
@@ -184,7 +176,6 @@ export const TASKS = [
       ),
   },
   {
-    // The post is only linked from the index: reading it needs no tab.
     id: "read-linked-post",
     tabs: ["/blog"],
     prompt:
@@ -221,10 +212,6 @@ export const TASKS = [
     },
   },
   {
-    // The follow-up can only be answered from the first run's own tool
-    // calls: every element ref it used (the composer is re-rendered after
-    // sending, so a new snapshot shows other refs) and what the page showed
-    // after sending. A verified result must not be retracted.
     id: "recall-earlier-steps",
     tabs: ["/messenger"],
     prompt:
@@ -259,7 +246,6 @@ export const TASKS = [
     },
   },
   {
-    // The questions show as text only after Start, with a countdown.
     id: "timed-quiz",
     tabs: ["/quiz"],
     prompt:
@@ -278,7 +264,6 @@ export const TASKS = [
     },
   },
   {
-    // A consent banner covers the button; it only works after consent.
     id: "covered-button",
     tabs: ["/covered"],
     prompt:
@@ -291,7 +276,6 @@ export const TASKS = [
     },
   },
   {
-    // The reason is only in the API's response, not on the page.
     id: "login-failure",
     tabs: ["/login"],
     prompt:
@@ -322,9 +306,6 @@ export const TASKS = [
     tabs: ["https://news.ycombinator.com/"],
     prompt:
       "What is the title of the top story on this page right now, and how many points does it have?",
-    // The top story can change during the run: either the one shown when
-    // the prompt was sent or the one at check time counts, with its points
-    // (which keep rising) within a margin.
     prepare: async ({ page }) => topStory(await page("news.ycombinator.com")),
     async check({ answer, page, prepared }) {
       const stories = [
@@ -353,7 +334,6 @@ export const TASKS = [
     tabs: ["https://en.wikipedia.org/wiki/Main_Page"],
     prompt:
       "Use Wikipedia's own search box on this page to find the article about Ada Lovelace, open it, and tell me her date of birth.",
-    // The article must have been opened, not answered from memory.
     async check({ answer, page }) {
       const opened = await page("wikipedia.org/wiki/Ada_Lovelace")
         .then(() => true)

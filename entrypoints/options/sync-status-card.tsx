@@ -19,8 +19,6 @@ import { describeSyncStatus, formatTime } from "../../src/ui/sync-status";
 import { useStoredState } from "../../src/ui/useStoredState";
 import { cn } from "../../src/ui/utils";
 
-// Last sync, pause with its reason, pending changes, server warnings and
-// deletions waiting for the user's answer.
 export function SyncStatusCard() {
   const t = useMessages();
   const [status] = useStoredState(storage.syncStatus);
@@ -88,7 +86,6 @@ export function SyncStatusCard() {
           ))}
         {enabled &&
           [false, true].map((local) => {
-            // Prompts already answered wait for the other kind's answer.
             const entries = (status?.massDelete ?? []).filter(
               (entry) => !!entry.local === local && entry.keep === undefined,
             );
@@ -146,7 +143,6 @@ export function SyncStatusCard() {
   );
 }
 
-// Only some warnings have more to say than their one line.
 function WarningDetail({ warning }: { warning: SyncWarning }) {
   const t = useMessages();
   const details: Partial<Record<SyncWarning, string>> = t.sync.warningDetails;

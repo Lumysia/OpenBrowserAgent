@@ -36,7 +36,6 @@ const WATCH = {
   updatedAt: 10,
 };
 
-// The task's state on a device where the user allowed it.
 const allowed = (task: ScheduledTask) => ({
   failures: 0,
   approved: approvalOf(task, 0),
@@ -89,7 +88,6 @@ test("each task runs only on the device that owns it; changing the owner moves i
 
 test("a task that comes by sync does not run here until the user allows it here", async () => {
   const { clock, a, b } = setup();
-  // Created on A for B to run.
   const forB = { ...WATCH, deviceId: "taskdev-b" };
   await a.set(STORAGE_KEYS.tasks, [forB]);
   await a.sync("edit");
@@ -98,11 +96,9 @@ test("a task that comes by sync does not run here until the user allows it here"
   let [task] = normalizeTasks(b.get(STORAGE_KEYS.tasks));
   assert.equal(idleReason(task, { failures: 0 }, onB), "needsOk");
   assert.equal(plannedRunAt(task, { failures: 0 }, onB), undefined);
-  // Allowed on B (local state only).
   const state = allowed(task);
   assert.notEqual(plannedRunAt(task, state, onB), undefined);
   assert.equal(b.get(STORAGE_KEYS.taskStates), undefined, "not synced");
-  // A renames it: still allowed. A changes what it does: asks again.
   for (const [change, waits] of [
     [{ title: "Price watch" }, false],
     [{ prompt: "Tell me when the price is below 40" }, true],
@@ -137,7 +133,6 @@ test("acting turned on by sync does not act here until allowed here", () => {
   const here = { buyer: agentActApproval(agent) };
   assert.equal(mayActHere(agent, here), true);
   assert.equal(idleReason(task, allowed(task), onB(here)), undefined);
-  // Its tool groups changed by sync: asks again.
   const wider = { ...agent, toolGroups: [...agent.toolGroups, "scripts"] };
   assert.equal(mayActHere(wider as typeof agent, here), false);
 });
@@ -146,7 +141,6 @@ test("a 0.2.0 device, which has no task collections, leaves tasks in the sync da
   const { clock, server, a, b } = setup();
   await a.set(STORAGE_KEYS.tasks, [WATCH]);
   await a.sync("edit");
-  // The last release does not know the task collections.
   const removed = SYNC_COLLECTIONS.filter((collection) =>
     collection.name.startsWith("task"),
   );

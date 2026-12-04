@@ -2,10 +2,6 @@ import type { ModelChoice } from "./model-choice";
 import { providerType } from "./providers";
 import type { ModelConfig, ProviderConfig } from "./types";
 
-// A model's stored display name is "<provider> / <model>". With the
-// provider's name known, that prefix is removed; otherwise the first
-// separator splits it, as model names hold "/" more often than provider
-// names (OpenRouter's "vendor/model").
 const SEPARATOR = " / ";
 
 export function modelDisplayName(provider: string, label: string) {
@@ -24,8 +20,6 @@ function splitDisplayName(displayName: string, providerName?: string) {
   };
 }
 
-// The provider and model parts of a display name; the model's own name when
-// the label is empty.
 export function parseModelDisplayName(
   model: Pick<ModelConfig, "name" | "displayName">,
   providerName?: string,
@@ -37,7 +31,6 @@ export function parseModelDisplayName(
   return { provider, label: label.trim() || model.name };
 }
 
-// The label as the user typed it, for editing (it may be empty).
 export function editableModelLabel(
   model: Pick<ModelConfig, "name" | "displayName">,
   providerName: string,
@@ -46,7 +39,6 @@ export function editableModelLabel(
   return splitDisplayName(model.displayName, providerName).label;
 }
 
-// Model ids are "<provider key>:<model name>".
 export function modelIdParts(modelId: string) {
   const at = modelId.indexOf(":");
   return at < 0
@@ -54,12 +46,10 @@ export function modelIdParts(modelId: string) {
     : { providerKey: modelId.slice(0, at), name: modelId.slice(at + 1) };
 }
 
-// The name a provider's models are labelled with.
 export function providerDisplayName(provider: ProviderConfig) {
   return provider.label || providerType(provider.type).label;
 }
 
-// The provider and model names of a chosen model, as stored with an answer.
 export function modelChoiceLabel({ provider, model }: ModelChoice) {
   const parsed = parseModelDisplayName(model, providerDisplayName(provider));
   return {

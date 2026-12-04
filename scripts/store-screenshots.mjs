@@ -1,8 +1,3 @@
-// Chrome Web Store screenshots for every UI language, made by the real
-// extension with seeded settings and scripted provider answers.
-//
-//   npm run build:chrome
-//   node scripts/store-screenshots.mjs [--locale en-US,de] [--out store/screenshots]
 import { existsSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -14,7 +9,6 @@ import { demoLocales, loadDemo } from "./store-screenshots/demo.mjs";
 import { optionsShots } from "./store-screenshots/options-shots.mjs";
 import { translateShot } from "./store-screenshots/translate-shot.mjs";
 
-// Paths below are relative to the repository root.
 process.chdir(resolve(dirname(fileURLToPath(import.meta.url)), ".."));
 
 let options;
@@ -40,8 +34,6 @@ if (!existsSync(".output/chrome-mv3/manifest.json")) {
   process.exit(1);
 }
 
-// Locale ids are the ones under src/shared/locales; a prefix such as `de`
-// or `zh` selects every matching id.
 const available = await demoLocales();
 const requested = options.locale?.split(",").map((item) => item.trim());
 const locales = requested
@@ -68,7 +60,6 @@ if (unknown.length) {
   process.exit(1);
 }
 
-// Store screenshots must be exactly 1280x800 without alpha (color type 2).
 function checkPng(file, png) {
   const header = pngHeader(png);
   if (
@@ -97,7 +88,6 @@ for (const locale of locales) {
   ];
   const dir = resolve(options.out, locale);
   await mkdir(dir, { recursive: true });
-  // Shots that were renamed or dropped don't stay behind.
   for (const file of await readdir(dir))
     if (/^screenshot-.*\.png$/.test(file)) await rm(resolve(dir, file));
   for (const [index, shot] of shots.entries()) {

@@ -6,16 +6,12 @@ import { openOrFocusUrl } from "../../src/shared/tab-navigation";
 import { Button, CardDescription } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 
-// Firefox (moz-extension pages) has no page to open for its shortcut
-// settings.
 const SHORTCUTS_PAGE = getBrowserApi()
   .runtime.getURL("")
   .startsWith("moz-extension:")
   ? undefined
   : BROWSER_SHORTCUTS_URL;
 
-// One of the extension's commands: its keys and "Change shortcut" (or, in
-// Firefox, where to change it). Nothing where the browser has no commands.
 export function CommandShortcut({ command }: { command: string }) {
   const t = useMessages();
   const s = t.settings;
@@ -47,9 +43,6 @@ export function CommandShortcut({ command }: { command: string }) {
   );
 }
 
-// The keys of one of the extension's commands, as the browser shows them:
-// "" when none is set, undefined where the browser has no commands. Read
-// again when the user comes back from changing it.
 function useCommandShortcut(name: string) {
   const [shortcut, setShortcut] = useState<string>();
   useEffect(() => {

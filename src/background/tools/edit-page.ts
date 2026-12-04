@@ -71,8 +71,6 @@ export const editPageTool: ToolDefinition = {
     let applied = 0;
     const inserted: string[] = [];
     let error = "";
-    // Page edits run in the page; stylesheet edits through the extension API,
-    // keeping the batch order.
     for (let start = 0; start < edits.length && !error;) {
       const edit = edits[start];
       if (edit.op === "css") {

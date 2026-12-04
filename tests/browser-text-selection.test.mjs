@@ -10,11 +10,9 @@ import {
 import { reply } from "./provider-fixtures.ts";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// A field people type into, not a radio or switch.
 const FIELD = 'input:is([type="text"], [type="number"], :not([type]))';
 const ANSWER = "Here is **bold** text.\n\n```js\nconst answer = 42;\n```";
 
-// Computed user-select of the first element matching each selector.
 function userSelect(page, selectors) {
   return page.call(
     (selectors) =>
@@ -28,7 +26,6 @@ function userSelect(page, selectors) {
   );
 }
 
-// Interface chrome is not selectable; chat content and fields are.
 test(
   "only content and fields are text-selectable",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -87,7 +84,6 @@ test(
         },
       );
 
-      // Select all takes the conversation, not the buttons around it.
       await page.call(() => {
         document.activeElement?.blur();
         getSelection().removeAllRanges();
@@ -113,7 +109,6 @@ test(
       const options = await browser.open(
         `chrome-extension://${browser.id}/options.html`,
       );
-      // General's fields are under "Chat behavior".
       await clickElement(options, ".ui-accordion-trigger");
       await poll(() =>
         options.call(
@@ -130,7 +125,6 @@ test(
         }),
         { heading: "none", label: "none", input: "text" },
       );
-      // Typing replaces the field's selected value.
       await options.call((field) => {
         const input = document.querySelector(field);
         input.focus();

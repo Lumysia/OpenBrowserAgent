@@ -32,8 +32,6 @@ import { toolBudget } from "./tool-budget";
 import type { RunContext } from "./tools/types";
 import { postToSession, type StreamSession } from "./stream-sessions";
 
-// What a run is set up with; the runtime adds what it owns (session,
-// artifacts, helper model) to make the tools' RunContext.
 export type RunSetup = Omit<
   RunContext,
   | "chatId"
@@ -118,7 +116,6 @@ export async function runPiAgent(options: {
         CONTEXT_POLICY.helperInputRatio,
     ),
     storeArtifact: (label, text) => context.storeText(label, text),
-    // A sub-agent may read the handles its parent passed on.
     readArtifact: async (handle) =>
       (await store.get(chatId, handle)) ||
       (setup.parentChatId
@@ -152,8 +149,6 @@ export async function runPiAgent(options: {
         },
       }),
   });
-  // Read and written synchronously around each tool's await, so parallel
-  // calls never assign the same source id twice.
   const sources = { current: getMessageSources(messages) };
   let steps = 0;
   const budget = toolBudget(maxToolSteps);
@@ -214,7 +209,6 @@ export async function runPiAgent(options: {
                 tool.name !== TOOL_NAME.read,
             });
             const { artifact } = accepted;
-            // What is left of the run's tool steps, when it gets low.
             const left = budget.note(steps);
             const text = left ? `${accepted.text}\n\n${left}` : accepted.text;
             const image = outcome.image;
@@ -241,8 +235,6 @@ export async function runPiAgent(options: {
         }));
   agent.state.model = resolved;
   agent.state.tools = tools();
-  // The prompt declares the tools every run starts with; tools loaded in
-  // earlier turns follow as a declaration of their own (see createToolSet).
   agent.state.messages = [
     {
       role: "system",
@@ -258,8 +250,6 @@ export async function runPiAgent(options: {
     return stream(...args);
   };
   agent.sessionId = chatId;
-  // Pi has injected the whole consumed batch here. Publish it before context
-  // processing (including compaction requests), even if the provider is slow.
   agent.prepareRequest = () => events.acknowledgeConsumedMessages();
   agent.transformContext = (transcript, abortSignal) =>
     context.transform(noteCutReplies(transcript), abortSignal);
@@ -269,17 +259,14 @@ export async function runPiAgent(options: {
       : undefined;
   agent.finishTurn = ({ toolResults }) => {
     if (toolResults.length) steps++;
-    // A model that keeps calling after its calls were refused is stopped.
     if (steps > maxToolSteps + 1) return { action: "end" };
   };
   agent.prepareNextTurnWithContext = ({ context: next }) => {
-    // Loaded on-demand tools are appended; nothing is removed mid-run.
     const nextTools = tools();
     agent.state.tools = nextTools;
     return { context: { ...next, tools: nextTools } };
   };
   const unsubscribe = agent.subscribe((event) => events.handle(event));
-  // agent.abort() also aborts the provider request and every tool signal.
   const abort = () => agent.abort();
   signal.addEventListener("abort", abort, { once: true });
   try {
@@ -301,7 +288,6 @@ export async function runPiAgent(options: {
   }
 }
 
-// On-demand tools that toolSearch loaded in earlier turns of the chat.
 function loadedTools(messages: ChatMessage[]) {
   return messages.flatMap((message) =>
     (message.parts || []).flatMap((part) => {

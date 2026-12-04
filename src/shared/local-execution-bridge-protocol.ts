@@ -1,9 +1,5 @@
 import type { LocalExecutionBridgeConfig } from "./types";
 
-// Native messaging between the extension and the bridge host
-// (packages/local-execution-bridge/bin/bridge.mjs, which keeps its own copy
-// of these values because it is installed as one file; a test checks they
-// agree).
 export const BRIDGE_MESSAGE = {
   ping: "command.ping",
   run: "command.run",
@@ -15,7 +11,6 @@ export const BRIDGE_MESSAGE = {
   stderr: "stderr",
 } as const;
 
-// `code` on a command.error from the host.
 export const BRIDGE_ERROR = {
   unknownShellConfig: "unknownShellConfig",
   badSecret: "badSecret",
@@ -28,7 +23,6 @@ export const BRIDGE_ERROR = {
 
 export type BridgeErrorCode = (typeof BRIDGE_ERROR)[keyof typeof BRIDGE_ERROR];
 
-// Which shell config on the host a request is for, and its secret.
 export function bridgeCommand(
   bridge: Pick<
     LocalExecutionBridgeConfig,

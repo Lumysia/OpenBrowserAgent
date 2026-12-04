@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { resolveOptionsRoute } from "../../src/shared/config";
 
-// The settings route in the location hash. An older page's hash is replaced
-// with where that page is now, so the address shows the current place.
 export function useHashRoute() {
   const [route, setRoute] = useState(() => currentRoute());
 

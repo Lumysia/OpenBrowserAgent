@@ -1,12 +1,7 @@
-// A WebDAV server in memory, reached through `fetch`: files with strong
-// ETags, If-Match / If-None-Match on PUT, MKCOL, DELETE. Enough for the
-// WebDAV transport, so tests can damage files the way real servers did.
-
 export type DavFile = { body: Uint8Array; etag: string };
 
 export function memoryDav(base = "https://dav.test/sync/") {
   const files = new Map<string, DavFile>();
-  // Paths whose next PUTs answer 423, as while another client uploads them.
   const locked = new Map<string, number>();
   let version = 0;
   const pathOf = (input: RequestInfo | URL) =>
@@ -59,11 +54,9 @@ export function memoryDav(base = "https://dav.test/sync/") {
     fetch,
     files,
     get: (name: string) => files.get(at(name))?.body,
-    // Replaces a file's bytes the way an interrupted upload leaves it.
     set(name: string, body: Uint8Array) {
       files.set(at(name), { body, etag: `"v${++version}"` });
     },
-    // The next `puts` uploads of a file answer 423 Locked.
     lock(name: string, puts: number) {
       locked.set(at(name), puts);
     },

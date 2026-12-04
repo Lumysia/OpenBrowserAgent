@@ -12,9 +12,7 @@ import { QuestionToolForm } from "./tool-question-form";
 type ToolBodyProps = {
   part: ChatPart;
   loading: boolean;
-  // The run waits on this part (see ToolCardKind.waiting).
   waiting: boolean;
-  // A line about the work in progress (sub-agents).
   progress?: string;
   onSelectChat?: (chatId: string) => void;
   chatExists: (chatId: string) => boolean;
@@ -24,15 +22,10 @@ type ToolBodyProps = {
   ) => void;
 };
 
-// What a tool's card shows besides its title, description and references.
 type ToolCardKind = {
   Body: ComponentType<ToolBodyProps>;
-  // Where the body goes: above the description (default) or below it.
   below?: boolean;
-  // The body says what the description would, so the description is left out.
   replacesDescription?: boolean;
-  // The run waits on the part while this holds (a question for the user);
-  // the card shows as working.
   waiting?: (part: ChatPart, runEnded: boolean) => boolean;
 };
 

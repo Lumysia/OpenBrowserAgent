@@ -1,15 +1,3 @@
-// One video's translated subtitles. Its lines come from the best source
-// there is, and a better one replaces it when it turns up:
-// 1. the video's own text tracks;
-// 2. a caption file the page loaded (see caption-files.ts);
-// 3. the captions the player draws as page text, line by line as they show
-//    (see dom-captions.ts). Only for subtitles the user started: page text
-//    isn't marked as captions, and what changes over a video by itself may
-//    be live chat.
-// With the whole track known, lines are translated a little ahead of the
-// playhead (schedule.ts); page text is translated as each line settles.
-// While our layer shows the lines, the player's own captions of them are
-// hidden (see player-captions.ts and text-track.ts).
 import type { Cue } from "../shared/video-subtitles/cues";
 import {
   linesInWindow,
@@ -31,18 +19,10 @@ import type { SubtitleStyle } from "../shared/video-subtitles/style";
 import { showToast } from "../page-translate/toast";
 import type { SubtitleTranslator, WantedLine } from "./translator";
 
-// Lines said before a line, given to the AI model as context.
 const CONTEXT_LINES = 2;
-// The window of lines to translate moves when the playhead has.
 const RESCHEDULE_SECONDS = 5;
-// A caption file whose first line starts this long after the video ends
-// belongs to another video.
 const DURATION_SLACK_SECONDS = 5;
-// How long a line from the page's own captions stays in the video's text
-// track (it is replaced as soon as the next one shows).
 const LIVE_LINE_SECONDS = 4;
-// Playing this long without any subtitles found brings up a note, for
-// subtitles the user started.
 const NO_CAPTIONS_MS = 8_000;
 
 export type VideoSession = ReturnType<typeof startVideoSession>;
@@ -55,9 +35,7 @@ export function startVideoSession(
     pageText,
     style: initialStyle,
   }: {
-    // The notes to show; none for subtitles that started by themselves.
     notes?: VideoSubtitlesNotes;
-    // Whether captions drawn as page text are read.
     pageText: boolean;
     style: SubtitleStyle;
   },
@@ -66,11 +44,8 @@ export function startVideoSession(
   let style = initialStyle;
   const overlay = createOverlay(video, style);
   const native = createNativeTrack(video);
-  // The player's own captions of the lines we show, hidden under ours.
   const playerCaptions = createPlayerCaptions(video);
   let file: CaptionFile | undefined;
-  // When the video last loaded a new source: files from before belong to
-  // the previous one.
   let loadedAt = -Infinity;
   let cueSource: Cue[] | undefined;
   let lines: SubtitleLine[] = [];
@@ -115,7 +90,6 @@ export function startVideoSession(
     );
   }
 
-  // The best source's lines, again when a source changes.
   function refreshLines() {
     const next = track.available ? track.cues : file?.cues;
     if (next === cueSource) return;
@@ -126,12 +100,10 @@ export function startVideoSession(
     update();
   }
 
-  // A source with lines: until then the video costs nothing per frame.
   function hasLines() {
     return !!cueSource || !!dom?.found || !!liveText;
   }
 
-  // The language the lines' source declares: only a text track says.
   function cueLanguage() {
     return cueSource && cueSource === track.cues ? track.language : undefined;
   }
@@ -194,7 +166,6 @@ export function startVideoSession(
     if (!video.paused) play();
   }
 
-  // Each frame while playing with lines, so they change on time.
   function loop() {
     frame = undefined;
     update();
@@ -235,11 +206,9 @@ export function startVideoSession(
 
   return {
     video,
-    // Whether it has a source with lines.
     get found() {
       return hasLines();
     },
-    // A translation arrived: the line on screen may be it.
     refresh: render,
     setStyle(next: SubtitleStyle) {
       style = next;

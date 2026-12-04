@@ -2,8 +2,6 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 import { anchorRect, placeSmartBar } from "../placement";
 import { selectionRect, type SelectionSnapshot } from "../selection";
 
-// Keeps the element next to the selection as the page scrolls or resizes and
-// as the element itself grows (a streaming result).
 export function usePlacement(
   ref: RefObject<HTMLElement | null>,
   snapshot: SelectionSnapshot,
@@ -21,8 +19,6 @@ export function usePlacement(
       const offscreen = onOffscreenRef.current;
       const base = selectionRect(snapshot);
       if (!base) return offscreen?.();
-      // The containing block is the viewport, or a transformed modal dialog
-      // the host was moved into.
       element.style.left = "0px";
       element.style.top = "0px";
       const origin = element.getBoundingClientRect();
@@ -42,7 +38,6 @@ export function usePlacement(
       if (placement.offscreen && offscreen) return offscreen();
       element.style.left = `${placement.left - origin.left}px`;
       element.style.top = `${placement.top - origin.top}px`;
-      // The entrance grows from the selection.
       element.dataset.side = placement.side;
       element.style.setProperty("--origin-x", `${placement.originX}px`);
     };

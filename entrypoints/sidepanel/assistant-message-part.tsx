@@ -29,7 +29,6 @@ import { useLocale, useMessages } from "../../src/ui/messages";
 
 export const NO_SOURCES: ChatSource[] = [];
 
-// A compaction summary, or a compaction that failed.
 function AssistantSummaryCard({ part }: { part: ChatPart }) {
   const t = useMessages();
   const failed = !!part.error;

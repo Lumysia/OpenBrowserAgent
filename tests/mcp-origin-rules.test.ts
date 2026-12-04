@@ -202,7 +202,6 @@ test("syncing replaces the whole rule id range in one update", async () => {
   const rules = updates[0].addRules as Array<{
     condition: { regexFilter: string; initiatorDomains: string[] };
   }>;
-  // Stored servers and the draft.
   assert.deepEqual(
     rules.map((rule) => rule.condition.regexFilter),
     ["^https:\\/\\/a\\.example\\/mcp$", "^https:\\/\\/draft\\.example\\/$"],
@@ -249,7 +248,6 @@ test("an update stores the presets older versions showed, once; a new install st
     ...MCP_SERVER_PRESETS.map((item) => item.id),
     "mcp_custom",
   ]);
-  // Deleting a preset now sticks: the step does not run again.
   await storage.mcpServers.update((list) =>
     list.filter((server) => server.id !== "builtin_exa"),
   );

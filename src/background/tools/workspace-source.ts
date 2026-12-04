@@ -2,8 +2,6 @@ import type { AgentWorkspace, WorkspaceFile } from "../../shared/types";
 import { normalizeWorkspacePath } from "../../shared/workspace";
 import { workspaceSourcePath } from "./source-handles";
 
-// The workspace file a tool argument names, or the error that lists the
-// files there are.
 export function findWorkspaceFile(
   workspace: AgentWorkspace,
   value: string,

@@ -1,24 +1,13 @@
-// How translated subtitles look: what the user picks in Settings, kept
-// in the page translation settings and sent to the pages with the subtitle
-// config. Dependency-free: the page script imports this module.
 import { contrast, parseHexColor } from "../theme/color";
 import { oneOf } from "../values";
 
-// How much the box behind each line covers the video, in percent: 0 draws
-// the text alone, 100 an opaque box.
 export const SUBTITLE_OPACITY = { min: 0, max: 100, step: 5 } as const;
 
-// Named colours: white is the default, grey a quick choice beside the
-// colour pickers (with the theme colour, see theme-color.ts). Each keeps
-// a contrast of 4.5:1 or more on the box at SUBTITLE_OUTLINE_OPACITY over a
-// white frame (checked by a unit test).
 export const SUBTITLE_COLORS = {
   white: "#ffffff",
   grey: "#e6e6e6",
 } as const;
 
-// Up to 0.2.0-beta.24 the colours were stored by these names; they read as
-// the colours they showed. Fixed: changing the presets doesn't change them.
 const NAMED_SUBTITLE_COLORS: Readonly<Record<string, string>> = {
   yellow: "#ffe9a6",
   white: "#ffffff",
@@ -34,19 +23,16 @@ export const SUBTITLE_FONT = {
 
 export type SubtitleFont = (typeof SUBTITLE_FONT)[keyof typeof SUBTITLE_FONT];
 
-// Percent of the size the layer picks from the video's height.
 export const SUBTITLE_SCALES = [80, 90, 100, 115, 130, 150] as const;
 
 export type SubtitleScale = (typeof SUBTITLE_SCALES)[number];
 
 export type SubtitleStyle = {
   backgroundOpacity: number;
-  // `#rrggbb`, lowercase.
   translationColor: string;
   originalColor: string;
   font: SubtitleFont;
   scale: SubtitleScale;
-  // Off shows the translation alone.
   showOriginal: boolean;
 };
 
@@ -59,15 +45,10 @@ export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
   showOriginal: true,
 };
 
-// The box drawn over the video, whatever the extension's theme.
 export const SUBTITLE_BOX_RGB = "0 0 0";
 
-// The box's opacity below which the text gets an outline that grows as the
-// box fades, so the lines stay readable without a box.
 export const SUBTITLE_OUTLINE_OPACITY = 60;
 
-// The least contrast (WCAG) of a picked colour on the box before Settings
-// says it may be hard to read.
 export const SUBTITLE_READABLE_CONTRAST = 3;
 
 export const SUBTITLE_FONTS: Record<SubtitleFont, string> = {
@@ -99,14 +80,12 @@ export function normalizeSubtitleStyle(value: unknown): SubtitleStyle {
   };
 }
 
-// A hex colour, or a name an earlier release stored; `fallback` otherwise.
 function colorOf(value: unknown, fallback: string) {
   if (typeof value === "string" && Object.hasOwn(NAMED_SUBTITLE_COLORS, value))
     return NAMED_SUBTITLE_COLORS[value]!;
   return parseHexColor(value) ?? fallback;
 }
 
-// A whole step within the range; the default for anything else.
 function opacityOf(value: unknown) {
   if (typeof value !== "number" || !Number.isFinite(value))
     return DEFAULT_SUBTITLE_STYLE.backgroundOpacity;
@@ -114,13 +93,10 @@ function opacityOf(value: unknown) {
   return Math.min(max, Math.max(min, Math.round(value / step) * step));
 }
 
-// The box over the video at `opacity` percent.
 export function subtitleBox(opacity: number) {
   return `rgb(${SUBTITLE_BOX_RGB} / ${opacity / 100})`;
 }
 
-// The text's shadow: a soft one under it, and the outline below
-// SUBTITLE_OUTLINE_OPACITY.
 export function subtitleShadow(opacity: number) {
   const outline =
     Math.round(Math.max(0, 1 - opacity / SUBTITLE_OUTLINE_OPACITY) * 95) / 100;
@@ -130,9 +106,6 @@ export function subtitleShadow(opacity: number) {
     : soft;
 }
 
-// Whether `color` stays readable on the box at `opacity` over a white
-// frame. Below SUBTITLE_OUTLINE_OPACITY the outline takes over the box's
-// part, so the box there counts as at that opacity.
 export function subtitleColorReadable(color: string, opacity: number) {
   const alpha = Math.max(opacity, SUBTITLE_OUTLINE_OPACITY) / 100;
   const box = SUBTITLE_BOX_RGB.split(" ")
@@ -145,8 +118,6 @@ export function subtitleColorReadable(color: string, opacity: number) {
   return contrast(color, `#${box}`) >= SUBTITLE_READABLE_CONTRAST;
 }
 
-// The custom properties the subtitle layer's CSS reads (see
-// src/video-subtitles/overlay-css.ts).
 export function subtitleStyleProperties(
   style: SubtitleStyle,
 ): Record<string, string> {

@@ -4,9 +4,6 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { hoverTooltip } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 
-// Every theme swatch shows its name when the pointer rests on it. The drawn
-// swatch moves on hover (a flag tilts), so it must never take the pointer
-// from the input that carries the tooltip.
 test(
   "theme swatches show their tooltip on hover",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -20,7 +17,6 @@ test(
         () => page.call(() => !!document.querySelector(".theme-swatch")),
         20000,
       );
-      // Measured once, after the one scroll that brings them into view.
       await page.call(() =>
         document
           .querySelector(".theme-swatch")

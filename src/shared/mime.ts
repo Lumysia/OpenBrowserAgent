@@ -1,8 +1,3 @@
-// File types: which MIME type a file name stands for, and which types are
-// text or HTML. One table for reading, saving and attaching files.
-
-// By extension; the first extension listed for a type is the one a file of
-// that type is saved with.
 const TYPES: Record<string, string> = {
   txt: "text/plain",
   log: "text/plain",
@@ -49,7 +44,6 @@ const EXTENSIONS = Object.entries(TYPES).reduce<Record<string, string>>(
   {},
 );
 
-// Types outside text/* whose content is text.
 const TEXT_APPLICATION_TYPES = new Set([
   "application/json",
   "application/jsonl",
@@ -64,7 +58,6 @@ const TEXT_APPLICATION_TYPES = new Set([
 
 const HTML_TYPES = new Set(["text/html", "application/xhtml+xml"]);
 
-// "text/html; charset=utf-8" -> "text/html".
 function baseType(type: string) {
   return type.split(";")[0].trim().toLowerCase();
 }
@@ -88,8 +81,6 @@ export function isHtmlType(type: string) {
   return HTML_TYPES.has(baseType(type));
 }
 
-// Text: text/*, the text application types, and structured suffixes
-// (application/ld+json, application/rss+xml).
 export function isTextType(type: string) {
   const base = baseType(type);
   return (

@@ -5,8 +5,6 @@ import { useMessages } from "../../src/ui/messages";
 import { cn } from "../../src/ui/utils";
 import { hasSubPages, OPTIONS_PAGES, optionsPlaceFor } from "./pages";
 
-// The sidebar: every page, with a group's sub-pages listed under it. A
-// group's own link opens its first sub-page.
 export function SettingsNav({ route }: { route: string }) {
   const t = useMessages();
   const current = optionsPlaceFor(route);

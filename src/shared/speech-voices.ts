@@ -1,5 +1,3 @@
-// Picks the installed voice that reads a language. Dependency-free: the page
-// scripts import this module.
 import { normalizeLanguageTag, primaryLanguage } from "./language-tags";
 
 type SpeechVoice = Pick<
@@ -7,9 +5,6 @@ type SpeechVoice = Pick<
   "lang" | "localService" | "default"
 >;
 
-// The voice for `lang`: one for exactly that tag, else one for the same
-// language, closest region and script first. Local voices before network
-// ones, the browser's default first among equals.
 export function chooseVoice<Voice extends SpeechVoice>(
   voices: readonly Voice[],
   lang: string,
@@ -38,8 +33,6 @@ export function chooseVoice<Voice extends SpeechVoice>(
     .sort((a, b) => rank(a) - rank(b))[0];
 }
 
-// The languages, one per primary language, that no voice reads. Nothing
-// when the browser lists no voices at all: it may still read with a default.
 export function missingVoiceLanguages(
   voices: readonly SpeechVoice[],
   languages: readonly string[],

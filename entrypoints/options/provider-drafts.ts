@@ -5,12 +5,6 @@ import {
 } from "../../src/shared/model-display";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
 
-// Edits of a provider in its settings form. Display names of models are
-// "<provider name> / <model label>"; they change only with what the user
-// edits (adding a model, renaming the provider), never on save, so a save
-// changes no model the user left alone.
-
-// Renaming the provider renames the models named after it.
 export function renameProviderDraft(value: ProviderConfig, label: string) {
   const next = { ...value, label };
   const from = providerDisplayName(value);
@@ -27,7 +21,6 @@ export function renameProviderDraft(value: ProviderConfig, label: string) {
   };
 }
 
-// A model added to the provider, named after it.
 export function modelWithProviderLabel(
   model: ModelConfig,
   provider: ProviderConfig,

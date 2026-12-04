@@ -1,4 +1,3 @@
-/* The composer bar, its menus, the queue, the empty state and setup. */
 .composer {
   position: sticky;
   bottom: 0;
@@ -14,8 +13,6 @@
   border-radius: var(--radius);
   background: var(--glass-field);
   backdrop-filter: var(--glass-backdrop);
-  /* The glow is in the list, transparent, also at rest: box-shadow lists
-     only animate when both have the same shadows in the same order. */
   box-shadow:
     0 0 0 3px transparent,
     var(--elevation-2);
@@ -71,7 +68,6 @@
 .composer-left {
   position: relative;
 }
-/* Shared by the composer's small controls: they lift, tilt and press. */
 .composer-icon-button,
 .composer-trigger,
 .send-button {
@@ -165,9 +161,6 @@
   flex: 0 0 auto;
   padding: 0;
 }
-/* The send button keeps its own fill in every state: the shared button's
-   hover swaps the background for a flat colour, and a gradient can't fade
-   into one, so the button flashed on hover. Hover only lifts and brightens. */
 .send-button {
   width: 42px;
   height: 42px;
@@ -199,7 +192,6 @@
   box-shadow: none;
 }
 
-/* The typing indicator floats in a row just above the composer. */
 .typing-row {
   display: flex;
   align-items: center;
@@ -212,9 +204,6 @@
   min-width: 0;
 }
 
-/* Messages waiting for the current run. */
-/* Cards above the composer: queued messages, the provider permission
-   prompt. */
 .composer-card {
   --enter-y: 5px;
   display: grid;
@@ -225,8 +214,6 @@
   background: color-mix(in oklab, var(--accent-softer) 42%, var(--card));
   animation: enter var(--duration-slow) var(--ease-out) backwards;
 }
-/* A question takes the focus only so screen readers announce it; its
-   buttons show the focus ring. */
 .composer-card:focus {
   outline: none;
 }
@@ -283,7 +270,6 @@
   height: 28px;
 }
 
-/* Composer popovers and menus. */
 :is(
   .add-context-popover-content,
   .model-popover-content,
@@ -336,7 +322,6 @@
 .reasoning-effort-icon[data-effort="high"] span {
   opacity: 0.95;
 }
-/* The add context popover slides between its menu and its lists. */
 .add-context-panel-shell {
   position: relative;
   width: min(440px, calc(100vw - 24px));
@@ -425,7 +410,6 @@
 :is(.model-menu-item, .agent-menu-item) small {
   font-size: var(--text-xs);
 }
-/* The provider reads above the model name. */
 .model-menu-item small {
   order: -1;
 }

@@ -21,7 +21,6 @@ export function summarize(results) {
     );
     const counted = items.filter((item) => !item.informational);
     return {
-      // Informational tasks are reported but not counted as passed.
       tasks: counted.length,
       passed: counted.filter((item) => item.ok).length,
       informational: items.length - counted.length,

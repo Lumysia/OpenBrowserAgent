@@ -19,7 +19,6 @@ function isPlural(value: object) {
   );
 }
 
-// Every message path, with plural messages as one entry each.
 function messagePaths(value: unknown, path = ""): Map<string, unknown> {
   if (
     !value ||

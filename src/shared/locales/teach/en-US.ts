@@ -1,7 +1,5 @@
 import { plural } from "../../plural";
 
-// Teach mode: recording a task the user shows once, the steps while it
-// records, the skill written from it and its check run.
 export const teachEnUS = {
   menu: {
     title: "Record a skill",

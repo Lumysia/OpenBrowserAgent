@@ -114,7 +114,6 @@ test("consent holds for the host it was given for, until it is withdrawn", () =>
   const allowed = withProviderConsent(provider, true, 42);
   assert.deepEqual(allowed.consent, { host: "api.example.com", grantedAt: 42 });
   assert.equal(providerHasConsent(allowed), true);
-  // Another path on the same host keeps it; another host or port asks again.
   assert.equal(
     providerHasConsent({ ...allowed, baseUrl: "https://api.example.com/v2" }),
     true,
@@ -127,7 +126,6 @@ test("consent holds for the host it was given for, until it is withdrawn", () =>
   const withdrawn = withProviderConsent(allowed, false);
   assert.equal("consent" in withdrawn, false);
   assert.equal(providerHasConsent(withdrawn), false);
-  // Local endpoints never ask.
   assert.equal(providerHasConsent(at("http://localhost:1234/v1")), true);
 });
 
@@ -160,7 +158,6 @@ test("every model request stops at the resolver until the provider has consent",
   await assert.rejects(resolveModel("remote.example:m"), ProviderConsentError);
   await assert.rejects(resolveImageModel(), ProviderConsentError);
 
-  // The helper model is checked on its own.
   stored({
     p: remote({ consent }),
     h: remote({}, "helper.example"),
@@ -179,11 +176,9 @@ test("every model request stops at the resolver until the provider has consent",
   );
   assert.equal((await resolveImageModel()).modelName, "img");
 
-  // Consent for another host (the base URL changed since) does not count.
   stored({ p: remote({ consent: { host: "old.example", grantedAt: 1 } }) });
   await assert.rejects(resolveModel(), ProviderConsentError);
 
-  // Local providers never ask.
   stored({
     l: {
       type: "openai",
@@ -221,7 +216,6 @@ test("a sub-agent on a provider without consent sends nothing", async () => {
   });
   sessions.abortSession(result.chatId);
   assert.equal(fetch.mock.callCount(), 0);
-  // The parent model reads why (its chat shows it in the UI language).
   assert.match(
     result.error || "",
     /remote\.example needs the user's permission/,
@@ -252,7 +246,6 @@ test("consent hosts stay the ones earlier versions stored", () => {
     [at("https://Proxy.Example:8443/v1/"), "proxy.example:8443"],
     [at("https://proxy.example:443/v1"), "proxy.example"],
     [at("http://box.example:11434", "ollama"), "box.example:11434"],
-    // Text that is no URL stands for itself, as entered.
     [at("api.example.com/v1/"), "api.example.com/v1/"],
     [at("Box.Example:11434/", "ollama"), ""],
   ];

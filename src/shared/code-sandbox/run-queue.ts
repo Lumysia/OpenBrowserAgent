@@ -10,9 +10,6 @@ export type CodeRunner = {
   cancel(id: string): void;
 };
 
-// At most `max` runs at once; the others wait in order and their deadline
-// starts when they leave the queue. Run ids must be unique among the runs
-// queued or running.
 export function createRunQueue(max: number, runner: CodeRunner): CodeRunner {
   const running = new Set<string>();
   const waiting: Array<{ id: string; start: () => void; drop: () => void }> =

@@ -4,14 +4,6 @@ import type { ProviderConfig } from "./types";
 import { providerEndpoint } from "./provider-urls";
 import { ProviderConsentError } from "./user-errors";
 
-// Content the user shares (messages, page text, screenshots, files) goes to
-// a provider's endpoint only with the user's permission for that endpoint's
-// host, stored with the provider (and synced with it). Endpoints on this
-// device or the local network need none.
-
-// The base URL as entered, else the type's own endpoint (provider-urls.ts).
-// The entered text is read as it is, not as the resolver spells it, so the
-// host of a text that is no URL stays the one stored with its consent.
 function endpointUrl(provider: ProviderConfig) {
   return provider.baseUrl?.trim() || providerEndpoint(provider.type, undefined);
 }
@@ -31,27 +23,20 @@ function parseUrl(url: string) {
   }
 }
 
-// The host (with a non-default port) content would be sent to, as shown to
-// the user and stored with the consent.
 export function providerConsentHost(provider: ProviderConfig) {
   return parseEndpoint(provider)?.host || "";
 }
 
-// Whether sending content to this provider needs the user's permission: its
-// endpoint is not on this device or the local network.
 export function providerNeedsConsent(provider: ProviderConfig) {
   const endpoint = parseEndpoint(provider);
   return !!endpoint && !isLocalHost(endpoint.hostname);
 }
 
-// Whether an endpoint URL is on this device or the local network.
 export function isLocalEndpoint(url: string) {
   const endpoint = parseUrl(url);
   return !!endpoint && isLocalHost(endpoint.hostname);
 }
 
-// The provider may receive content now: it needs no permission, or the
-// user gave it for the host its endpoint is at now.
 export function providerHasConsent(provider: ProviderConfig) {
   return (
     !providerNeedsConsent(provider) ||
@@ -73,8 +58,6 @@ export function withProviderConsent(
     : rest;
 }
 
-// Stores the permission for the provider, but only while its endpoint is
-// still at `host` (the host the user was shown). False when it is not.
 export async function grantProviderConsent(providerId: string, host: string) {
   let granted = false;
   await storage.provider.update((providers) => {
@@ -90,7 +73,6 @@ export async function grantProviderConsent(providerId: string, host: string) {
   return granted;
 }
 
-// Throws unless the provider may receive content now.
 export function assertProviderConsent(
   providerId: string,
   provider: ProviderConfig,
@@ -100,8 +82,6 @@ export function assertProviderConsent(
     throw new ProviderConsentError(providerId, providerConsentHost(config));
 }
 
-// Hostnames on this device or the local network: localhost and .local
-// names, loopback, private, link-local and unspecified addresses.
 export function isLocalHost(hostname: string) {
   const host = hostname
     .toLowerCase()
@@ -136,7 +116,6 @@ function isLocalIPv4([a, b, c, d]: number[]) {
   );
 }
 
-// The eight 16-bit groups of an IPv6 address, or undefined.
 function parseIPv6(host: string) {
   let address = host.replace(/%.*$/, "");
   const embedded = /(\d+\.\d+\.\d+\.\d+)$/.exec(address);
@@ -161,9 +140,7 @@ function parseIPv6(host: string) {
 function isLocalIPv6(groups: number[]) {
   const zeroes = (count: number) =>
     groups.slice(0, count).every((group) => group === 0);
-  // ::1 and ::
   if (zeroes(7) && groups[7] <= 1) return true;
-  // IPv4-mapped (::ffff:a.b.c.d).
   if (zeroes(5) && groups[5] === 0xffff)
     return isLocalIPv4([
       groups[6] >> 8,
@@ -171,6 +148,5 @@ function isLocalIPv6(groups: number[]) {
       groups[7] >> 8,
       groups[7] & 0xff,
     ]);
-  // Unique local fc00::/7 and link-local fe80::/10.
   return (groups[0] & 0xfe00) === 0xfc00 || (groups[0] & 0xffc0) === 0xfe80;
 }

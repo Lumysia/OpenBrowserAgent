@@ -4,13 +4,9 @@ import { getBrowserApi } from "../shared/browser-api";
 export type BrowserCommand = {
   name: string;
   description: string;
-  // The keys as the browser shows them; "" when none is set.
   shortcut: string;
 };
 
-// The extension's commands with their shortcuts, as the browser keeps them;
-// undefined where the browser has no commands. Read again when the user
-// comes back from changing them.
 export function useCommands() {
   const [commands, setCommands] = useState<BrowserCommand[]>();
   useEffect(() => {

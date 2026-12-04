@@ -8,11 +8,8 @@ import { getMessages } from "../src/shared/i18n.ts";
 
 const t = getMessages("en-US");
 
-// Hosts that used to draw diagrams remotely, and one a diagram names itself.
 const BLOCKED = ["*://mermaid.ink/*", "*://mermaid.live/*", "*://leak.test/*"];
 
-// A diagram whose directives and styles try to load from another host: the
-// panel's theme stays locked and the drawing is an <img>, which loads nothing.
 const DIAGRAM = [
   "```mermaid",
   '%%{init: {"themeCSS": ".node rect { fill: url(https://leak.test/css) }", "fontFamily": "x; background: url(https://leak.test/font)"}}%%',

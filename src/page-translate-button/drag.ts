@@ -1,7 +1,3 @@
-// Moving the page button: a drag with any pointer (mouse, pen, touch)
-// follows it freely and lets go onto the nearest edge; the arrow keys move
-// it along its edge and E to the next edge. A press that hardly moves is a
-// click. Only the user's own input counts.
 import type { PageButtonPosition } from "../shared/page-translate/button";
 import {
   clampPoint,
@@ -13,22 +9,16 @@ import {
   type Size,
 } from "./geometry";
 
-// A press that moves further than this drags the button instead.
 const DRAG_THRESHOLD_PX = 4;
-// Moves the button to the next edge (with the arrow keys along it).
 export const NEXT_EDGE_KEY = "e";
 
 export type DragPoint = Point;
 
 export type DragOptions = {
-  // How far the button's middle stays from the viewport's sides.
   margin(): number;
   viewport(): Size;
-  // Where it is; undefined while it isn't shown.
   current(): PageButtonPosition | undefined;
-  // During a drag: where its middle is now.
   move(point: DragPoint): void;
-  // Its new place, after a drag or a key.
   drop(position: PageButtonPosition): void;
   click(): void;
 };
@@ -37,7 +27,6 @@ export function attachDrag(button: HTMLElement, options: DragOptions) {
   let press:
     | { pointerId: number; start: Point; offset: Point; point?: Point }
     | undefined;
-  // The click that ends a drag isn't one.
   let dragged = false;
 
   button.addEventListener("pointerdown", (event) => {

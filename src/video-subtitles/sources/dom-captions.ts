@@ -1,10 +1,3 @@
-// Captions a player draws as page text over its video, for players whose
-// caption data can't be read. Found by structure and layout, never by the
-// site or its class names: an element over the video, outside the
-// player's controls, whose text keeps changing while the video plays, and
-// that isn't live chat or bullet comments (see danmaku.ts) nor the tooltip
-// of a control the user points at (see pointed-controls.ts). Only the line
-// on screen is known, so translations follow it with a delay.
 import {
   declaredLanguage,
   hideCaptionBox,
@@ -24,14 +17,9 @@ import {
 } from "./danmaku";
 import { watchPointedControls } from "./pointed-controls";
 
-// Text changes over the video while it plays, not from pointing at a
-// control, before an element counts as its captions.
 const CHANGES_TO_LOCK = 2;
-// A line is final when it hasn't changed for this long, or after the
-// longest wait (rolling captions change word by word).
 const SETTLE_MS = 400;
 const MAX_SETTLE_MS = 2_500;
-// A caption box covers at most this part of the video.
 const MAX_AREA_SHARE = 0.5;
 const MAX_LINE_CHARS = 300;
 
@@ -41,27 +29,19 @@ export function watchDomCaptions(
     onText,
     onLine,
   }: {
-    // The text on screen now, as it changes ("" when none).
     onText: (text: string) => void;
-    // A line that stopped changing, and the language the player declares
-    // for it.
     onLine: (text: string, language?: string) => void;
   },
 ) {
   const player = playerOf(video);
   const pointer = watchPointedControls(player, video);
-  // How often each element's text changed, and where it was first.
   let changes = new WeakMap<
     Element,
     { count: number; text: string; first: Box }
   >();
-  // Comment layers: nothing in them is looked at again.
   const refused = new WeakSet<Element>();
-  // Items with text added to each container, and when.
   const added = new WeakMap<Element, { item: Element; at: number }[]>();
   let box: Element | undefined;
-  // Where the last caption box was: a player that replaces its box puts
-  // the next one there.
   let boxParent: Element | undefined;
   let show: (() => void) | undefined;
   let text = "";
@@ -69,7 +49,6 @@ export function watchDomCaptions(
   let settleTimer: number | undefined;
   let changedAt = 0;
 
-  // Over the video, small, not a control, with words in it.
   function isCandidate(element: Element) {
     if (element === player || element.contains(video)) return false;
     if (isSkipped(element) || holdsSkipped(element)) return false;
@@ -82,7 +61,6 @@ export function watchDomCaptions(
     return value.length <= MAX_LINE_CHARS && /\p{L}/u.test(value);
   }
 
-  // The outermost wrapper with the same text: hidden as a whole.
   function outerBox(element: Element) {
     let current = element;
     const value = shownText(element);
@@ -96,7 +74,6 @@ export function watchDomCaptions(
     return current;
   }
 
-  // A container of the player's own, not the player or around the video.
   function isLayer(element: Element | null): element is Element {
     return !!element && element !== player && !element.contains(video);
   }
@@ -119,11 +96,6 @@ export function watchDomCaptions(
     }
   }
 
-  // The comment layer `outer` (the box about to be taken for captions,
-  // `element` the part of it whose text changed) belongs to, if it does: a
-  // box or its container with more lines than captions have, or a box
-  // that moves sideways (it is one comment of its container), or one with
-  // moving parts (it holds the comments).
   function commentLayer(outer: Element, element: Element, first?: Box) {
     const container = outer.parentElement;
     if (linesIn(outer, isSkipped) > DANMAKU.maxLines) return outer;
@@ -140,8 +112,6 @@ export function watchDomCaptions(
     return undefined;
   }
 
-  // Items with text added to `container`: a stream of them makes it a
-  // comment layer.
   function track(container: Element, items: Element[], now: number) {
     if (!isLayer(container) || refused.has(container)) return;
     const recent = (added.get(container) ?? []).filter(
@@ -170,8 +140,6 @@ export function watchDomCaptions(
     box = undefined;
   }
 
-  // The box turned out to be a tooltip: its earlier changes may have been
-  // too, so counting starts again.
   function release() {
     unlock();
     boxParent = undefined;
@@ -206,12 +174,9 @@ export function watchDomCaptions(
       unlock();
       update("");
     }
-    // Only changes while the video plays count.
     const playing = !video.paused;
     const now = performance.now();
     const seen = new Set<Element>();
-    // The changed element, and new elements added to it (a player may
-    // replace its caption box on each line).
     const changed: Element[] = [];
     for (const record of records) {
       const target =
@@ -229,7 +194,6 @@ export function watchDomCaptions(
     }
     if (box) {
       const value = shownText(box);
-      // A tooltip taken for captions before it showed what it is.
       if (pointer.isTooltip(value)) release();
       else update(value);
       return;

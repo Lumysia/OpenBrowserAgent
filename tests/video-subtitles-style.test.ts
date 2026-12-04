@@ -20,7 +20,6 @@ import { THEMES, type ThemeId } from "../src/shared/theme/themes";
 import { subtitleThemeColor } from "../src/shared/video-subtitles/theme-color";
 
 test("subtitle style: settings from the last release read with the default style", () => {
-  // Written by 0.2.0-beta.19: no subtitleStyle.
   const stored = { ...DEFAULT_PAGE_TRANSLATE_SETTINGS } as Record<
     string,
     unknown
@@ -49,7 +48,6 @@ test("subtitle style: new installs get a light box and white lines", () => {
 });
 
 test("subtitle style: colours named by 0.2.0-beta.24 read as the colours they showed", () => {
-  // Stored by 0.2.0-beta.24, which kept the colours by name.
   const stored = {
     ...DEFAULT_PAGE_TRANSLATE_SETTINGS,
     subtitleStyle: {
@@ -77,7 +75,6 @@ test("subtitle style: colours named by 0.2.0-beta.24 read as the colours they sh
     normalizeSubtitleStyle({ translationColor }).translationColor;
   assert.equal(color("white"), "#ffffff");
   assert.equal(color("cyan"), "#bfefff");
-  // Names never stored are no colours.
   assert.equal(color("green"), DEFAULT_SUBTITLE_STYLE.translationColor);
   assert.equal(color("toString"), DEFAULT_SUBTITLE_STYLE.translationColor);
 });
@@ -111,7 +108,6 @@ test("subtitle style: invalid values fall back one by one, valid ones stay", () 
     },
   );
   assert.equal(normalizeSubtitleStyle({ scale: "150" }).scale, 100);
-  // Opacity: whole steps within 0-100.
   const opacity = (backgroundOpacity: unknown) =>
     normalizeSubtitleStyle({ backgroundOpacity }).backgroundOpacity;
   assert.equal(opacity(0), 0);
@@ -158,8 +154,6 @@ test("subtitle style: the layer's custom properties", () => {
     })["--oba-subtitle-translation"],
     "#ffcc00",
   );
-  // The outline comes in as the box fades out, below 60% whatever the
-  // default: on at the default box.
   assert.doesNotMatch(subtitleShadow(60), /0 0 2px/);
   assert.doesNotMatch(subtitleShadow(100), /0 0 2px/);
   assert.match(subtitleShadow(30), /0 0 2px rgb\(0 0 0 \/ 0\.48\)/);
@@ -171,7 +165,6 @@ test("subtitle style: the layer's custom properties", () => {
   );
 });
 
-// sRGB relative luminance and contrast ratio (WCAG 2).
 const channel = (value: number) => {
   const c = value / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -184,7 +177,6 @@ const contrast = (a: number[], b: number[]) => {
 };
 const hex = (color: string) =>
   [1, 3, 5].map((index) => parseInt(color.slice(index, index + 2), 16));
-// An `rgb(r g b / a)` box over a white frame.
 const overWhite = (color: string) => {
   const [r, g, b, a] = /rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/
     .exec(color)!
@@ -194,8 +186,6 @@ const overWhite = (color: string) => {
 };
 
 test("subtitle style: the named colours stay readable on the box over a bright frame, theme colours without a warning", () => {
-  // At and above SUBTITLE_OUTLINE_OPACITY the box alone carries the
-  // contrast; below it the outline comes in (see above).
   const box = overWhite(subtitleBox(SUBTITLE_OUTLINE_OPACITY));
   const themeColors = (Object.keys(THEMES) as ThemeId[]).map(
     subtitleThemeColor,
@@ -208,14 +198,11 @@ test("subtitle style: the named colours stay readable on the box over a bright f
     for (const opacity of [0, DEFAULT_SUBTITLE_STYLE.backgroundOpacity, 100])
       assert.ok(subtitleColorReadable(color, opacity), color);
   }
-  // Theme colours keep the theme's hue, so they don't reach 4.5:1 on a white
-  // frame; they still clear the bar of the low-contrast hint.
   for (const color of themeColors)
     for (const opacity of [0, DEFAULT_SUBTITLE_STYLE.backgroundOpacity, 100])
       assert.ok(subtitleColorReadable(color, opacity), color);
   assert.equal(DEFAULT_SUBTITLE_STYLE.translationColor, SUBTITLE_COLORS.white);
   assert.equal(DEFAULT_SUBTITLE_STYLE.originalColor, SUBTITLE_COLORS.white);
-  // The default is lighter than the box of earlier versions.
   assert.ok(
     luminance(
       overWhite(subtitleBox(DEFAULT_SUBTITLE_STYLE.backgroundOpacity)),

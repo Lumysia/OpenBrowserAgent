@@ -1,4 +1,3 @@
-/* The message list, the user's bubbles and attached context. */
 .messages-shell {
   position: relative;
   min-width: 0;
@@ -43,8 +42,6 @@
   margin-top: -12px;
 }
 
-/* The bubble blends the theme's two bubble hues. Sending lifts it from the
-   composer with a small overshoot. */
 .user-bubble {
   max-width: 100%;
   padding: 10px 14px;
@@ -97,7 +94,6 @@
   justify-content: flex-start;
 }
 
-/* Jump to the previous/next message. */
 .message-jump-controls {
   --enter-x: 6px;
   --enter-y: 8px;
@@ -140,8 +136,6 @@
   translate: 0 -1px;
 }
 
-/* What a message was sent with: pills tight under the bubble, further from
-   the actions row, so they read as part of the message. */
 .sent-context-pills {
   justify-content: flex-end;
   margin-top: var(--space-1);
@@ -150,7 +144,6 @@
   margin-top: var(--space-2);
 }
 
-/* Context cards: tabs, files and elements about to be sent. */
 .context-card,
 .queued-message {
   --enter-x: 12px;
@@ -263,7 +256,6 @@
   rotate: 90deg;
 }
 
-/* Replacing an attachment whose file changed. */
 .attachment-replace-popover {
   width: min(340px, calc(100vw - 24px));
   display: grid;

@@ -8,15 +8,9 @@ import { claimDownload, downloadsApi } from "./tracker";
 
 type Run = Pick<RunContext, "chatId" | "parentChatId">;
 
-// A suggested name stays open this long for the browser to ask for it.
 const NAME_SUGGESTION_MS = 30_000;
-// A blob URL outlives its download at most this long.
 const BLOB_URL_MAX_MS = 30 * 60 * 1000;
 
-// Starts a download of `url` for this chat. `filename` and `folder` are
-// relative to the Downloads folder. Without a filename the browser picks the
-// name (Content-Disposition, the URL, the type), placed in `folder`.
-// No saveAs: the browser's own "ask where to save" setting applies.
 export async function startDownload(
   run: Run,
   request: { url: string; filename?: string; folder?: string },
@@ -50,9 +44,6 @@ export async function startDownload(
   return id;
 }
 
-// Puts the name the browser chose for this extension's download of `url`
-// into `folder` (Chrome's onDeterminingFilename). Other downloads keep
-// their names.
 async function withFolderSuggestion(
   url: string,
   folder: string,
@@ -90,10 +81,6 @@ async function withFolderSuggestion(
   }
 }
 
-// A URL the browser can download `blob` from. Background pages make one
-// themselves; Chrome's service worker cannot, so the offscreen document
-// holds it. Not data: URLs: Chrome caps URLs at 2 MB and Firefox refuses
-// to download them.
 async function blobUrl(blob: Blob) {
   if (typeof URL.createObjectURL === "function") {
     const url = URL.createObjectURL(blob);
@@ -117,7 +104,6 @@ async function blobUrl(blob: Blob) {
   };
 }
 
-// Saves bytes the agent has as a file in the Downloads folder.
 export async function saveFile(
   run: Run,
   file: { blob: Blob; path: string },
@@ -143,7 +129,6 @@ export async function saveFile(
   return id;
 }
 
-// Frees a blob URL once its download no longer needs it.
 function releaseWhenDone(id: number, release: () => void) {
   const api = getBrowserApi().downloads;
   let released = false;
@@ -166,7 +151,6 @@ function releaseWhenDone(id: number, release: () => void) {
   const timer = setTimeout(finish, BLOB_URL_MAX_MS);
   api.onChanged?.addListener(changed);
   api.onErased?.addListener(erased);
-  // A small file may have finished before the listeners were added.
   api
     .search({ id })
     .then(([item]) => {

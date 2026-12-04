@@ -30,13 +30,11 @@ import {
 
 type Outcome = {
   pushes: Map<string, SyncRecord>;
-  // This device's changes the remote root already holds.
   accepted: Map<string, SyncRecord>;
   warnings: SyncWarning[];
   massDelete?: MassDelete[];
 };
 
-// This device's side of one record, as `decide` takes it.
 function localSide(
   device: string,
   snapshot: Snapshot,
@@ -72,8 +70,6 @@ function localSide(
   };
 }
 
-// Decide every record of the enabled collections, write remote wins into
-// local data with their clocks, and return what to push.
 export async function reconcile(
   context: SyncContext,
   collections: Collection[],
@@ -122,7 +118,6 @@ export async function reconcile(
     outcome.massDelete = massDelete;
     return outcome;
   }
-  // Kept: copies here upload again, items deleted here come back.
   const kept = (local: boolean) => {
     const names = massDelete
       .filter((entry) => !!entry.local === local && answerOf(entry)!.keep)
@@ -168,7 +163,6 @@ export async function reconcile(
           record.blob!,
           payloads,
         );
-        // Missing content is never a delete: the record waits.
         if (!fetched) {
           outcome.warnings.push(SYNC_WARNINGS.missingContent);
           continue;
@@ -196,7 +190,6 @@ export async function reconcile(
         continue;
       }
       merged.add(recordId);
-      // The merge is a change made here, from the remote version.
       addWrite(collection, {
         recordId,
         record: result.record,
@@ -211,8 +204,6 @@ export async function reconcile(
     }
   }
 
-  // Edits made before this point have their clocks before anything is
-  // stored over them.
   if (writes.size) await env.settleEdits?.();
   for (const [collection, list] of writes) {
     const written = await applyToLocal(

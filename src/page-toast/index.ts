@@ -7,17 +7,11 @@ import pageToastCss from "./page-toast.css?inline";
 
 const CSS = pageShadowCss("page-toast-theme", [], [pageToastCss]);
 
-// The note on screen, from any of the extension's page scripts in this
-// frame: they share the isolated world, and one note replaces another.
 const CURRENT_KEY = "__obaPageToastCurrent";
 type Globals = { [CURRENT_KEY]?: () => void };
 
-// Longest the leaving animation may take before the note goes anyway.
 const LEAVE_MS = 400;
 
-// A short note on the page in the extension's look, in a closed shadow root
-// out of the page's styles and scripts; it leaves after `durationMs`.
-// `onHost` gets its host element, to take it away sooner.
 export function showPageToast(
   message: string,
   theme: PageToastTheme,

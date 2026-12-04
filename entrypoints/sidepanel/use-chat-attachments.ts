@@ -6,9 +6,6 @@ import {
 import type { Chat, UploadedAttachment } from "../../src/shared/types";
 import { pruneSentAttachmentPreviews } from "./edit-message";
 
-// Previews of a chat's sent attachments that this page does not hold (sent
-// from another context, or synced from another device), and storing the ones
-// this page sends.
 export function useChatAttachments({
   currentChat,
   sentAttachmentPreviews,
@@ -85,8 +82,6 @@ export function useChatAttachments({
       });
   }, [currentChat, sentAttachmentPreviews, setSentAttachmentPreviews]);
 
-  // Shows a sent message's attachments, and drops the previews of messages
-  // an edit removed (all but `keptMessageIds`).
   function storeSentAttachments({
     chatId,
     messageId,

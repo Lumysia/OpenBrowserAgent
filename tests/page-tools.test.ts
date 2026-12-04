@@ -33,7 +33,6 @@ test("page tools: the defaults on a web page, nothing on other pages", () => {
 test("page tools: the smart bar switch writes the existing site lists", () => {
   const host = "news.example.com";
   const preferences = mergePreferences({});
-  // The smart bar, off everywhere: on for this site only.
   const smart = applyPageToolSetting(preferences, host, {
     tool: "smartBar",
     on: true,
@@ -43,7 +42,6 @@ test("page tools: the smart bar switch writes the existing site lists", () => {
   assert.deepEqual(smart.smartBar?.allowedHosts, [host]);
   assert.equal(state(smart).smartBar, true);
   assert.equal(state(smart, { host: "other.org" }).smartBar, false);
-  // On everywhere but blocked here: unblocked; off again: blocked.
   const blocked = mergePreferences({
     smartBar: {
       ...smart.smartBar!,
@@ -62,7 +60,6 @@ test("page tools: the smart bar switch writes the existing site lists", () => {
     [host],
   );
 
-  // Actions on the page change no settings.
   assert.equal(
     applyPageToolSetting(preferences, host, { tool: "translate" }),
     undefined,

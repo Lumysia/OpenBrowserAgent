@@ -4,8 +4,6 @@ import { parsePage } from "./linkedom-page";
 import { walkParagraphs, type Paragraph } from "../src/page-translate/blocks";
 import { swapIn, swapOut } from "../src/page-translate/swap";
 
-// Translation-only display puts the translation into the page's own text
-// nodes and gives back exactly what the page had.
 function pageOf(html: string) {
   const { document } = parsePage(html);
   const paragraphs = () =>
@@ -34,9 +32,7 @@ test("swap: the translation in the page's text nodes, the elements kept", () => 
     document.getElementById("p")!.innerHTML,
     'Lisez le <a id="link" href="/guide">guide <em>de terrain</em></a> avant de <strong>partir</strong> et lancez <code>check</code>.',
   );
-  // The same elements, not copies.
   assert.equal(document.getElementById("link"), link);
-  // The page's text is still what is found and sent.
   assert.equal(
     paragraphs()[0].source.text,
     "Read the <b1>field <b2>guide</b2></b1> before you <b3>leave</b3>, and run {4}.",

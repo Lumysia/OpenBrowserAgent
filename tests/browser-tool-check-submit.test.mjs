@@ -3,12 +3,6 @@ import { test } from "node:test";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 
-// In the check run of a recorded skill, act refuses steps that would submit
-// a form until the user confirmed (the confirmation itself is in
-// browser-teach.test.mjs). Which steps submit is read from the page's
-// structure: submit buttons and inputs, and Enter in an input of a form
-// (the agent's Enter submits it).
-
 const PAGE = `<title>Forms</title>
 <form action="/done" aria-label="With button">
   <label>Name <input name="name"></label>
@@ -105,7 +99,6 @@ test(
       const path = await fixture.evaluate(tabId, "location.pathname");
       assert.equal(path, "/forms");
 
-      // Outside a check run the same click submits.
       const [plain] = await fixture.run([act(steps.clickSubmit)]);
       assert.ok(!plain.includes(REFUSED), plain);
     } finally {

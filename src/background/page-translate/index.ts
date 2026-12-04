@@ -37,8 +37,6 @@ export function setupPageTranslate() {
   getBrowserApi().commands?.onCommand.addListener((command, tab) => {
     if (command === PAGE_TRANSLATE_COMMAND) void toggleWithShortcut(tab);
   });
-  // Translated pages follow the display settings at once. Every change is
-  // sent: the first one after the worker starts has nothing to compare with.
   let announced: string | undefined;
   storage.preferences.watch((preferences) => {
     const { display, translateMenus } = normalizePageTranslateSettings(
@@ -53,7 +51,6 @@ export function setupPageTranslate() {
   });
 }
 
-// Page messages; false for other messages.
 export function handlePageTranslateMessage(
   message: unknown,
   sender: Sender,
@@ -70,11 +67,6 @@ export function handlePageTranslateMessage(
   );
 }
 
-// "Translate this page" and "Show original": the page script knows which
-// one it is and tells the background (see handlePageTranslateMessage). It
-// is injected the first time. The tab's translate mode follows the answer.
-// When it can't be started the page says why, or the toolbar button where
-// the page can't be scripted.
 export async function togglePageTranslation(tab: chrome.tabs.Tab | undefined) {
   if (tab?.id === undefined) return;
   const tabId = tab.id;
@@ -83,7 +75,6 @@ export async function togglePageTranslation(tab: chrome.tabs.Tab | undefined) {
   };
   const { injected, translated } = await messagePage(tabId, message);
   if (translated !== undefined) {
-    // The page's videos follow: their subtitles are translated too.
     await Promise.all([
       translateMode?.set(tabId, translated),
       translated ? startVideoSubtitles(tabId) : stopVideoSubtitles(tabId),
@@ -106,7 +97,6 @@ export async function togglePageTranslation(tab: chrome.tabs.Tab | undefined) {
   if (!noted) await flashBadge(tabId, messages.unavailablePage);
 }
 
-// The shortcut translates the tab it was pressed in.
 async function toggleWithShortcut(tab: chrome.tabs.Tab | undefined) {
   const [active] = tab
     ? [tab]
@@ -117,8 +107,6 @@ async function toggleWithShortcut(tab: chrome.tabs.Tab | undefined) {
   await togglePageTranslation(active);
 }
 
-// A later page in a tab in translate mode; quietly nothing where the page
-// can't be translated.
 async function startPageTranslation(tabId: number) {
   const message: PageTranslateStartMessage = {
     type: PAGE_TRANSLATE_MESSAGE.start,
@@ -127,18 +115,11 @@ async function startPageTranslation(tabId: number) {
   if (translated !== undefined) await setTabTranslated(tabId, translated);
 }
 
-// Sends `message` to the tab's page script, injecting the script when it
-// isn't there yet. `translated`: the page's answer; undefined when the page
-// script couldn't be reached.
 async function messagePage(
   tabId: number,
   message: PageTranslateToggleMessage | PageTranslateStartMessage,
 ) {
   const api = getBrowserApi();
-  // Only the page translation script answers with its state. Other scripts
-  // in the page (the smart bar) also receive the message and the browser
-  // then reports "delivered" with no answer, so an empty reply means the
-  // script isn't there yet.
   const send = () =>
     api.tabs.sendMessage(tabId, message, { frameId: 0 }).then(
       (reply: unknown) => {

@@ -8,10 +8,6 @@ import {
   type TeachTarget,
 } from "./types";
 
-// The recording as text for the model that writes the skill: numbered
-// steps with their targets in words and the pages as URL patterns. Typed
-// values are not in the recording; the transcript marks where they were.
-
 const quoted = (value: string) => `"${value.replace(/"/g, "'")}"`;
 
 export function describeTarget(target: TeachTarget | undefined) {
@@ -31,7 +27,6 @@ export function describeTarget(target: TeachTarget | undefined) {
   return parts.join(", ");
 }
 
-// What a field is called for the user and the model: "Email".
 export function fieldLabel(target: TeachTarget | undefined) {
   return (
     target?.label ||

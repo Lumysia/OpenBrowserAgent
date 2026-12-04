@@ -89,8 +89,6 @@ function handle(port: chrome.runtime.Port, request: AiStreamRequest) {
   handler(port, request);
 }
 
-// The side panel's chat stream: one port per panel, requests dispatched by
-// type.
 export function connectStreamPort(port: chrome.runtime.Port) {
   if (port.name !== AI_STREAM_PORT_NAME) return;
   port.onMessage.addListener((request: AiStreamRequest) =>

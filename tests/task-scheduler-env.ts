@@ -10,9 +10,6 @@ import { taskRunner, type RunHooks } from "../src/background/tasks/runner";
 import { approvalOf } from "../src/shared/tasks/approval";
 import { eventListeners, fakeTabs, installChrome } from "./fake-chrome";
 
-// The scheduler's browser in memory: alarms, notifications, the badge and
-// tabs; the runner replaced by `run`, which says how each run ends.
-
 export const DEVICE = "me";
 
 export function task(patch: Partial<ScheduledTask> = {}): ScheduledTask {
@@ -42,9 +39,7 @@ export async function schedulerEnv({
   states = {} as TaskStates,
   run = (async () => reported()) as Run,
   tabs = [] as Array<{ id: number; windowId?: number }>,
-  // The tasks were allowed on this device (made in its task list).
   allowed = true,
-  // How long the browser takes to show a notification.
   showing = async () => {},
 } = {}) {
   const alarms = new Map<string, { name: string; scheduledTime: number }>();
@@ -127,7 +122,6 @@ export async function schedulerEnv({
   };
 }
 
-// Until the queued runs and what follows them (storage writes) are done.
 export async function settle(ms = 30) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }

@@ -12,8 +12,6 @@ import {
   type CodeWorkerRun,
 } from "../src/shared/code-sandbox/protocol";
 
-// The Worker that runs one request in QuickJS and posts the result. It has
-// no extension APIs; inside the sandbox page it has no network either.
 export default defineUnlistedScript(() => {
   const scope = self as unknown as Pick<Worker, "postMessage" | "onmessage">;
   scope.onmessage = async (event: MessageEvent<CodeWorkerRun>) => {

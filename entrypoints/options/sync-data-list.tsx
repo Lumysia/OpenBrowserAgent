@@ -9,22 +9,17 @@ import {
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 
-// One group of what syncs. Without `value` it always syncs (no switch).
 export type SyncDataToggle = {
   key: string;
   icon: ReactNode;
   title: string;
   description: string;
   value?: boolean;
-  // Needs a backend that holds large content (chats, files).
   needsLargeContent?: boolean;
   onChange?: (value: boolean) => void;
-  // Shown under the row (the passphrase).
   detail?: ReactNode;
 };
 
-// What syncs with the active backend; groups it can't hold are marked and
-// stay off.
 export function SyncDataList({
   backendType,
   toggles,

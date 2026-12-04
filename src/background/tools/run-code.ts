@@ -17,12 +17,8 @@ import { runCodeText, type SavedFiles } from "./run-code-text";
 import { fail, mayChange, ok, schema, type ToolDefinition } from "./types";
 import { findWorkspaceFile } from "./workspace-source";
 
-// Model-written JavaScript in the bundled QuickJS interpreter: no network,
-// no DOM, no extension APIs; workspace files go in and out as text.
 export const runCodeTool: ToolDefinition = {
   name: TOOL_NAME.runCode,
-  // Saving written files changes the workspace (MEMORY.md, USER.md): only
-  // in runs that may act.
   effects: {
     byRun: {
       readOnlyNote:
@@ -119,8 +115,6 @@ function readFiles(workspace: AgentWorkspace | undefined, value: unknown) {
   return { ok: true as const, files };
 }
 
-// Files the code wrote, saved together in one workspace change. A file that
-// cannot be saved (bad path, too large) is reported; the others still are.
 async function saveFiles(
   workspace: AgentWorkspace | undefined,
   files: CodeRunFile[],

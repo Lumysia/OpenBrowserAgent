@@ -25,14 +25,8 @@ import { useMessages, useUiLanguage } from "../../../src/ui/messages";
 import type { SendRequest } from "../send-message-plan";
 import { toAttachmentTab } from "../sidepanel-context";
 
-// Teach mode in the side panel: the start form, the recording (newest
-// first: normally there is one), its draft, and the check run of the saved
-// skill with what comes after it. The background keeps the recordings
-// (storage.session); this hook watches them and sends the user's choices.
-
 type TeachSend = SendRequest & { content: string };
 
-// The tab a check run worked in (run-tab.ts keeps the last one per chat).
 const runTabs = sessionRecord<Record<string, number>>(
   STORAGE_KEYS.runTabs,
   () => ({}),
@@ -40,8 +34,6 @@ const runTabs = sessionRecord<Record<string, number>>(
 
 const SKILL_CREATOR = "skill-creator";
 
-// Where a recording would start; `busyTabId`: the tab of a recording that
-// is still open (one at a time).
 export type TeachStartTarget = {
   tabId: number;
   scriptable: boolean;
@@ -70,8 +62,6 @@ export function useTeach({
   const [starting, setStarting] = useState<TeachStartTarget>();
   const [pending, setPending] = useState<TeachSend & { chatId: string }>();
   const [error, setError] = useState("");
-  // Check results whose steps the agent was asked to fix: the card offers
-  // to check again.
   const [fixing, setFixing] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -85,7 +75,6 @@ export function useTeach({
     };
   }, []);
 
-  // A check run starts once its new chat is open.
   useEffect(() => {
     if (!pending || pending.chatId !== currentChatId || !canSend) return;
     setPending(undefined);
@@ -123,7 +112,6 @@ export function useTeach({
     });
   }, []);
 
-  // The open recording: its card, and its tab when it is still there.
   const showRecording = (tabId: number) =>
     run(async () => {
       setStarting(undefined);
@@ -227,9 +215,6 @@ export function useTeach({
       await dismissCheck(chatId);
     });
 
-  // Writing the skill sends the steps to the chat model: only once the
-  // user allowed the provider, whether they stop now, write a recording
-  // that ended without them, or try again.
   const stop = (tabId: number) =>
     run(async () => {
       if (!(await confirmConsent(false))) return;
@@ -245,8 +230,6 @@ export function useTeach({
   const message = (value: Parameters<typeof sendTeachMessage>[0]) =>
     run(() => sendTeachMessage(value));
 
-  // Whether the example is as asked: false when the page no longer has the
-  // value.
   const keepExample = async (tabId: number, stepId: string, keep: boolean) => {
     let done = true;
     await run(async () => {

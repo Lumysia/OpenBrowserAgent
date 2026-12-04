@@ -17,14 +17,10 @@ export function addSkill(skills: PickedSkill[], skill: PickedSkill) {
     : [...skills, toPickedSkill(skill)];
 }
 
-// While the composer holds only "/" and a partial name, the slash picker
-// filters skills by it.
 export function slashSkillQuery(input: string) {
   return input.match(/^\/([^\s/]*)$/)?.[1];
 }
 
-// `display` gives the name and description shown for a skill, so a
-// translated built-in is found by what the person sees as well.
 export function filterSkills<T extends PickedSkill>(
   skills: T[],
   query: string,
@@ -51,8 +47,6 @@ export function filterSkills<T extends PickedSkill>(
     .map((item) => item.skill);
 }
 
-// "/name request" typed out in full: the named skill is picked and the rest
-// is the request.
 export function takeSlashSkill<T extends PickedSkill>(
   input: string,
   skills: T[],
@@ -64,9 +58,6 @@ export function takeSlashSkill<T extends PickedSkill>(
   return skill ? { skill, rest: (match[2] || "").trim() } : undefined;
 }
 
-// The text a send carries. A typed message can pick a skill with "/name
-// request"; a resend keeps its picks; a context menu or smart bar request is
-// sent exactly as built.
 export function messageToSend<T extends PickedSkill>(
   content: string,
   skills: T[],

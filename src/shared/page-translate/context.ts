@@ -1,11 +1,3 @@
-// What the page tells the AI model about a batch besides its items: the
-// page's description, the section the items are in, the text just before
-// them and what each item is on the page. Reference only: the model reads
-// it to understand the items and doesn't translate it. Dependency-free: the
-// page script imports this module.
-
-// What an item is on the page, where the page's structure says so. Items
-// without a role are running text.
 export const PAGE_TRANSLATE_ROLE = {
   heading: "heading",
   button: "button",
@@ -26,13 +18,10 @@ export function isPageTranslateRole(
 }
 
 export type PageTranslateContext = {
-  // The section headings above the first item, outermost first.
   headings?: string[];
-  // The page's text just before the first item.
   before?: string;
 };
 
-// Characters of each part, so a request's context stays small.
 export const PAGE_TRANSLATE_CONTEXT_LIMITS = {
   description: 300,
   heading: 120,
@@ -40,8 +29,6 @@ export const PAGE_TRANSLATE_CONTEXT_LIMITS = {
   before: 200,
 } as const;
 
-// `text` cut to `max` characters at a word boundary, keeping its start, or
-// its end for the text just before the items.
 export function clipContext(
   text: string,
   max: number,
@@ -59,7 +46,6 @@ export function clipContext(
   return `${space > max / 2 ? head.slice(0, space) : head}…`;
 }
 
-// The context as it may be sent: known parts only, each within its limit.
 export function boundedContext(
   context: PageTranslateContext | undefined,
 ): PageTranslateContext | undefined {

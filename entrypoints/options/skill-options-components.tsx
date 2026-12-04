@@ -32,7 +32,6 @@ import {
 } from "./skill-import";
 import { useLocale, useMessages } from "../../src/ui/messages";
 
-// Without edit handlers the files are read-only (built-in skills).
 export function SkillFileList({
   skill,
   onAddFile,

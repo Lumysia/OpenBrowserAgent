@@ -20,8 +20,6 @@ type Drawing =
   | { status: "drawn"; diagram: MermaidDiagram }
   | { status: "failed" };
 
-// A Mermaid block of a settled answer, drawn in the side panel. If the
-// source does not parse, it is shown as code.
 export function MermaidPreview({ code }: { code: string }) {
   const t = useMessages();
   const theme = useAppliedTheme();
@@ -83,7 +81,6 @@ export function MermaidPreview({ code }: { code: string }) {
   );
 }
 
-// A theme change keeps the last drawing up until the new one is ready.
 function useMermaid(code: string, theme: string) {
   const [drawing, setDrawing] = useState<Drawing>(() => {
     const diagram = drawnMermaid(code, theme);

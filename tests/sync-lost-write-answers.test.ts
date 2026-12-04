@@ -15,12 +15,8 @@ import {
   type Device,
 } from "./sync-fixtures";
 
-// Review 6, L1: a root write that lands while its answer is lost (the 30 s
-// timeout, the browser closed or the connection dropped while waiting).
-
 const PREFS = STORAGE_KEYS.preferences;
 
-// A root write the server applies but whose answer never arrives.
 function lostAck(base: Transport) {
   const state = { armed: false };
   const transport: Transport = {
@@ -70,7 +66,6 @@ test("review6 L1: a reply regenerated after a lost write answer does not come ba
   ]);
   lost.state.armed = true;
   await assert.rejects(a.sync("edit"));
-  // The user regenerates the reply: r1 is replaced by r2.
   clock.now += 60_000;
   await saveChat(a, "X", [
     ["m0", t],
@@ -126,9 +121,6 @@ test("review6 L1: a setting changed back after a lost write answer stays changed
   assert.equal(a.get<{ theme: string }>(PREFS).theme, "light");
 });
 
-// The other device changes the chat on top of the version whose answer was
-// lost: the merge must compare with that version (kept with the push), not
-// with the one before it.
 test("review6 L1: a change made elsewhere on top of a lost-answer write merges from that write", async () => {
   const clock = { now: 1_000_000_000 };
   const t = clock.now;
@@ -163,9 +155,6 @@ test("review6 L1: a change made elsewhere on top of a lost-answer write merges f
     assert.deepEqual(messageIds(on, "X").sort(), ["b2", "m0", "r2"], on.name);
 });
 
-// The lost write reaches a server that ignores If-Match only after the
-// next write: the root goes back to it. The change made on top of it is
-// pushed again as it is, not merged with it from the older version.
 test("review6 L1: a lost write that lands after a later one is not merged into it again", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -198,7 +187,6 @@ test("review6 L1: a lost write that lands after a later one is not merged into i
     ["r2", clock.now],
   ]);
   await a.sync("edit");
-  // The first write arrives now.
   await base.writeRoot(late.root!, undefined);
   clock.now += 60_000;
   await a.sync();
@@ -208,7 +196,6 @@ test("review6 L1: a lost write that lands after a later one is not merged into i
     assert.deepEqual(messageIds(on, "X"), ["m0", "r2"], on.name);
 });
 
-// Everyday use around lost answers never takes this install for a copy.
 test("review6 L1: lost answers and pending pushes never look like a copied profile", async () => {
   const clock = { now: 1_000_000_000 };
   const t = clock.now;

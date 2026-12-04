@@ -28,7 +28,6 @@ async function ensureOffscreen() {
   await creating;
 }
 
-// Runs one request in the offscreen document (Chrome's service worker only).
 export async function offscreenRequest<T>(
   request: OffscreenRequest,
   failure: string,

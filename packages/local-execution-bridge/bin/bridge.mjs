@@ -11,8 +11,6 @@ const configPath =
   resolve(scriptDir, "local-execution-bridge.config.json");
 const config = loadConfig(configPath);
 const tasks = new Map();
-// The protocol, as in the extension's src/shared/local-execution-bridge-protocol.ts
-// and LOCAL_EXECUTION_BRIDGE_LIMITS (this file is installed on its own).
 const MESSAGE = {
   ping: "command.ping",
   run: "command.run",
@@ -65,7 +63,6 @@ for (const signal of ["SIGTERM", "SIGINT"])
     await Promise.all([...tasks.keys()].map((taskId) => cancelTask(taskId)));
     process.exit(0);
   });
-// A disconnected browser may close stdout before cancellation has completed.
 process.stdout.on("error", (error) => {
   if (error.code === "EPIPE")
     for (const taskId of tasks.keys()) cancelTask(taskId);
@@ -154,8 +151,6 @@ function runCommand(message) {
     },
     stdio: ["pipe", "pipe", "pipe"],
   });
-  // reason: why the process group is being stopped ("completed" when the
-  // shell exited on its own); stopping: the kill in progress.
   const task = {
     child,
     reason: undefined,
@@ -183,14 +178,10 @@ function runCommand(message) {
         data: chunk.toString(),
       }),
     );
-  // A spawn failure emits "error" and then "close"; report it from close.
   child.on("error", (error) => {
     task.error = formatSpawnError(error, shell.command);
     task.code = ERROR.spawnFailed;
   });
-  // Shell completion bounds the command's lifetime, including background work
-  // that inherited its process group. Start cleanup on exit, not close: a child
-  // may still hold stdout/stderr open after the shell has exited.
   child.on("exit", () => {
     if (process.platform !== "win32") cancelTask(taskId, "completed");
   });
@@ -252,7 +243,6 @@ function cancelTask(taskId, reason = "canceled") {
     writeMessage({ type: "status", event: "missing", taskId });
     return;
   }
-  // A cancel or timeout that arrives during exit cleanup still decides the result.
   if (!task.reason || task.reason === "completed") task.reason = reason;
   task.stopping ??= terminateProcessTree(task.child).catch((error) => {
     task.error = error.message;
@@ -260,9 +250,6 @@ function cancelTask(taskId, reason = "canceled") {
   return task.stopping;
 }
 
-// Keep the installed host self-contained. POSIX groups retain ownership of
-// descendants after the shell exits; already committed effects are not undone.
-// This does not contain descendants that deliberately leave the process group.
 async function terminateProcessTree(child) {
   if (!child.pid) return;
   if (process.platform === "win32") {

@@ -5,11 +5,6 @@ import { test } from "node:test";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { browserToolFixture } from "./browser-tool-fixture.mjs";
 
-// devtools capture against a page whose requests fail in each way the
-// summary tells apart: an HTTP 500, a CORS block, a refused connection,
-// plus a console error, an uncaught error and a WebSocket the server
-// closes.
-
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const SECRET = {
   password: "hunter2",
@@ -17,8 +12,6 @@ const SECRET = {
   bearer: "tok-9f8e7d6c5b",
 };
 
-// Another origin: answers without CORS headers and serves a WebSocket
-// that closes with 4001 after the first message.
 async function otherOrigin() {
   const server = createServer((_request, response) =>
     response.writeHead(200, { "Content-Type": "text/plain" }).end("no cors"),
@@ -43,7 +36,6 @@ async function otherOrigin() {
   return server;
 }
 
-// A port nothing listens on.
 async function closedPort() {
   const server = createServer();
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -136,7 +128,6 @@ test(
             return { calls: [{ id: `s${index}`, ...steps[index] }] };
           if (index === steps.length) {
             captured = toolTexts(body).at(-1);
-            // The first page's login: its body was kept before the reload.
             const id = captured.match(/(r\d+) POST \S+\/api\/login/)?.[1];
             return {
               calls: [
@@ -152,7 +143,6 @@ test(
         });
         const detail = texts.at(-1);
         assert.match(texts[1], /"being debugged" bar/);
-        // Both page loads after capture started are in the recording.
         assert.equal(
           captured.match(/POST \S+\/api\/login → 500 Internal Server Error/g)
             ?.length,
@@ -186,7 +176,6 @@ test(
         );
         for (const secret of Object.values(SECRET))
           assert.ok(!texts.join("\n").includes(secret), secret);
-        // The run's end stopped recording and detached the debugger.
         assert.equal(await attached(), false);
       });
 

@@ -10,7 +10,6 @@ import {
 import { TOOL_NAME } from "../src/shared/tool-names";
 
 const TOOLS = new Set<string>(Object.values(TOOL_NAME));
-// Installer output fields the bridge skill names.
 const FIELDS = new Set(["hostName", "commandId", "bridgeKey"]);
 
 test("built-in skills are complete, short and name real tools", () => {
@@ -34,7 +33,6 @@ test("built-in skills are complete, short and name real tools", () => {
     });
     const body = getSkillBody(skill);
     assert.ok(body.split("\n").length < 150, `${skill.name} body is short`);
-    // Backticked single words that look like tool names must be real tools.
     for (const [, word] of body.matchAll(/`([a-z][A-Za-z]+)`/g))
       if (/^[a-z]+[A-Z]/.test(word) || ["tabs", "read", "act"].includes(word))
         assert.ok(

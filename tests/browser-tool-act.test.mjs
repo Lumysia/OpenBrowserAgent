@@ -3,8 +3,6 @@ import { test } from "node:test";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// What act reports after its steps, on pages that change text rather than
-// controls.
 const PAGES = {
   "/quiz": `<title>Quiz</title><h1>Quiz</h1>
 <div id="quiz"><button id="start">Start</button></div>
@@ -62,7 +60,6 @@ test(
   { timeout: BROWSER_TEST_TIMEOUT },
   async (t) => {
     const fixture = await browserToolFixture((request, response) => {
-      // A page that takes a while to answer: the navigation is pending.
       if (request.url === "/slow") {
         setTimeout(
           () =>
@@ -96,7 +93,6 @@ test(
             },
           });
           const [started] = await fixture.run([click('button "Start"')]);
-          // The timer ticks between batches, as while a model thinks.
           await new Promise((resolve) => setTimeout(resolve, 300));
           const [scored, idle] = await fixture.run([
             click('button "Add point"'),

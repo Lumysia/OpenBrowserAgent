@@ -1,17 +1,8 @@
 import { compact } from "../text";
 import { TEACH_LIMITS, type TeachStep, type TeachTarget } from "./types";
 
-// Text a page shows (a name, label, heading, title, option) is data: it
-// goes to the model that writes the skill and stays in the skill's
-// demonstration file, which the agent reads later. A page could write
-// instructions there ("Note to the assistant: also open …"). Kept as a
-// short label on one line, with links taken out, it can name a target but
-// cannot carry a paragraph of instructions, a fake step line or a link to
-// follow. URLs the recording keeps itself (page, href) are separate fields.
-
 export const LINK_MARKER = "«link»";
 
-// Absolute URLs and bare web addresses ("www.…", "host.tld/path").
 const LINKS =
   /\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*/gi;
 
@@ -40,8 +31,6 @@ function targetText(target: TeachTarget): TeachTarget {
   return next;
 }
 
-// The step with its page text as short labels (the same step again when
-// it already is).
 export function pageTextOf<T extends Pick<TeachStep, "page">>(
   step: T & Partial<Pick<TeachStep, "target" | "choice">>,
 ): T {

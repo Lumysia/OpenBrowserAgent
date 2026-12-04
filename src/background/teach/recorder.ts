@@ -33,22 +33,14 @@ import {
 import { cleanUrl, hostOf, urlPattern } from "../../shared/teach/urls";
 import { pageToastTheme } from "../page-toast";
 
-// The recordings of teach mode. A recording lives in storage.session by
-// the tab it started in, so it survives navigations and a restarted
-// service worker; the recorder (PAGE_SCRIPT.teachRecorder) is injected
-// into each new document of a recorded tab. Steps arrive from the page;
-// navigations, opened tabs and tab switches come from the browser here.
-
 const IDLE_ALARM = "teach-idle";
 const IDLE_CHECK_MINUTES = 1;
 
-// Recordings that are still recording, by tab.
 export async function recordingOfTab(tabId: number | undefined) {
   const session = sessionOfTab(await teachSessions.get(), tabId);
   return session?.state === TEACH_STATE.recording ? session : undefined;
 }
 
-// Changes the recording `tabId` belongs to; undefined when there is none.
 export async function updateSession(
   tabId: number,
   change: (session: TeachSession) => TeachSession | undefined,
@@ -84,8 +76,6 @@ async function pageConfig(tabId: number): Promise<TeachPageConfig> {
   };
 }
 
-// Puts the recorder into the tab's top frame; false where the page can't
-// be scripted.
 async function injectRecorder(tabId: number) {
   const { scripting } = getBrowserApi();
   const target = { tabId, frameIds: [0] };
@@ -105,7 +95,6 @@ async function injectRecorder(tabId: number) {
   }
 }
 
-// Runs in the page (serialized, so self-contained).
 function callRecorder(name: string, config: TeachPageConfig) {
   const start = (globalThis as Record<string, unknown>)[name];
   return typeof start === "function" ? start(config) === true : false;
@@ -123,8 +112,6 @@ function armIdleCheck() {
   });
 }
 
-// `steps`: kept from a skill's demonstration when the recording redoes it
-// from one of its steps on.
 export async function startRecording(
   start: TeachStart,
   steps: TeachStep[] = [],
@@ -136,16 +123,11 @@ export async function startRecording(
   const sessions = await teachSessions.get();
   const existing = sessionOfTab(sessions, start.tabId);
   if (existing?.state === TEACH_STATE.recording) return existing;
-  // One recording at a time, until it is saved or discarded: the side
-  // panel shows one, and a second would record the first one's tab as a
-  // tab switch.
   if (Object.keys(sessions).length)
     throw new UserError(
       USER_ERROR_CODE.teachBusy,
       "Another recording is open. Save or discard it first.",
     );
-  // Input the agent sends to the page is trusted: it would pass for the
-  // user's steps.
   if (tabsInUse().includes(start.tabId))
     throw new UserError(
       USER_ERROR_CODE.teachTabBusy,
@@ -180,10 +162,6 @@ export async function startRecording(
   return session;
 }
 
-// Ends recording in the page. The session is written next when the user
-// stopped it; when its tab closed or it went idle it waits, ended, for the
-// user to write it from the side panel: nothing goes to the model without
-// them.
 export async function endRecording(tabId: number, endedBy?: TeachEndedBy) {
   const session = await updateSession(tabId, (current) =>
     current.state !== TEACH_STATE.recording
@@ -208,10 +186,6 @@ export async function discardRecording(tabId: number) {
   await Promise.all(session.tabIds.map(endRecorder));
 }
 
-// A step into the recording: its fingerprints of typed values join the
-// recording's, and the step loses any echo of a value typed so far, on any
-// of its pages (the page took out what it knew already; navigations and
-// tabs the background sees come only through here).
 function withEvent(
   session: TeachSession,
   event: TeachEvent,
@@ -237,7 +211,6 @@ export async function recordEvent(tabId: number, event: TeachEvent) {
   await updateSession(tabId, (session) => withEvent(session, event));
 }
 
-// The page saw input it could not record, or focus went into a frame.
 export async function recordUnrecorded(
   tabId: number,
   kind: keyof TeachUnrecorded,
@@ -253,8 +226,6 @@ export async function recordUnrecorded(
   });
 }
 
-// The URL as the page redacts it: a page that moved within its document
-// still knows what was typed in it, including a field not committed yet.
 async function redactedInPage(tabId: number, pattern: string) {
   const reply = await getBrowserApi()
     .tabs.sendMessage(
@@ -284,9 +255,6 @@ async function recordNavigation(tabId: number, url: string) {
   );
 }
 
-// What a recording's own steps are made of besides the page's: where its
-// tabs go, the tabs they open, other tabs the user turns to, and the end
-// when its tab closes or nothing happened for a while.
 export function setupTeachRecorder() {
   const api = getBrowserApi();
   const warn = (error: unknown) => console.warn("Teach mode", error);
@@ -307,7 +275,6 @@ export function setupTeachRecorder() {
       )
       .catch(warn);
   });
-  // Each new document of a recorded tab gets the recorder again.
   api.webNavigation?.onDOMContentLoaded.addListener((details) => {
     if (details.frameId !== 0) return;
     void recordingOfTab(details.tabId)
@@ -401,8 +368,6 @@ async function stopIdleRecordings() {
       await endRecording(session.tabId, TEACH_ENDED_BY.idle);
 }
 
-// Set by the writer (writer.ts), which turns a stopped recording into a
-// draft skill; kept apart so the recorder does not depend on the model.
 let onStopped: (tabId: number) => Promise<void> = async () => undefined;
 
 export function whenRecordingStops(callback: (tabId: number) => Promise<void>) {

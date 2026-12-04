@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "./card";
 
-// The title block every settings page starts with. Icons are sized by CSS.
 export function SettingsPageHeader({
   icon,
   title,
@@ -33,7 +32,6 @@ export function SettingsPageHeader({
   );
 }
 
-// A titled card of settings. Without children it is only a header.
 export function SettingsSection({
   icon,
   title,
@@ -46,7 +44,6 @@ export function SettingsSection({
   icon: ReactNode;
   title: ReactNode;
   description?: ReactNode;
-  // A section whose actions delete data.
   danger?: boolean;
   className?: string;
   contentClassName?: string;
@@ -69,7 +66,6 @@ export function SettingsSection({
   );
 }
 
-// A heading inside a section, such as one column of a form.
 export function SettingsSubheading({
   icon,
   title,

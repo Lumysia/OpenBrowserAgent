@@ -1,4 +1,3 @@
-// Helpers of the two-device WebDAV script (sync-two-devices.ts).
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import type { Transport } from "../src/shared/sync/transport";
 import { createWebDavTransport } from "../src/shared/sync/webdav";
@@ -9,11 +8,8 @@ export const run = Date.now().toString(36);
 export const log: string[] = [];
 export const sleep = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
-// WsgiDAV's ETag has one-second resolution: space writes of a case apart.
 export const tick = () => sleep(1100);
 
-// `next`: whether a request fails before reaching the server; `loseAnswer`:
-// whether it reaches the server and its answer is lost (a timeout).
 export type FailingFetch = {
   next?: (method: string) => boolean;
   loseAnswer?: (method: string, path: string) => boolean;
@@ -46,8 +42,6 @@ export async function folder(base: string, name: string) {
   return url;
 }
 
-// Two devices on one folder reached through `urls`; `wrapB` wraps b's
-// transport (to hook its requests).
 export function pair(
   name: string,
   urls: string[],
@@ -59,7 +53,6 @@ export function pair(
       return Date.now();
     },
   };
-  // One after the other: parallel MKCOLs of one folder fail on WsgiDAV.
   return folder(urls[0], name)
     .then(async (urlA) => [urlA, await folder(urls[1], name)])
     .then(([urlA, urlB]) => ({

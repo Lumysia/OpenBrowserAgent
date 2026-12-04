@@ -8,8 +8,6 @@ import { useMessages } from "../../src/ui/messages";
 import { SyncJoinDisclosure } from "../../src/ui/sync-join-form";
 import { useTransient } from "../../src/ui/use-transient";
 
-// Joining another device: copy this device's sync code, or paste one from
-// there. Used once per device, so it comes last on the page.
 export function SyncCodeSection({
   activeBackend,
   syncGroups,
@@ -24,23 +22,16 @@ export function SyncCodeSection({
       title={t.sync.codeTitle}
       contentClassName="stack"
     >
-      {
-        // Another device joins browser account sync by choosing it there.
-        activeBackend?.type === SYNC_BACKEND_TYPES.webDav && (
-          <div className="row">
-            <CopySyncCodeButton
-              backend={activeBackend}
-              syncGroups={syncGroups}
-            />
-          </div>
-        )
-      }
+      {activeBackend?.type === SYNC_BACKEND_TYPES.webDav && (
+        <div className="row">
+          <CopySyncCodeButton backend={activeBackend} syncGroups={syncGroups} />
+        </div>
+      )}
       <SyncJoinDisclosure />
     </SettingsSection>
   );
 }
 
-// The active backend and what syncs, as a code another device pastes.
 function CopySyncCodeButton({
   backend,
   syncGroups,

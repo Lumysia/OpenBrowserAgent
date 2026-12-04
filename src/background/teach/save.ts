@@ -17,9 +17,6 @@ import type { Skill } from "../../shared/types";
 import { waitTabComplete } from "../tools/tabs";
 import { updateSession } from "./recorder";
 
-// Saving a recording's draft as a skill (a draft until a check run passes,
-// used only when picked), and the tab its check run works in.
-
 export async function saveRecording({
   tabId,
   name,
@@ -56,7 +53,6 @@ export async function saveRecording({
       ? skills.map((item) => (item.id === saved.id ? saved : item))
       : [...skills, saved],
   );
-  // A redone skill is a draft again: used only when picked.
   await storage.skillSettings.update((current) =>
     setSkillInvokeMode(current, saved.id, RECORDED_SKILL_INVOKE),
   );
@@ -64,8 +60,6 @@ export async function saveRecording({
   return { skillId: saved.id, name: saved.name };
 }
 
-// The steps of the skill's demonstration before `fromStep`, as the start
-// of a new recording that redoes the rest.
 export async function redoSteps(redo: NonNullable<TeachSession["redo"]>) {
   const skill = (await storage.skills.get()).find(
     (item) => item.id === redo.skillId,
@@ -74,8 +68,6 @@ export async function redoSteps(redo: NonNullable<TeachSession["redo"]>) {
   return demonstration?.steps.slice(0, Math.max(0, redo.fromStep - 1)) || [];
 }
 
-// A new tab at the recording's start page (its site when the path has
-// record ids), for the check run.
 export async function openCheckTab(skillId: string) {
   const skill = (await storage.skills.get()).find(
     (item) => item.id === skillId,

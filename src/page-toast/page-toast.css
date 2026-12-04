@@ -1,6 +1,3 @@
-/* Page notes, inside their shadow root. Tokens come from tokens.css with
-   :root mapped to .page-toast-theme, colors from applyTheme() on it, the
-   card from .page-surface like the smart bar. */
 .page-toast-theme {
   --page-toast-width: 420px;
   --page-toast-icon: 18px;
@@ -10,8 +7,6 @@
   text-align: left;
 }
 
-/* Centered at the bottom, away from the page's own bars and menus at the
-   top; clicks go through to the page. */
 .page-toast-frame {
   position: fixed;
   right: 0;

@@ -39,7 +39,6 @@ test("waiting returns on the outcome, or when the user must act", async () => {
   await setImmediate();
   browser.update(held.id, { danger: "file" });
   assert.equal((await flagged)?.status, DOWNLOAD_STATUS.needsConfirmation);
-  // Already waiting for the user: wait until they act.
   const kept = settleDownload(run, held.id, 5000);
   await setImmediate();
   browser.update(held.id, { danger: "accepted" });
@@ -72,7 +71,6 @@ test("downloads a click started are linked to the chat that clicked", async () =
     records.map((record) => [record.id, record.status, record.mine]),
     [[page.id, DOWNLOAD_STATUS.completed, true]],
   );
-  // Another chat does not get it, and this chat may cancel/retry it.
   assert.deepEqual(
     await downloadsStartedSince({ chatId: "chat-b" }, since),
     [],
@@ -141,7 +139,6 @@ test("the tool downloads URLs, waits, cancels and retries its own", async () => 
   assert.deepEqual(browser.canceled, [runningId]);
   assert.match(canceled.text, /canceled; nothing was saved/);
 
-  // Not resumable: the same URL and name start again as a new download.
   const retry = tool({ action: "retry", id: runningId, timeoutSeconds: 5 });
   await new Promise((resolve) => setTimeout(resolve, 20));
   const again = [...browser.items.keys()].at(-1)!;
@@ -151,7 +148,6 @@ test("the tool downloads URLs, waits, cancels and retries its own", async () => 
   assert.equal(retried.output.retriedId, runningId);
   assert.match(retried.text, /big \(1\)\.iso: completed/);
 
-  // Resumable: the same download goes on.
   browser.update(again, {
     state: "interrupted",
     error: "NETWORK_FAILED",
@@ -184,7 +180,6 @@ test("wait without an id takes the next download a page starts", async () => {
   browser.update(page.id, { state: "complete" });
   const result = await waiting;
   assert.match(result.text, /#\d+ export\.csv: completed/);
-  // Its outcome has been told: the next wait looks for a new one.
   const next = await tool({ action: "wait", timeoutSeconds: 0 });
   assert.match(next.text, /No download started within 0 s/);
 });

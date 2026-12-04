@@ -7,41 +7,25 @@ import type { AttachmentTab, ChatMessage } from "../shared/types";
 import { xmlTag } from "../shared/xml";
 import { refuseRecordingTab } from "./teach/guard";
 
-// The tab a run works on. Page tools that name no tab use the run's tab,
-// never whatever tab is active when the call runs: the user may switch tabs
-// while the agent works. It starts as the tab the user sent the message
-// from and follows the agent: a tab it names, opens, navigates or switches
-// to becomes the run's tab. A closed run tab is an error, not a fallback.
-// The last one per chat lives in session storage, for the next message.
-
 const REMEMBERED_CHATS = 100;
 
-// The last run tab by chat, the most recent last.
 const runTabs = sessionRecord<Record<string, number>>(
   STORAGE_KEYS.runTabs,
   () => ({}),
 );
 
 export type RunTab = {
-  // The run's tab, if it has one.
   readonly id: number | undefined;
-  // The tab a call works on: the one it names (which becomes the run's
-  // tab), else the run's tab.
   target(tabId: unknown): Promise<chrome.tabs.Tab & { id: number }>;
-  // Makes a tab the run's tab.
   use(tab: Pick<chrome.tabs.Tab, "id" | "title">): void;
 };
 
-// Describes the `tabId` parameter of page tools.
 export const RUN_TAB_ID_PARAM = {
   type: "number",
   description:
     "Defaults to the tab you are working on (see working_tab), not the tab the user has open now.",
 };
 
-// The run tabs of the runs in progress in this service worker (a restarted
-// worker has none), so the user does not start recording a tab the agent
-// works in.
 const working = new Set<RunTab>();
 
 export async function whileWorking<T>(tab: RunTab, work: () => Promise<T>) {
@@ -131,9 +115,6 @@ export function createRunTab(
   return runTab;
 }
 
-// The tabs a message was sent with: the side panel's attached tabs (the
-// page the user is on, or a smart bar or context menu request's page), then
-// the pages of selected text.
 function messageTabIds(message: ChatMessage | undefined) {
   const attached = Array.isArray(message?.metadata?.attachedTabs)
     ? (message.metadata.attachedTabs as AttachmentTab[])
@@ -144,9 +125,6 @@ function messageTabIds(message: ChatMessage | undefined) {
   ];
 }
 
-// The run's first tab: the one a parent run hands to its sub-agent, the
-// one the message was sent with, the chat's last tab, or the tab active
-// now. Also returns the chat's last tab when it is another open tab.
 export async function startRunTab(
   chatId: string,
   latest: ChatMessage | undefined,
@@ -173,8 +151,6 @@ export async function startRunTab(
   return { tab, start, earlier };
 }
 
-// The first tab of a run nobody watches: only the one it was handed (a
-// watch's page). It never starts on the tab the user has open.
 export async function handedRunTab(chatId: string, handed?: number) {
   const id = tabIdArg(handed);
   const start = id === undefined ? undefined : await getTab(id);
@@ -187,7 +163,6 @@ function tabText(tab: chrome.tabs.Tab) {
   return `tab ${tab.id} (${tab.title || "untitled"} | ${tab.url || ""})`;
 }
 
-// Tells the model which tab its page tools use when a call names none.
 export function workingTabNote(
   start: chrome.tabs.Tab | undefined,
   earlier: chrome.tabs.Tab | undefined,

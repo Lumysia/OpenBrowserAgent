@@ -1,4 +1,3 @@
-// Lets the page handle input and paint between slices of work.
 type Scheduler = { yield?: () => Promise<void> };
 
 export function yieldToMain(): Promise<void> {

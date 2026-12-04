@@ -11,12 +11,6 @@ import {
   streamText,
 } from "./provider-fixtures.ts";
 
-// UI smoke (npm run test:browser): needs `npm run build:chrome` and
-// Chromium. It catches what unit tests cannot: manifest, bundling and
-// module-init crashes in the real extension pages.
-
-// Installed before page scripts run: records uncaught errors, rejections and
-// console.error calls.
 function recordErrors() {
   const errors = (globalThis.__smokeErrors = []);
   const describe = (value) =>
@@ -34,7 +28,6 @@ function recordErrors() {
 
 async function checkPage(browser, path, readySelector) {
   const page = await browser.open(`chrome-extension://${browser.id}/${path}`);
-  // The init script only applies after Page.enable.
   await page.send("Page.enable");
   await page.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(${recordErrors})()`,
@@ -49,14 +42,10 @@ async function checkPage(browser, path, readySelector) {
       ),
     20000,
   );
-  // Let storage loads and other effects settle before reading errors.
   await settled(page);
   assert.deepEqual(await page.call(() => globalThis.__smokeErrors), []);
 }
 
-// With chat sync on, the first message of a new chat opens that chat. Sync
-// bookkeeping once re-stored an older chat list mid-send, and the panel fell
-// back to the empty start page.
 async function checkSyncedSend(browser) {
   const fixture = await providerFixture((request, response) =>
     reply(response, request.protocol, { text: "Synced reply." }),
@@ -82,7 +71,6 @@ async function checkSyncedSend(browser) {
       baseUrl: `${fixture.baseUrl}/v1`,
       apiKey: "test-key",
     });
-    // Sync is running: a round stored its state.
     await poll(() =>
       page.call(
         async (prefix) =>
@@ -117,10 +105,6 @@ async function checkSyncedSend(browser) {
   }
 }
 
-// A Markdown answer streamed in small chunks renders in the real side panel
-// under the extension CSP: CJK bold, math, footnotes, and a remote image that
-// waits for a click instead of loading. The multi-line prompt keeps its line
-// breaks in the user bubble, without the surrounding blank lines.
 async function checkStreamedMarkdown(browser) {
   let imageRequests = 0;
   const answer = [
@@ -202,8 +186,6 @@ async function checkStreamedMarkdown(browser) {
 test("browser smoke", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
   const browser = await launchExtension();
   try {
-    // A fresh profile has no provider, so the side panel shows its setup
-    // screen.
     await t.test("the side panel renders without errors", () =>
       checkPage(browser, "sidepanel.html", "#root button"),
     );

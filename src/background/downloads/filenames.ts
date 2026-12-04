@@ -1,23 +1,13 @@
 import { extensionForType, extensionOf } from "../../shared/mime";
 
-// File names the browser accepts and that stay inside the Downloads folder.
-// Browsers reject absolute paths, ".." and names Windows cannot hold, so
-// they are made safe here instead of failing the download.
-
 const SEGMENT_MAX_CHARS = 120;
 const FALLBACK_NAME = "download";
 
-// Control characters, characters Windows forbids, and bidirectional
-// controls that can disguise an extension.
 const UNSAFE_CHARS =
   /[\u0000-\u001f\u007f"*:<>?|\\\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g;
 const WINDOWS_DEVICE = /^(con|prn|aux|nul|clock\$|com\d|lpt\d)(\.|$)/i;
-// Extensions the Windows shell runs instead of opening.
 const SHELL_EXTENSION = /\.(lnk|local|scf|url)$/i;
 
-// One path segment: no separators, unsafe characters, leading or trailing
-// dots and spaces, device names or shell extensions; at most
-// SEGMENT_MAX_CHARS, keeping the extension.
 export function safeSegment(value: string) {
   let name = value
     .normalize("NFC")
@@ -35,8 +25,6 @@ export function safeSegment(value: string) {
   return name;
 }
 
-// A path relative to the Downloads folder: `folder` and any folders in
-// `filename` become subfolders; "..", "." and absolute prefixes are dropped.
 export function safeDownloadPath(filename: string, folder = "") {
   const segments = (value: string) =>
     value
@@ -51,14 +39,12 @@ export function safeDownloadPath(filename: string, folder = "") {
   return [...segments(folder), ...names, name || FALLBACK_NAME].join("/");
 }
 
-// A file name with an extension that fits `type` when it has none.
 export function withExtension(name: string, type: string) {
   if (extensionOf(name)) return name;
   const extension = extensionForType(type);
   return extension ? `${name}.${extension}` : name;
 }
 
-// The file name a URL's path ends in, if any.
 export function nameFromUrl(url: string) {
   try {
     const { pathname, protocol } = new URL(url);
@@ -70,7 +56,6 @@ export function nameFromUrl(url: string) {
   }
 }
 
-// The last segment of a path the browser reports (any platform).
 export function baseName(path: string) {
   return path.split(/[\\/]/).pop() || "";
 }

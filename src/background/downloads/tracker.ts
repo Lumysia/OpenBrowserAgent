@@ -10,25 +10,16 @@ import { STORAGE_KEYS } from "../../shared/storage-keys";
 import { ownerChat, type RunContext } from "../tools/types";
 import { downloadRecord } from "./records";
 
-// Which downloads each chat started (with the downloads tool or a click of
-// the agent), and which outcomes each chat has already been told. The
-// record lives in session storage and ends with the browser session, like
-// download ids that are meaningful only on this device.
-
 const ENTRY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const POLL_MS = 1000;
-// `wait` without an id looks this far back for a download to report.
 const RECENT_DOWNLOAD_MS = 2 * 60 * 1000;
 
 const DOWNLOADS_UNAVAILABLE =
   "This browser does not let extensions download files or see downloads (Safari has no downloads API). To get a file, open its URL in a tab with tabs so the browser downloads or shows it, or give the user the link.";
 
 type Entry = {
-  // The chat that started it.
   chat?: string;
-  // Chats that were told its final outcome.
   seen?: string[];
-  // What the downloads tool asked for, to start it again.
   url?: string;
   filename?: string;
   at: number;
@@ -36,7 +27,6 @@ type Entry = {
 
 type Run = Pick<RunContext, "chatId" | "parentChatId">;
 
-// By download id.
 const agentDownloads = sessionRecord<Record<string, Entry>>(
   STORAGE_KEYS.agentDownloads,
   () => ({}),
@@ -57,7 +47,6 @@ export function downloadsApi() {
 
 const load = () => agentDownloads.get();
 
-// Changes the entries, dropping those past ENTRY_MAX_AGE_MS.
 async function update(change: (entries: Record<string, Entry>) => void) {
   await agentDownloads.update((entries) => {
     const now = Date.now();
@@ -88,7 +77,6 @@ export async function downloadOwner(id: number) {
   return (await load())[id];
 }
 
-// Remembers the finished outcomes a chat has been shown.
 export function markSeen(run: Run, records: DownloadRecord[]) {
   const finished = records.filter((record) =>
     isFinishedDownload(record.status),
@@ -121,8 +109,6 @@ export async function recordsFor(
   );
 }
 
-// Resolves on the next change event of the downloads API or after `ms`
-// (at most POLL_MS: changes to progress have no event).
 function nextChange(ms: number, signal?: AbortSignal) {
   const api = downloadsApi();
   return new Promise<void>((resolve, reject) => {
@@ -146,10 +132,6 @@ function nextChange(ms: number, signal?: AbortSignal) {
   });
 }
 
-// Waits until a download finishes, or until it starts needing the user (a
-// Save dialog, a dangerous file). One that already needs the user when the
-// wait begins is waited on until the user acts. Returns the latest record
-// when `timeoutMs` passes first.
 export async function settleDownload(
   run: Run,
   id: number,
@@ -170,8 +152,6 @@ export async function settleDownload(
   return record;
 }
 
-// Downloads that pages started since `since` (ms), not by this extension
-// and not claimed by another chat.
 export async function pageDownloadsSince(run: Run, since: number) {
   const items = await downloadsApi().search({
     startedAfter: new Date(since).toISOString(),
@@ -187,8 +167,6 @@ export async function pageDownloadsSince(run: Run, since: number) {
   );
 }
 
-// Started by this extension (the downloads tool or the side panel), not by
-// a page.
 function fromExtension(
   item: chrome.downloads.DownloadItem,
   runtimeId: string | undefined,
@@ -196,9 +174,6 @@ function fromExtension(
   return !!item.byExtensionId && item.byExtensionId === runtimeId;
 }
 
-// The download `wait` without an id is about: the newest recent one from
-// this chat or a page whose outcome this chat has not been told, else the
-// next one that starts within `timeoutMs`.
 export async function unseenDownload(
   run: Run,
   timeoutMs: number,

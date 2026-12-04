@@ -53,14 +53,12 @@ test("timed words: pauses and the word cap end a line; spacing is kept", () => {
       text: "so this is it then",
       words: words(0, ["so", " this", " is"]),
     },
-    // A pause of more than SEGMENT_LIMITS.pauseSeconds after "is".
     { start: 3, end: 10, text: "it then", words: words(3, ["it", " then"]) },
   ]);
   assert.deepEqual(
     lines.map((line) => line.text),
     ["so this is", "it then"],
   );
-  // The first line ends where the next begins.
   assert.ok(lines[0]!.end <= lines[1]!.start);
 
   const many = Array.from({ length: SEGMENT_LIMITS.maxWords + 5 }, (_, i) => ({
@@ -88,7 +86,6 @@ test("the line on screen, and the lines to translate around the playhead", () =>
     window.at(-1)!.start,
     Math.floor(100.5 + SUBTITLE_WINDOW.aheadSeconds),
   );
-  // A seek moves the window.
   assert.equal(linesInWindow(lines, 300)[0]!.text, "line 298");
 });
 
@@ -113,7 +110,6 @@ test("timed words: each line keeps its words, said one after another", () => {
     cue(6, 7, "No word times here."),
   ]);
   assert.equal(line!.text, "so this is it.");
-  // The words join into the text, spacing and all.
   assert.equal(line!.words!.map((word) => word.text).join(""), line!.text);
   assert.deepEqual(
     line!.words!.map((word) => word.start),
@@ -122,7 +118,6 @@ test("timed words: each line keeps its words, said one after another", () => {
   assert.equal(wordsSaid(line!, 0), 1);
   assert.equal(wordsSaid(line!, 0.5), 2);
   assert.equal(wordsSaid(line!, 3), 4);
-  // A line without word times shows whole.
   assert.equal(human!.words, undefined);
   assert.equal(wordsSaid(human!, 6.5), undefined);
 });

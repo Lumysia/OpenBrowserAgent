@@ -3,11 +3,6 @@ import { SYNC_COLLECTIONS } from "./collections";
 import { readKey, type StorageArea } from "./env";
 import { ROOT_FORMAT } from "./root";
 
-// Local sync data an earlier sync format left behind, removed once per
-// format: the old sync settings, the clocks and merge bases of collections
-// that no longer sync (local execution bridges), and the caches of roots in
-// the old format. Local user data (providers, agents, chats, …) stays, and
-// so do the clocks of collections that still sync.
 const REMOVED_KEYS = ["sync-data-settings"];
 const PER_COLLECTION = [STORAGE_KEYS.syncClocks, STORAGE_KEYS.syncBases];
 

@@ -8,8 +8,6 @@ import {
 } from "./types";
 import { recordOf } from "./values";
 
-// Sources new to the chat are added; one it already has stays as it is (its
-// id is what the replies cite), so finding a page again changes nothing.
 export function mergeChatSources(
   current: ChatSource[] = [],
   next: ChatSource[],
@@ -25,8 +23,6 @@ export function mergeChatSources(
   return merged.length === current.length ? current : merged;
 }
 
-// `added` are the sources new to the chat; `cited` every source of `next`
-// with its id in the chat, new or found again, once each and in order.
 export function assignChatSources(
   current: ChatSource[] = [],
   next: ChatSource[],
@@ -43,7 +39,6 @@ export function assignChatSources(
   };
 }
 
-// Sources a finished tool part added, as the background attached them.
 export function extractSourcesFromPart(part?: ChatPart): ChatSource[] {
   if (!part || !isToolPartType(part.type)) return [];
   if (part.state !== CHAT_PART_STATE.outputAvailable) return [];
@@ -71,7 +66,6 @@ export function renderSourcesForPrompt(sources: ChatSource[] = []) {
   return `<sources>\n${sources.map(renderSourceLine).join("\n")}\n</sources>`;
 }
 
-// Ids for citing earlier sources; their content was in earlier results.
 function renderSourceLine(source: ChatSource) {
   return `- [${source.id}] ${source.title}${source.url ? ` ${source.url}` : ""}`;
 }

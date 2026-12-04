@@ -7,21 +7,14 @@ import { referencedBlobs, type Root, type SyncRecord } from "./root";
 import type { SyncState } from "./state";
 import type { StoredBlob, Transport } from "./transport";
 
-// Blob handling of a round: reading bodies, building the next root with its
-// garbage list, and collecting garbage.
-
 export const GARBAGE_GRACE_MS = 24 * 60 * 60_000;
 export const ORPHAN_SWEEP_INTERVAL_MS = 7 * 24 * 60 * 60_000;
-// How long a device keeps checking a blob it uploaded while another device
-// may have been collecting it: far longer than a round's deletions take.
 const UPLOAD_CHECK_MS = 10 * 60_000;
 
 export function parseBody(collection: Collection, payload: Uint8Array) {
   return collection.body === "bytes" ? payload : JSON.parse(bytesText(payload));
 }
 
-// A body by hash: seen locally this round, else downloaded (and checked).
-// Undefined when the server does not have it.
 export async function bodyFor(
   transport: Transport,
   collection: Collection,
@@ -37,9 +30,6 @@ export async function bodyFor(
   return { body: parseBody(collection, payload) };
 }
 
-// The next root: `base` with `pushes` replacing their records. Blobs that
-// replaced records referred to go to the garbage list; blobs referred to
-// again leave it.
 export function nextRoot(
   base: Root,
   writer: string,
@@ -65,18 +55,12 @@ export function nextRoot(
   return root;
 }
 
-// Blobs the server holds according to a root: the ones its records refer
-// to, and garbage not yet collected (collection drops a blob from the root
-// before deleting it).
 export function storedBlobs(root: Root) {
   const blobs = referencedBlobs(root);
   for (const entry of root.garbage) blobs.add(entry.blob);
   return blobs;
 }
 
-// Upload the blobs the pushes need that the server does not hold. Pushes
-// never refer to a blob this device cannot provide (see the engine).
-// Returns the blobs uploaded.
 export async function uploadBlobs(
   transport: Transport,
   remote: Root,
@@ -93,10 +77,6 @@ export async function uploadBlobs(
   return uploads;
 }
 
-// Drop garbage older than the grace period (nobody refers to it any more)
-// from the root about to be written; returns the blobs to delete once that
-// root is written. Deleting first would remove blobs a concurrent writer,
-// whose root then wins, may refer to again.
 export function dropExpiredGarbage(root: Root, now: number) {
   const used = referencedBlobs(root);
   const expired = root.garbage
@@ -108,15 +88,11 @@ export function dropExpiredGarbage(root: Root, now: number) {
   return expired;
 }
 
-// Delete collected blobs. One that fails stays behind as an orphan for the
-// weekly sweep.
 export async function deleteBlobs(transport: Transport, blobs: string[]) {
   for (const blob of blobs)
     await transport.deleteBlob(blob).catch(() => undefined);
 }
 
-// Blobs on the server that no record and no garbage entry names, older than
-// the grace period: left by rounds that uploaded and then failed.
 export async function sweepOrphans(
   transport: Transport,
   root: Root,
@@ -138,7 +114,6 @@ export async function sweepOrphans(
   return removed;
 }
 
-// Bodies this device holds of blobs the root refers to, by hash.
 async function heldBodies(
   env: SyncEnv,
   collections: Collection[],
@@ -165,8 +140,6 @@ async function heldBodies(
   return held;
 }
 
-// Blobs the root refers to that the server lost (a folder restored without
-// its blobs, files removed by hand): this device uploads the ones it holds.
 export async function restoreLostBlobs(
   env: SyncEnv,
   transport: Transport,
@@ -183,10 +156,6 @@ export async function restoreLostBlobs(
   return held.size;
 }
 
-// Blobs this device uploaded while another device may have been collecting
-// them (deleting a blob right after writing a root without it): the
-// collection can land after this device's upload. Each later round checks
-// that they are still there and uploads them again from local content.
 export async function checkUploads(
   env: SyncEnv,
   transport: Transport,

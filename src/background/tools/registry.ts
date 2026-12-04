@@ -55,12 +55,6 @@ export const BUILTIN_TOOLS: ToolDefinition[] = [
   skillCheckTool,
 ];
 
-// The tools of one run. Core tools are declared from the first request;
-// on-demand tools once toolSearch loads them, and they stay loaded for the
-// rest of the chat (`loaded` names the ones earlier turns loaded). Where
-// the provider supports it (see piModel), a loaded tool is declared in a
-// message after the cached prefix; elsewhere the tool list grows, which costs
-// one cache miss per load.
 export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
   const allowed = [...BUILTIN_TOOLS, ...mcpToolDefinitions(setup.mcpServers)]
     .filter((tool) => !tool.group || hasToolGroup(setup.agent, tool.group))
@@ -84,9 +78,6 @@ export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
   }
   load(loaded, "");
 
-  // The index lists only tools not loaded yet: loaded ones are declared and
-  // callable already. It is fixed for the run, so the declared prefix stays
-  // cached; a tool loaded later in this run stays listed until the next turn.
   const loadable = onDemand.filter((tool) => !loadedTools.includes(tool));
   const toolSearch: ToolDefinition = {
     name: TOOL_NAME.toolSearch,
@@ -155,7 +146,6 @@ export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
 
   const base = onDemand.length ? [...core, toolSearch] : core;
   return {
-    // Declared from the first request of every run.
     base: () => base,
     declared: () => [...base, ...loadedTools],
     find: (name: string) =>
@@ -165,9 +155,6 @@ export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
   };
 }
 
-// The tool as a read-only run gets it: as it is when it only reads, none
-// when it acts, and for a tool with per-action effects one that declares
-// and accepts only its reading actions.
 export function readingTool(tool: ToolDefinition): ToolDefinition | undefined {
   const { effects } = tool;
   if (typeof effects === "string")
@@ -208,9 +195,6 @@ export function readingTool(tool: ToolDefinition): ToolDefinition | undefined {
   };
 }
 
-// Query words (any script) found in a tool's name, summary or description.
-// Scripts without spaces between words (Chinese, Japanese) also match on
-// any two-character part of the query.
 function matchesQuery(tool: ToolDefinition, query: string) {
   const text = `${tool.name} ${tool.summary} ${tool.description}`.toLowerCase();
   return query

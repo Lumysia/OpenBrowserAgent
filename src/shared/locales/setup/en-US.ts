@@ -1,12 +1,9 @@
 import { plural } from "../../plural";
 
-// First run (the guided setup), joining sync from another device, and
-// unlocking synced keys.
 export const setupEnUS = {
   continueSetup: "Continue setup",
   welcomeTitle: "Welcome to OpenBrowserAgent",
   runAgain: "Run setup again",
-  // The progress dots: {current} and {total} are numbers, {step} its name.
   progressLabel: "Setup steps",
   progressStep: "Step {current} of {total}: {step}",
   steps: {
@@ -72,11 +69,9 @@ export const setupEnUS = {
   providerDescription:
     "Chat and the agent need an AI provider. Pick a service, or any OpenAI- or Anthropic-compatible server with its Base URL.",
   providerPlaceholder: "Choose an AI provider",
-  // {name}: the AI provider's name.
   providerReady: "{name} is ready. Press Next to go on.",
   testConnection: "Test connection",
   testingConnection: "Testing…",
-  // {model}: the model's name.
   connectionOk: "Connected. {model} answered.",
   connectionFailed: "Couldn’t connect to the AI provider",
   modelFailed: "Connected, but {model} didn’t answer",
@@ -105,7 +100,6 @@ export const setupEnUS = {
     "Pin OpenBrowserAgent from the browser’s Extensions menu, click its icon, then choose “Open side panel”.",
   openPanel: "Open side panel",
   code: "Sync code",
-  // {settings} → {sync}: the settings page; {button}: its button's label.
   codeDescription:
     "On your other device, open {settings} → {sync} and press “{button}”. The code’s sync choices replace this device’s.",
   codeInvalid:

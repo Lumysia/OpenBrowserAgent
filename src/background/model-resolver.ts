@@ -15,9 +15,6 @@ import { providerKeyLocked, syncKeysLocked } from "../shared/sync-keys-lock";
 import type { ProviderConfig } from "../shared/types";
 import { USER_ERROR_CODE, UserError } from "../shared/user-errors";
 
-// Every model request gets its endpoint here, so this is where a provider
-// without the user's permission to receive their content is stopped
-// (ProviderConsentError) before anything is sent.
 export function providerModel(choice: ModelChoice): ProviderModel {
   const { providerId, provider: config, model } = choice;
   assertProviderConsent(providerId, config);
@@ -33,9 +30,6 @@ export function providerModel(choice: ModelChoice): ProviderModel {
   };
 }
 
-// A provider whose key is synced but still locked would only get a bare
-// 401: the user is told to enter the sync passphrase instead, before
-// anything is sent.
 async function assertProviderKey(provider: ProviderConfig) {
   if (!providerKeyLocked(provider, true)) return;
   const [status, activeBackendId] = await Promise.all([
@@ -59,8 +53,6 @@ async function unlockedModel(choice: ModelChoice) {
   return providerModel(choice);
 }
 
-// The first of `modelIds` that is configured (an agent's own model, then
-// the composer's), else the stored selection, else the first model.
 export async function resolveModel(...modelIds: Array<string | undefined>) {
   const [providers, preferences] = await Promise.all([
     storage.provider.get(),
@@ -74,8 +66,6 @@ export async function resolveModel(...modelIds: Array<string | undefined>) {
   );
 }
 
-// The helper model (compaction, later extraction and sub-agent summaries)
-// defaults to the chat's own model unless the user picked another one.
 export async function resolveHelperModel(
   helperModelId: string | undefined,
   chatModel: ProviderModel,

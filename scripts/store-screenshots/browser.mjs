@@ -12,13 +12,9 @@ import { useFonts } from "./fonts.mjs";
 export { delay, poll };
 
 export const FRAME = { width: 1280, height: 800 };
-// The side panel is captured as a tab at browser zoom, so a whole exchange
-// fits the frame; the page fills the rest, left of a 1px divider.
 export const PANEL = { width: 440, height: 800, zoom: 0.8 };
 export const PAGE = { width: 839, height: 800 };
 
-// A headless Chromium with the built extension, its UI language set to
-// `locale`, and the fonts for that locale.
 export async function launch(locale) {
   const restoreFonts = await useFonts(locale);
   try {
@@ -29,7 +25,6 @@ export async function launch(locale) {
         `--window-size=${FRAME.width},${FRAME.height}`,
         `--lang=${locale}`,
         "--hide-scrollbars",
-        // The side panel runs in a background tab; keep it rendering.
         "--disable-renderer-backgrounding",
         "--disable-backgrounding-occluded-windows",
         "--disable-background-timer-throttling",
@@ -61,8 +56,6 @@ export async function size(page, { width, height }) {
   });
 }
 
-// Captures the viewport. A capture of a background tab can stall, so a
-// slow one is retried once.
 export async function capture(page, attempts = 2) {
   const request = page.send("Page.captureScreenshot", {
     format: "png",
@@ -76,8 +69,6 @@ export async function capture(page, attempts = 2) {
   throw new Error("Screenshot capture timed out");
 }
 
-// Opens `url` in a foreground tab and answers it with `html`, through CDP
-// request interception, so demo pages show a believable address.
 export async function openDemo(chromium, url, html) {
   const page = await chromium.open("about:blank");
   const { origin } = new URL(url);
@@ -107,13 +98,10 @@ export async function openDemo(chromium, url, html) {
   return page;
 }
 
-// Formats dates and numbers the way a browser set to `locale` does; the UI
-// language itself comes from stored settings.
 export async function useLocale(page, locale) {
   await page.send("Emulation.setLocaleOverride", { locale });
 }
 
-// Opens the side panel as a background tab at the panel size and zoom.
 export async function openPanel(chromium, locale) {
   const panel = await chromium.open(extensionUrl(chromium, "sidepanel.html"), {
     background: true,
@@ -140,7 +128,6 @@ export async function openPanel(chromium, locale) {
   return panel;
 }
 
-// Waits until the page's visible text includes `text`.
 export function waitForText(page, text, timeout = 60000) {
   return poll(
     () => page.call((value) => document.body.innerText.includes(value), text),
@@ -148,9 +135,6 @@ export function waitForText(page, text, timeout = 60000) {
   );
 }
 
-// A tab in the background only renders when it is captured, so its
-// animations stand still in between; captures it until they have ended.
-// Endless animations (a spinner) don't count.
 export async function paint(page, attempts = 20) {
   for (let attempt = 0; attempt < attempts; attempt++) {
     await capture(page);
@@ -169,8 +153,6 @@ export async function paint(page, attempts = 20) {
   throw new Error("Animations did not end");
 }
 
-// A real mouse click on the first element that matches `selector` and, if
-// given, contains `text`, at the page's zoom. Works in background tabs too.
 export async function click(page, selector, text) {
   await paint(page);
   await clickElement(page, selector, {
@@ -183,8 +165,6 @@ export const type = (page, selector, text) => typeText(page, text, selector);
 
 export const enter = (page) => pressKey(page, "Enter");
 
-// Moves the pointer off the UI and passes focus through the composer and
-// out, which closes focus tooltips, then lets transitions finish.
 export async function settle(page) {
   await movePointer(page, { x: 1, y: FRAME.height - 1 });
   await page.call(() => {
@@ -196,7 +176,6 @@ export async function settle(page) {
   await delay(1500);
 }
 
-// Width, height and PNG color type from the IHDR chunk.
 export function pngHeader(buffer) {
   return {
     width: buffer.readUInt32BE(16),

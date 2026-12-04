@@ -6,11 +6,6 @@ import {
   type TeachTarget,
 } from "./types";
 
-// Turns what the page reports into the recording's steps, leaving out the
-// noise a person makes: the same action twice, a field committed again, Enter
-// after typing (one "type and submit" step), and a navigation a click
-// caused. A recording keeps at most TEACH_LIMITS.maxSteps steps.
-
 type Limits = Pick<
   typeof TEACH_LIMITS,
   "maxSteps" | "duplicateMs" | "causedNavigationMs"
@@ -18,7 +13,6 @@ type Limits = Pick<
 
 export type StepChange = {
   steps: TeachStep[];
-  // The step was left out because the recording is full.
   dropped: boolean;
 };
 
@@ -61,9 +55,6 @@ export function addTeachStep(
 ): StepChange {
   const last = steps.at(-1);
   if (last && isRepeat(last, event, limits)) return { steps, dropped: false };
-  // A field committed again (blur after Enter, a second edit right away)
-  // is one entry: the latest, under its id (the page keeps the latest value
-  // by that id), so an example kept of the earlier value goes.
   if (
     last?.kind === TEACH_STEP_KIND.field &&
     event.kind === TEACH_STEP_KIND.field &&
@@ -81,7 +72,6 @@ export function addTeachStep(
       }),
       dropped: false,
     };
-  // Enter in the field just typed in: typed and submitted.
   if (
     last?.kind === TEACH_STEP_KIND.field &&
     event.kind === TEACH_STEP_KIND.key &&
@@ -95,7 +85,6 @@ export function addTeachStep(
       }),
       dropped: false,
     };
-  // Another tab of the same site again.
   if (
     last?.kind === TEACH_STEP_KIND.switchTab &&
     event.kind === TEACH_STEP_KIND.switchTab &&
@@ -106,7 +95,6 @@ export function addTeachStep(
   return { steps: [...steps, { ...event }], dropped: false };
 }
 
-// Steps whose result may be a new page.
 const CAUSES_NAVIGATION = new Set<TeachStep["kind"]>([
   TEACH_STEP_KIND.click,
   TEACH_STEP_KIND.key,
@@ -114,9 +102,6 @@ const CAUSES_NAVIGATION = new Set<TeachStep["kind"]>([
   TEACH_STEP_KIND.field,
 ]);
 
-// A page the recording's tab moved to. One the last step caused (within
-// causedNavigationMs) becomes that step's result; one the user went to
-// (typed URL, bookmark, back) is a step.
 export function addNavigation(
   steps: TeachStep[],
   event: TeachEvent,
@@ -144,7 +129,6 @@ export function addNavigation(
   };
 }
 
-// The page the recording is on after its steps.
 export function currentPage(steps: TeachStep[], startUrl: string) {
   const last = steps.at(-1);
   return last ? last.leadsTo || last.page.url : startUrl;

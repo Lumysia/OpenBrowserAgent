@@ -3,9 +3,6 @@ import * as React from "react";
 import { cn } from "../utils";
 import { Button, type ButtonProps } from "./button";
 
-// A row of a menu: icon, title and an optional hint under it. `active`
-// highlights the row; `checked` also marks it as the current choice. Text
-// that does not fit shows in full on hover.
 export const ActionListItem = React.forwardRef<
   HTMLButtonElement,
   Omit<ButtonProps, "title"> & {

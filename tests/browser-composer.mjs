@@ -4,8 +4,6 @@ import { pressKey, typeText } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 import { composerStatus, installComposerProbe } from "./composer-probe.mjs";
 
-// Own the loopback provider and disposable browser together, including partial
-// setup failures. Tests can install pre-navigation barriers before configure().
 export async function composerFixture(handle) {
   const session = await startExtension({ handle });
   const { browser, fixture, extensionUrl, close } = session;
@@ -31,8 +29,6 @@ export async function composerFixture(handle) {
   }
 }
 
-// Drive React's actual composer with browser input events, then verify persisted
-// chat parts and the rendered answer. Return counts only, including in live mode.
 export async function checkComposer(page, config, verifyRendered) {
   await configureComposer(page, config);
   try {
@@ -51,13 +47,11 @@ export async function checkComposer(page, config, verifyRendered) {
           !persisted.streamActive
         );
       }, 150000);
-      // Provider completion and React's text reveal are distinct boundaries.
       await poll(async () => {
         persisted = await composerStatus(page);
         return persisted.answerRendered;
       }, 15000);
     } catch {
-      // Only booleans/counts cross CDP. Never print raw live answers or errors.
       assert.fail(
         `Composer persistence/render acceptance failed: ${JSON.stringify(persisted || { statusAvailable: false })}`,
       );

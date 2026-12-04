@@ -11,10 +11,6 @@ import {
 import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 
-// Controls that delete data ask first, and nothing duplicates the header's
-// "New chat": clearing all chats (pinned ones included) and deleting an
-// agent confirm; a new agent opens at once.
-
 const t = enUS;
 
 const chat = (id, extra = {}) => ({
@@ -55,12 +51,10 @@ test(
       await poll(() =>
         panel.call(() => !!document.querySelector(".composer-box textarea")),
       );
-      // With sync off, the header has no sync button.
       assert.equal(
         await panel.call(() => !!document.querySelector(".cloud-sync-button")),
         false,
       );
-      // "New chat" lives only in the header.
       assert.equal(
         await panel.call(
           (label) =>
@@ -99,7 +93,6 @@ test(
       });
       await poll(async () => (await storedChats()) === 0);
 
-      // A new agent opens; deleting it asks first.
       await options.send("Page.navigate", {
         url: extensionUrl(`options.html${OPTIONS_HASH.agents}`),
       });

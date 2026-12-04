@@ -26,22 +26,18 @@ import { SetupWizard } from "./setup-wizard";
 
 type OptionsPageId = keyof typeof OPTIONS_PAGE_ROUTE;
 
-// One page of settings, with its own heading.
 export type OptionsSubPage = {
   route: string;
   title: (t: Messages) => string;
   Page: ComponentType;
 };
 
-// A sidebar entry: a page, or a group of sub-pages listed under it (the
-// first one is the group's own route's page).
 type OptionsPage = {
   id: OptionsPageId;
   route: string;
   icon: LucideIcon;
   title: (t: Messages) => string;
   subPages: OptionsSubPage[];
-  // A page of its own, without the sidebar, reached by link only.
   standalone?: boolean;
 };
 
@@ -126,9 +122,6 @@ const PAGES: Record<OptionsPageId, PageEntry> = {
   },
 };
 
-// The settings pages, in OPTIONS_PAGE_ROUTE's order (the sidebar's). The
-// first one is shown for an unknown route. A page without sub-pages is its
-// own single sub-page.
 export const OPTIONS_PAGES: OptionsPage[] = (
   Object.keys(OPTIONS_PAGE_ROUTE) as OptionsPageId[]
 ).map((id) => {
@@ -147,13 +140,10 @@ export const OPTIONS_PAGES: OptionsPage[] = (
   };
 });
 
-// Whether a page lists its sub-pages under it in the sidebar.
 export function hasSubPages(page: OptionsPage) {
   return page.subPages.length > 1;
 }
 
-// Where a route is: its page, and the sub-page shown ("/advanced/mcp" is
-// MCP on Advanced; "/advanced" alone is its first sub-page).
 export function optionsPlaceFor(route: string) {
   const prefix = `/${route.split("/")[1] ?? ""}`;
   const page =

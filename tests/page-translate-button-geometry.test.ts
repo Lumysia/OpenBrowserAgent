@@ -29,7 +29,6 @@ test("a dragged button lets go onto the nearest edge and keeps its place along i
     edge: "bottom",
     along: 0.75,
   });
-  // Mid-page, nearer the bottom than the sides.
   assert.equal(snapToEdge({ x: 500, y: 400 }, viewport).edge, "bottom");
 });
 
@@ -40,7 +39,6 @@ test("the same place on any window size, always inside it", () => {
     x: 500,
     y: 200,
   });
-  // Kept off the corners.
   assert.deepEqual(edgePoint({ edge: "top", along: 0 }, viewport, 28), {
     x: 28,
     y: 0,
@@ -49,7 +47,6 @@ test("the same place on any window size, always inside it", () => {
     x: 972,
     y: 600,
   });
-  // A window smaller than the margins puts it in the middle.
   assert.deepEqual(
     edgePoint({ edge: "left", along: 0.1 }, { width: 40, height: 40 }, 28),
     { x: 0, y: 20 },

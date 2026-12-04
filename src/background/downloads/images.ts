@@ -9,14 +9,12 @@ import { getBrowserApi } from "../../shared/browser-api";
 import { extensionForType, extensionOf } from "../../shared/mime";
 import { safeSegment } from "./filenames";
 
-// The tab's images (img elements and CSS backgrounds) in one zip file.
 export async function tabImagesZip(tabId: number, signal?: AbortSignal) {
   const api = getBrowserApi();
   const tab = await api.tabs.get(tabId);
   const [result] = await api.scripting.executeScript({
     target: { tabId },
     args: [IMAGE_ALT_MAX_LENGTH, MAX_SCANNED_ELEMENTS_FOR_IMAGES],
-    // Runs in the page: self-contained.
     func: (altMaxLength: number, maxElements: number) => {
       const seen = new Set<string>();
       const images: Array<{
@@ -26,8 +24,6 @@ export async function tabImagesZip(tabId: number, signal?: AbortSignal) {
         type: string;
       }> = [];
       let index = 0;
-      // A web URL, resolved against the page; data: and blob: URLs and
-      // other schemes are left out.
       const webUrl = (value: string) => {
         try {
           const url = new URL(value, location.href);
@@ -47,11 +43,9 @@ export async function tabImagesZip(tabId: number, signal?: AbortSignal) {
           type,
         });
       };
-      // currentSrc is the source the browser chose from srcset or <picture>.
       for (const img of Array.from(document.images))
         if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0)
           add(img.currentSrc || img.src, img.alt || `img-${index}`, "img");
-      // Any element can carry CSS background images, several per element.
       const walker = document.createTreeWalker(
         document.body || document.documentElement,
         NodeFilter.SHOW_ELEMENT,
@@ -94,7 +88,6 @@ export async function tabImagesZip(tabId: number, signal?: AbortSignal) {
       downloadedCount += 1;
     } catch {
       signal?.throwIfAborted();
-      // Some sites block image fetches; keep going and zip the images we can access.
     }
   }
   return {

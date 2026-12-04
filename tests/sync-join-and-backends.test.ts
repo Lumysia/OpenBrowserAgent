@@ -22,9 +22,6 @@ import {
   type MemoryServer,
 } from "./sync-fixtures";
 
-// The second review's repros (N1–N5, variants of F1, F9 and the killed
-// worker), kept as tests. Each asserts the correct behaviour.
-
 const CHATS = STORAGE_KEYS.chats;
 const PREFS = STORAGE_KEYS.preferences;
 const SYNC_DATA = STORAGE_KEYS.syncGroups;
@@ -40,7 +37,6 @@ function setup() {
   return { clock, server, a, b };
 }
 
-// Another backend for one device (browser sync: no chats there).
 function elsewhere(on: Device, server = memoryServer()) {
   return {
     ...on.context,
@@ -162,7 +158,6 @@ test("review N2/S1b: clearing local chats with sync off deletes nothing when syn
   await a.sync("edit");
   await b.sync();
   clock.now += 60_000;
-  // The debug page clears through the background, sync on or off.
   await resetSync(b.env, undefined, false, [CHATS, STORAGE_KEYS.chatTabs]);
   await b.remove(CHATS);
   clock.now += 60_000;
@@ -264,8 +259,6 @@ test("review F1v: a chat another device keeps changing still opens", async () =>
   assert.deepEqual(messageIds(b, "X"), ["m1", "a1", "a2", "a3"]);
 });
 
-// The background is stopped in the middle of a round (5-minute limit,
-// browser exit, update): no `finally` runs, its locks are released.
 test("review E1: a round killed after applying changes sends none of them back", async () => {
   const { clock, server, a } = setup();
   const hooked = hookedTransport(memoryTransport(server));

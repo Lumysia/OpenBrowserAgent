@@ -13,15 +13,11 @@ import type { SmartBarRunRequest } from "../../shared/smart-bar-protocol";
 import { languageName } from "../../shared/language-name";
 import { normalizeLanguageTag } from "../../shared/language-tags";
 
-// The page script caps context too; this bounds what any message can add.
 const CONTEXT_LIMIT = 600;
 
 const SYSTEM =
   "You are a reading and writing assistant inside a browser toolbar. Return only the requested output: no preamble, no quotes around it, no follow-up questions. Use plain text; short '-' lists are fine, but no Markdown headings, tables or bold.";
 
-// `reply`: what Explain answers in (the extension's language setting, which
-// defaults to the browser's UI language). `translate`: what Translate and the
-// dictionary write in (the "Translate into" setting pages use too).
 export type SmartBarPromptLanguages = { reply: string; translate: string };
 
 export function smartBarPrompt(
@@ -54,9 +50,6 @@ export function smartBarPrompt(
   };
 }
 
-// The language to translate into. Fixed when the page knew the text's
-// language; otherwise the model picks between the target language and the
-// fallback, which it often gets wrong.
 type TranslationTarget = { language: string; fallback?: string };
 
 function translationTarget(
@@ -81,8 +74,6 @@ function translationTarget(
 const DICTIONARY_SYSTEM =
   "You are a dictionary inside a browser toolbar. Reply with one JSON object only: no code fence, no text before or after it, no Markdown inside it.";
 
-// Keys in the order the card shows them, so a streaming answer fills the
-// card from the top. Read by readDictionaryAnswer.
 function dictionaryInstructions({ language, fallback }: TranslationTarget) {
   const entry = fallback
     ? `${language}, unless the selected text itself is written in ${language}: then ${fallback}`
@@ -109,15 +100,11 @@ function dictionaryInstructions({ language, fallback }: TranslationTarget) {
   ].join("\n");
 }
 
-// Their output replaces the selection, so it must cover exactly that text.
 const EDIT_ACTIONS = new Set<SmartBarGenerateAction>([
   SMART_BAR_ACTION.improve,
   SMART_BAR_ACTION.fixGrammar,
 ]);
 
-// Where the text was selected, to understand it by: a selection can cut a
-// word ("Top st" in "Top stories") or be a phrase that means something else
-// alone. The answer still covers the selected text only.
 function contextBlock(
   context: SmartBarRunRequest["context"],
   replacesSelection: boolean,

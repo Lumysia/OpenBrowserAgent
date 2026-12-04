@@ -17,16 +17,12 @@ import {
 import { useCommands } from "../../src/ui/use-commands";
 import { useMessages } from "../../src/ui/messages";
 
-// Firefox (moz-extension pages) has no page to open for its shortcut
-// settings.
 const SHORTCUTS_PAGE = getBrowserApi()
   .runtime.getURL("")
   .startsWith("moz-extension:")
   ? undefined
   : BROWSER_SHORTCUTS_URL;
 
-// Every command with its keys, and one way to change them: the browser's
-// shortcut settings.
 export function ShortcutsSection() {
   const t = useMessages();
   const commands = useCommands();
@@ -43,8 +39,6 @@ export function ShortcutsSection() {
           <SettingToggleRow
             key={command.name}
             title={commandTitle(command, t)}
-            // The side panel without keys: Chrome sets the suggested ones
-            // only on a fresh install, and not when they are taken.
             description={
               command.name === SIDE_PANEL_COMMAND && !command.shortcut
                 ? t.settings.sidePanelShortcutHint.replace(

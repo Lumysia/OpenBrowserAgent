@@ -1,32 +1,18 @@
-// Which language each part of a text is in, for reading it aloud with a
-// fitting voice. The script tells most languages apart without any API;
-// Latin-script text asks the browser's language detector (when it is ready)
-// and otherwise falls back to the hints. Dependency-free: the page scripts
-// import this module.
 import { normalizeLanguageTag, primaryLanguage } from "./language-tags";
 
-// Some voices (Chrome's network voices) stop after about 15 seconds of one
-// utterance, so long text is read in sentence-sized pieces.
 const SPEECH_CHUNK_CHARS = 200;
 
-// A detector result below this is a guess: the hints know better.
 const SPEECH_DETECTION_CONFIDENCE = 0.6;
 
-// Enough of a text to tell its language.
 export const LANGUAGE_SAMPLE_CHARS = 1000;
 
-// Read for Latin-script text when no hint is written in Latin script.
 const LATIN_FALLBACK = "en";
 
 type ScriptInfo = {
   pattern: RegExp;
-  // ISO 15924 codes, as in language tags such as zh-Hant or sr-Latn.
   codes: readonly string[];
-  // The first one is read when no hint names another.
   languages: readonly string[];
-  // Languages that also write this script, but mainly another one.
   alsoReadAs?: readonly string[];
-  // Written without spaces: every character counts as a word.
   unspaced?: boolean;
 };
 
@@ -35,8 +21,6 @@ const SCRIPTS = {
     pattern: /\p{Script=Han}/u,
     codes: ["Hani", "Hans", "Hant"],
     languages: ["zh", "yue", "wuu"],
-    // Kanji-only Japanese (勉強) and hanja look like Chinese: a Japanese or
-    // Korean hint keeps them in that language.
     alsoReadAs: ["ja", "ko"],
     unspaced: true,
   },
@@ -162,7 +146,6 @@ const SCRIPTS = {
     codes: ["Tibt"],
     languages: ["bo"],
   },
-  // Any language not listed above.
   latin: { pattern: /\p{Script=Latin}/u, codes: ["Latn"], languages: [] },
 } satisfies Record<string, ScriptInfo>;
 
@@ -170,17 +153,12 @@ type SpeechScript = keyof typeof SCRIPTS;
 
 const SCRIPT_ENTRIES = Object.entries(SCRIPTS) as [SpeechScript, ScriptInfo][];
 
-// A run of text in one script. Spaces, digits and punctuation belong to the
-// run they follow; `script` is undefined when the text has no letters.
 type ScriptRun = { text: string; script?: SpeechScript };
 
-// What to read, and the languages it is likely in, most likely first: the
-// text's own known language, then the page's, then the UI language.
 export type SpeechSegment = { text: string; hints: (string | undefined)[] };
 
 export type SpeechPiece = { text: string; lang: string };
 
-// What the browser's LanguageDetector returns: ranked guesses.
 export type LanguageDetection = {
   detectedLanguage: string;
   confidence: number;
@@ -194,10 +172,7 @@ export function charScript(char: string): SpeechScript | undefined {
   return SCRIPT_ENTRIES.find(([, info]) => info.pattern.test(char))?.[0];
 }
 
-// The script a language is written in: its script subtag, else the script
-// the language is listed under, else Latin.
 export function languageScript(tag: string): SpeechScript {
-  // Canonical tags write the script subtag as "Hant".
   const code = (normalizeLanguageTag(tag) ?? "")
     .split("-")
     .slice(1)
@@ -210,9 +185,6 @@ export function languageScript(tag: string): SpeechScript {
   );
 }
 
-// Splits text where the script changes. A run too short to matter (a single
-// acronym, one word under 4 letters, one kanji) stays with the text around
-// it; kanji next to kana are Japanese.
 export function scriptRuns(text: string): ScriptRun[] {
   const runs: ScriptRun[] = [];
   let lead = "";
@@ -254,7 +226,6 @@ export function scriptRuns(text: string): ScriptRun[] {
   return merged;
 }
 
-// At least 2 words or 4 letters, and not a single acronym.
 function significant({ text, script }: ScriptRun) {
   if (!script) return false;
   const info: ScriptInfo = SCRIPTS[script];
@@ -289,8 +260,6 @@ export function speechChunks(text: string, size = SPEECH_CHUNK_CHARS) {
   return chunks;
 }
 
-// The pieces to read, in order, each with its language: sentence-sized
-// chunks, split further where the script changes.
 export async function speechPieces(
   segments: readonly SpeechSegment[],
   detect?: DetectLanguage,
@@ -314,7 +283,6 @@ export async function speechPieces(
   return pieces;
 }
 
-// `fallback` is read when nothing tells the language of Latin-script text.
 async function runLanguage<Fallback extends string | undefined>(
   { text, script }: ScriptRun,
   hints: readonly string[],
@@ -342,7 +310,6 @@ async function runLanguage<Fallback extends string | undefined>(
   return hints.find((hint) => languageScript(hint) === "latin") ?? fallback;
 }
 
-// The detector's best guess if it is sure enough and fits Latin script.
 export function pickDetection(
   results: readonly LanguageDetection[] | undefined,
 ) {
@@ -358,9 +325,6 @@ export function pickDetection(
   return tag;
 }
 
-// The language a text is mostly in, known from evidence only: its script,
-// the detector, or the page's language when that is written in the text's
-// script. Undefined when most of it could only be guessed.
 export async function textLanguage(
   text: string,
   pageLanguage: string | undefined,
@@ -380,7 +344,6 @@ export async function textLanguage(
   return dominantLanguage(pieces);
 }
 
-// The language most of the pieces are in.
 export function dominantLanguage<Lang extends string | undefined>(
   pieces: readonly { text: string; lang: Lang }[],
 ) {

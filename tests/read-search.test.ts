@@ -10,7 +10,6 @@ import { createSkillPackage } from "../src/shared/skills";
 
 afterEach(() => mock.restoreAll());
 
-// A long log with a few matches far apart.
 const LOG = Array.from({ length: 2000 }, (_, index) =>
   index % 500 === 7
     ? `line ${index}: ERROR Login failed for user owner`
@@ -32,7 +31,6 @@ test("search returns each match's offset, context and the total", () => {
     lines[1],
     /^@\d+: line 0: ok .*line 7: ERROR «Login failed» for user owner line 8: ok .*…$/,
   );
-  // The offset reads straight at the match.
   assert.ok(LOG.slice(offset).startsWith("Login failed"));
 });
 
@@ -55,7 +53,6 @@ test("search matches white space loosely, takes /regex/flags, caps and reports b
   assert.ok("text" in none);
   assert.match(none.text, /0 matches for "timeout"/);
   assert.ok("error" in searchText("log", LOG, "/(/"));
-  // Regex characters in plain text are literal.
   const literal = searchText("t", "a.b axb (c)", "a.b (c");
   assert.ok("total" in literal && literal.total === 0);
   assert.equal(

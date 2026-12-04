@@ -1,11 +1,5 @@
 import { THEMES } from "./theme/themes";
 
-// Holiday touches: internationally known days, by this device's local date
-// only. Each entry decorates a fixed set of slots: a badge by the empty
-// chat's greeting, typing indicator phrases (in the locale files, under
-// `themes.holidays.<id>`), and a short burst in `colors` on the first
-// message sent that day.
-
 type HolidayId =
   | "newYear"
   | "valentines"
@@ -18,7 +12,6 @@ type HolidayId =
   | "christmas"
   | "birthday";
 
-// `month` is 1-12. No `day`: the whole month; `to`: the last day of a range.
 type DateRule = { month: number; day?: number; to?: number };
 
 export type HolidayBadge =
@@ -89,7 +82,6 @@ export const HOLIDAYS: Holiday[] = [
     colors: THEMES.rainbow.flag ?? [],
   },
   {
-    // The day OpenBrowserAgent 0.1.0 came out.
     id: "birthday",
     dates: [{ month: 10, day: 13 }],
     badge: { icon: "cake" },
@@ -109,11 +101,7 @@ export const HOLIDAYS: Holiday[] = [
   },
 ];
 
-// Days of mourning: nothing festive, whatever else falls on them.
-const QUIET_DAYS: DateRule[] = [
-  // Trans Day of Remembrance.
-  { month: 11, day: 20 },
-];
+const QUIET_DAYS: DateRule[] = [{ month: 11, day: 20 }];
 
 function matches(rule: DateRule, date: Date) {
   const month = date.getMonth() + 1;
@@ -123,7 +111,6 @@ function matches(rule: DateRule, date: Date) {
   return day >= rule.day && day <= (rule.to ?? rule.day);
 }
 
-// The holiday on the device's local date, if the touches are on.
 export function holidayOn(date: Date, enabled = true): Holiday | undefined {
   if (!enabled || QUIET_DAYS.some((rule) => matches(rule, date)))
     return undefined;
@@ -132,21 +119,16 @@ export function holidayOn(date: Date, enabled = true): Holiday | undefined {
   );
 }
 
-// The holiday whose burst plays now: the first message on a holiday, once
-// per local day (`lastDay` is the day it last played).
 export function burstHoliday(lastDay: string, date: Date, enabled = true) {
   const holiday = holidayOn(date, enabled);
   return holiday && lastDay !== localDayKey(date) ? holiday : undefined;
 }
 
-// The local calendar day, e.g. to remember the day's burst was shown.
 export function localDayKey(date: Date) {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-// The holiday's phrases first, then alternating with the usual ones, so a
-// short wait still shows one.
 export function typingPhrases(usual: string[], holiday: string[] = []) {
   const phrases: string[] = [];
   for (let index = 0; index < Math.max(usual.length, holiday.length); index++)

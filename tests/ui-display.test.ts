@@ -32,7 +32,6 @@ test("default provider names show in the UI language, chosen ones as typed", () 
   assert.equal(providerNameDisplay("My OpenAI", zh), "My OpenAI");
   assert.equal(providerNameDisplay("OpenRouter", zh), "OpenRouter");
   assert.equal(providerNameDisplay("Gemini-compatible", zh), "Google Gemini");
-  // Default names stored by older versions follow the new wording too.
   assert.equal(providerNameDisplay("Ollama", zh), "Ollama（本地）");
   assert.equal(
     providerNameDisplay("OpenAI Responses", zh),

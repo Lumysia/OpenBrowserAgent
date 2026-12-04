@@ -94,8 +94,6 @@ const registryKey = (vendor) =>
   `HKCU\\Software\\${vendor}\\NativeMessagingHosts\\${HOST_NAME}`;
 const chromeKey = registryKey("Google\\Chrome");
 
-// Brave, Vivaldi and Chromium may read Chrome's key instead of their own. That
-// key is a fallback only: it must never replace or remove Chrome's own entry.
 export function nativeHostRegistryKeys(browser) {
   if (isFirefox(browser)) return { own: registryKey("Mozilla") };
   const vendor = {
@@ -189,8 +187,6 @@ export function readInstalledPaths(wrapperPath) {
     if (configPath && bridgePath)
       return { wrapperPath, configPath, bridgePath };
   } else {
-    // Parse only our generated command, including spaces and apostrophes in
-    // paths. Never execute wrapper text to discover installation ownership.
     const quoted = "('(?:[^']|'\\\\'')*')";
     const match = text.match(
       new RegExp(

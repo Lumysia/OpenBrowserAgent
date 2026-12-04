@@ -25,8 +25,6 @@ import {
   WORD_SECONDS,
 } from "./video-subtitles-rolling-fixture.mjs";
 
-// Whether the element `selector` shows: neither it nor a box around it
-// is hidden or transparent.
 const shows = (page, selector) =>
   page.call((selector) => {
     const element = document.querySelector(selector);
@@ -45,7 +43,6 @@ const shows = (page, selector) =>
 
 const LINE = "#cc-area > div > span:last-child";
 
-// Our layer's original line: the words that show, and its width.
 const originalShown = (page) =>
   inShadowRoot(page, isLayerRoot, (root) => {
     const original = root?.querySelector(".original");
@@ -61,7 +58,6 @@ const originalShown = (page) =>
     };
   });
 
-// The cue of our own text track in the video (shown in its fullscreen).
 const ownCue = (page) =>
   page.call(() => {
     const track = [...document.getElementById("video").textTracks].find(
@@ -73,8 +69,6 @@ const ownCue = (page) =>
     return { text: cue.text, same: cue === window.firstCue };
   });
 
-// The player's own captions don't show under ours: while our layer shows
-// the lines, the player's are hidden, and they come back when ours stop.
 test(
   "translated video subtitles: the player's own captions",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -134,7 +128,6 @@ test(
             /^Rolling words at \d+ seconds said slowly\.$/,
           );
           await poll(async () => (await shows(page, LINE)) === false);
-          // The next line, in a box the player makes anew: hidden as well.
           await page.call(() => {
             window.firstBox = document.querySelector("#cc-area > div");
           });
@@ -145,7 +138,6 @@ test(
             }),
           );
           assert.equal(await shows(page, LINE), false);
-          // Other text over the video shows: a chapter title, a tooltip.
           await hover(page, await elementCenter(page, "#settings"));
           assert.equal(
             await page.call(() => document.getElementById("tip").textContent),
@@ -160,7 +152,6 @@ test(
             CHAPTER_TITLE,
           );
 
-          // Turned off from the menu: the player's captions are back, nothing of ours left.
           await clickMenuItem(CONTEXT_MENU_ID.translateSubtitles, pageUrl);
           await poll(async () => (await subtitles(page)) === null);
           await poll(async () => (await shows(page, LINE)) === true);
@@ -183,16 +174,13 @@ test(
           await poll(() => page.call(() => window.loaded === 40));
           const line = rollingLine(30);
           const saidBy = (count) => ROLLING_WORDS(30).slice(0, count).join(" ");
-          // Halfway through the line: three words said of seven.
           await seek(page, 30 + 2 * WORD_SECONDS + 0.2);
           const half = await poll(async () => {
             const value = await originalShown(page);
             return value?.translation ? value : null;
           });
           assert.equal(half.said, saidBy(3));
-          // The translation shows whole.
           assert.equal(half.translation, `FR: ${line}`);
-          // The words not said yet keep their place.
           await seek(page, 30 + 6 * WORD_SECONDS + 0.2);
           const whole = await poll(async () => {
             const value = await originalShown(page);
@@ -200,8 +188,6 @@ test(
           });
           assert.equal(whole.width, half.width);
 
-          // In the video's own fullscreen, its text track shows the words
-          // said, in the same cue as they come.
           await seek(page, 30 + WORD_SECONDS + 0.2);
           await page.send("Runtime.evaluate", {
             expression: "document.getElementById('video').requestFullscreen()",

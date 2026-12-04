@@ -10,9 +10,6 @@ import {
   translationIn,
 } from "./page-translate-fixture.mjs";
 
-// Page translation from the right-click menu with the AI engine: what gets
-// translated first, what never does, how translations look, new content,
-// and "Show original".
 test("page translation with the AI model", { timeout: 240000 }, async (t) => {
   const batches = [];
   const prompts = [];
@@ -44,14 +41,12 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
         intro,
         "FR: Read the field guide before you leave the trail, and run check-gear first.",
       );
-      // The first request is small, so it comes back quickly.
       assert.ok(batches[0].length <= 3, `first batch ${batches[0].length}`);
       assert.equal(
         await translationIn(page, "#title"),
         "FR: Notes from the field",
       );
       await poll(() => translationIn(page, "#list > li:first-child"));
-      // Far below the screen: not yet.
       await delay(1000);
       assert.equal(await translationIn(page, "#p120"), undefined);
       assert.ok(
@@ -69,7 +64,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
     });
 
     await t.test("the model reads where the items are", async () => {
-      // Reference before the items: the page's description and the roles.
       assert.match(
         prompts[0],
         /^Page title: Field notes\nPage description: A hiker's notes from the mountains\.\n/,
@@ -81,7 +75,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
         prompts.find((prompt) => prompt.includes("\nNotes from the field\n")),
         new RegExp(`^Roles: .*item ${titleItem} is a heading`, "m"),
       );
-      // A batch further down: its section and the paragraph just before it.
       const later = prompts.find((prompt) =>
         prompt.includes("Paragraph number 120 "),
       );
@@ -133,7 +126,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
           .flat()
           .some((text) => /do not translate|must stay|Keep th/.test(text)),
       );
-      // The label's text is translated, its field stays inside it.
       assert.equal(
         await page.call(() => document.querySelectorAll("#label input").length),
         1,
@@ -159,7 +151,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
       const sent = batches.length;
       await clickMenu(pageUrl);
       await poll(() => translationIn(page, "#intro"));
-      // What was translated before comes from memory.
       await delay(500);
       assert.ok(
         !batches
@@ -172,7 +163,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
         await poll(() => translationIn(page, "#dynamic")),
         "FR: A paragraph that appeared later.",
       );
-      // A paragraph whose text changes is translated again.
       await page.call(() => {
         document.querySelector("#dynamic").firstChild.data =
           "The paragraph changed.";
@@ -194,7 +184,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
       const before = await pageHtml(page);
       await session.setPreferences({ display: "translation" });
       await clickMenu(pageUrl);
-      // The page's own text is replaced: its elements stay, none is added.
       const view = await poll(() =>
         page.call(() => {
           const list = [...document.querySelectorAll("#list > li")].map(
@@ -219,7 +208,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
           "FR: Tell someone where you are going.",
         ],
       });
-      // Back to both, at once, without asking for translations again.
       await session.setPreferences({ display: "bilingual" });
       await poll(() =>
         page.call(
@@ -256,9 +244,6 @@ test("page translation with the AI model", { timeout: 240000 }, async (t) => {
   }
 });
 
-// An update or reload of the extension leaves the translated page's script
-// behind; translating again shows one translation per paragraph, and "Show
-// original" gives back the page.
 test(
   "page translation after the extension reloads",
   { timeout: 120000 },
@@ -266,7 +251,6 @@ test(
     const session = await startPageTranslate({
       pages: { "/article": articlePage({ paragraphs: 5 }) },
       answer: fixtureTranslator(),
-      // Chromium turns off a command-line extension that reloads without it.
       launch: { preferences: { extensions: { ui: { developer_mode: true } } } },
     });
     const { browser, url } = session;
@@ -286,7 +270,6 @@ test(
       const reloaded = await session.reloadExtension();
       await reloaded.clickMenu(pageUrl);
       await poll(async () => (await translations(page)).length && page);
-      // The new copy's translations, without the old one's.
       await delay(1000);
       assert.deepEqual(await translations(page), [
         "FR: Read the field guide before you leave the trail, and run check-gear first.",

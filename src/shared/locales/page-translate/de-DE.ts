@@ -111,11 +111,9 @@ export const pageTranslateDeDE: PageTranslateLocaleMessages = {
       "Die angezeigten Untertitel werden übersetzt, sobald sie erscheinen. Um vorab zu übersetzen, schalten Sie die Untertitel im Player aus und wieder ein.",
     noVideo:
       "Hier gibt es kein Video, dessen Untertitel übersetzt werden können.",
-    // Settings: subtitles start by themselves on every video.
     setting: "Video-Untertitel automatisch übersetzen",
     settingDescription:
       "Videos mit Untertiteln zeigen jede Zeile mit ihrer Übersetzung darunter, auf allen Websites. „Untertitel übersetzen“ im Kontextmenü eines Videos schaltet sie für dieses Video aus oder ein. Ist diese Option aus, übersetzen das Menü und „Diese Seite übersetzen“ sie weiterhin.",
-    // Settings: how translated subtitles look; the preview's two lines.
     style: {
       title: "Untertitelstil",
       description:

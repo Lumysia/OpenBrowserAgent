@@ -72,9 +72,7 @@ export function MessageBubble({
   resendDisabled?: boolean;
   latestUserMessage?: boolean;
   outputActive?: boolean;
-  // The background has no run of this reply (see run-state).
   runStopped?: boolean;
-  // Asks the model to go on after this reply, if it ended early.
   onContinue?: () => void;
 }) {
   const t = useMessages();
@@ -101,8 +99,6 @@ export function MessageBubble({
   )
     ? (message.metadata.uploadedAttachments as UploadedAttachment[])
     : [];
-  // A sent file is shown from this page's copy, else from the message when
-  // it holds the content; without either it is unavailable here.
   const loadedAttachment = (attachment: UploadedAttachment) =>
     activeAttachments.find((item) => item.id === attachment.id) ||
     sentAttachments.find((item) => item.id === attachment.id) ||
@@ -249,7 +245,6 @@ function selectedElementsFromMetadata(
     : [];
 }
 
-// Consecutive reasoning parts show as one.
 function chronologicalAssistantParts(parts: NonNullable<ChatMessage["parts"]>) {
   const result: NonNullable<ChatMessage["parts"]> = [];
   let reasoningGroup: { ids: string[]; texts: string[] } | undefined;

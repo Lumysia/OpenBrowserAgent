@@ -6,7 +6,6 @@ import { skillDisplay } from "../../src/ui/skill-display";
 import { filterSkills, slashSkillQuery } from "./skill-context";
 import { useMessages } from "../../src/ui/messages";
 
-// The skill list of the "+" menu and the "/" picker.
 export function SkillPickerList({
   id,
   skills,
@@ -60,7 +59,6 @@ export function SkillPickerList({
             hint={description || undefined}
             active={activeIndex === index}
             checked={selected}
-            // Keep the composer focused while picking from the "/" list.
             onMouseDown={(event) => event.preventDefault()}
             onMouseEnter={() => onHover?.(index)}
             onClick={() => onPick(skill)}
@@ -71,8 +69,6 @@ export function SkillPickerList({
   );
 }
 
-// "/" at the start of the composer lists the skills matching what follows
-// it; arrows move, Enter or Tab picks, Escape closes.
 export function useSlashSkillPicker({
   input,
   skills,
@@ -101,7 +97,6 @@ export function useSlashSkillPicker({
     onPick(skill);
   }
 
-  // Returns whether the picker handled the key.
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (!open || event.nativeEvent.isComposing) return false;
     const move = (step: number) => {

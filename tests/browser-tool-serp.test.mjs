@@ -4,8 +4,6 @@ import { test } from "node:test";
 import { browserToolFixture } from "./browser-tool-fixture.mjs";
 import { poll } from "./chromium.mjs";
 
-// Saved result pages of real search engines (rendered DOM without scripts,
-// styles or tracking attributes), served at their original URLs.
 const FIXTURES = new URL("./fixtures/serp/", import.meta.url);
 const expected = JSON.parse(
   await readFile(new URL("expected.json", FIXTURES), "utf8"),
@@ -20,7 +18,6 @@ const pages = await Promise.all(
 );
 const BRAVE_SEARCH = "https://search.brave.com/search?q={searchTerms}";
 
-// The user's default search engine, as the browser stores it.
 const braveDefault = {
   default_search_provider_data: {
     template_url_data: {
@@ -36,8 +33,6 @@ const braveDefault = {
   },
 };
 
-// Answers every request to the engines' hosts: the matching saved page, or
-// an empty 404 for assets. `pageFor(url)` picks the page.
 function serveEngines(browser, pageFor) {
   const hosts = new Set(pages.map((page) => new URL(page.url).host));
   browser.on("Fetch.requestPaused", ({ requestId, request }) => {

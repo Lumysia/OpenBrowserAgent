@@ -12,10 +12,6 @@ import { createController } from "./controller";
 
 const INSTALLED = Symbol.for("oba.pageTranslate");
 
-// Installed once per page (the background injects it again when it isn't
-// sure); answers the background's toggle and query messages. A copy left
-// behind by an earlier version of the extension gives the page back its
-// original when this one starts.
 export function installPageTranslate() {
   const scope = globalThis as { [INSTALLED]?: boolean };
   if (scope[INSTALLED]) return;
@@ -30,7 +26,6 @@ export function installPageTranslate() {
       .runtime.sendMessage(message)
       .catch(() => undefined);
   };
-  // The page button (in this world too) follows both.
   const controller = createController(
     (translated) => {
       setPageTranslateShared({ translated, starting: translated });
@@ -49,7 +44,6 @@ export function installPageTranslate() {
       return false;
     },
   );
-  // A translated page back from the back/forward cache is still translated.
   addEventListener("pageshow", (event) => {
     if (event.persisted && controller.active) report(true);
   });

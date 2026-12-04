@@ -59,8 +59,6 @@ function idArg(value: unknown) {
   return Number.isInteger(id) && id >= 0 ? id : undefined;
 }
 
-// The outcome of the records, told to the model and stored for the side
-// panel. A failed download is a result, not a failed tool call.
 async function outcome(
   run: RunContext,
   action: string,
@@ -121,7 +119,6 @@ async function save(
   return started(run, trimmedString(input.action), id, input, signal, extra);
 }
 
-// Downloads this chat started; others are the user's to manage.
 async function ownRecord(run: RunContext, input: Record<string, unknown>) {
   const id = idArg(input.id);
   if (id === undefined) return { error: fail("id is required.") };
@@ -234,7 +231,6 @@ const ACTIONS: Record<
           ],
         );
       id = item.id;
-      // A page download the agent waited for is one it started.
       if (!(await downloadOwner(id))?.chat)
         await claimDownload(run, id, { url: item.url });
     }

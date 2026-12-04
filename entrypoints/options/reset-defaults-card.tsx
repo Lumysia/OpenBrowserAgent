@@ -8,8 +8,6 @@ import {
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 
-// Restores the built-in items of a list (keeping the user's own), or the
-// whole list as it ships. Both ask before they run.
 export function ResetDefaultsCard({
   title,
   description,

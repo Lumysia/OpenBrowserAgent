@@ -19,11 +19,9 @@ import {
 
 const LANGUAGE_ID = "value";
 
-// Collections the settings pages ask about (files that may not sync here).
 export const SKILL_FILES = "skill-files";
 export const WORKSPACE_FILES = "workspace-files";
 
-// Fields synced only in the keys group, encrypted.
 const PROVIDER_KEY_FIELDS = ["apiKey"];
 const MCP_KEY_FIELDS = ["headers"];
 
@@ -37,8 +35,6 @@ const files = {
   body: "json",
 } as const;
 
-// Everything that syncs. Collections on the same storage key sync parts of
-// its items: settings always, keys and files in their groups.
 export const SYNC_COLLECTIONS: Collection[] = [
   storedCollection({
     name: "language",
@@ -50,7 +46,6 @@ export const SYNC_COLLECTIONS: Collection[] = [
     fromEntries: (entries, previous) =>
       entries.get(LANGUAGE_ID)?.data ?? previous,
   }),
-  // Preferences and sync settings: one record per field.
   recordMap({
     name: "preferences",
     key: STORAGE_KEYS.preferences,
@@ -74,8 +69,6 @@ export const SYNC_COLLECTIONS: Collection[] = [
     ...keys,
   }),
   list({ name: "agents", key: STORAGE_KEYS.agents }),
-  // Workspaces: MEMORY.md and USER.md with the settings (they are small and
-  // part of the agent's prompt), the other files in the files group.
   list({
     name: "workspaces",
     key: STORAGE_KEYS.agentWorkspaces,
@@ -121,15 +114,12 @@ export const SYNC_COLLECTIONS: Collection[] = [
     part: fieldsPart(MCP_KEY_FIELDS, false),
     ...keys,
   }),
-  // Task definitions; what a task learned on a device (task-states) stays
-  // there, and each task runs only on its device (deviceId).
   list({ name: "tasks", key: STORAGE_KEYS.tasks }),
   list({ name: "task-devices", key: STORAGE_KEYS.taskDevices }),
   chatsCollection,
   attachmentsCollection,
 ];
 
-// The collections a backend syncs: their groups on, and room for them.
 export function enabledCollections(
   settings: SyncGroupSettings,
   capabilities: SyncCapabilities,

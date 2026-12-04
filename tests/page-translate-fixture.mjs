@@ -9,15 +9,8 @@ import { setPreferences } from "./browser-harness.mjs";
 import { poll } from "./chromium.mjs";
 import { startSmartBar } from "./smart-bar-page.mjs";
 
-// Test helpers for page translation: the production build in Chromium with
-// a fixture server for pages and the model, the background's worker, and
-// right-click menu clicks dispatched to the background's own listener.
-
 export const MENU_ID = CONTEXT_MENU_ID.translatePage;
 
-// A long article: links, emphasis and code in its paragraphs, a list, a code
-// block, form fields, text marked not to translate, and a button that adds a
-// paragraph later. `paragraphs`: how many numbered paragraphs follow.
 export function articlePage({ paragraphs = 60, dark = false } = {}) {
   const numbered = Array.from(
     { length: paragraphs },
@@ -49,9 +42,6 @@ ${numbered}
 </body></html>`;
 }
 
-// Translates like a model: every [[n]] item comes back prefixed with "FR:",
-// markers kept. Titles and other requests get a short answer. `log` gets
-// each batch's texts, `prompts` each batch's whole user prompt.
 export function fixtureTranslator(log = [], prompts = []) {
   return async (prompt, write) => {
     const messages = JSON.parse(prompt);
@@ -78,7 +68,6 @@ export async function startPageTranslate({
 }) {
   const session = await startSmartBar({ pages, answer, launch, smartBar });
   const { browser, options, extensionUrl } = session;
-  // The fixture's model translates pages unless a test picks another engine.
   await setPreferences(options, {
     ...preferences,
     pageTranslate: {
@@ -92,7 +81,6 @@ export async function startPageTranslate({
       (item) => item === extensionUrl("background.js"),
       "service_worker",
     );
-    // The menu is built when the extension is installed.
     await poll(() =>
       worker.call(
         (id) =>
@@ -104,7 +92,6 @@ export async function startPageTranslate({
         MENU_ID,
       ),
     );
-    // Records the titles the menu item gets.
     await worker.call((menuId) => {
       const menus = chrome.contextMenus;
       const update = menus.update.bind(menus);
@@ -123,7 +110,6 @@ export async function startPageTranslate({
       );
     return {
       worker,
-      // The menu item clicked on the tab showing `url`.
       clickMenu: async (url) => {
         const tabId = await tabIdOf(url);
         await worker.call(
@@ -151,8 +137,6 @@ export async function startPageTranslate({
     };
   };
   const current = await attachWorker();
-  // Reloads the extension as an update does; its pages close, tabs stay.
-  // Returns the new worker's helpers.
   const reloadExtension = async () => {
     const workers = async () =>
       (await browser.targets()).filter(
@@ -168,10 +152,6 @@ export async function startPageTranslate({
       const [after] = await workers();
       return after && after.id !== before.id;
     });
-    // Evaluating in the new worker while it still starts can make its
-    // registration fail ("Service worker registration failed. Status code:
-    // 10"), which leaves the extension without a background. An extension
-    // page sees when it is active without touching it.
     const page = await browser.open(extensionUrl("options.html"));
     await poll(() =>
       page.call(
@@ -183,7 +163,6 @@ export async function startPageTranslate({
     await page.send("Page.close");
     return attachWorker();
   };
-  // Merges `change` into the page translation settings.
   const setPageTranslate = async (change) => {
     const { pageTranslate } = await options.call(
       async (key) => (await chrome.storage.local.get(key))[key],
@@ -201,7 +180,6 @@ export async function startPageTranslate({
   };
 }
 
-// The translation shown in the block `selector`, or undefined.
 export function translationIn(page, selector) {
   return page.call(
     (selector) =>
@@ -210,7 +188,6 @@ export function translationIn(page, selector) {
   );
 }
 
-// The page's own markup, without our nodes (the translate button's host).
 export function pageHtml(page) {
   return page.call((attribute) => {
     const copy = document.documentElement.cloneNode(true);

@@ -22,11 +22,6 @@ import { normalizeWorkspaces } from "../src/shared/workspace";
 import { onDevice, userMessage } from "./sync-app-fixture";
 import { ALL_ON, device, memoryServer, memoryTransport } from "./sync-fixtures";
 
-// Stored items whose id reading makes up (no id) or changes (a path reading
-// normalizes) are the same items as the ones reading shows: a save keeps
-// them, and an edit or delete of one applies to it.
-
-// What storage.update() does: read, updater, normalize, keepStoredForm.
 function update<T>(
   stored: unknown,
   normalize: (value: unknown) => T,
@@ -158,7 +153,6 @@ const contentOfA = (stored: unknown) =>
 test("review8 K1: editing a workspace file whose stored path reading normalizes keeps the edit", () => {
   for (const files of [
     [workspaceFile("b.md", "b"), workspaceFile("notes\\a.md", "old")],
-    // A stored file that sorts after it comes first in storage.
     [workspaceFile("z.md", "z"), workspaceFile("notes\\a.md", "old")],
   ]) {
     const stored = workspace(files);
@@ -229,7 +223,6 @@ for (const withBase of [true, false])
     const stored = b.get<ChatContent>(KEY).messages;
     assert.deepEqual(stored.slice(0, 2), idlessMessages, "as stored");
     assert.equal(stored[2].id, "u3");
-    // The save returns the ids the page had: they are the ids reading gives.
     assert.deepEqual(
       returned!.messages.map((message) => message.id),
       [...loaded!.messages.map((message) => message.id), "u3"],

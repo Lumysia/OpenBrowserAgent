@@ -10,9 +10,6 @@ import {
   startSmartBar,
 } from "./smart-bar-page.mjs";
 
-// Reading aloud: each part of a mixed-language text in its own language.
-// Headless Chromium refuses to speak, so the test replaces the Web Speech
-// API in the extension's content script world with a recorder.
 const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Smart bar</title>
 <style>body{font:16px/1.4 sans-serif;margin:20px}p{width:420px;margin:0 0 24px}</style>
 <p id="text">今天天气很好。我们去公园散步吧。</p>`;
@@ -20,7 +17,6 @@ const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Smart 
 const TRANSLATION =
   "The weather is lovely today. Let's take a walk in the park, 散步 as they say.";
 
-// Runs in the content script world: records what would be spoken.
 function stubSpeech() {
   class Utterance extends EventTarget {
     constructor(text) {
@@ -72,7 +68,6 @@ test("smart bar reads aloud per language", { timeout: 240000 }, async (t) => {
       await selectText(page, "#text");
       return (await barState(page)) === "toolbar";
     });
-    // The page scripts' world, with the bar loaded into it.
     const contexts = [];
     page.on("Runtime.executionContextCreated", ({ context }) =>
       contexts.push(context),
@@ -112,7 +107,6 @@ test("smart bar reads aloud per language", { timeout: 240000 }, async (t) => {
     await t.test("a mixed result is read in parts", async () => {
       await clickInBar(page, '[aria-label="Read result aloud"]');
       await idle();
-      // In the "Translate into" language: the extension's, as engines name it.
       assert.deepEqual(await spoken(), [
         {
           text: "The weather is lovely today. Let's take a walk in the park,",
@@ -127,7 +121,6 @@ test("smart bar reads aloud per language", { timeout: 240000 }, async (t) => {
     await t.test("the original is read in its own language", async () => {
       await clickInBar(page, '[aria-label="Read original aloud"]');
       await idle();
-      // The page says English; the text is Chinese.
       assert.deepEqual(await spoken(), [
         {
           text: "今天天气很好。 我们去公园散步吧。",
@@ -154,7 +147,6 @@ test("smart bar reads aloud per language", { timeout: 240000 }, async (t) => {
       await idle();
       const parts = await spoken();
       assert.equal(parts.length, 3);
-      // Still read, with the language set.
       assert.deepEqual(parts[1], { text: "散步", lang: "zh", voice: null });
       assert.equal(
         await barHas(

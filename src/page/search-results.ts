@@ -2,16 +2,9 @@ import { HEADING_SELECTOR } from "../shared/dom-vocabulary";
 import { compact } from "../shared/text";
 import { clip, isBlock, isHidden, roleOf } from "./dom";
 
-// Organic results of a search engine page, read from page structure rather
-// than per-engine selectors. Results are the repeated sibling blocks of one
-// list, each holding a prominent link that leaves the engine's site; the
-// title is the link's heading or most prominent text line, the snippet the
-// rest of the block's own text.
-
 type SearchResult = { title: string; url: string; snippet: string };
 
 const SNIPPET_MAX = 300;
-// Text beyond the title and URL that makes a block a described result.
 const SNIPPET_MIN = 40;
 const LIST_MIN = 3;
 const LANDMARKS = new Set([
@@ -22,9 +15,6 @@ const LANDMARKS = new Set([
   "search",
   "dialog",
 ]);
-// Words that mark sponsored blocks in class names, ids and attribute names.
-// A heuristic: engines label ads for users in their own language, but name
-// their markup in English; a miss shows an ad as a result, nothing is lost.
 const AD_WORDS = new Set([
   "ad",
   "ads",
@@ -34,7 +24,6 @@ const AD_WORDS = new Set([
   "sponsored",
   "promoted",
 ]);
-// Breadcrumb or display URL: "https://site › path", "site.com/path".
 const URL_LIKE =
   /^(https?:\/\/|www\.)|[›»]|^[\p{L}\d-]+(\.[\p{L}\d-]+)+(\/\S*)?$/iu;
 
@@ -59,8 +48,6 @@ export function searchResults(limit: number): SearchResult[] {
   return results;
 }
 
-// Visible links outside page chrome that lead off the engine's site, with
-// redirect wrappers removed.
 function outboundLinks(): Candidate[] {
   const host = siteHost(location.hostname);
   const links: Candidate[] = [];
@@ -91,15 +78,9 @@ function targetUrl(link: HTMLAnchorElement, host: string) {
     return "";
   }
   if (isOffSite(url, host)) return url.href;
-  // Opaque redirects (a token instead of the URL) leave the target only in
-  // an attribute of the link or its block.
   return redirectTarget(url, host)?.href || attributeUrl(link, host);
 }
 
-// Engines link results through their own redirect URLs, the target in a
-// query parameter or a `key=value` path segment, written out or base64url
-// encoded (after a short prefix). The first off-site address is the target;
-// no engine's parameter names are assumed.
 function redirectTarget(url: URL, host: string) {
   const values = [...url.searchParams.values(), ...pathValues(url)];
   for (const value of values) {
@@ -121,7 +102,6 @@ function pathValues(url: URL) {
   });
 }
 
-// Characters before a base64url-encoded address (a format version).
 const ENCODED_PREFIX_MAX = 2;
 const ABSOLUTE_URL = /^https?:\/\/\S+$/i;
 
@@ -134,9 +114,7 @@ function embeddedUrl(value: string) {
     if (ABSOLUTE_URL.test(candidate))
       try {
         return new URL(candidate);
-      } catch {
-        // Not a valid address.
-      }
+      } catch {}
   return undefined;
 }
 
@@ -149,7 +127,6 @@ function decodeBase64Url(value: string) {
 }
 
 const ATTRIBUTE_URL_DEPTH = 10;
-// Attributes that point at the engine's own assets rather than a target.
 const RESOURCE_ATTRIBUTE = /src|path|img|image|icon|logo|style|css|script/i;
 
 function attributeUrl(link: Element, host: string) {
@@ -162,9 +139,7 @@ function attributeUrl(link: Element, host: string) {
       try {
         const url = new URL(attribute.value);
         if (isOffSite(url, host)) return url.href;
-      } catch {
-        // Not a URL.
-      }
+      } catch {}
     }
     element = element.parentElement;
   }
@@ -177,8 +152,6 @@ function inChrome(element: Element) {
   return false;
 }
 
-// Ad markers between a link and its result block. Higher up they may wrap
-// the whole page (ad slots of the results area).
 function isSponsored(link: Element, record: Element) {
   for (
     let node: Element | null = link;
@@ -198,9 +171,6 @@ function isSponsored(link: Element, record: Element) {
   return false;
 }
 
-// The result blocks: the most frequent level of elements holding a titled
-// outbound link, keyed by depth and tag so that lists the engine splits
-// into several containers stay one list. Elements come in document order.
 function resultBlocks(candidates: Candidate[]) {
   const groups = new Map<string, { depth: number; items: Set<Element> }>();
   for (const { link, title } of candidates) {
@@ -215,10 +185,6 @@ function resultBlocks(candidates: Candidate[]) {
       groups.set(key, group);
     }
   }
-  // Results describe their page, so the list with the most described items
-  // wins over carousels of bare links (products, videos). Wrappers inside
-  // each block repeat as often as the blocks themselves: the outermost of
-  // equally good levels is the whole block.
   let best: { score: number[]; items: Element[] } | undefined;
   for (const group of groups.values()) {
     const items = listed(alike(Array.from(group.items)));
@@ -232,8 +198,6 @@ function resultBlocks(candidates: Candidate[]) {
   return best ? best.items : headingBlocks(candidates);
 }
 
-// Too few results for a list: links titled by a heading, each with the
-// surroundings that hold no other such link.
 function headingBlocks(candidates: Candidate[]) {
   const titled = candidates.filter(({ title }) => title?.heading);
   return titled.map(({ link }) => {
@@ -251,9 +215,6 @@ function headingBlocks(candidates: Candidate[]) {
   });
 }
 
-// Items that are entries of a list: siblings of at least LIST_MIN others
-// of the group. Parts of one block (title row, sitelinks, cache links) repeat
-// once or twice per parent instead.
 function listed(items: Element[]) {
   const counts = new Map<Element | null, number>();
   for (const item of items)
@@ -261,8 +222,6 @@ function listed(items: Element[]) {
   return items.filter((item) => counts.get(item.parentElement)! >= LIST_MIN);
 }
 
-// Items carrying the classes most items share; leaves out other modules at
-// the same level while ignoring positional classes like "first".
 function alike(items: Element[]) {
   const counts = new Map<string, number>();
   for (const item of items)
@@ -296,9 +255,6 @@ function readRecord(
   };
 }
 
-// A block with a heading of its own, outside any link ("Top stories",
-// "Videos", "People also ask"), groups other content rather than being one
-// result.
 function isModule(record: Element) {
   return Array.from(
     record.querySelectorAll(`${HEADING_SELECTOR}, header`),
@@ -310,8 +266,6 @@ function isModule(record: Element) {
   );
 }
 
-// The heading a link holds or sits in; else its most prominent text line
-// (largest font, then longest) that is not a breadcrumb or display URL.
 function linkTitle(link: Element): Title | undefined {
   const heading =
     link.closest(HEADING_SELECTOR) || link.querySelector(HEADING_SELECTOR);
@@ -335,7 +289,6 @@ function linkTitle(link: Element): Title | undefined {
   let best: (Title & { score: number[] }) | undefined;
   for (const { line, text } of lines) {
     if (!text || urls.includes(line)) continue;
-    // A line boxed together with the display URL is the site name.
     const box = line.parentElement;
     const site = box !== link && urls.some((url) => box?.contains(url));
     const size = fontSize(line);
@@ -351,7 +304,6 @@ function isGreater(a: number[], b: number[]) {
   return index >= 0 && a[index] > b[index];
 }
 
-// The block a piece of text belongs to, within the link.
 function lineOf(element: Element, link: Element) {
   let node = element;
   while (node !== link && !isBlock(node) && node.parentElement)
@@ -363,7 +315,6 @@ function fontSize(element: Element) {
   return parseFloat(getComputedStyle(element).fontSize) || 0;
 }
 
-// The block's text outside links, buttons and display URLs.
 function snippetOf(record: Element, title: string) {
   const parts: string[] = [];
   const walker = document.createTreeWalker(record, NodeFilter.SHOW_TEXT);

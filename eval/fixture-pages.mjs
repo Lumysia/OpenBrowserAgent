@@ -1,6 +1,3 @@
-// Deterministic fixture pages for the eval. Every page is generated from a
-// fixed seed so runs compare like for like.
-
 export function random(seed) {
   let state = seed >>> 0;
   return () => {

@@ -1,7 +1,5 @@
 import { CONTAINER_ROLES, nameOf, roleOf } from "./dom";
 
-// The nearest container around an element, as "role name". Many controls
-// share a container: its description is kept.
 const containers = new WeakMap<Element, string>();
 export function containerOf(element: Element) {
   for (let node = element.parentElement; node; node = node.parentElement) {

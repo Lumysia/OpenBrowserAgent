@@ -15,9 +15,6 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { pageTranslateEnUS as messages } from "../src/shared/locales/page-translate/en-US.ts";
 import { formatMessage } from "../src/shared/text.ts";
 
-// The engine setting in Settings, and the free Google and Microsoft engines
-// against fake services: the background's requests to their hosts are
-// answered here (CDP Fetch on the service worker), nothing goes out.
 const HOSTS = [
   "https://translate-pa.googleapis.com/*",
   "https://translate.googleapis.com/*",
@@ -48,14 +45,12 @@ function serveEngines(worker, handle) {
     .then(() => requests);
 }
 
-// What the fake services answer: every text prefixed with the service.
 const translated = (prefix, texts) => texts.map((text) => `${prefix} ${text}`);
 
 const clickAt = (page, selector, text) =>
   clickElement(page, selector, { text, exact: true });
 
 test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
-  // Every request the AI model fixture gets.
   let modelRequests = 0;
   const model = fixtureTranslator();
   const session = await startPageTranslate({
@@ -66,7 +61,6 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
     },
   });
   const { browser, url, clickMenu, worker, extensionUrl } = session;
-  // Each test has its own tab, at its own address.
   let tabs = 0;
   const nextUrl = () => url(`/article?tab=${++tabs}`);
   let mode = "ok";
@@ -124,7 +118,6 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         ),
       );
       assert.deepEqual(options, Object.values(messages.engines));
-      // The built-in translator says what happens where it can't translate.
       await clickAt(settings, "[role=option]", messages.engines.browser);
       const builtIn = await settings.call(() => "Translator" in globalThis);
       const detail = builtIn
@@ -146,8 +139,6 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
           ),
         ),
       );
-      // Reload once the choice is stored: the notice shows from the page's
-      // state, which can be ahead of the write.
       await poll(() =>
         settings.call(
           async (key) =>
@@ -165,13 +156,11 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
               ?.textContent.trim() === "Google Translate (free)",
         ),
       );
-      // The target language, set under General, is remembered too.
       await settings.call(
         (hash) => (location.hash = hash),
         OPTIONS_HASH.general,
       );
       await clickAt(settings, '[aria-label="Translate into"]');
-      // A long list: the option is chosen with the keyboard.
       await poll(() =>
         settings.call(() => {
           const option = [...document.querySelectorAll("[role=option]")].find(
@@ -204,7 +193,6 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       assert.ok(
         bodies.some(([[texts]]) => texts.includes("Notes from the field")),
       );
-      // Links come back as links.
       assert.equal(
         await poll(() =>
           page.call(() =>
@@ -228,7 +216,6 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       },
     );
 
-    // The page's note, in a closed shadow root.
     const noteOn = (page, text) =>
       poll(async () => {
         const snapshot = await page.send("DOM.getDocument", {
@@ -273,8 +260,6 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       page.close();
     });
 
-    // The built-in translator translates alone: where it can't, the page
-    // says to choose another engine and the AI model isn't asked.
     for (const [name, target, translator] of [
       ["no Translator API in the background", "pt", "none"],
       ["no language pair", "ja", "no-pair"],
@@ -287,8 +272,6 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
             engine: "browser",
             targetLanguage: target,
           });
-          // No language detector either: one that isn't downloaded would
-          // keep the page waiting.
           await worker.call((kind) => {
             delete self.LanguageDetector;
             self.Translator =

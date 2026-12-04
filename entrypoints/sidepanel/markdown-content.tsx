@@ -21,8 +21,6 @@ import { MermaidPreview } from "./mermaid-preview";
 import { useMessages } from "../../src/ui/messages";
 import { UI_STATE } from "../../src/ui/ui-state";
 
-// Renders an answer as Marked's top-level blocks. While it streams, only the
-// last block changes; finished blocks keep their object and skip rendering.
 export function MarkdownContent({
   text,
   sources,
@@ -32,9 +30,7 @@ export function MarkdownContent({
 }: {
   text: string;
   sources: ChatSource[];
-  // Text is still being revealed.
   streaming: boolean;
-  // The run ended and all text is shown.
   settled: boolean;
   animatedFrom: number;
 }) {
@@ -92,9 +88,6 @@ function useMarkdownBlocks(
   text: string,
   streaming: boolean,
 ) {
-  // A render cache, not state: the previous frame's blocks let the next one
-  // lex only new text and keep unchanged block objects, so the memoized
-  // segments below skip them. Recomputing gives the same result.
   const previous = useRef<{ config: MarkdownConfig; result: MarkdownBlocks }>(
     undefined,
   );
@@ -138,8 +131,6 @@ const MarkdownSegment = React.memo(function MarkdownSegment({
     [animatedFromChar, block, config, copiedCodeId, loadedImages, settled, t],
   );
 
-  // One object per HTML string: React sets innerHTML again whenever this
-  // object changes, which would drop the diagrams drawn into the slots.
   const innerHtml = useMemo(() => ({ __html: html }), [html]);
   const diagrams = useMermaidSlots(segment, html, codeBlocks);
 
@@ -173,7 +164,6 @@ const MarkdownSegment = React.memo(function MarkdownSegment({
       setLoadedImages((current) => [...current, src]);
     } else if (link) {
       const href = link.getAttribute("href") || "";
-      // Footnote references and back links point inside the answer.
       if (href.startsWith("#"))
         document
           .getElementById(decodeURIComponent(href.slice(1)))
@@ -199,8 +189,6 @@ const MarkdownSegment = React.memo(function MarkdownSegment({
 
 type MermaidSlot = { slot: HTMLElement; code: string };
 
-// The Mermaid slots in the segment's HTML (markdown.ts), found again each
-// time the HTML is replaced, so the diagrams are drawn into the new ones.
 function useMermaidSlots(
   segment: React.RefObject<HTMLDivElement | null>,
   html: string,

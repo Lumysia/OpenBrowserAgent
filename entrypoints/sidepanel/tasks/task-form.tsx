@@ -36,8 +36,6 @@ import {
 const PART_PAGE = "page";
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
-// Creates or edits a task. What its runs may do follows from the agent
-// picked here (its "act on its own" permission), shown under the agent.
 export function TaskFormView({
   initial,
   agents,
@@ -63,7 +61,6 @@ export function TaskFormView({
   const set = (patch: Partial<TaskForm>) =>
     setForm((current) => ({ ...current, ...patch }));
   const agent = resolveAgent(agents, form.agentId);
-  // An element picked on the watched page (its structural path).
   const picked = composer.selectedElements.find(
     (element) => element.path && element.pageUrl,
   );

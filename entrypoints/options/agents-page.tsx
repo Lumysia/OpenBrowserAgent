@@ -57,8 +57,6 @@ export function AgentsPage() {
   const items = agents || [];
   const selectedAgentId = preferences?.selectedAgentId || DEFAULT_AGENT_ID;
 
-  // Agents added here or synced from another device get a stored workspace
-  // (the editor writes into it). Only a new or removed agent needs a check.
   const agentIds = items.map((agent) => agent.id).join("\n");
   const agentsRef = useLatest(items);
   useEffect(() => {
@@ -66,7 +64,6 @@ export function AgentsPage() {
   }, [agentIds, agentsRef]);
 
   function updateAgent(agentId: string, patch: Partial<Agent>) {
-    // Tools or acting set here are allowed here (tasks/approval.ts).
     const edited = items.find((agent) => agent.id === agentId);
     if (edited && ("toolGroups" in patch || "actUnattended" in patch))
       allowAgentHere({ ...edited, ...patch }).catch(console.warn);
@@ -110,7 +107,6 @@ export function AgentsPage() {
         updatedAt: now,
       })),
     );
-    // Resetting replaces every workspace on purpose.
     storage.agentWorkspaces
       .replace(BUILTIN_AGENTS.map((agent) => createWorkspace(agent.id, now)))
       .catch(console.warn);

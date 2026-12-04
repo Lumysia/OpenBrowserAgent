@@ -2,7 +2,6 @@ import type { Messages } from "../../src/shared/i18n";
 import { CHAT_PART_STATE } from "../../src/shared/types";
 import { toolLabel } from "./tool-part-detail";
 
-// The tool a running sub-agent is using right now.
 export function subAgentProgressDetail(
   output: Record<string, unknown>,
   t: Messages,

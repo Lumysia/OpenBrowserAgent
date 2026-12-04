@@ -9,14 +9,12 @@ export type SavedFiles = {
 
 const CUT_NOTE = `[Output cut: a run returns at most ${CODE_RUN_LIMITS.outputMaxChars} characters of output, result and error together.]`;
 
-// What the model reads of a run.
 export function runCodeText(result: CodeRunResult, saved: SavedFiles) {
   const head = result.error
     ? `[The code failed after ${result.durationMs} ms]`
     : `[The code ran in ${result.durationMs} ms]`;
   return [
     head,
-    // Before the output: the tool output cap may hide what follows it.
     result.outputTruncated && CUT_NOTE,
     result.output && `Output:\n${result.output}`,
     result.value !== undefined && `Result: ${result.value}`,

@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
 
-// Summary line of a settings accordion: icon, name, badges and a description.
-// The name truncates to one line and the description to two; both keep their
-// full text as a tooltip.
 export function SettingsSummary({
   icon,
   title,

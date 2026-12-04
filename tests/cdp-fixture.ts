@@ -3,7 +3,6 @@ import { toolBrowser } from "./tool-fixtures";
 
 type Page = { id: string; tabId?: number; url?: string };
 
-// A fake chrome.debugger that tracks attachment per page, like Chrome does.
 export function cdpFixture(pages: Page[] = [{ id: "page-1", tabId: 501 }]) {
   toolBrowser(
     pages.flatMap((page) =>
@@ -79,12 +78,10 @@ export function cdpFixture(pages: Page[] = [{ id: "page-1", tabId: 501 }]) {
   };
   Object.assign(chrome, { debugger: api, windows: { getAll: async () => [] } });
   chrome.tabs.query = async () => [{ id: pages[0].tabId }] as chrome.tabs.Tab[];
-  // Chrome detaching the debugger (the user canceled it, the tab closed).
   const drop = (target: chrome.debugger.Debuggee, reason = "target_closed") => {
     attached.delete(page(target));
     onDetach.emit(target, reason);
   };
-  // An event of an attached page, as Chrome sends it.
   const emit = (tabId: number, method: string, params: object) =>
     onEvent.emit({ tabId }, method, params);
   return { api, attached, attaches, detaches, calls, drop, emit };

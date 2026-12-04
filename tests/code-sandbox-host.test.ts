@@ -14,11 +14,6 @@ import {
   type CodeRunner,
 } from "../src/shared/code-sandbox/run-queue";
 
-// The host's sandboxed-page lifecycle with a stand-in page: a page that does
-// not start fails the run (no silent fallback), a page that stops answering
-// is rebuilt for the next run, and only a page without an opaque origin
-// leaves the Worker to the host page.
-
 const request = (id: string, timeoutMs = 1_000): CodeRunRequest => ({
   id,
   language: CODE_LANGUAGE.javascript,
@@ -35,7 +30,6 @@ const done = (value: string): CodeRunResult => ({
   durationMs: 1,
 });
 
-// How the next stand-in pages behave.
 const page = {
   ready: "isolated" as "isolated" | "notIsolated" | "silent",
   answers: true,
@@ -82,7 +76,6 @@ class FakeFrame {
 
 Object.assign(globalThis, {
   chrome: { runtime: { getURL: (path: string) => `ext://${path}` } },
-  // An empty but valid WebAssembly module.
   fetch: async () => ({
     arrayBuffer: async () =>
       new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]).buffer,
@@ -143,7 +136,6 @@ test("the next run builds the page again", async () => {
   assert.equal(frames.length, 3);
 });
 
-// Makes the live page stop answering and lets the host find out.
 async function killPage(sandbox: CodeRunner) {
   frames[frames.length - 1].behavior.answers = false;
   mock.timers.enable({ apis: ["setTimeout"] });

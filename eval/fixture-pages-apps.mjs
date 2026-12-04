@@ -263,8 +263,6 @@ export function todosPage() {
   return layout("Tasks", `<h1>Tasks</h1><ul id="todos">${items}</ul>`);
 }
 
-// A chat app: two contacts share a name, and only the one marked "(You)"
-// is the user's own chat. The composer is a contenteditable box.
 export const MESSENGER_CHATS = [
   { id: "lunch", name: "Team Lunch", note: "Group · 14 members" },
   { id: "mara", name: "Mara Lindqvist", note: "See you on Friday!" },

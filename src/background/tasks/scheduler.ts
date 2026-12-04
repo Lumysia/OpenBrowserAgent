@@ -37,25 +37,17 @@ import { taskRunner } from "./runner";
 import { closeAgentTabs } from "../agent-tabs";
 import { closeTaskTab } from "./watch-page";
 
-// Runs the tasks this device owns, on chrome.alarms (one alarm per task,
-// named apart from sync's), so they survive the service worker stopping.
-// Alarms are set again whenever the worker starts or tasks change.
-
 export const TASK_ALARM_PREFIX = "task:";
 
 const alarmName = (taskId: string) => `${TASK_ALARM_PREFIX}${taskId}`;
 
-// Tasks running in this worker; a task never runs twice at once.
 const active = new Set<string>();
-// Runs go one at a time: several tasks due together wait their turn.
 let queue: Promise<unknown> = Promise.resolve();
 
 async function findTask(taskId: string) {
   return (await storage.tasks.get()).find((task) => task.id === taskId);
 }
 
-// Sets one alarm per task due on this device and clears the others; the
-// planned time is kept in the task's state for the task list.
 export async function armTasks() {
   const api = getBrowserApi();
   if (!api.alarms) return;
@@ -64,7 +56,6 @@ export async function armTasks() {
     storage.taskStates.get(),
     loadRunContext(),
   ]);
-  // States of tasks deleted here or on another device go with them.
   await dropTaskStates(goneStates(tasks, states, (id) => active.has(id)));
   await noticeTasksAwaitingOk(tasks, states, context);
   const planned = new Map<string, number>();
@@ -72,7 +63,6 @@ export async function armTasks() {
     const at = plannedRunAt(task, taskState(states, task.id), context);
     if (at !== undefined) planned.set(task.id, at);
   }
-  // What the list shows as the next run (before any run below changes it).
   const changed = [...planned].filter(
     ([taskId, at]) => taskState(states, taskId).nextRunAt !== at,
   );
@@ -83,8 +73,6 @@ export async function armTasks() {
         next[taskId] = { ...taskState(current, taskId), nextRunAt: at };
       return next;
     });
-  // Due now (new, missed while the browser was closed, or a retry): run
-  // at once rather than wait for the browser's least alarm delay.
   const now = Date.now();
   const due = [...planned]
     .filter(([, at]) => at <= now)
@@ -115,14 +103,9 @@ export async function armTasks() {
   }
 }
 
-// Runs a task now, whatever its schedule (an alarm, or the user's "run
-// now"). Does nothing when it is running already or is not this device's
-// to run; "run now" also runs a paused task.
 export function runTask(taskId: string, { manual = false } = {}) {
   if (active.has(taskId)) return Promise.resolve(false);
   active.add(taskId);
-  // The task runs until its run is recorded, as its stored state shows;
-  // telling the user and arming its next alarm come after that.
   const run = queue
     .then(() => runQueued(taskId, manual))
     .finally(() => active.delete(taskId));
@@ -134,8 +117,6 @@ export function runTask(taskId: string, { manual = false } = {}) {
   });
 }
 
-// The task when it may run now: this device's, allowed here as it is, and
-// (unless the user asked for this run) not paused.
 async function runnable(taskId: string, manual: boolean) {
   const task = await findTask(taskId);
   if (!task) return undefined;
@@ -189,14 +170,11 @@ async function runQueued(taskId: string, manual: boolean) {
   return recordRun(task, end, manual);
 }
 
-// Records how the run ended and returns what follows it: telling the user
-// and arming the next alarm.
 async function recordRun(
   task: ScheduledTask,
   end: RunEnd,
   manual: boolean,
 ): Promise<() => Promise<void>> {
-  // Deleted while it ran: nothing to record or tell.
   if (!(await findTask(task.id))) {
     await dropTaskStates([task.id]);
     return async () => {};
@@ -206,7 +184,6 @@ async function recordRun(
     const current = taskState(states, task.id);
     const next = afterRun(task, current, end, Date.now());
     notice = next.notice;
-    // Running a paused task by hand leaves it paused by the user.
     const state =
       manual && !task.enabled
         ? { ...next.state, nextRunAt: undefined }
@@ -219,8 +196,6 @@ async function recordRun(
   };
 }
 
-// After the worker (re)starts: runs cut off by a stop are retried once, and
-// their helper tabs closed.
 async function recoverTasks() {
   const tasks = await storage.tasks.get();
   const now = Date.now();
@@ -251,7 +226,6 @@ async function recoverTasks() {
     });
 }
 
-// The badge counts results the user has not seen in the task list.
 export async function markTasksSeen() {
   await storage.taskStates.update((states) =>
     Object.values(states).some((state) => state.unseen)
@@ -265,8 +239,6 @@ export async function markTasksSeen() {
   );
 }
 
-// A task the scheduler paused starts over: no failures, the schedule
-// counted from now.
 export async function resumeTask(taskId: string) {
   await updateTaskState(taskId, (current) => ({
     ...current,
@@ -299,8 +271,6 @@ async function answerTaskMessage(message: TaskMessage) {
   return startTaskRun(message.taskId);
 }
 
-// "Run now": starts a run of the task when it may run here, and answers
-// whether it started, without waiting for it to end.
 export async function startTaskRun(taskId: string) {
   await tasksReady();
   const starts = !active.has(taskId) && !!(await runnable(taskId, true));
@@ -313,9 +283,6 @@ export async function startTaskRun(taskId: string) {
 
 let ready: Promise<void> | undefined;
 
-// The worker's start: this device's id, then runs cut off by a stop
-// recovered. Alarms, messages and re-arming wait for it, so nothing starts
-// a task before its interrupted run is counted and its tab closed.
 export function tasksReady() {
   ready ??= (async () => {
     await ensureTaskDevice();
@@ -343,7 +310,6 @@ export function setupTasks() {
       );
   storage.tasks.watch(rearm);
   storage.taskDeviceId.watch(rearm);
-  // Sync gave this install a new id (a copied profile): a new task id too.
   storage.syncDeviceId.watch(
     () =>
       void tasksReady()
@@ -355,7 +321,6 @@ export function setupTasks() {
   storage.preferences.watch((next, previous) => {
     if (next.tasksPaused !== previous.tasksPaused) rearm();
   });
-  // The user's OK for a task or an agent: it may run now, or no longer.
   storage.taskStates.watch((next, previous) => {
     if (approvalsOf(next) !== approvalsOf(previous)) rearm();
   });

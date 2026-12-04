@@ -7,10 +7,6 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { clickElement, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 
-// Picking a kind on setup's AI provider step adds that provider. Setup
-// going elsewhere without it (Back and the returning path, Skip) deletes
-// it while nothing is filled in; one with a key stays.
-
 const t = getMessages("en-US");
 const TYPE = "openai";
 
@@ -76,7 +72,6 @@ test(
       await clickElement(setup, ".setup-forward");
       await atStep(setup, t.setup.pathTitle);
 
-      // Picked, then Back and the returning path: gone.
       await newUserProviderStep(setup);
       await pickType(setup);
       assert.equal(await progressProviderId(setup), TYPE);
@@ -90,7 +85,6 @@ test(
       await atStep(setup, t.setup.syncTitle);
       assert.deepEqual(await storedProviders(setup), {});
 
-      // Picked, then Skip: gone, and the step starts empty again.
       await back(setup);
       await atStep(setup, t.setup.pathTitle);
       await newUserProviderStep(setup);
@@ -107,7 +101,6 @@ test(
         false,
       );
 
-      // A key typed (and allowed to be sent): it stays, on any path.
       await pickType(setup);
       await typeText(setup, "sk-setup", 'input[type="password"]');
       await setup.call(() =>

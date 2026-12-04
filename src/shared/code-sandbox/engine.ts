@@ -23,11 +23,6 @@ import {
 import { guestString, type Budget } from "./guest-string";
 import { installIntl } from "./intl-bridge";
 
-// The guest's whole API, set up by guest code from three host functions so
-// that the host functions themselves never become globals. Values print as
-// compact JSON; errors with their stack. Returns the two functions the host
-// turns the result and an uncaught error into text with, so neither is
-// copied out of the interpreter before its length is checked.
 const PRELUDE = `(function (write, read, save, inputJson) {
   "use strict";
   const json = (value) => {
@@ -72,8 +67,6 @@ type Collected = {
 
 type Report = { json: QuickJSHandle; failure: QuickJSHandle };
 
-// Runs one request in a fresh QuickJS runtime. Synchronous: the caller (a
-// Worker) is blocked until the code ends, fails or is interrupted.
 export function runJavaScript(
   quickjs: QuickJSWASMModule,
   request: CodeRunRequest,
@@ -97,8 +90,6 @@ export function runJavaScript(
   try {
     const report = install(context, request, collected);
     const outcome = evaluate(context, runtime, request.code);
-    // The code's time is up; turning its result or error into text gets a
-    // short deadline of its own (getters and toJSON run guest code).
     const timedOut = interrupted;
     deadline = Date.now() + CODE_RUN_LIMITS.reportMs;
     interrupted = false;
@@ -126,8 +117,6 @@ export function runJavaScript(
         stopped = CODE_RUN_STOP.memory;
     }
   } catch (cause) {
-    // The browser's own stack or memory gave out while the interpreter ran
-    // (deep recursion inside a built-in such as JSON.stringify).
     const message = errorMessage(cause);
     error = `The sandbox stopped the code: ${message}`;
     if (/memory/i.test(message)) stopped = CODE_RUN_STOP.memory;
@@ -144,8 +133,6 @@ export function runJavaScript(
   };
 }
 
-// The text `fn` makes of `handle` (consumed), cut to what the budget has
-// left, but never below CODE_RUN_LIMITS.reportMinChars.
 function describe(
   context: QuickJSContext,
   fn: QuickJSHandle,
@@ -222,9 +209,6 @@ function install(
   return report;
 }
 
-// Keeps a file `writeFile` wrote, held to the workspace's limits (per file
-// and in total with the files already there) so the code learns of a file
-// too large while it runs. Returns why it was refused.
 function saveFile(
   context: QuickJSContext,
   request: CodeRunRequest,
@@ -252,9 +236,6 @@ function saveFile(
   return undefined;
 }
 
-// The value of the code's last expression; a promise is awaited by running
-// the interpreter's job queue (there are no timers to wait for). The thrown
-// value stays a handle until the guest has turned it into text.
 function evaluate(
   context: QuickJSContext,
   runtime: QuickJSRuntime,
@@ -284,13 +265,9 @@ function evaluate(
   };
 }
 
-// A run that hit a limit can leave the runtime unable to free itself; the
-// Worker is discarded after the run either way.
 function release(context: QuickJSContext, runtime: QuickJSRuntime) {
   try {
     context.dispose();
     runtime.dispose();
-  } catch {
-    // Nothing to free beyond the Worker.
-  }
+  } catch {}
 }

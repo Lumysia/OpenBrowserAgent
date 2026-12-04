@@ -96,11 +96,9 @@ export const pageTranslateZhTW: PageTranslateLocaleMessages = {
     liveOnly:
       "正在邊播邊翻螢幕上的字幕。想提前翻好，請在播放器裡把字幕關掉再開啟。",
     noVideo: "這裡沒有可翻譯字幕的影片。",
-    // Settings: subtitles start by themselves on every video.
     setting: "自動翻譯影片字幕",
     settingDescription:
       "有字幕的影片會在每行字幕下顯示譯文，適用於所有網站。在影片的右鍵選單中選擇「翻譯字幕」可為該影片關閉或重新開啟。此項關閉時，仍可透過選單和「翻譯此頁面」翻譯字幕。",
-    // Settings: how translated subtitles look; the preview's two lines.
     style: {
       title: "字幕樣式",
       description: "翻譯字幕在影片上的外觀。正在顯示的字幕會立即更新。",

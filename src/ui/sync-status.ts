@@ -12,8 +12,6 @@ export type SyncTone =
   | "attention"
   | "error";
 
-// One reading of the sync status for every place that shows it (the side
-// panel's cloud button, the Sync settings page).
 export function describeSyncStatus(
   t: Messages,
   status: SyncStatus | undefined,
@@ -21,7 +19,6 @@ export function describeSyncStatus(
   now = Date.now(),
 ): { tone: SyncTone; label: string } {
   if (!enabled) return { tone: "off", label: t.sync.stateOff };
-  // Notes only say what sync handles on its own; they don't need the user.
   const needsUser = status?.warnings.some(
     (warning) => !SYNC_NOTES.includes(warning),
   );

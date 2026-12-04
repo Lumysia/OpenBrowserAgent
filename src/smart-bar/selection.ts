@@ -1,5 +1,3 @@
-// Reads what the user selected, at the moment the bar opens. Actions use this
-// snapshot rather than the live selection, which clicks and focus can change.
 import { editingHost } from "../shared/dom-vocabulary";
 
 type TextControl = HTMLInputElement | HTMLTextAreaElement;
@@ -11,22 +9,17 @@ type SelectionTarget =
       element: TextControl;
       start: number;
       end: number;
-      // The whole field, to tell whether anything was edited since.
       value: string;
     }
   | {
       kind: "editable";
       element: HTMLElement;
       range: Range;
-      // The range's own text, which can differ from the selection's (line
-      // breaks between blocks).
       rangeText: string;
     };
 
 export type Point = { x: number; y: number };
 
-// Text around the selection, so an action can tell what a cut-off word or a
-// short phrase means. Read when an action runs, and sent only with it.
 type SelectionContext = {
   before: string;
   after: string;
@@ -36,14 +29,11 @@ type SelectionContext = {
 export type SelectionSnapshot = {
   text: string;
   target: SelectionTarget;
-  // Where the mouse was released, relative to selectionRect() at that time
-  // so it moves with the page; undefined for the keyboard shortcut.
   pointOffset?: Point;
 };
 
 export type Rect = { left: number; top: number; right: number; bottom: number };
 
-// Input types with a selection API; password fields are never read.
 const TEXT_INPUT_TYPES = new Set(["text", "search", "url", "tel"]);
 
 const INTERACTIVE =
@@ -53,7 +43,6 @@ export function isEditableSnapshot(snapshot: SelectionSnapshot) {
   return snapshot.target.kind !== "page";
 }
 
-// `target` is the element the mouse was released on, if any.
 export function readSelection(
   target: EventTarget | null,
   point: Point | undefined,
@@ -81,11 +70,7 @@ export function readSelection(
   const text = selection.toString();
   if (!text.trim()) return undefined;
   const range = selection.getRangeAt(0).cloneRange();
-  // Text the page doesn't show (a hidden copy kept for the clipboard or
-  // assistive technology, while the page draws its text on a canvas):
-  // nothing to point the bar at.
   if (!isShown(range)) return undefined;
-  // A click on a button or link with an old selection elsewhere.
   if (
     target instanceof Element &&
     target.closest(INTERACTIVE) &&
@@ -109,7 +94,6 @@ export function readSelection(
   );
 }
 
-// A selection is shown when some of its text is drawn in the window.
 const SHOWN_MIN_PX = 2;
 
 function isShown(range: Range) {
@@ -124,13 +108,9 @@ function isShown(range: Range) {
   );
 }
 
-// Characters of context on each side of the selection.
 const CONTEXT_CHARS = 500;
-// Characters of the page's title sent along.
 const PAGE_TITLE_MAX_CHARS = 200;
 
-// Text the user can't see on the page. A textarea's text node is its default
-// value, not what it holds now.
 const NOT_TEXT =
   "script, style, noscript, template, textarea, [hidden], [aria-hidden='true']";
 
@@ -151,8 +131,6 @@ export function selectionContext({
   );
 }
 
-// Up to CONTEXT_CHARS of the page's text before (or after) a point, walking
-// text nodes outward from it.
 function textBeside(node: Node, offset: number, before: boolean) {
   const root = document.body || document.documentElement;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -172,12 +150,10 @@ function textBeside(node: Node, offset: number, before: boolean) {
     add(before ? text.slice(0, offset) : text.slice(offset));
     walker.currentNode = node;
   } else {
-    // A point between children: start from the child next to it.
     const child = node.childNodes[before ? offset - 1 : offset];
     if (child) {
       walker.currentNode = child;
       if (before) {
-        // The last text inside that child comes first.
         let last: Node | null = child;
         while (last?.lastChild) last = last.lastChild;
         walker.currentNode = last || child;
@@ -198,8 +174,6 @@ function textBeside(node: Node, offset: number, before: boolean) {
   return before ? text.slice(-CONTEXT_CHARS) : text.slice(0, CONTEXT_CHARS);
 }
 
-// Runs of spaces are squeezed but kept at the edges: whether the selection
-// starts or ends inside a word is the point.
 function pageContext(before: string, after: string): SelectionContext {
   const squeeze = (text: string) => text.replace(/\s+/g, " ");
   return {
@@ -210,8 +184,6 @@ function pageContext(before: string, after: string): SelectionContext {
   };
 }
 
-// The page's language for the selected text (its nearest lang attribute).
-// Often missing or wrong: reading aloud takes it as a hint only.
 export function selectionLanguage({ target }: SelectionSnapshot) {
   const node =
     target.kind === "control" ? target.element : target.range.startContainer;
@@ -229,7 +201,6 @@ function withPoint(snapshot: SelectionSnapshot, point: Point | undefined) {
     : snapshot;
 }
 
-// The selected text's box, or the field's for text controls.
 export function selectionRect(snapshot: SelectionSnapshot): Rect | undefined {
   const { target } = snapshot;
   if (target.kind === "control") {
@@ -238,18 +209,12 @@ export function selectionRect(snapshot: SelectionSnapshot): Rect | undefined {
   }
   const rect = target.range.getBoundingClientRect();
   if (rect.width || rect.height) return rect;
-  // Collapsed or detached ranges measure as 0x0 at the origin.
   const container = target.range.commonAncestorContainer;
   const element =
     container instanceof Element ? container : container.parentElement;
   return element?.isConnected ? element.getBoundingClientRect() : undefined;
 }
 
-// Whether the field still holds the snapshot's text where it was selected.
-// The user can keep typing while a result shows; writing at the old place
-// would then overwrite their text. Text fields must be unchanged as a whole:
-// the old offsets can hold the same text again after an edit before them.
-// A contenteditable's live range moves with such edits.
 export function selectionIntact(snapshot: SelectionSnapshot) {
   const { target } = snapshot;
   if (target.kind === "page") return false;
@@ -258,8 +223,6 @@ export function selectionIntact(snapshot: SelectionSnapshot) {
   return target.range.toString() === target.rangeText;
 }
 
-// Makes the snapshot the live selection again (focus included), e.g. before
-// writing into it.
 export function restoreSelection(snapshot: SelectionSnapshot) {
   const { target } = snapshot;
   if (target.kind === "control") {
@@ -273,7 +236,6 @@ export function restoreSelection(snapshot: SelectionSnapshot) {
   selection?.addRange(target.range);
 }
 
-// The frame's focused element, inside open shadow roots too.
 function deepActiveElement() {
   let active = document.activeElement;
   while (active?.shadowRoot?.activeElement)

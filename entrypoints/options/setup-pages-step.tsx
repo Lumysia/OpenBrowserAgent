@@ -38,8 +38,6 @@ const withPageTranslate = (
   },
 });
 
-// Setup's "On web pages" step: what the extension adds to pages, each a
-// switch on the same setting as in Settings → On pages.
 export function SetupPagesStep() {
   const t = useMessages();
   const s = t.setup;

@@ -1,9 +1,5 @@
 import type { CodeRunRequest } from "./code-sandbox/protocol";
 
-// The offscreen document does DOM work for the Chrome service worker, which
-// has no DOM: it parses HTML, holds the blob URLs of files the agent saves
-// and hosts the code sandbox page. Background pages (Firefox, Safari) do
-// these themselves.
 export const OFFSCREEN_PATH = "/offscreen.html";
 
 export const OFFSCREEN_MESSAGE = {
@@ -34,8 +30,6 @@ type OffscreenRevokeBlobUrlRequest = {
 export type OffscreenRunCodeRequest = {
   type: typeof OFFSCREEN_MESSAGE.runCode;
   request: CodeRunRequest;
-  // The manifest lists the sandboxed page (the offscreen document cannot
-  // read the manifest).
   sandboxPage: boolean;
 };
 

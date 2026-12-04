@@ -30,16 +30,12 @@ import { SubtitlePreview } from "./subtitle-preview";
 
 type ColorKey = "translationColor" | "originalColor";
 
-// How translated subtitles look, with a preview of the layer pages show. The
-// preview follows the opacity slider and the colours while they move; the
-// setting is saved when they are let go.
 export function SubtitleStyleSection({
   style,
   theme,
   onChange,
 }: {
   style: SubtitleStyle;
-  // The extension's theme, for the "theme colour" choice.
   theme: ThemeId | undefined;
   onChange: (style: SubtitleStyle) => void;
 }) {
@@ -89,7 +85,6 @@ export function SubtitleStyleSection({
       )}
     </SettingToggleRow>
   );
-  // One row of presets; `labels` names each of `values`.
   const presets = <K extends keyof SubtitleStyle>(
     key: K,
     title: string,

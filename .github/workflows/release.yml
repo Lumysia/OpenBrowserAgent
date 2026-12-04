@@ -47,7 +47,6 @@ jobs:
           npx wxt zip -b chrome
           npx wxt zip -b firefox
           npx wxt zip -b safari
-          # AMO needs the sources; WXT zips them for Firefox by default.
           ls .output/*-sources.zip
 
       - name: Publish release
@@ -56,8 +55,6 @@ jobs:
         run: |
           prerelease=""
           case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
-          # Notes: this version's CHANGELOG.md section, then GitHub's list
-          # of merged pull requests.
           node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > release-notes.md
           gh release create "$GITHUB_REF_NAME" $prerelease \
             --title "$GITHUB_REF_NAME" \
@@ -65,11 +62,6 @@ jobs:
             --generate-notes \
             .output/*.zip
 
-      # Submits the Chrome package for review with the Chrome Web Store API v2.
-      # Skipped for pre-releases, and until the store is configured: repository
-      # variables CHROME_EXTENSION_ID, CHROME_PUBLISHER_ID and
-      # CHROME_SERVICE_ACCOUNT_EMAIL, and the secret CHROME_SERVICE_ACCOUNT_KEY
-      # (the service account's private key).
       - name: Submit to the Chrome Web Store
         if: ${{ !contains(github.ref_name, '-') && vars.CHROME_EXTENSION_ID != '' }}
         env:

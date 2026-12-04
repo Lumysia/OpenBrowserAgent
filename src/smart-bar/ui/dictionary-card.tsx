@@ -2,8 +2,6 @@ import type { DictionaryEntry } from "../../shared/smart-bar-dictionary";
 import type { SmartBarMessages } from "../../shared/smart-bar-protocol";
 import { Badge } from "../../ui/components";
 
-// A dictionary entry for a short selection. The
-// headword and examples are in the selection's language (`sourceLanguage`).
 export function SmartBarDictionaryCard({
   entry,
   labels,

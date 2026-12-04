@@ -1,6 +1,3 @@
-// One object store per IndexedDB database. Each request opens the database,
-// runs one transaction, and closes it again, so callers in the service worker
-// and the side panel never hold a connection across awaits.
 export function idbStore({
   database,
   store,

@@ -23,8 +23,6 @@ import {
 } from "../src/shared/code-sandbox/protocol";
 import { createWorkerRunner } from "../src/shared/code-sandbox/worker-runner";
 
-// The interpreter, its guest API and the host's Worker protocol, with the
-// same QuickJS build the extension ships.
 let quickjs: QuickJSWASMModule;
 before(async () => {
   quickjs = await newQuickJSWASMModuleFromVariant(ng);
@@ -143,7 +141,6 @@ test("the result and the error share the output budget", () => {
   assert.equal(thrown.outputTruncated, true);
   assert.ok(thrown.error?.startsWith("Uncaught yyy"));
   assert.equal(thrown.error?.length, CODE_RUN_LIMITS.outputMaxChars);
-  // Printing used the budget up: the error still shows its head.
   const after = run(
     `const line = "x".repeat(100000); for (let i = 0; i < 12; i++) console.log(line); throw new Error("z".repeat(5000))`,
   );
@@ -178,7 +175,6 @@ test("writeFile is held to the workspace limits during the run", () => {
     full.files.map((file) => file.path),
     ["b.txt"],
   );
-  // Replacing a file counts its new size only.
   const replaced = run(`writeFile("/a.txt", "x".repeat(${half})); 1`, {
     workspaceFiles: { "a.txt": half, "b.txt": half },
   });
@@ -193,7 +189,6 @@ test("timeouts are clamped", () => {
   assert.equal(codeRunTimeout("1500"), 1_500);
 });
 
-// A stand-in for a browser Worker: answers with the engine, or never.
 class FakeWorker {
   onmessage: ((event: MessageEvent) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;

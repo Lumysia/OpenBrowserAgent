@@ -3,15 +3,8 @@ import { callPage } from "../page-agent";
 import type { Step } from "./act-steps";
 import type { RunContext } from "./types";
 
-// In the check run of a recorded skill nothing submits a form until the
-// user said so: a step that would submit (see page/form-submit.ts) runs
-// only after an ask question with confirmSubmit set to the step's control
-// or field was answered with the product's own Submit choice in this run
-// (ask.ts). Each confirmation allows one submit.
-
 const POSSIBLY_SUBMITTING = new Set(["click", "press", "type"]);
 
-// Why the step may not run now, or undefined when it may.
 export async function refuseUnconfirmedSubmit(
   run: Pick<RunContext, "skillCheck">,
   tabId: number,

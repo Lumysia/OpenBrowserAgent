@@ -10,10 +10,6 @@ import { Button } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 import { useStoredState } from "../../src/ui/useStoredState";
 
-// The side panel without a model. Before setup is finished the panel isn't
-// meant to open (the background sends every way in to setup); one that
-// opened anyway opens setup and closes. After it, one line leads to adding
-// an AI provider.
 export function NoModelState() {
   const t = useMessages();
   const [setupDone] = useStoredState(storage.setupDone);
@@ -43,9 +39,6 @@ export function NoModelState() {
   );
 }
 
-// In the browser's side panel (not the panel page in a tab): setup, then
-// the panel closes. Firefox's sidebar can't close itself, so it keeps the
-// line.
 async function leaveForSetup() {
   if (await getBrowserApi().tabs.getCurrent()) return;
   await openSetup();

@@ -1,12 +1,8 @@
-// Byte-level helpers shared by the sync engine and its transports.
-
 import { bytesToHex } from "../binary";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-// JSON with object keys sorted, so equal values give equal bytes (and hashes)
-// whatever order their keys were written in. `undefined` fields are dropped.
 export function canonicalJson(value: unknown): string {
   return JSON.stringify(value, (_key, child: unknown) =>
     child && typeof child === "object" && !Array.isArray(child)

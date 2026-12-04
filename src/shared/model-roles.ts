@@ -9,10 +9,6 @@ import { normalizePageTranslateSettings } from "./page-translate/settings";
 import { normalizeSmartBarSettings } from "./smart-bar";
 import type { Preferences, ProviderState } from "./types";
 
-// The features that each use a model, in the order the Models table lists
-// them, with where each keeps its choice and which models it can use.
-// Unset, or naming no model it can use, means the chat's model (for the
-// chat itself: the first configured model; for images: off).
 export type ModelRole = {
   id: "chat" | "helper" | "smartBar" | "translation" | "images";
   models: ProviderModels;
@@ -71,14 +67,10 @@ export const MODEL_ROLES: readonly ModelRole[] = [
   },
 ];
 
-// The configured models `role` can use, in the order its choice is looked
-// up in.
 export function roleModels(role: ModelRole, state: ProviderState | undefined) {
   return configuredModels(state, role.models);
 }
 
-// A change of the providers unsets each choice that named a model the
-// change removed, so a model added again later is not chosen by itself.
 export function forgetRemovedModels(
   preferences: Preferences,
   previous: ProviderState | undefined,

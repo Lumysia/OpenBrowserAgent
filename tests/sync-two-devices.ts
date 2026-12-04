@@ -1,15 +1,3 @@
-// Two devices against a real WebDAV server, covering the cases that once
-// lost or hid data. Each case gets its own folder.
-//
-//   node --import tsx tests/sync-two-devices.ts <urlA> <urlB> \
-//     [<noEtagUrlA> <noEtagUrlB> [<ignoringUrlA> <ignoringUrlB>]]
-//
-// urlA and urlB must reach the same folder through different hosts (for
-// example 127.0.0.1 and localhost), so no cache can be shared between the
-// devices by accident. The optional pairs go through a proxy that strips
-// ETags, and one that drops If-Match and If-None-Match (a server that
-// ignores version checks). With SYNC_RESULTS=<file> set, the names of the
-// failed cases are also written there as JSON.
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import {
@@ -74,7 +62,6 @@ const cases: Record<string, () => Promise<void>> = {
     const lines = log
       .slice(edit)
       .map((line) => line.replace(/blobs\/\w\/\w+\.gz/, "blob"));
-    // The first blob in a new shard folder costs a 409 and one MKCOL.
     const folderSetup = lines.filter((line) =>
       / MKCOL |PUT blob 409/.test(line),
     );
@@ -102,7 +89,6 @@ const cases: Record<string, () => Promise<void>> = {
     await saveChat(b, "c2", [["m2", 1]]);
     await b.sync("edit");
     await tick();
-    // The upload stopped after the server stored an empty file.
     const root = `${baseA.replace(/\/?$/, "/")}case-${run}-damaged/root.json.gz`;
     assert.ok((await fetch(root, { method: "PUT", body: "" })).ok);
     await saveChat(a, "c3", [["m3", 1]]);
@@ -170,7 +156,6 @@ const cases: Record<string, () => Promise<void>> = {
     await b.sync();
     await tick();
     await saveChat(b, "c2", [["n1", 2]]);
-    // A round that loses the race may fail; the next one catches up.
     await Promise.allSettled([a.context.transport.clear(), b.sync("edit")]);
     await tick();
     await a.sync();
@@ -226,9 +211,7 @@ const cases: Record<string, () => Promise<void>> = {
     ]);
     const { runSyncRound } = await import("../src/shared/sync/engine");
     await assert.rejects(runSyncRound(offline, "edit"));
-    // Sync off: nothing to do; the device keeps everything it has.
     assert.deepEqual(messages(a, "c1"), ["m1", "m2"]);
-    // Back on, the change still uploads; the next read confirms it.
     await a.sync("poll");
     await tick();
     await a.sync("poll");
@@ -269,7 +252,6 @@ const cases: Record<string, () => Promise<void>> = {
     ]);
     await a.sync("edit");
     await tick();
-    // An "open" round runs while the chat's content downloads.
     const base = b.context.transport;
     let hooked = false;
     b.context.transport = {
@@ -318,8 +300,6 @@ const cases: Record<string, () => Promise<void>> = {
     assert.deepEqual(ids(b), ["c1", "c2", "c3"]);
   },
 
-  // The second review's C3: the round runner has a round running and one
-  // queued when the debug page clears local chats (and the cloud).
   async "clearing chats while the runner has rounds queued"() {
     for (const remote of [false, true]) {
       const { a, b } = await pair(`clear-queued-${remote}`);
@@ -329,7 +309,6 @@ const cases: Record<string, () => Promise<void>> = {
         async () => b.context,
       );
       for (const id of ["c1", "c2", "c3"]) await saveChat(b, id, [[id, 1]]);
-      // a holds every chat's content too, so a cloud clear loses nothing.
       for (const id of ["c1", "c2", "c3"]) await saveChat(a, id, [[id, 1]]);
       await runner.request({ reason: "edit" });
       await tick();
@@ -415,7 +394,6 @@ if (ignoringA && ignoringB)
         ["b1", 3],
       ]);
       await b.set(PROVIDERS, { p: { apiKey: "k0", model: "m-b" } });
-      // b read the root before a's write and writes right after it.
       hooks.writeRoot = async () => {
         await a.sync("edit");
         await tick();
@@ -445,7 +423,6 @@ if (ignoringA && ignoringB)
       }
     };
 
-// On the server that ignores If-Match, where there is one.
 Object.assign(
   cases,
   ignoringA && ignoringB

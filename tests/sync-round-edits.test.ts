@@ -18,9 +18,6 @@ import {
   type MemoryServer,
 } from "./sync-fixtures";
 
-// The first review's repros (F1–F10), kept as tests. Each asserts the
-// correct behaviour.
-
 const CHATS = STORAGE_KEYS.chats;
 const PROVIDERS = STORAGE_KEYS.provider;
 const AGENTS = STORAGE_KEYS.agents;
@@ -39,7 +36,6 @@ const rootOf = (server: MemoryServer) => decodeRoot(server.root!);
 const apiKey = (on: Device) =>
   on.get<{ p1: { apiKey: string } }>(PROVIDERS).p1.apiKey;
 
-// F3
 test("review C1: an app save of a chat during an engine write is kept", async () => {
   const { clock, a, b } = setup();
   await saveChat(a, "X", [["m1", 1]]);
@@ -83,7 +79,6 @@ test("review C1: an app save of a chat during an engine write is kept", async ()
   assert.ok(messageIds(a, "X").includes("b3"), "b3 reached a");
 });
 
-// F4
 test("review C4: an edit made while a round scans is uploaded later", async () => {
   const { clock, a, b } = setup();
   await b.set(PROVIDERS, { p1: { apiKey: "k1", model: "m" } });
@@ -97,7 +92,6 @@ test("review C4: an edit made while a round scans is uploaded later", async () =
     const result = await get(keys);
     if (!fired && keys === PROVIDERS) {
       fired = true;
-      // The app saves; the background records it once the round lets it.
       await b.env.local.set({
         [PROVIDERS]: { p1: { apiKey: "k3", model: "m" } },
       });
@@ -115,7 +109,6 @@ test("review C4: an edit made while a round scans is uploaded later", async () =
   assert.deepEqual(a.get(PROVIDERS), { p1: { apiKey: "k3", model: "m" } });
 });
 
-// F5
 test("review C5: a chat change from a failed round merges with a concurrent change", async () => {
   const { clock, server, a } = setup();
   let down = false;
@@ -160,7 +153,6 @@ test("review C5: a chat change from a failed round merges with a concurrent chan
   assert.ok(messageIds(b, "X").includes("a3"), "a3 reached b");
 });
 
-// F6
 test("review C6: after a cloud clear, content one device holds is available again", async () => {
   const { clock, server, a, b } = setup();
   const c = device("deviceC", memoryTransport(server), clock, ALL_ON);
@@ -178,9 +170,6 @@ test("review C6: after a cloud clear, content one device holds is available agai
   assert.ok(blob && server.blobs.has(blob), "X downloadable by a new device");
 });
 
-// F8: the residual window (a blob collected right after the root without
-// it was written, while another device refers to it again) heals in that
-// device's next round.
 test("review C7: a collected blob another device refers to again comes back next round", async () => {
   const { clock, server, b } = setup();
   const hooked = hookedTransport(memoryTransport(server));
@@ -198,8 +187,6 @@ test("review C7: a collected blob another device refers to again comes back next
   await a.sync("edit");
   await b.sync();
   clock.now += 25 * HOUR;
-  // b removes a2 again: X's content is its first blob once more, which a
-  // collects (its root no longer lists it) while b's whole round runs.
   await saveChat(b, "X", [["m1", 1]]);
   hooked.hooks.deleteBlob = async () => void (await b.sync("edit"));
   await a.sync("poll");
@@ -212,7 +199,6 @@ test("review C7: a collected blob another device refers to again comes back next
   assert.deepEqual(messageIds(a, "X"), ["m1"]);
 });
 
-// F7
 test("review C8: mass deletion on a device whose sync state restarted waits for the user", async () => {
   const { clock, a, b } = setup();
   for (let i = 0; i < 8; i++) await saveChat(a, `c${i}`, [[`m${i}`, i]]);
@@ -236,7 +222,6 @@ test("review C8b: unsynced local edits survive a sync-state restart", async () =
   await b.sync();
   clock.now += 1000;
   await b.set(PROVIDERS, { p1: { apiKey: "new-key-typed-on-b", model: "m" } });
-  // The backend's cached state is gone (the keys stay with the backend).
   await b.env.local.remove(`${STORAGE_KEYS.syncState}:${TEST_SCOPE}`);
   await runSyncRound(b.context, "startup");
   await a.sync();
@@ -244,7 +229,6 @@ test("review C8b: unsynced local edits survive a sync-state restart", async () =
   assert.equal(apiKey(a), "new-key-typed-on-b");
 });
 
-// F9
 test("review C9: the latest edit wins after rounds did not run for a while", async () => {
   const { clock, a, b } = setup();
   await a.set(PROVIDERS, { p1: { apiKey: "v0" } });
@@ -264,7 +248,6 @@ test("review C9: the latest edit wins after rounds did not run for a while", asy
 const keep = (on: Device, collections: string[]) =>
   on.sync("manual", { massDelete: { collections, keep: true } });
 
-// F10
 test("review C10: keeping local copies does not revert other devices' edits", async () => {
   const { clock, a, b } = setup();
   const agents = Array.from({ length: 8 }, (_, i) => ({

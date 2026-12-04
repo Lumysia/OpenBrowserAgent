@@ -36,7 +36,6 @@ import {
   type ToolResult,
 } from "./types";
 
-// One character range of a longer text, with where to continue.
 export function textSlice(
   label: string,
   text: string,
@@ -49,8 +48,6 @@ export function textSlice(
   return `[${label} | characters ${offset}-${end} of ${total}; ${position}]\n${text.slice(offset, end)}`;
 }
 
-// The range textSlice returns: from `offset`, at most `limit` and `max`
-// characters.
 function sliceRange(text: string, input: Record<string, unknown>, max: number) {
   const offset = clampInt(input.offset, {
     fallback: 0,
@@ -61,8 +58,6 @@ function sliceRange(text: string, input: Record<string, unknown>, max: number) {
   return { offset, end: Math.min(text.length, offset + limit) };
 }
 
-// A text source as read returns it: the range asked for, or with `search`
-// the matches in the whole text.
 function textResult(
   label: string,
   text: string,
@@ -163,8 +158,6 @@ function readSkill(
   path: string,
   input: Record<string, unknown>,
 ): ToolResult {
-  // run.skills holds the resolved skills: a user's copy of a built-in
-  // replaces it.
   const skill = findSkill(run.skills, name.trim());
   if (!skill)
     return fail(
@@ -182,9 +175,6 @@ function readSkill(
           .map((item) => skillSource(skill.name, item.path))
           .join(", ")}]`
       : "";
-  // Read whole up to a higher limit than other sources; a cut says so at
-  // the end, where the reader stops. A skill is instructions, not a source
-  // to cite, so it adds none.
   const source = skillSource(skill.name, file.path);
   if (trimmedString(input.search))
     return textResult(source, file.content, input, {
@@ -255,8 +245,6 @@ async function readAttachment(
   return binaryResult(attachment.name, bytes, input, details, sources);
 }
 
-// A binary file: its text when it is a document (PDF, Office,
-// OpenDocument), or its bytes as base64 when asked for.
 async function binaryResult(
   label: string,
   bytes: Uint8Array,
@@ -277,12 +265,8 @@ async function binaryResult(
   return textResult(label, text, input, { details, sources });
 }
 
-// Fetched HTML with less text than this is likely a shell that needs
-// JavaScript, a login or a bot check.
 const THIN_PAGE_CHARS = 200;
 
-// Sent with the browser's cookies for the site, as a tab's first request
-// would be, so a page behind the user's login reads the same.
 async function readUrl(
   url: string,
   input: Record<string, unknown>,
@@ -347,7 +331,6 @@ async function readHtml(
 ): Promise<ToolResult> {
   const page = await fetchedHtmlMarkdown(html, url);
   const title = page.title || url;
-  // Link targets are not text a reader sees.
   const visible = page.text.replace(/\]\([^)]*\)/g, "]").replace(/\s+/g, "");
   const thin =
     visible.length < THIN_PAGE_CHARS
@@ -360,7 +343,6 @@ async function readHtml(
   return { ...result, text: `${result.text}${thin}` };
 }
 
-// HTML in the charset its Content-Type or its first <meta> names.
 function decodeHtml(bytes: Uint8Array, type: string) {
   const head = new TextDecoder("latin1").decode(bytes.subarray(0, 2048));
   const charset =

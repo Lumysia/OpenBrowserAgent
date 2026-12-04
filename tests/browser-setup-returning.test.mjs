@@ -9,12 +9,6 @@ import { clickElement, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 import { webDavServer } from "./webdav-server.mjs";
 
-// Setup's returning path when sync doesn't work out: a server that can't
-// be reached, then one that brings no AI provider. Each says so and offers
-// trying again or going on as a new user, who lands on the AI provider
-// step with the sync connection kept. The chosen path survives a reload,
-// and Back goes from the first returning step to the question.
-
 const t = getMessages("en-US");
 const URL_FIELD = 'input[placeholder="https://example.com/dav/"]';
 
@@ -36,7 +30,6 @@ const stepDots = (page) =>
     ),
   );
 
-// The dots at `step` of `steps`.
 const dotsAt = (steps, step) =>
   steps.map((item, index) => {
     const current = steps.indexOf(step);
@@ -96,19 +89,15 @@ test(
         text: t.setup.pathReturning,
       });
       await atStep(setup, t.setup.syncTitle);
-      // No passphrase step until the server has sealed keys.
       const returning = SETUP_PATH_STEPS.returning.filter(
         (step) => step !== "passphrase",
       );
       assert.deepEqual(await stepDots(setup), dotsAt(returning, "sync"));
-      // No Skip here: Connect goes on.
       assert.equal(
         await setup.call(() => !!document.querySelector(".setup-forward")),
         false,
       );
 
-      // Reloaded, setup goes on at the path chosen; Back goes to the
-      // question, which remembers the answer.
       await setup.send("Page.reload");
       setup = await browser.attach((url) => url === setupUrl);
       await atStep(setup, t.setup.syncTitle);
@@ -125,7 +114,6 @@ test(
       await clickElement(setup, ".setup-forward", { text: t.setup.next });
       await atStep(setup, t.setup.syncTitle);
 
-      // A WebDAV server that can't be reached, twice.
       await clickElement(setup, ".ui-choice-card", {
         text: t.sync.choiceWebDav,
       });
@@ -138,7 +126,6 @@ test(
       await clickElement(setup, "button", { text: t.setup.tryAgain });
       await offersFallback(setup, t.setup.failed);
 
-      // One that answers but has nothing on it.
       await typeUrl(setup, dav.url);
       await clickElement(setup, "button", { text: t.setup.connect });
       await atStep(setup, t.setup.downloadTitle, 30000);
@@ -148,8 +135,6 @@ test(
         false,
       );
 
-      // Back on the sync step, connected: Next goes on, and connecting
-      // again (with other details) is no longer the primary action.
       await clickElement(setup, "button", { text: t.setup.back });
       await atStep(setup, t.setup.syncTitle);
       await poll(() => hasText(setup, t.setup.connected));
@@ -167,7 +152,6 @@ test(
       await atStep(setup, t.setup.downloadTitle);
       await offersFallback(setup, t.setup.noSyncedProvider);
 
-      // As a new user: the AI provider step, with sync kept.
       await clickElement(setup, "button", { text: t.setup.asNewUser });
       await atStep(setup, t.setup.providerTitle);
       assert.deepEqual(

@@ -108,7 +108,6 @@ for (const provider of [
         );
       if (provider === "openai")
         assert.equal(fixture.requests[0].body.reasoning_effort, "high");
-      // OpenAI reasoning models reject any non-default temperature.
       assert.equal(fixture.requests[0].body.temperature, undefined);
     } finally {
       await fixture.close();
@@ -182,8 +181,6 @@ test("default reasoning leaves provider defaults intact, and explicit effort rem
         )
       ).result();
       const body = fixture.requests.at(-1)!.body;
-      // Responses only asks to see the reasoning; the effort stays the
-      // endpoint's.
       if (provider === "openai-responses") {
         assert.deepEqual(body.reasoning, { summary: "auto" });
         assert.deepEqual(body.include, ["reasoning.encrypted_content"]);
@@ -224,8 +221,6 @@ test("Anthropic preserves a configured proxy base path without requiring a /v1 s
   }
 });
 
-// 401 fails at once; 502 is transient and retried with backoff, but never as
-// a text-only image-rejection retry.
 for (const [status, body, attempts] of [
   [401, '{"error":{"message":"bad key"}}', 1],
   [

@@ -12,34 +12,23 @@ export type QueuedUserMessage = UserMessage & { queueId: string };
 
 type QuestionWaiter = {
   answer(answers: unknown): void;
-  // The user wrote a message instead of answering.
   skip(): void;
 };
 
 export type StreamSession = {
   chatId: string;
-  // The single cancellation route: runPiAgent forwards it to agent.abort(),
-  // which aborts the provider request and every tool signal.
   abortController: AbortController;
   events: AiStreamResponse[];
   nextSequence: number;
   ports: Set<chrome.runtime.Port>;
-  // In-process listeners, such as the background owner of a sub-agent chat.
   observers: Set<(event: AiStreamResponse) => void>;
-  // The questions the run waits on, by tool call id.
   questions: Map<string, QuestionWaiter>;
-  // Created with the session so messages queued before the run starts are
-  // kept. runPiAgent installs the real model and stream function.
   agent: Agent;
   cleanupTimeout?: ReturnType<typeof setTimeout>;
-  // Aborted and no longer the chat's run, but still settling: its last
-  // events (the usage of its last request, how it ended) still reach the
-  // ports and observers it has.
   stopping?: boolean;
 };
 
 const activeStreamSessions = new Map<string, StreamSession>();
-// Each sidepanel port serves exactly one chat.
 const portSessions = new WeakMap<chrome.runtime.Port, StreamSession>();
 let keepalive: ReturnType<typeof setInterval> | undefined;
 
@@ -59,8 +48,6 @@ export function createStreamSession(chatId: string) {
       },
       steeringMode: "all",
       followUpMode: "all",
-      // Tools that only read run concurrently; any other tool in a batch
-      // makes the whole batch run in order (AgentTool.executionMode).
       toolExecution: "parallel",
     }),
   };
@@ -69,7 +56,6 @@ export function createStreamSession(chatId: string) {
   return session;
 }
 
-// A run of this chat is in progress (not one kept only for replay).
 export function isChatRunning(chatId: string) {
   const session = activeStreamSessions.get(chatId);
   return !!session && !session.cleanupTimeout;
@@ -91,7 +77,6 @@ export function attachPortToSession(
     .forEach((event) => post(port, event));
 }
 
-// A panel reattaching to the run of a chat it found unfinished.
 export function attachStream(
   port: chrome.runtime.Port,
   chatId: string,
@@ -107,8 +92,6 @@ export function detachPort(port: chrome.runtime.Port) {
   portSessions.delete(port);
 }
 
-// The run settles on its own and then calls scheduleSessionCleanup, which
-// releases a stopping session at once.
 export function abortSession(chatId: string) {
   const session = activeStreamSessions.get(chatId);
   if (!session) return;
@@ -144,10 +127,6 @@ export function handleChatStreamControlMessage(
   return true;
 }
 
-// Resolves with the first answer that `parse` accepts; invalid answers keep
-// the wait open. Resolves with undefined when the user writes a message
-// instead (skipQuestions). The wait survives panel reconnects and ends on
-// abort.
 export function waitForAnswer<T>(
   session: StreamSession,
   toolCallId: string,
@@ -196,13 +175,10 @@ export function isQueuedMessage(
   return message.role === "user" && "queueId" in message;
 }
 
-// Pi has no edit-by-id, so edits and deletes rebuild its steering queue.
 export function queueMessage(
   session: StreamSession,
   message: { id: string; content: string },
 ) {
-  // A run waiting on a question would hold the message until the answer;
-  // the message is the user's reply instead.
   [...session.questions.values()].forEach((question) => question.skip());
   const next: QueuedUserMessage = {
     role: "user",
@@ -247,10 +223,6 @@ export function scheduleSessionCleanup(session: StreamSession) {
   updateKeepalive();
 }
 
-// An idle MV3 service worker stops after about 30 s even with open ports,
-// which would lose a run that waits on a question, a sub-agent, or a slow
-// provider. Extension API calls reset that timer, so make one while any run
-// is in progress.
 function updateKeepalive() {
   const running = [...activeStreamSessions.values()].some(
     (session) => !session.cleanupTimeout,
@@ -279,9 +251,6 @@ function releaseSession(session: StreamSession) {
   updateKeepalive();
 }
 
-// Only the current session of a chat, or one still stopping, may publish.
-// Each has its own replay buffer and ports, so an aborted run's last events
-// never reach its replacement.
 export function postToSession(
   session: StreamSession,
   message: AiStreamResponse,

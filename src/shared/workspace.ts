@@ -14,7 +14,6 @@ import type {
   WorkspaceFileKind,
 } from "./types";
 
-// MEMORY.md and USER.md are shown to the agent in its system prompt.
 export const WORKSPACE_FILE_PATH = {
   memory: "MEMORY.md",
   user: "USER.md",
@@ -26,7 +25,6 @@ const PROMPT_FILES = new Set<string>([
   WORKSPACE_FILE_PATH.user,
 ]);
 
-// The files shown in the system prompt (small, synced with the settings).
 export const isPromptFile = (path: string) => PROMPT_FILES.has(path);
 
 const DEFAULT_WORKSPACE_FILE_CONTENT: Record<string, string> = {
@@ -53,8 +51,6 @@ export function createWorkspace(
   };
 }
 
-// The workspaces with one for each agent that has none. Default files come
-// only with a new workspace: the user may delete them from an existing one.
 export function ensureAgentWorkspaces(
   agents: Agent[],
   workspaces: AgentWorkspace[],
@@ -69,7 +65,6 @@ export function ensureAgentWorkspaces(
 
 export function normalizeWorkspaces(value: AgentWorkspace[] | undefined) {
   if (!Array.isArray(value)) return [];
-  // A missing time reads as 0 (unknown): reading never invents one.
   const now = 0;
   const byAgent = new Map<string, AgentWorkspace>();
   for (const item of value) {
@@ -114,8 +109,6 @@ function normalizeWorkspace(
   };
 }
 
-// Never edited (time 0): a workspace merge without a base tells them from a
-// file the user set back to its default text.
 function createDefaultWorkspaceFiles() {
   return Object.entries(DEFAULT_WORKSPACE_FILE_CONTENT).map(
     ([path, content]) => ({

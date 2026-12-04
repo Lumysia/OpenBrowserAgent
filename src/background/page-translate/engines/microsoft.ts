@@ -42,7 +42,6 @@ async function translateWithMicrosoft(request: EngineRequest) {
     ),
     signal: request.signal,
   });
-  // [{ detectedLanguage, translations: [{ text, to }] }, …]
   if (!Array.isArray(data) || data.length !== request.items.length)
     throw new EngineError(
       PAGE_TRANSLATE_ERROR.failed,
@@ -56,8 +55,6 @@ async function translateWithMicrosoft(request: EngineRequest) {
   });
 }
 
-// The service aligns tags in its input, so markers pass as they are; other
-// `<` and `&` are escaped so they can't read as tags.
 function toMicrosoftText(text: string) {
   return tokenizePlaceholders(text)
     .map((token) =>

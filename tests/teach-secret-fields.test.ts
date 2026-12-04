@@ -77,7 +77,6 @@ test("disguised secret fields are found by id, name, label or placeholder", () =
     { label: "パスワード" },
     { label: "비밀번호" },
     { label: "Contraseña" },
-    // The languages the UI ships in, and compound words.
     { label: "Kennwort" },
     { label: "Neues Kennwort wiederholen" },
     { label: "Sicherheitscode" },

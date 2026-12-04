@@ -70,8 +70,6 @@ export function McpPage() {
     ]);
   }
 
-  // A preset is tested at once and goes on if it passes; a failure leaves
-  // it off with the error shown.
   function addPreset(preset: McpServerPreset) {
     const server = mcpServerFromPreset(preset);
     setServers((current) => [...current, server]);
@@ -93,9 +91,7 @@ export function McpPage() {
   function updateHeaders(serverId: string, value: string) {
     try {
       updateServer(serverId, { headers: parseHeadersJson(value) });
-    } catch {
-      // Keep the previous valid headers while the user edits invalid JSON.
-    }
+    } catch {}
   }
 
   function deleteServer(serverId: string) {
@@ -109,8 +105,6 @@ export function McpPage() {
       updateServer(server.id, mcpTestedPatch(server, tools));
       showTested(server.id);
     } catch (error) {
-      // Stored as the error's own text and localized when shown, like the
-      // tests the agent runs.
       updateServer(server.id, mcpUntestedPatch(errorMessage(error)));
     } finally {
       setTestingServerId(null);

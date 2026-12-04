@@ -22,7 +22,6 @@ import { fail, ok, schema, type ToolDefinition } from "./types";
 
 const TOO_LARGE = `A skill's files may hold ${SKILL_MAX_CHARS} characters together; this change would make it larger. Keep the skill shorter.`;
 
-// Creating and editing skills. Reading goes through read "skill:NAME".
 export const skillsTool: ToolDefinition = {
   name: TOOL_NAME.skills,
   effects: "act",
@@ -75,7 +74,6 @@ export const skillsTool: ToolDefinition = {
       return fail(
         `No skill ${name}. Skills: ${run.skills.map((skill) => skill.name).join(", ")}`,
       );
-    // Built-ins are read-only: the change goes to the user's copy.
     const customized =
       entry.source === "builtin"
         ? customizeBuiltinSkill(entry.skill)
@@ -103,8 +101,6 @@ export const skillsTool: ToolDefinition = {
     const meta = parseSkillFrontmatter(
       path === SKILL_ENTRY_PATH ? content : "",
     );
-    // Applied to the skill as stored when written: files and fields changed
-    // elsewhere since it was read stay.
     const edit = (skill: Skill): Skill =>
       guardSkillEdit(
         skill,

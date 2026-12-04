@@ -10,9 +10,6 @@ import { ProviderAdvanced } from "./provider-advanced";
 import { ProviderBaseUrl } from "./provider-base-url";
 import { ProviderConsentField } from "./provider-consent-field";
 
-// Where a provider is and how to reach it: the base URL of a server the user
-// names, the API key, the permission to send content there, and the rest
-// under Advanced. The same fields in the provider editor and in setup.
 export function ProviderConnectionFields({
   t,
   saved,

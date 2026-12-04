@@ -17,8 +17,6 @@ export function applyPart(parts: ChatPart[] = [], part: ChatPart) {
   });
 }
 
-// What one stream chunk does to the reply: text to append, a part to add or
-// update, or the ids of parts to remove.
 export function streamPartFromChunk(chunk: unknown): {
   delta?: string;
   part?: ChatPart;

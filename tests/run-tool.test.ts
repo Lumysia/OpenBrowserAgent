@@ -10,8 +10,6 @@ import type {
 
 const LIMIT_MS = 100;
 
-// A page tool that waits on the page, asks the helper model, then waits on
-// the page again.
 function pageTool(pageMs: number): ToolDefinition {
   return {
     name: "fixturePage",
@@ -114,7 +112,6 @@ test("Cite as names sources the chat already has, with their ids", async () => {
       };
     },
   };
-  // Found earlier by a search.
   const sources = {
     current: [
       {
@@ -147,7 +144,6 @@ test("Cite as names sources the chat already has, with their ids", async () => {
     sources.current.map((source) => source.id),
     ["source_1", "source_2"],
   );
-  // Only the new source is stored with the step.
   assert.deepEqual(
     (outcome.output._sources as Array<{ id: string }>).map(
       (source) => source.id,

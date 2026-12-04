@@ -67,8 +67,6 @@ test("removing a model unsets each choice of it, and only those", () => {
   assert.equal(next.helperModelId, "b:other");
   assert.equal(next.smartBar?.modelId, "");
   assert.equal(next.selectedImageModelId, undefined);
-  // A choice naming no model before stays as it is (a provider may still
-  // arrive through sync); nothing removed changes nothing.
   const stale = { selectedImageModelId: "elsewhere" };
   assert.equal(forgetRemovedModels(stale, PROVIDERS, withoutA), stale);
   assert.equal(

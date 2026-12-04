@@ -23,7 +23,6 @@ import {
 import { useMessages } from "../../src/ui/messages";
 import { useStoredState } from "../../src/ui/useStoredState";
 
-// The tool groups an agent may use, plus its private workspace.
 export function AgentToolsEditor({
   agent,
   readOnly = false,
@@ -35,7 +34,6 @@ export function AgentToolsEditor({
 }) {
   const t = useMessages();
   const [approvals] = useStoredState(storage.agentActApprovals);
-  // Turned on on another device (it synced) and not allowed here yet.
   const pendingHere =
     !readOnly &&
     !!approvals &&

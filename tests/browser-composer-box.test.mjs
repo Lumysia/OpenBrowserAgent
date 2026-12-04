@@ -4,11 +4,6 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { composerFixture } from "./browser-composer.mjs";
 import { poll } from "./chromium.mjs";
 
-// Focuses (or blurs) the composer and reads the box's shadow before, halfway
-// through the box-shadow transition, and at its end. `ran` is false when no
-// box-shadow transition started: the lists cannot interpolate. The halfway
-// value is read with the transition seeked there, since how far it got
-// after some frames depends on how fast the machine draws them.
 function focusTransition(page, focus) {
   return page.call(async (focus) => {
     const box = document.querySelector(".composer-box");
@@ -31,7 +26,6 @@ function focusTransition(page, focus) {
     else area.blur();
     const ran = await Promise.race([
       run,
-      // Only the failure path waits this long.
       new Promise((resolve) => setTimeout(() => resolve(false), 2000)),
     ]);
     if (!ran) return { ran, before, after: style.boxShadow };
@@ -46,7 +40,6 @@ function focusTransition(page, focus) {
   }, focus);
 }
 
-// The box-shadow entry of the box's transition (the last one wins).
 function boxShadowDuration(page) {
   return page.call(() => {
     const style = getComputedStyle(document.querySelector(".composer-box"));
@@ -82,7 +75,6 @@ test(
         assert.notEqual(shadow.middle, shadow.before);
         assert.notEqual(shadow.middle, shadow.after);
       }
-      // Reduced motion: the glow changes at once, as everywhere else.
       await page.send("Emulation.setEmulatedMedia", {
         features: [{ name: "prefers-reduced-motion", value: "reduce" }],
       });
@@ -125,7 +117,6 @@ test(
       await page.send("Emulation.setEmulatedMedia", {
         features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
       });
-      // The background fades to the solid field like any colour change.
       const reduced = await poll(async () => {
         const value = await look();
         return value.solid && value;

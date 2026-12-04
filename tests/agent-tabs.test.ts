@@ -7,7 +7,6 @@ import {
 } from "../src/background/agent-tabs";
 import { installChrome } from "./fake-chrome";
 
-// A browser with windows, tabs and tab groups, enough for the group logic.
 function groupBrowser({ tabGroups = true } = {}) {
   installChrome();
   const tabs = new Map<number, chrome.tabs.Tab>();
@@ -71,7 +70,6 @@ test("tabs a chat opens share one group per window and are marked as its own", a
   });
   const first = await openAgentTab(chat, { url: "https://a.test" });
   const second = await openAgentTab(chat, { url: "https://b.test" });
-  // A sub-agent of the chat uses the chat's group.
   const third = await openAgentTab(
     { chatId: "sub", parentChatId: "chat-1" },
     { url: "https://c.test" },
@@ -82,7 +80,6 @@ test("tabs a chat opens share one group per window and are marked as its own", a
   assert.equal(state.tabs.get(third.tab.id!)!.groupId, groupId);
   assert.equal(state.groups.size, 1);
 
-  // Another chat gets its own group; another window a new group.
   await openAgentTab({ chatId: "chat-2" }, { url: "https://d.test" });
   state.window = 2;
   const other = await openAgentTab(chat, { url: "https://e.test" });

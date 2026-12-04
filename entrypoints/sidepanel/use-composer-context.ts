@@ -25,7 +25,6 @@ export function useComposerContext() {
 
   useActiveTabContext({
     attachedTabs,
-    // Selected elements and texts belong to their page.
     pinned: selectedElements.length + selectedTexts.length > 0,
     setAttachedTabs,
     setSelectedElements,

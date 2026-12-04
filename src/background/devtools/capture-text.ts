@@ -7,11 +7,7 @@ import type {
 } from "./capture-store";
 import { redactBody, redactHeaders, redactText, redactUrl } from "./redact";
 
-// What the model reads from a recording: everything passes through the
-// redactor here, and stays short.
-
 export const CAPTURE_TEXT_LIMITS = {
-  // Entries in one summary, newest last.
   summaryEntries: 50,
   url: 160,
   message: 300,
@@ -45,9 +41,6 @@ function httpState(entry: HttpEntry): HttpState {
 const isXhr = (entry: HttpEntry) =>
   entry.type === "XHR" || entry.type === "Fetch";
 
-// Whether a summary lists the entry without `all`: everything but
-// successful and canceled requests, pending ones other than fetch/XHR, and
-// console messages below warning.
 function isNotable(entry: CaptureEntry) {
   if (entry.kind === "http") {
     const state = httpState(entry);
@@ -156,8 +149,6 @@ function counts(recording: Recording) {
   return facts.join(" ");
 }
 
-// The summary `captured` returns: counts, then the notable entries (every
-// entry with `all`), newest last.
 export function summaryText(
   header: string,
   recording: Recording,
@@ -199,7 +190,6 @@ function headerLines(title: string, headers?: Record<string, unknown>) {
   ];
 }
 
-// A body, or why there is none.
 export type BodyText = { text: string } | { note: string };
 
 function bodyLines(title: string, body?: BodyText) {

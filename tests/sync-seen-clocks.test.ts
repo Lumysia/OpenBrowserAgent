@@ -27,11 +27,6 @@ import {
   type MemoryServer,
 } from "./sync-fixtures";
 
-// Review 6, C1: `seen` kept one clock per device id, so a copied profile's
-// change pushed the original's out of later versions. Also S1 (the size of
-// `seen` for browser account sync) and S2 (content rewritten without an
-// edit).
-
 const PREFS = STORAGE_KEYS.preferences;
 const PROVIDERS = STORAGE_KEYS.provider;
 const DAY = 24 * 60 * 60_000;
@@ -44,10 +39,6 @@ async function longestSeen(server: MemoryServer) {
   );
 }
 
-// The copy's clock runs ahead, so it never takes the original's clocks for
-// another install's: a later version made elsewhere must still name the
-// original's change, or the original merges it again from its old base and
-// the message deleted since comes back.
 test("review6 C1: a copied profile's change does not hide the original's from later versions", async () => {
   const clockA = { now: 1_000_000_000 };
   const clockC = { now: clockA.now + 10 * 60_000 };
@@ -70,7 +61,6 @@ test("review6 C1: a copied profile's change does not hide the original's from la
     ["a1", clockA.now],
   ]);
   await a.sync("edit");
-  // The copy adds z on top of a1, then b deletes a1.
   clockC.now += 60_000;
   const read = await c.sync();
   assert.equal(read.warnings.includes(SYNC_WARNINGS.clonedDevice), false);
@@ -97,9 +87,6 @@ test("review6 C1: a copied profile's change does not hide the original's from la
     assert.deepEqual(messageIds(on, "X"), ["m0", "z"], on.name);
 });
 
-// a's change is older than its own later change of another record, so no
-// clock is newer than a's: the copy's change is newer than a push a waits
-// to confirm, and a knows it never made it.
 test("review6 C1: a copy whose clocks are behind is found by a push still waiting", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -126,8 +113,6 @@ test("review6 C1: a copy whose clocks are behind is found by a push still waitin
     );
 });
 
-// Own clocks this install no longer names stay known while a version on the
-// server may hold them, so they never pass for another install's.
 test("review6 C1: everyday rounds never take this install for a copy", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -136,8 +121,6 @@ test("review6 C1: everyday rounds never take this install for a copy", async () 
   const warnings: string[] = [];
   const run = async (on: typeof a, reason?: "edit") =>
     warnings.push(...(await on.sync(reason)).warnings);
-  // Two chats, each saved in two writes, changed again before the round
-  // that confirms their first upload.
   await saveChat(a, "X", [["x1", 1]]);
   await saveChat(a, "Y", [["y1", 1]]);
   await run(a, "edit");
@@ -151,8 +134,6 @@ test("review6 C1: everyday rounds never take this install for a copy", async () 
   await run(a, "edit");
   await run(b);
   await run(a);
-  // A reply streams in Z while a setting changes and its upload is
-  // confirmed; Z uploads afterwards with its older clock.
   a.env.runActive = (id) => id === "Z";
   const { summary, content } = chat("Z", [["z1", 1]], { running: true });
   await a.set(STORAGE_KEYS.chats, [
@@ -182,10 +163,6 @@ test("review6 C1: clocks of one device id are never pruned against each other", 
   );
 });
 
-// Only the install that made a change asks about it: versions it makes
-// leave out its own changes it no longer asks about, so `seen` stays small.
-// One device names at most its push still waiting for confirmation (each
-// edit here comes before the round that confirms the last one).
 test("review6 seen: one device's edits name at most its waiting push, two devices about each other", async () => {
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
@@ -213,7 +190,6 @@ test("review6 seen: one device's edits name at most its waiting push, two device
     await edit(a, "model", `m${i}`);
     await a.sync("edit");
     clock.now += 60_000;
-    // Every third round b changes it before reading a's change: b merges.
     if (i % 3) await b.sync();
     await edit(b, "baseUrl", `k${i}`);
     await b.sync("edit");
@@ -240,10 +216,6 @@ test("review6 S1: versions stop naming changes older than SEEN_KEEP_MS", () => {
   );
 });
 
-// Every install that changed a record adds about 70 bytes to it. Forty
-// small settings records reach the browser account quota at about thirty
-// installs, and installs only add up over the years (new browsers,
-// reinstalls, copied profiles): versions keep only recent ones.
 test("review6 S1: names of changes take a bounded share of browser account sync", async () => {
   const bytesWith = async (installs: number) => {
     const area = memoryArea();
@@ -269,9 +241,6 @@ test("review6 S1: names of changes take a bounded share of browser account sync"
   assert.equal(SEEN_KEEP_MS, 90 * DAY);
 });
 
-// S2: streamed replies are stored as they streamed. Loading and saving a
-// chat again must not change its earlier messages, or a message deleted on
-// another device comes back as "edited here".
 test("review6 S2: a streamed reply is stored in the form loading gives it", () => {
   let parts: ChatPart[] = [];
   for (const chunk of [

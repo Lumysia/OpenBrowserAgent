@@ -17,17 +17,10 @@ import { loadRunContext } from "../../shared/tasks/run-context";
 import { notificationsApi } from "../../shared/tasks/notifications";
 import { handOffToSidePanel } from "../side-panel-handoff";
 
-// System notifications for task results, where the browser has them
-// (Chromium, Firefox; not Safari). The action badge and the task list show
-// the same results everywhere.
-
 const NOTIFICATION_PREFIX = "oba-task:";
 const ICON_PATH = "/icons/128.png";
 const BADGE_MAX = 99;
 
-// The id carries what a click needs, since the worker that showed the
-// notification may have stopped by then: the chat to open and the window
-// to open the side panel in (the last focused one when it was shown).
 export function notificationId(
   taskId: string,
   chatId?: string,
@@ -88,11 +81,6 @@ export async function notifyTask(
     );
 }
 
-// The panel opens only during the click's gesture, before any await, in a
-// known window: the notification's own, else the last focused one this
-// worker saw. Without either, the panel opens where the browser can
-// without a window (Firefox's sidebar; elsewhere the panel page in a tab,
-// reusing an open one).
 let focusedWindowId: number | undefined;
 
 function trackFocusedWindow() {
@@ -107,8 +95,6 @@ function trackFocusedWindow() {
   });
 }
 
-// A click opens the run's chat in the side panel (the click is the user's
-// gesture that lets the panel open), or the task list without a chat.
 export function setupTaskNotificationClicks() {
   const api = notificationsApi();
   if (!api) return;
@@ -126,8 +112,6 @@ export function setupTaskNotificationClicks() {
   });
 }
 
-// The number of tasks whose result the user has not seen in the task list,
-// or that wait for the user's OK on this device.
 export function badgeCount(
   tasks: ScheduledTask[],
   states: TaskStates,

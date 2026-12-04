@@ -1,5 +1,3 @@
-/* The toolbar button's menu (entrypoints/menu). The browser sizes a popup
-   to its content, so the page is as tall as the menu, not the window. */
 html.toolbar-menu-document,
 html.toolbar-menu-document body,
 html.toolbar-menu-document #root {

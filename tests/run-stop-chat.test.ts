@@ -31,7 +31,6 @@ import {
 const ERROR = "Stream ended without finish_reason";
 const t = getMessages("en-US");
 
-// A reply streamed up to "| 稠", then ended the way `end` says.
 function cutChat(end: Parameters<typeof endAssistantRun>[2]): Chat {
   let chat: Chat = {
     id: "c",
@@ -67,20 +66,16 @@ test("an error ends the reply as a notice part, not as text in the reply", () =>
     reason: RUN_STOP_REASON.error,
     errors: [ERROR],
   });
-  // Recording the same end again (panel and background) adds nothing.
   const again = endAssistantRun(chat, "a", { endedAt: 4, error: ERROR });
   assert.equal(reply(again).parts?.length, reply(chat).parts?.length);
-  // Stored chats keep the notice when read back.
   const stored = normalizeChatContent(JSON.parse(JSON.stringify(chat)));
   assert.deepEqual(replyCutOff(stored.messages[1]), replyCutOff(reply(chat)));
 });
 
 test("a reply that ended early renders once, with one notice under it", () => {
   const failed = reply(cutChat({ endedAt: 3, error: ERROR }));
-  // No copy of the reply above its parts, as text appended to it gave.
   assert.equal(assistantMessageContentFallback(failed), "");
   assert.equal(assistantMessageText(failed), "| 稠");
-  // Replies stored with the error appended to their text show as before.
   const older = {
     ...reply(cutChat({ endedAt: 3 })),
     content: `| 稠\n\n${ERROR}`,
@@ -106,7 +101,6 @@ test("a reply that ended early renders once, with one notice under it", () => {
   for (const [stopReason, label] of cases) {
     const html = render(reply(cutChat({ endedAt: 3, stopReason })));
     assert.equal(html.split(label).length - 1, 1);
-    // Continue is offered only where the view passes it (the latest reply).
     assert.doesNotMatch(html, /<button/);
   }
   assert.equal(
@@ -135,7 +129,6 @@ test("the export keeps how a reply ended and its error, and imports them back", 
     const imported = await importChatFromOpenAiJson(file, "Chat");
     assert.deepEqual(replyCutOff(imported.messages[1]), cut);
   }
-  // A reply that failed before any text still shows up with its error.
   const failedEarly: ChatMessage = {
     id: "a",
     role: "assistant",

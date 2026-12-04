@@ -1,17 +1,10 @@
-// How a translation in the page looks next to its source: the source's
-// font and colour when it can't inherit them, the source's line clamp,
-// and whether the rule that sets it apart has room in the margin. Only
-// reads styles and boxes (see layout.ts).
 import { HEADING_SELECTOR } from "../shared/dom-vocabulary";
 import { wordCount } from "../shared/text";
 import { MARK_OFFSET_PX, type Look } from "./render";
 import { clipsOverflow, hasBackground } from "./styles";
 
-// What layout.ts decides about the look; the form is decided separately.
 export type LookDetails = Omit<Look, "form">;
 
-// The text properties a translation outside the source's element copies,
-// when they differ from those of the element it goes into.
 const TEXT_PROPERTIES = [
   "color",
   "font-family",
@@ -23,8 +16,6 @@ const TEXT_PROPERTIES = [
   "text-transform",
 ] as const;
 
-// The source's text style where it differs from the host's (the element the
-// translation goes into): the translation reads as the same text.
 export function copiedText(
   source: CSSStyleDeclaration,
   host: CSSStyleDeclaration,
@@ -37,8 +28,6 @@ export function copiedText(
   }).join("; ");
 }
 
-// How a box cuts its text: a number of lines, one line with an ellipsis,
-// or not at all.
 export function clampOf(style: CSSStyleDeclaration): Look["clamp"] {
   const lines = parseInt(style.getPropertyValue("-webkit-line-clamp"), 10);
   if (lines > 0) return lines;
@@ -46,8 +35,6 @@ export function clampOf(style: CSSStyleDeclaration): Look["clamp"] {
   return undefined;
 }
 
-// A text cut to one line with an ellipsis is shown again only when it is
-// content (a heading, a headline), not a short label.
 const CONTENT_MIN_WORDS = 4;
 
 export function isContent(text: string, clamp: Look["clamp"], block: Element) {
@@ -56,12 +43,7 @@ export function isContent(text: string, clamp: Look["clamp"], block: Element) {
   return wordCount(text) >= CONTENT_MIN_WORDS;
 }
 
-// The rule goes in open margins only: not inside a box drawn on the page
-// (a card, a table cell, a coloured panel), where it would read as part of
-// the box, and only with room for it and as much again before the text.
 const MARK_ROOM_PX = 2 * MARK_OFFSET_PX;
-// A drawn box at least this share of the window's width is the page's own
-// background, not a box on the page.
 const PAGE_WIDTH_SHARE = 0.9;
 
 export function hasMarkRoom(
@@ -72,8 +54,6 @@ export function hasMarkRoom(
 ) {
   const rtl = style.direction === "rtl";
   const body = host.ownerDocument.body;
-  // Whatever comes first: a drawn box's edge, or something beside the text
-  // (an icon, a picture, a column in a row).
   let edge = rtl ? view.innerWidth : 0;
   const nearer = (x: number) =>
     (edge = rtl ? Math.min(edge, x) : Math.max(edge, x));
@@ -99,8 +79,6 @@ export function hasMarkRoom(
   return room >= MARK_ROOM_PX;
 }
 
-// The end edge of the element's previous sibling when it sits beside the
-// element, before its start edge.
 function besideStart(element: Element, box: DOMRect, rtl: boolean) {
   for (
     let sibling = element.previousElementSibling;
@@ -117,8 +95,6 @@ function besideStart(element: Element, box: DOMRect, rtl: boolean) {
   return undefined;
 }
 
-// A box whose edge shows: a background, a border on the start side, a
-// shadow, or one that cuts off what overflows.
 function isDrawnBox(style: CSSStyleDeclaration, rtl: boolean) {
   const start = rtl ? style.borderRightWidth : style.borderLeftWidth;
   return (

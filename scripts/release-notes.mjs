@@ -1,12 +1,6 @@
-// Prints the CHANGELOG.md section for one version, for the release notes.
-// Usage: node scripts/release-notes.mjs <version>
-// Fails when the section is missing or empty, so a release can't go out
-// without its notes.
-
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// The body of the "## <version>" section (heading line excluded), trimmed.
 export function releaseNotes(changelog, version) {
   const lines = changelog.split("\n");
   const start = lines.findIndex((line) =>

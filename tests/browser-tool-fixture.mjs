@@ -8,23 +8,16 @@ import { fixtureProvider, startExtension } from "./browser-harness.mjs";
 import { poll } from "./chromium.mjs";
 import { reply } from "./provider-fixtures.ts";
 
-// The ref written right after `label` in a snapshot line.
 export const ref = (text, label) => {
   const line = text.split("\n").find((item) => item.includes(label));
   assert.ok(line, `no line with ${label} in:\n${text}`);
   return line.slice(line.indexOf(label)).match(/\b(e\d+)\b/)?.[1];
 };
 
-// Runs the production extension's Pi loop against an entirely local provider.
-// Tests supply tool calls, never import/inject a replacement tool implementation.
-// `respond(body, index)` may replace the step list to route by request content.
-// `handleRequest(request, response)` serves other paths (true when it did).
-// `launch` holds extra launchExtension options, such as browser preferences.
 export async function browserToolFixture(handleRequest, launch = {}) {
   let steps = [];
   let respond;
   let calls = 0;
-  // The model requests' bodies.
   const requests = [];
   const session = await startExtension({
     handle: async (request, response) => {
@@ -76,15 +69,12 @@ export async function browserToolFixture(handleRequest, launch = {}) {
   });
   const { browser, fixture, close } = session;
   const baseUrl = fixture.baseUrl;
-  // Runs start from the options page: no side panel is open.
   const page = session.options;
   try {
     await browser.browser.send("Browser.setDownloadBehavior", {
       behavior: "allow",
       downloadPath: browser.profile,
     });
-    // Sets what the model answers, for runs started here or in the side
-    // panel.
     const script = (toolSteps) => {
       if (typeof toolSteps === "function") {
         respond = toolSteps;
@@ -96,7 +86,6 @@ export async function browserToolFixture(handleRequest, launch = {}) {
       calls = 0;
       requests.length = 0;
     };
-    // `metadata`: the user message's, such as a check run's skillCheck.
     const start = async (toolSteps, uploadedAttachments = [], metadata) => {
       script(toolSteps);
       await page.call(
@@ -140,7 +129,6 @@ export async function browserToolFixture(handleRequest, launch = {}) {
         },
       );
     };
-    // The text the model read for each tool call, in call order.
     const toolTexts = () =>
       (requests.at(-1)?.messages || [])
         .filter((message) => message.role === "tool")
@@ -149,7 +137,6 @@ export async function browserToolFixture(handleRequest, launch = {}) {
             ? message.content
             : message.content.map((part) => part.text || "").join(""),
         );
-    // Opens a fixture page in a new active tab and waits for it to load.
     const open = async (path) => {
       const tab = await page.call(
         (url) => chrome.tabs.create({ url, active: true }),
@@ -163,7 +150,6 @@ export async function browserToolFixture(handleRequest, launch = {}) {
       );
       return tab.id;
     };
-    // Evaluates code in a tab's own JavaScript world.
     const evaluate = (tabId, code) =>
       page.call(
         async ({ tabId, code }) =>
@@ -192,7 +178,6 @@ export async function browserToolFixture(handleRequest, launch = {}) {
         await poll(() => page.call(() => toolRun.done), 90000);
         return toolTexts();
       },
-      // Side panel outputs of finished tool parts.
       outputs() {
         return page.call(() =>
           toolRun.events

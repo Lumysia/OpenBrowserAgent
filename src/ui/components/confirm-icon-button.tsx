@@ -3,9 +3,6 @@ import { Button } from "./button";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { IconTooltip } from "./tooltip";
 
-// An icon-only destructive action that asks first in a small popover: the
-// action as its title, what it does, then Cancel and the action. Cancel
-// comes first so it takes the focus.
 export function ConfirmIconButton({
   icon,
   label,

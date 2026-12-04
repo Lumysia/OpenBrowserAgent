@@ -14,8 +14,6 @@ import {
   SelectValue,
 } from "../../src/ui/components";
 
-// A provider's base URL: a choice among the service's own URLs (regions),
-// or a free text field with the type's default as its placeholder.
 export function ProviderBaseUrl({
   t,
   value,

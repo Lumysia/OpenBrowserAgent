@@ -7,15 +7,8 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { clickElement, elementCenter, movePointer } from "./cdp-input.mjs";
 import { launchExtension, poll, settled } from "./chromium.mjs";
 
-// The guided setup's controls answer the pointer: hovering a choice card or
-// the primary button changes its edge and fill enough to see, in light and
-// dark, the chosen card's fill included, and a hovered card still looks
-// less chosen than the chosen one.
-
 const t = getMessages("en-US");
 
-// How far a hover moves the element's border and background: the contrast
-// ratio between the resting and hovered colors, as drawn on a canvas.
 function edgeAndFill(page, selector, text) {
   return page.call(
     ({ selector, text }) => {
@@ -63,7 +56,6 @@ function contrast(page, from, to) {
   );
 }
 
-// The resting and hovered colors of the element, and how far apart.
 async function hoverChange(page, selector, text) {
   await movePointer(page, { x: 1, y: 1 });
   await settled(page);
@@ -78,8 +70,6 @@ async function hoverChange(page, selector, text) {
   };
 }
 
-// A hovered card stays short of the chosen one: its edge and fill are
-// nearer the page's background.
 async function assertShortOfChosen(page, hovered, chosen, name) {
   const backdrop = await page.call(
     () => getComputedStyle(document.body).backgroundColor,
@@ -96,12 +86,9 @@ async function assertShortOfChosen(page, hovered, chosen, name) {
   }
 }
 
-// An edge that moves this far reads as a change at a glance; a fill a
-// third of that, as it covers the whole control.
 const MIN_BORDER = 1.25;
 const MIN_BACKGROUND = 1.05;
 
-// `edge: false` for the chosen card, whose accent edge stays.
 function assertVisible(change, name, { edge = true } = {}) {
   assert.ok(
     !edge || change.border >= MIN_BORDER,
@@ -124,7 +111,6 @@ test(
         (await browser.targets()).some((target) => target.url === url),
       );
       const setup = await browser.attach((target) => target === url);
-      // In front: a background tab runs no transitions.
       await setup.send("Page.bringToFront");
       await setup.call(
         (key) => chrome.storage.local.set({ [key]: "en-US" }),
@@ -160,7 +146,6 @@ test(
           await hoverChange(setup, ".ui-choice-card", t.setup.pathReturning),
           `${scheme} choice card`,
         );
-        // The chosen card answers too.
         await clickElement(setup, ".ui-choice-card", { text: t.setup.pathNew });
         await atStep(t.setup.providerTitle);
         await clickElement(setup, "button", { text: t.setup.back });

@@ -1,4 +1,3 @@
-/* The guided setup, joining sync, and empty states. */
 .empty {
   min-height: 260px;
   display: grid;
@@ -41,7 +40,6 @@
   background: color-mix(in oklab, var(--destructive) 10%, var(--card));
   color: var(--destructive);
 }
-/* Pulling from the cloud: a highlight sweeps across the button. */
 .setup-loading-action[data-state="loading"] {
   --pulse-peak-scale: 1.01;
   overflow: hidden;
@@ -74,12 +72,6 @@
   text-align: start;
 }
 
-/* The guided setup: a page of its own, one calm column. The step and its
-   Back / Next row are one group, a little above the middle of the window:
-   the free height splits 38 : 62 above and below it (the wizard's ::before
-   and ::after rows). A step taller than the window takes the whole height
-   and scrolls, the row right under it. The split is measured on what
-   shows, so steps keep no least height: the row follows each step. */
 .standalone-shell {
   height: 100vh;
   display: flex;
@@ -178,7 +170,6 @@
 .setup-note .split {
   gap: var(--space-3);
 }
-/* The returning path: what sync brought, one kind per row. */
 .setup-downloading {
   display: flex;
   align-items: center;
@@ -202,7 +193,6 @@
   flex: none;
   color: var(--accent-strong);
 }
-/* The "On web pages" switches, each beside a small drawing of it. */
 .setup-features {
   display: grid;
   gap: var(--space-3);

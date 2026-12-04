@@ -1,16 +1,3 @@
-// Translated subtitles drawn over the video in the extension's own layer:
-// the original line on top, its translation below. A closed shadow root
-// keeps the page's styles and scripts out. A video that is itself
-// fullscreen or in picture-in-picture shows the lines through its own text
-// track instead (see native-track.ts).
-//
-// The layer sits next to the video, positioned in the same box, so the
-// browser moves it with the video when the page scrolls (a script that
-// follows the video is always a frame behind). Where that can't work (see
-// layerParent) it is fixed to the viewport, in the fullscreen element when
-// the video is inside one. It covers the part of the video the user sees
-// (see placement.ts) and is placed again when the video, the player around
-// it, the window or fullscreen change size, also while the video is paused.
 import {
   clippingAncestors,
   layerParent,
@@ -26,17 +13,10 @@ import {
   SUBTITLE_LAYER_CSS,
 } from "./overlay-css";
 
-// Marks the extension's elements in the page, so the caption finder and
-// page translation leave them alone.
 export const OWN_ATTRIBUTE = "data-oba-subtitles";
 
-// A player that re-renders its children may drop the layer: it is put back,
-// unless that keeps happening this often, then it moves to the viewport.
 const REMOVALS = { count: 5, withinMs: 2_000 } as const;
 
-// The host is an empty box at its containing block's corner, which the
-// layer is placed from; inline and important, so the page's rules for its
-// own elements can't move it.
 const HOST_STYLE = {
   display: "block",
   top: "0",
@@ -56,12 +36,8 @@ const HOST_STYLE = {
 
 export type OverlayContent = {
   original: string;
-  // The original's words with their spacing, for a line whose words are
-  // timed, and how many of them are said: the others keep their place,
-  // unseen, so the line doesn't move as they come.
   words?: readonly { text: string }[];
   said?: number;
-  // The translation, or the part written so far.
   translation?: string;
   pending?: boolean;
 };
@@ -85,15 +61,12 @@ export function createOverlay(
   shadow.append(style, layer);
 
   let content: OverlayContent | undefined;
-  // The word spans of the original, and how many show.
   let wordSpans: HTMLSpanElement[] = [];
   let shownWords = 0;
   let clips: ClippingAncestor[] | undefined;
-  // Where the layer is, and the video's parent it was placed for.
   let parent: Node | undefined;
   let videoParent: Node | null = null;
   let fixed: boolean | undefined;
-  // The layer was dropped too often next to the video.
   let fixedOnly = false;
   const removals: number[] = [];
 
@@ -149,9 +122,6 @@ export function createOverlay(
     );
   }
 
-  // The boxes that clip the video, watched with it for size changes (a
-  // player that lays itself out after the window changed size). Found again
-  // when the layout around the video changes.
   const resized = new ResizeObserver(() => place());
   function clipping() {
     if (clips?.every(({ element }) => element.isConnected)) return clips;
@@ -171,7 +141,6 @@ export function createOverlay(
       return;
     }
     if (moved()) mount();
-    // A layer in the page is cut by the viewport like the video is.
     const visible = visibleBox(
       video.getBoundingClientRect(),
       clipping().map(({ element, x, y }) => ({
@@ -189,7 +158,6 @@ export function createOverlay(
     layer.style.setProperty("--oba-subtitle-size", `${placement.size}px`);
     layer.style.left = `${placement.left}px`;
     layer.style.width = `${placement.width}px`;
-    // The host has no height: its bottom edge is its top.
     layer.style.bottom = `${-placement.bottom}px`;
   }
 
@@ -206,7 +174,6 @@ export function createOverlay(
     else original.textContent = next?.original ?? "";
   }
 
-  // Only the words whose state changes are touched: this runs each frame.
   function reveal(said: number) {
     const count = Math.max(0, Math.min(said, wordSpans.length));
     for (
@@ -218,7 +185,6 @@ export function createOverlay(
     shownWords = count;
   }
 
-  // The layout changed around the video.
   function relaid() {
     clips = undefined;
     parent = undefined;
@@ -234,8 +200,6 @@ export function createOverlay(
     target.addEventListener(type, listener, { passive: true, capture: true });
 
   return {
-    // What shows; undefined hides the layer. A layer next to the video moves
-    // with it by itself; one fixed to the viewport is placed each time.
     show(next: OverlayContent | undefined, language: string) {
       const appears = !!next?.original !== !!content?.original;
       if (

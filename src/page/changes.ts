@@ -3,9 +3,6 @@ import { CONTROL_CANDIDATES, isHidden, isInteractive } from "./dom";
 import { renderLines, snapshotLines } from "./snapshot";
 import { beginTexts, textChanges, type PageTexts } from "./text-changes";
 
-// What changed on the page during a batch: interactive elements that
-// appeared or went away in the viewport, dialogs, text, and the focused
-// control.
 let baseline:
   | {
       controls: Set<Element>;
@@ -17,14 +14,10 @@ let baseline:
 
 const DIALOGS =
   "dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]";
-// A dialog that opened is shown as a short snapshot.
 const DIALOG_SNAPSHOT = { mode: "page", itemCap: 20, maxChars: 2_000 } as const;
-// A height change smaller than this is layout jitter, not content.
 const HEIGHT_CHANGE_PX = 40;
-// Characters of each new control's line, and controls named when gone.
 const LINE_MAX_CHARS = 300;
 const GONE_NAMED = 5;
-// New controls listed.
 const NEW_LISTED = 15;
 
 function visibleControls() {
@@ -47,7 +40,6 @@ function openDialogs() {
   );
 }
 
-// Whether this document is the one the batch began on.
 export function hasBaseline() {
   return !!baseline;
 }
@@ -62,7 +54,6 @@ export function beginChanges() {
 }
 
 export function collectChanges() {
-  // No baseline: the document was replaced since the batch began.
   if (!baseline)
     return { lines: [] as string[], notes: [] as string[], fresh: true };
   const before = baseline;
@@ -103,10 +94,8 @@ export function collectChanges() {
     lines.push(
       `Gone (${removed.length}): ${removed.slice(0, GONE_NAMED).map(describe).join(", ")}${removed.length > GONE_NAMED ? ", …" : ""}`,
     );
-  // An opened dialog is shown whole above.
   const text = textChanges(before.texts, opened);
   lines.push(...text.lines);
-  // Notes say where things are, not that the page changed.
   const notes: string[] = [];
   const active = document.activeElement;
   if (active && active !== document.body && isInteractive(active))

@@ -17,11 +17,6 @@ import {
 import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 
-// A page cannot hide steps from a recording: it cannot pass for the
-// extension's own UI (that is known by identity, not by an attribute), and
-// input it keeps from the recorder, or work in an embedded frame, shows up
-// as a warning in the step list.
-
 const PAGE = (frameUrl) => `<!doctype html><title>Account</title>
 <main><h1>Account</h1>
 <button id="mark">Mark as extension UI</button>
@@ -75,15 +70,11 @@ test(
           (step) => step.target?.name,
         );
 
-      // The page marks itself with the attribute the extension once used:
-      // later clicks are still recorded.
       await clickElement(page, "#mark");
       await clickElement(page, "#after");
       await poll(async () => (await names()).includes("Rename account"));
       assert.ok((await names()).includes("Mark as extension UI"));
 
-      // Input the page keeps from the recorder makes no step, but a warning
-      // (once the activation of the clicks before has run out).
       await poll(() => page.call(() => !navigator.userActivation.isActive));
       await clickElement(page, "#danger");
       await poll(
@@ -94,7 +85,6 @@ test(
         panelHas(panel, formatCount(t.teach.recording.unrecorded, 1)),
       );
 
-      // Work in an embedded frame of another site is not recorded: counted.
       await clickElement(page, "iframe");
       await poll(
         async () =>
@@ -104,7 +94,6 @@ test(
         panelHas(panel, formatCount(t.teach.recording.frames, 1)),
       );
 
-      // Ordinary clicks raised no warning of their own.
       assert.equal((await teachSession(panel, tabId)).unrecorded.input, 1);
     } finally {
       await session.close();

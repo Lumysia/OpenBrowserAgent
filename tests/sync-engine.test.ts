@@ -69,7 +69,6 @@ test("settings and lists sync both ways; an idle check is one request", async ()
   server.requests.length = 0;
   await a.sync();
   assert.deepEqual(server.requests, ["GET root"]);
-  // An edit that changed nothing makes no request.
   await a.set(STORAGE_KEYS.preferences, {
     colorScheme: "light",
     autoScroll: true,
@@ -84,7 +83,6 @@ test("a device joining an account keeps its own chats and takes settings it neve
   await addChat(a, "c1", [["m1", 1]]);
   await a.sync("edit");
   clock.now += 1000;
-  // Stored before changes were recorded: older than the account's.
   b.seed(STORAGE_KEYS.language, "en-US");
   await addChat(b, "c2", [["n1", 2]]);
   await b.sync("startup");
@@ -110,7 +108,6 @@ test("overlapping saves of the same chat keep both devices' messages, in one ord
   await addChat(a, "c1", [["m1", 1]]);
   await a.sync("edit");
   await b.sync();
-  // b opens the chat (downloads it), then both add messages at once.
   await b.env.local.set({ [`${CHATS}/c1`]: chat("c1", [["m1", 1]]).content });
   await b.sync();
   clock.now += 1000;
@@ -145,7 +142,6 @@ test("a write that races another device's write merges and retries (If-Match)", 
     "deviceA",
     memoryTransport(server, {
       async beforeWrite() {
-        // b writes between a's read and a's write.
         await b.set(STORAGE_KEYS.mcpServers, [
           { id: "m", name: "M", createdAt: 1 },
         ]);
@@ -183,7 +179,6 @@ test("delete versus edit: the newer change wins on both devices", async () => {
   await a.sync();
   assert.deepEqual(ids(a), ["c1"]);
   assert.equal(a.get<Array<{ title: string }>>(CHATS)[0].title, "renamed");
-  // Deleting later wins again.
   clock.now += 1000;
   await a.set(CHATS, []);
   await a.sync("edit");
@@ -220,7 +215,6 @@ test("a device restored from an old backup does not win with stale data", async 
       .filter((item) => (item as { id: string }).id !== "c1"),
   );
   await b.sync("edit");
-  // a is restored to the backup and syncs.
   for (const key of Object.keys(a.env.local.data)) delete a.env.local.data[key];
   Object.assign(a.env.local.data, backup);
   await a.sync("startup");
@@ -243,12 +237,9 @@ test("a missing blob is never read as a deletion", async () => {
   server.blobs.clear();
   const result = await b.sync();
   assert.deepEqual(result.warnings, [SYNC_WARNINGS.missingContent]);
-  // The skill arrives with the settings; its files wait for their content.
   assert.deepEqual(b.get(STORAGE_KEYS.skills), [{ id: "s", name: "S" }]);
-  // Nothing on b counts as a change to upload.
   await b.set(STORAGE_KEYS.skills, b.get(STORAGE_KEYS.skills));
   assert.equal((await b.sync("edit")).pending, 0);
-  // a still has it, and the record stays.
   const root = await decodeRoot(server.root!);
   const files = root.records["skill-files/s"];
   assert.ok(files && !files.deleted);
@@ -264,7 +255,6 @@ test("cleared cloud data is uploaded again by devices that have it", async () =>
   server.blobs.clear();
   await b.sync();
   assert.deepEqual(ids(b), ["c1"]);
-  // b never had c1's content, so it leaves c1 to a device that has it.
   assert.equal(
     server.root && (await decodeRoot(server.root)).records["chats/c1"],
     undefined,
@@ -286,7 +276,6 @@ test("mass deletions from another device wait for the user", async () => {
   await b.sync();
   assert.equal(ids(b).length, 8);
   await a.set(CHATS, a.get<unknown[]>(CHATS).slice(0, 2));
-  // The deleting device asks too.
   assert.deepEqual((await a.sync("edit")).massDelete, [
     { collection: "chats", count: 6, total: 8, local: true },
   ]);
@@ -309,7 +298,6 @@ test("a server whose ETags never match stops writing and says so", async () => {
   const a = device("deviceA", transport, clock, ALL_ON);
   await a.set(STORAGE_KEYS.language, "de-DE");
   await a.sync("edit");
-  // The server now rejects every If-Match (an Apache "-gzip" ETag).
   const write = transport.writeRoot;
   transport.writeRoot = async () => ({ status: "conflict" });
   await a.set(STORAGE_KEYS.language, "fr-FR");
@@ -387,15 +375,12 @@ test("a root that fails validation is not applied", async () => {
   await b.sync();
   const { encodeRoot } = await import("../src/shared/sync/root");
   const root = await decodeRoot(server.root!);
-  // A damaged record: a delete with a clock that is not a clock.
   root.records["chats/c1"] = { clock: "zzzz", deleted: true } as never;
   server.root = await encodeRoot(root);
   server.etag = '"damaged"';
-  // Never applied: the root is rebuilt from b's data, with a note.
   const result = await b.sync();
   assert.deepEqual(result.warnings, [SYNC_WARNINGS.recoveredRoot]);
   assert.deepEqual(ids(b), ["c1"]);
-  // b never held c1's content: a, which has it, uploads it again.
   assert.ok(!(await decodeRoot(server.root!)).records["chats/c1"]?.deleted);
   await a.sync();
   const repaired = await decodeRoot(server.root!);
@@ -419,8 +404,6 @@ test("on a server that ignores If-Match, a lost write is sent again", async () =
   );
   await addChat(a, "c3", [["m3", 1]]);
   await a.sync("edit");
-  // b writes from the root it read before, and the server (ignoring
-  // If-Match) lets it replace a's write.
   server.root = before.root;
   server.etag = before.etag;
   await b.set(STORAGE_KEYS.language, "de-DE");
@@ -440,7 +423,6 @@ test("the weekly sweep removes old blobs no record names", async () => {
   ]);
   await a.sync("edit");
   const used = [...server.blobs.keys()];
-  // Left by a round that uploaded and then failed.
   server.blobs.set("f".repeat(64), new Uint8Array([1]));
   clock.now += 8 * 24 * 60 * 60_000;
   await a.sync();

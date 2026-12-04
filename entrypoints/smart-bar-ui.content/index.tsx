@@ -21,14 +21,9 @@ const CSS = pageShadowCss(
   [componentsCss, overlaysCss, smartBarCss],
 );
 
-// The smart bar's UI. The background injects it into a frame the first time
-// the bar shows there (see src/smart-bar/trigger.ts); never in the manifest.
-// It doesn't use WXT's context or shadow-root UI: pages could invalidate the
-// context with a DOM event, and the root must be closed.
 export default defineContentScript({
   registration: "runtime",
   cssInjectionMode: "manual",
-  // Tells the page nothing about the extension.
   noScriptStartedPostMessage: true,
   main() {
     if (getSmartBarUi()) return;
@@ -45,10 +40,6 @@ export default defineContentScript({
   },
 });
 
-// Closed: page scripts can't reach the bar's buttons or read its results.
-// A plain div, never a custom element: custom elements belong to the
-// document, so a page defining the bar's tag would run its own code on this
-// element and get the closed root through ElementInternals.
 function createHost() {
   const host = document.createElement("div");
   markOwnUi(host);
@@ -65,8 +56,6 @@ function createHost() {
   return { host, container };
 }
 
-// Inside an open modal dialog the page outside it is inert and below the top
-// layer, so the bar goes into the dialog. The page may also have removed it.
 function placeHost(host: HTMLElement, snapshot: SelectionSnapshot) {
   const { target } = snapshot;
   const node =

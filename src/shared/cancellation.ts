@@ -1,5 +1,3 @@
-// For APIs without native cancellation, stop waiting and gate subsequent work.
-// The original promise remains observed; this cannot undo a dispatched operation.
 export function abortable<T>(
   promise: Promise<T>,
   signal?: AbortSignal,
@@ -40,7 +38,6 @@ export function delay(
   });
 }
 
-// What withCancellationTimeout throws when it gives up.
 export class TimeoutError extends Error {
   constructor(message: string) {
     super(message);
@@ -48,8 +45,6 @@ export class TimeoutError extends Error {
   }
 }
 
-// Gives up on `run` after `milliseconds`, with a TimeoutError of `message`. Work that `run` wraps in `pause`
-// (such as a request with limits of its own) does not count toward the limit.
 export async function withCancellationTimeout<T>(
   run: (signal: AbortSignal, pause: Pause) => Promise<T>,
   milliseconds: number,

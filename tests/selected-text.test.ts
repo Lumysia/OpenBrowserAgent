@@ -123,7 +123,6 @@ test("sent selections stay in the message for edits and resends", async () => {
     /<message_context>\n<selected_text>[\s\S]*The quick &lt;brown&gt; fox[\s\S]*<\/message_context>\n\n<message>\nWhat does it mean\?\n<\/message>/,
   );
 
-  // In later turns the agent still has the text.
   assert.equal(
     renderMessageText(userMessage, {
       attachments: [],
@@ -182,7 +181,6 @@ test("sent selections stay in the message for edits and resends", async () => {
 
 test("messages without selections, or with malformed ones, read as none", () => {
   assert.deepEqual(selectedTextsFromMetadata(undefined), []);
-  // Written by the last release: no selectedTexts key at all.
   assert.deepEqual(selectedTextsFromMetadata({ attachedTabs: [tab] }), []);
   assert.deepEqual(
     selectedTextsFromMetadata({

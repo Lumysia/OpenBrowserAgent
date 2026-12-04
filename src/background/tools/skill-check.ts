@@ -11,9 +11,6 @@ import { fail, ok, schema, type ToolDefinition } from "./types";
 
 const SUMMARY_CHARS = 300;
 
-// Only in the check run of a recorded skill (see shared/teach/check.ts):
-// how the run went. A pass marks the skill verified; the side panel then
-// offers automatic use, or after a mismatch the ways to fix it.
 export const skillCheckTool: ToolDefinition = {
   name: TOOL_NAME.skillCheck,
   effects: "act",
@@ -38,7 +35,6 @@ export const skillCheckTool: ToolDefinition = {
     const divergedAt =
       !passed && Number.isInteger(step) && step > 0 ? step : undefined;
     const summary = trimmedString(input.summary).slice(0, SUMMARY_CHARS);
-    // A pass verifies the skill; anything else makes it a draft again.
     const updated = await updateById(storage.skills, skillId, (skill) =>
       recordedSkillInfo(skill)
         ? withRecordedStatus(

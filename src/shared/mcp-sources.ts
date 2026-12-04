@@ -2,11 +2,6 @@ import { compactSource, dedupeSources } from "./chat-sources";
 import type { ChatSource } from "./types";
 import { isRecord, recordOf, trimmedString } from "./values";
 
-// The pages an MCP tool result points to, read from what the protocol
-// defines: resource links and embedded resources, structured content that
-// lists results with URLs, and text lines that hold a single link (search
-// servers list each result's URL on its own line). Links inside prose are
-// not sources.
 export function mcpResultSources(output: Record<string, unknown>) {
   const now = Date.now();
   const result = recordOf(output.result);
@@ -42,7 +37,6 @@ function linkSource(link: Record<string, unknown>): Found[] {
   ];
 }
 
-// A list of results under a common name, each with a URL field.
 function structuredSources(value: Record<string, unknown>): Found[] {
   return Object.values(value)
     .filter(Array.isArray)
@@ -65,21 +59,14 @@ function structuredSources(value: Record<string, unknown>): Found[] {
     });
 }
 
-// A line that is one link: a URL or a Markdown link, after an optional list
-// marker and an optional "label:".
 const LINK_LINE =
   /^(?:[-*+]\s+|\d+[.)]\s+)?(?:[\p{L}][\p{L}\p{N} _-]{0,30}:\s*)?(?:\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|<?(https?:\/\/[^\s>]+)>?)$/u;
-// The marker before a line's text: a heading or list marker, a "label:".
 const LINE_MARKER =
   /^(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)?(?:[\p{L}][\p{L}\p{N} _-]{0,30}:\s*)?/u;
 const LABELLED = /^[\p{L}][\p{L}\p{N} _-]{0,30}:\s*(.*)$/u;
-// A thematic break separates results.
 const RULE = /^(?:-{3,}|\*{3,}|_{3,})$/;
-// A short labelled line ("Published: 2024-05-01") is metadata, not text.
 const METADATA_MAX_CHARS = 60;
 
-// Each link line is a result: its title is the line above it (within the
-// result), its snippet the text below it up to the next result.
 function textSources(text: string): Found[] {
   const lines = text.split(/\r?\n/).map((line) => line.trim());
   const links = lines.flatMap((line, index) => {

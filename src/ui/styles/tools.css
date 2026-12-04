@@ -1,5 +1,3 @@
-﻿/* Tool steps in a reply: a rail, an icon that thinks and then settles, a
-   title whose text swaps as the step progresses, and details that unfold. */
 .tool-card {
   --enter-y: 10px;
   --enter-scale: 0.99;
@@ -59,7 +57,6 @@
   font-size: var(--text-md);
   font-weight: 600;
 }
-/* Dark backgrounds need the step titles a shade brighter to read. */
 [data-scheme="dark"] .tool-title {
   color: color-mix(in oklab, var(--foreground) 76%, var(--muted-foreground));
 }
@@ -130,7 +127,6 @@
     var(--popover);
 }
 
-/* Details hang off a rail that takes the accent while the step runs. */
 .tool-detail {
   min-width: 0;
   max-width: 100%;
@@ -219,7 +215,6 @@
   white-space: nowrap;
 }
 
-/* Results as label/value rows. */
 .tool-result-list {
   display: grid;
   gap: var(--space-2);
@@ -261,7 +256,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Pages a step read or opened; they pop in one after another. */
 .tool-references {
   display: flex;
   flex-wrap: wrap;
@@ -304,15 +298,11 @@
   white-space: nowrap;
 }
 
-/* Questions the agent asks (the ask tool). */
 .tool-question-stack {
   display: grid;
   gap: 10px;
   margin-top: 10px;
 }
-/* The card holds the only line; options are fills well inside its padding
-   (the custom answer field keeps its own edge), with radii concentric to
-   the card's. */
 .tool-question-card {
   --question-inset: var(--space-3);
   --question-item-radius: var(--radius-sm);
@@ -388,7 +378,6 @@
   font-weight: 500;
   line-height: 1.35;
 }
-/* The selected option's check, beside its label and description. */
 .tool-question-option-check {
   flex: none;
   color: var(--accent-strong);
@@ -403,7 +392,6 @@
   scale: 1;
 }
 
-/* Generated images. */
 .generated-image-result {
   min-width: 0;
   max-width: 100%;

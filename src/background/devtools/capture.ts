@@ -19,15 +19,9 @@ import {
   type BodyText,
 } from "./capture-text";
 
-// Recording a tab's network and console through the debugger. The session
-// is held (see cdp.ts) so recording goes on across reloads and
-// navigations, until stopped, the run that started it ends, the user
-// cancels the debugger bar, or the tab closes.
-
 type TabRecording = Recording & {
   active: boolean;
   stopReason?: string;
-  // Runs that stop the recording when they end.
   runs: WeakSet<RunContext>;
 };
 
@@ -39,7 +33,6 @@ const DOMAINS: Record<CaptureKind, string[]> = {
   http: ["Network"],
   websocket: ["Network"],
 };
-// Page events mark navigations between the entries.
 const ALWAYS_ENABLED = ["Page"];
 
 const STOP_REASON = {
@@ -80,16 +73,13 @@ async function keepErrorBody(
       "text" in body
         ? { text: body.text.slice(0, CAPTURE_LIMITS.errorBodyChars) }
         : body;
-  } catch {
-    // Read again on request, or reported as not available then.
-  }
+  } catch {}
 }
 
 function onDetach(source: chrome.debugger.Debuggee, reason: string) {
   if (source.tabId === undefined) return;
   const recording = recordings.get(source.tabId);
   if (!recording?.active) return;
-  // A closed tab's recording goes with it.
   if (reason === "target_closed") recordings.delete(source.tabId);
   else
     markStopped(
@@ -106,7 +96,6 @@ function markStopped(recording: TabRecording, reason: string) {
   recording.stopReason = reason;
 }
 
-// Listens to the debugger only while something records.
 function updateListeners() {
   const recording = [...recordings.values()].some((item) => item.active);
   for (const [event, listener] of [
@@ -119,8 +108,6 @@ function updateListeners() {
   }
 }
 
-// The tab's recording, current: a session that was let go of (a stopped
-// call) has stopped recording.
 function current(tabId: number) {
   const recording = recordings.get(tabId);
   if (recording?.active && !isCdpHeld(tabId, "capture")) {
@@ -141,7 +128,6 @@ export async function startCapture(
     ? Object.assign(existing, { include: new Set(include) })
     : { ...newRecording(include), active: true, runs: new WeakSet() };
   recordings.set(tabId, recording);
-  // Listening first: events can come as soon as a domain is enabled.
   updateListeners();
   const domains = new Set([
     ...ALWAYS_ENABLED,
@@ -173,8 +159,6 @@ async function disableDomains(send: CdpSend) {
     await send(`${domain}.disable`).catch(() => {});
 }
 
-// Stops recording on the tab; the recorded entries stay readable. Returns
-// whether it was recording.
 export async function stopCapture(
   tabId: number,
   reason: string = STOP_REASON.stopped,
@@ -215,7 +199,6 @@ export async function capturedSummary(
   };
 }
 
-// One request's or WebSocket's details, with bodies read on demand.
 export async function captureEntryDetail(
   tabId: number,
   id: string,
@@ -240,7 +223,6 @@ export async function captureEntryDetail(
 
 const NOT_RECORDING = "not available: recording has stopped";
 
-// Chrome's protocol errors come as JSON text.
 function unavailable(error: unknown) {
   const text = errorMessage(error);
   const message = /"message":"([^"]*)"/.exec(text)?.[1] || text;

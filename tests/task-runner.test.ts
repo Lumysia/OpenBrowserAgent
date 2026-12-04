@@ -12,9 +12,6 @@ import * as sessions from "../src/background/stream-sessions";
 import { installPiRuntimeBrowser } from "./pi-runtime-helpers";
 import { providerFixture, reply, type FixtureReply } from "./provider-fixtures";
 
-// One run of a task against a fixture model: what the run's result is,
-// and when the model is not asked at all.
-
 installPiRuntimeBrowser();
 
 const AGENT = { ...createAgentDraft("Watcher"), id: "watcher", toolGroups: [] };
@@ -41,7 +38,6 @@ const WATCH = task({
 });
 const HOURLY = task({ kind: "interval", every: 1, unit: "hours" });
 
-// The model's replies, one per request; the last repeats.
 async function withModel<T>(replies: FixtureReply[], body: () => Promise<T>) {
   const fixture = await providerFixture((request, response, requests) =>
     reply(
@@ -120,7 +116,6 @@ test("tabs a task run opened close when it ends; the user's tabs stay", async ()
     () =>
       runTimeTask(HOURLY, {
         ...hooks,
-        // As `tabs open` does in the run: a tab of the run's chat.
         onChat: (chatId) =>
           void chrome.tabs
             .create({ url: "https://news.test/", active: false })

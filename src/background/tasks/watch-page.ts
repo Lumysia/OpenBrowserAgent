@@ -7,18 +7,13 @@ import { waitTabComplete } from "../tools/tabs";
 
 type WatchTrigger = Extract<TaskTrigger, { kind: "watch" }>;
 
-// Pages that fill in their content with script may still be empty when the
-// load completes: read again a few times before taking empty for an answer.
 const EMPTY_RETRIES = 3;
 const EMPTY_RETRY_MS = 1_000;
 
-// The tabs of a task's runs are grouped by the task, as a chat's are.
 export function taskTabOwner(taskId: string) {
   return { chatId: `task:${taskId}` };
 }
 
-// Opens the watched page in a background tab of the agent's tab group. It
-// never takes focus and never touches the user's tabs.
 export async function openTaskTab(taskId: string, url: string) {
   const api = getBrowserApi();
   const tab = await api.tabs.create({ url, active: false });
@@ -28,9 +23,6 @@ export async function openTaskTab(taskId: string, url: string) {
   return tab.id;
 }
 
-// The browser is offline, or the tab's page did not load at all (its main
-// frame shows the browser's error page): a run that needs the page is
-// skipped, not failed.
 export async function pageUnreachable(tabId?: number) {
   if (globalThis.navigator?.onLine === false) return true;
   const navigation = getBrowserApi().webNavigation;
@@ -48,8 +40,6 @@ export async function closeTaskTab(tabId: number | undefined) {
     .catch(() => undefined);
 }
 
-// The watched text of the page in `tabId`: the selected part, else the main
-// content. Throws when the part is not on the page.
 export async function readWatchedText(tabId: number, trigger: WatchTrigger) {
   for (let attempt = 1; ; attempt++) {
     const { value } = await callPage<{ text: string | null }>(

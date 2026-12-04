@@ -1,5 +1,3 @@
-// Two-device WebDAV cases of a root write that reaches the server while its
-// answer is lost (the request timeout, the browser closed while waiting).
 import assert from "node:assert/strict";
 import { loadContent } from "../src/background/sync/service";
 import type { Device } from "./sync-fixtures";
@@ -11,7 +9,6 @@ import {
   type FailingFetch,
 } from "./sync-two-devices-helpers";
 
-// a's next root write lands, and its answer is lost.
 function losingA() {
   const state = { armed: false };
   const fail: FailingFetch = {

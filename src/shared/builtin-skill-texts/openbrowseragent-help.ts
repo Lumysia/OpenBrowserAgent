@@ -1,4 +1,3 @@
-// Design sources: docs/credits.md.
 const DOCS = "https://raw.githubusercontent.com/Lumysia/OpenBrowserAgent/main";
 
 export const openBrowserAgentHelp = {

@@ -29,7 +29,6 @@ function pair() {
   return { clock, server, a, b };
 }
 
-// b keeps working while a is closed: `count` edit rounds, each one root write.
 async function busy(b: Device, clock: { now: number }, count: number) {
   for (let i = 0; i < count; i++) {
     clock.now += 60_000;
@@ -49,13 +48,11 @@ for (const writes of [5, 40]) {
     await a.sync("edit");
     await b.sync();
     clock.now += 60_000;
-    // a changes the model; its next round is far away (browser closed).
     await a.set(PROVIDERS, { openai: { baseUrl: "k", model: "m1" } });
     await a.sync("edit");
     clock.now += 60_000;
     await b.sync();
     assert.equal(b.get<Providers>(PROVIDERS).openai.model, "m1");
-    // b puts the model back.
     clock.now += 60_000;
     await b.set(PROVIDERS, { openai: { baseUrl: "k", model: "m0" } });
     await b.sync("edit");
@@ -85,7 +82,6 @@ for (const writes of [5, 40]) {
     clock.now += 60_000;
     await b.sync();
     assert.deepEqual(messageIds(b, "X"), ["m1", "a1"]);
-    // b regenerates the reply: a1 replaced by a2.
     clock.now += 60_000;
     await saveChat(b, "X", [
       ["m1", 1],
@@ -111,7 +107,6 @@ type Provider = { baseUrl: string; model: string };
 const provider = (on: Device) =>
   on.get<Record<string, Provider>>(PROVIDERS).openai;
 
-// a pushed a change, then made another before any read confirmed the push.
 test("review4 H1: a change made after an unconfirmed push merges from the pushed version", async () => {
   const { clock, a, b } = pair();
   await a.set(PROVIDERS, { openai: { baseUrl: "k", model: "m0" } });
@@ -134,7 +129,6 @@ test("review4 H1: a change made after an unconfirmed push merges from the pushed
     assert.deepEqual(provider(on), { baseUrl: "k2", model: "m0" }, on.name);
 });
 
-// b merged a's push with its own change, then undid a's part.
 test("review4 H1: a version merged from a push on the other device includes it", async () => {
   const { clock, a, b } = pair();
   await a.set(PROVIDERS, { openai: { baseUrl: "k", model: "m0" } });
@@ -159,7 +153,6 @@ test("review4 H1: a version merged from a push on the other device includes it",
     assert.deepEqual(provider(on), { baseUrl: "k2", model: "m0" }, on.name);
 });
 
-// The background stopped between the root write and recording the push.
 test("review4 H1: a remote version made from this device's change is applied without its record of the push", async () => {
   const { clock, a, b } = pair();
   await a.set(PROVIDERS, { openai: { baseUrl: "k", model: "m0" } });
@@ -187,9 +180,6 @@ test("review4 H1: a remote version made from this device's change is applied wit
   );
 });
 
-// A change made while offline for days: the version it was made from is
-// collected on the server meanwhile, and the other device regenerated a
-// reply. The merge still knows what was there before.
 test("review4 S2: a change older than the blob grace period merges with the version it was made from", async () => {
   const { clock, server, a, b } = pair();
   const t = clock.now;
@@ -202,7 +192,6 @@ test("review4 S2: a change older than the blob grace period merges with the vers
   await b.sync();
   assert.equal(await loadContent(b.context, "chats", "X"), true);
   await b.settle();
-  // a, offline, adds a message; b regenerates the reply m1 as m2.
   clock.now += 60_000;
   await saveChat(a, "X", [
     ["m0", t],
@@ -322,8 +311,6 @@ test("review4 S1: the field merge goes into nested objects and lists by id", () 
     "b",
     "x",
   ]);
-  // A leaf both changed: the newer side's value; a field removed on the
-  // older side and edited on the newer one stays.
   assert.deepEqual(
     mergeFields(
       { a: { v: 1 }, b: 1 },

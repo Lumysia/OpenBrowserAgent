@@ -1,4 +1,3 @@
-/* Settings page: shell, navigation and page headers. */
 .app-shell {
   height: 100vh;
   min-height: 0;
@@ -38,7 +37,6 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
-/* A wash in the theme's colors behind the page. */
 .settings-main,
 .standalone-shell {
   flex: 1;
@@ -63,8 +61,6 @@
     ),
     var(--background);
 }
-/* The viewport clips, so the page padding lives inside it and leaves room
-   for card shadows and focus rings. */
 .settings-main > .ui-scroll-area-viewport {
   padding: 28px var(--space-8);
 }
@@ -104,7 +100,6 @@
   color: var(--accent-text);
   translate: 0 0;
 }
-/* A group whose sub-page is open: marked, lighter than the open page. */
 .nav-link.contains-active {
   color: var(--accent-text);
 }
@@ -115,7 +110,6 @@
   padding: 0;
   list-style: none;
 }
-/* A group's sub-pages, indented under its label behind a guide line. */
 .settings-nav-sub {
   margin: var(--space-1) 0 var(--space-1) 19px;
   padding-left: var(--space-2);
@@ -214,7 +208,6 @@
   padding: 12px 14px;
 }
 
-/* Tiles: the soft rows used across settings lists. */
 .settings-toggle-row,
 .agent-tool-row,
 .option-file-item,
@@ -234,8 +227,6 @@
   display: grid;
   gap: var(--space-2);
 }
-/* The control stays beside the title while both fit, else it moves under
-   it, so a long title or a wide control can't push it out of the card. */
 .settings-toggle-row {
   display: flex;
   flex-wrap: wrap;
@@ -250,7 +241,6 @@
 .settings-toggle-row > :first-child {
   flex: 1 1 10rem;
 }
-/* A select fills a form field's width; beside a title it takes its own. */
 .settings-toggle-row > .ui-select-trigger {
   width: auto;
   max-width: 100%;
@@ -261,7 +251,6 @@
   gap: var(--space-2);
 }
 
-/* Action lists: menu rows in popovers and composer menus. */
 .action-list-item {
   width: 100%;
   min-width: 0;
@@ -331,7 +320,6 @@
   object-fit: cover;
 }
 
-/* Agents. */
 .agent-tools-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -347,7 +335,6 @@
   padding: 12px 14px;
   animation: enter var(--duration-base) var(--ease-standard) backwards;
 }
-/* Acting turned on on another device and not allowed here yet. */
 .agent-tool-pending {
   display: flex;
   flex-wrap: wrap;
@@ -383,7 +370,6 @@
   white-space: nowrap;
 }
 
-/* Summaries in accordion headers. */
 .settings-summary {
   min-width: 0;
   display: grid;
@@ -422,7 +408,6 @@
   -webkit-line-clamp: 2;
 }
 
-/* Host lists and chips. */
 .settings-host-list {
   display: grid;
   gap: var(--space-2);
@@ -455,7 +440,6 @@
   border-radius: var(--radius-pill);
 }
 
-/* Sync status. */
 .sync-status-row {
   display: flex;
   align-items: flex-start;

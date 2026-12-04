@@ -67,27 +67,17 @@ import { isRateLimit, type Transport } from "../../shared/sync/transport";
 import { createWebDavTransport } from "../../shared/sync/webdav";
 import type { SyncBackendConfig } from "../../shared/types";
 
-// The one place that runs sync: rounds are serialized, a request made
-// during a round runs once after it, and 429/503 pause everything.
-
 const BACKOFF_START_MS = 60_000;
-// Opening content keeps downloading newer versions while another device
-// changes it, for this long and at most this often.
 const LOAD_DEADLINE_MS = 60_000;
 const LOAD_ATTEMPTS = 10;
 const BACKOFF_MAX_MS = 60 * 60_000;
-// Warnings about the server that outlive a round: missing ETags until a
-// write succeeds, ignored preconditions until the backend changes (a
-// successful write does not show that If-Match is honoured).
 const KEPT_UNTIL_WRITE: SyncWarning[] = [SYNC_WARNINGS.unreliableEtags];
 const KEPT: SyncWarning[] = [SYNC_WARNINGS.ignoresPreconditions];
-// Notes about something a round did once, shown for a while after it.
 const KEPT_FOR_MS: Partial<Record<SyncWarning, number>> = {
   [SYNC_WARNINGS.clonedDevice]: 24 * 60 * 60_000,
   [SYNC_WARNINGS.recoveredRoot]: 24 * 60 * 60_000,
 };
 
-// When each timed note was last raised, without the expired ones.
 function timedNotes(
   shownAt: SyncStatus["warningsAt"],
   raised: SyncWarning[],
@@ -102,8 +92,6 @@ function timedNotes(
   return Object.keys(next).length ? next : undefined;
 }
 
-// The pause after the `level`-th rate limit in a row: 1 min doubling to
-// 1 h, or longer when the server's Retry-After says so.
 export function pauseDuration(level: number, retryAfterMs = 0) {
   const backoff = Math.min(BACKOFF_MAX_MS, BACKOFF_START_MS * 2 ** (level - 1));
   return Math.max(backoff, retryAfterMs);
@@ -161,9 +149,6 @@ export async function syncContext(
   };
 }
 
-// Changes waiting to upload in the collections this backend syncs: records
-// whose clock is newer than the last root seen. Keys wait for the
-// passphrase, not for an upload.
 export async function countPending(env: SyncEnv, context: SyncContext) {
   const root = (await loadSyncState(env.local, context.scope)).remote?.root;
   const unlocked = !!(await loadLocalKeyring(env.local, context.scope));
@@ -208,7 +193,6 @@ export function createSyncRunner(
     await updateSyncStatus(env.local, { running: true });
     try {
       const result = await runSyncRound(context, reason, options);
-      // Read again: the server check may have added warnings meanwhile.
       const latest = await loadSyncStatus(env.local);
       const warningsAt = timedNotes(
         latest.warningsAt,
@@ -271,9 +255,6 @@ export function createSyncRunner(
     });
   }
 
-  // Requests during a round are merged into one follow-up round, and wait
-  // for it: the round running started before them, so it may not see what
-  // they asked for (a backend or sync group just turned on).
   function request(next: RoundRequest): Promise<void> {
     if (running) {
       queued = {
@@ -297,10 +278,6 @@ export function createSyncRunner(
   return { request };
 }
 
-// Content this device has not held: download its blob now (a chat opened
-// for the first time here, an attachment shown). Rounds are not waited for:
-// the content is stored only if it is still the version the local copy's
-// clock records, so a round that moved on meanwhile is never undone.
 export async function loadContent(
   context: SyncContext | undefined,
   collectionName: string,
@@ -315,7 +292,6 @@ export async function loadContent(
     const status = await loadSyncStatus(env.local);
     if (status.pausedUntil && status.pausedUntil > env.now()) return false;
     const blob = (await loadClocks(env.local, collection.name))[id]?.blob;
-    // No newer version arrived since the last try, or out of time.
     if (!blob || blob === previous || env.now() - start > LOAD_DEADLINE_MS)
       return false;
     previous = blob;
@@ -333,9 +309,6 @@ export async function loadContent(
   return false;
 }
 
-// Store a body under the chat or file it belongs to, unless the local copy
-// changed meanwhile. Resolves whether a body is stored now; undefined when
-// the record moved on to another version.
 async function storeContent(
   env: SyncEnv,
   collection: Collection,
@@ -369,12 +342,6 @@ async function storeContent(
   return written.has(id) || (await read())?.body !== undefined;
 }
 
-// Delete everything on the server (every device's data is uploaded again
-// by its next round), and remove local keys (chat contents with the chat
-// list) together with the clocks of what they held, in one storage call:
-// the cleared data counts as never changed here, so it is downloaded again
-// instead of deleted everywhere. Holds the sync lock, so it runs between
-// rounds; works with sync off too.
 export function resetSync(
   env: SyncEnv,
   context: SyncContext | undefined,
@@ -393,7 +360,6 @@ async function reset(
   if (context && remote) {
     await context.transport.clear();
     await saveSyncState(env.local, newSyncState(context.scope));
-    // The passphrase went with the server's data: it is set again.
     await removeLocalKeyring(env.local, context.scope);
   }
   if (!keys.length) return;
@@ -405,8 +371,6 @@ async function reset(
         key.startsWith(`${STORAGE_KEYS.chats}/`),
       )
     : [];
-  // Under the keys' own locks too, so an app read-modify-write that read
-  // them before the clear does not store their old values after it.
   const removed = [...keys, ...contents];
   await withLocks(env.lock, removed.map(storageLockName), () =>
     env.lock(CLOCK_LOCK, async () => {
@@ -418,8 +382,6 @@ async function reset(
   );
 }
 
-// Prompts asked again by a round keep the answers already given to them
-// while another prompt is still open.
 export function keepAnswers(
   asked: MassDelete[] | undefined,
   previous: MassDelete[] | undefined,

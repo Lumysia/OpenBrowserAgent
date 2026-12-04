@@ -21,9 +21,6 @@ type Pill = { key: string; title: string; node: ReactNode };
 
 const ICON_SIZE = 12;
 
-// What a user message was sent with, as one row of pills under the bubble:
-// tabs, files, elements and selected text, each kind cut after its preview
-// count with a "+N" pill that shows the rest.
 export function SentContextPills({
   tabs,
   attachments,
@@ -162,7 +159,6 @@ export function SentContextPills({
   );
 }
 
-// Tooltip lines (tooltips keep line breaks).
 const lines = (...items: (string | undefined)[]) =>
   items.filter(Boolean).join("\n");
 

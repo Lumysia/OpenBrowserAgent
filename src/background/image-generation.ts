@@ -7,8 +7,6 @@ import { providerApiUrl } from "../shared/provider-urls";
 import { clampInt, trimmedString } from "../shared/values";
 import { resolveImageModel } from "./model-resolver";
 
-// Size rules of OpenAI's image models, which the images API other
-// services copy.
 const DEFAULT_IMAGE_SIZE = "1024x1024";
 const MIN_IMAGE_PIXELS = 655_360;
 const MAX_IMAGE_PIXELS = 8_294_400;
@@ -239,7 +237,6 @@ function dataUrlFile(attachment: UploadedAttachment) {
   return new File([bytes], attachment.name || "reference.png", { type });
 }
 
-// The image type of base64 data, from its first bytes; PNG when unknown.
 const IMAGE_SIGNATURES: ReadonlyArray<[prefix: string, type: string]> = [
   ["iVBORw0KGgo", "image/png"],
   ["/9j/", "image/jpeg"],

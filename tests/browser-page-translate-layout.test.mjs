@@ -10,16 +10,6 @@ import {
 } from "./page-translate-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// Translations keep the page's layout (tests/fixtures/page-translate/
-// layout.html): the page may grow taller with the translations, but boxes
-// that the page sizes keep their size, nothing sticks out of its box or
-// scrolls the page sideways, menus and buttons are left alone unless the
-// user asks for them, and translation-only display changes the text, not
-// the elements.
-
-// Boxes the page designed, and what of them stays: `place` (where and how
-// big: nothing above them is translated), `size` (how big; they may move
-// down) or `width` (they may grow taller).
 const FIXED = {
   header: { selector: "#site-header", keep: "place" },
   tabs: { selector: "#tabs", keep: "place" },
@@ -54,11 +44,8 @@ const KEYS = {
   width: ["x", "width"],
 };
 const TOLERANCE_PX = 2;
-// Text that only menus, buttons, tabs, navigation and the footer have.
 const CHROME_TEXT =
   /Trail maps|Mountain weather|Sign in|Search the almanac|Discussion page|Edit history|Share this|Northern passes|Privacy policy|Contact the editors|See more walks/;
-// Labels that are kept as they are: times, dates, sources and bylines (short
-// lines next to a date), and the icons after headlines.
 const LABEL_TEXT =
   /3 hours ago|Yesterday|Oct 12|Valley Courier|Ridge Weekly|The Hill Post|By Ann Lee|By Dana Moss|By Frank Ode|chevron_right/;
 
@@ -84,7 +71,6 @@ function layoutOf(page) {
   }, FIXED);
 }
 
-// The boxes that moved or changed size where they shouldn't, with how.
 function changes(before, after) {
   const moved = {};
   for (const [name, { keep }] of Object.entries(FIXED)) {
@@ -101,8 +87,6 @@ function changes(before, after) {
   return moved;
 }
 
-// Translations that stick out of the element they are in (the rule before
-// a translation sits in the margin, outside its text's edge).
 function overflowing(page) {
   return page.call(() =>
     [...document.querySelectorAll("oba-translation")].flatMap((element) => {
@@ -118,8 +102,6 @@ function overflowing(page) {
   );
 }
 
-// The translation of the element `selector`: shown in it or right after
-// it, or as a tooltip of it or of an element around it or in it.
 function shownIn(page, selector) {
   return page.call((selector) => {
     const element = document.querySelector(selector);
@@ -134,8 +116,6 @@ function shownIn(page, selector) {
   }, selector);
 }
 
-// How the translation right after the element `selector` sits next to its
-// source text, and how it looks.
 function besideSource(page, selector) {
   return page.call((selector) => {
     const source = document.querySelector(selector);
@@ -204,7 +184,6 @@ test(
             await poll(() => shownIn(page, "#last")),
             /^FR: Letters/,
           );
-          // The last paragraph's batch is in; its frame too.
           await poll(() => shownIn(page, "#p3"));
           await delay(300);
           const after = await layoutOf(page);
@@ -212,8 +191,6 @@ test(
           assert.equal(after.scrollWidth, before.scrollWidth);
           assert.ok(after.climateFits, "the table stays in its box");
           assert.deepEqual(await overflowing(page), []);
-          // Room to spare: under the paragraph, at its text's edge. The page's
-          // 16px margin is too narrow for the rule.
           const intro = await page.call(() => {
             const translation = document.querySelector(
               "#intro > oba-translation",
@@ -235,16 +212,10 @@ test(
             offset: 0,
             mark: false,
           });
-          // A clamped title: its translation after it, clamped the same way,
-          // whole on hover.
           const cardTitle = await besideSource(page, "#card-title");
           assert.equal(cardTitle.clamp, "2");
           assert.match(cardTitle.title, /^FR: A very long card title.* deep$/);
-          // A box of its own between blocks (a badge): after it.
           assert.match(await shownIn(page, "#badge"), /^FR: Recommended/);
-          // A headline link: its translation right after it, at the source
-          // text's edge, in its colour, not a second link, without the icon
-          // after it, and without the rule inside a card.
           assert.deepEqual(await besideSource(page, "#headline-1"), {
             text: "FR: Snow closes",
             offset: 0,
@@ -256,12 +227,9 @@ test(
             title: "",
             mark: false,
           });
-          // A clamped headline: shown too, clamped the same way.
           const clamped = await besideSource(page, "#headline-3");
           assert.equal(clamped.clamp, "2");
           assert.match(clamped.title, /^FR: A long walk.* dogs$/);
-          // Sibling section headings look alike: under the source, in its
-          // font and colour, above the heading's rule.
           for (const selector of ["#head-link", "#head-flex"]) {
             const heading = await page.call((selector) => {
               const source = document.querySelector(selector);
@@ -302,13 +270,9 @@ test(
             );
           }
           assert.equal(await shownIn(page, "#more"), undefined);
-          // Words only screen readers get (transparent, laid over the page)
-          // next to a price: nothing shows.
           assert.equal(await shownIn(page, "#price"), undefined);
           assert.doesNotMatch(sent(), LABEL_TEXT);
-          // A table's header cells are words, whatever their case.
           assert.match(sent(), /^Elevation$/m);
-          // The skip link is hidden: nothing is added for it.
           assert.equal(
             await page.call(
               () => document.querySelectorAll("body > oba-translation").length,
@@ -326,7 +290,6 @@ test(
           await poll(() => shownIn(page, "#site-nav li:last-child"));
           await poll(() => shownIn(page, "#tabs [role=tab]:last-child"));
           await poll(() => shownIn(page, "#site-footer li:last-child"));
-          // Controls show their translation on hover.
           assert.match(
             await poll(() => shownIn(page, "#more")),
             /^FR: See more/,
@@ -340,8 +303,6 @@ test(
           await delay(300);
           assert.match(sent(), /Trail maps/);
           const after = await layoutOf(page);
-          // The navigation box (links in running text) and the footer (a
-          // grid of links) may grow taller.
           const { navbox, footer, ...moved } = changes(before, after);
           assert.deepEqual(moved, {});
           for (const box of [navbox, footer])
@@ -402,7 +363,6 @@ test(
         });
         const after = await layoutOf(page);
         const moved = changes(before, after);
-        // Longer text may take more lines; designed sizes stay.
         for (const name of [
           "cardTitle",
           "badge",

@@ -1,7 +1,3 @@
-/* Holiday touches: the greeting badge and the first-send burst. Surfaces
-   follow the theme accent; the holiday's own color (--holiday / --color)
-   only tints the icon and the confetti, blended toward the accent so it
-   sits with every theme. */
 .holiday-badge {
   --pop-y: 6px;
   --pop-scale: 0.9;
@@ -43,7 +39,6 @@
     color-mix(in oklab, var(--foreground) 14%, transparent);
 }
 
-/* Confetti fanning up from the send button, once. */
 .holiday-burst {
   position: absolute;
   right: 40px;

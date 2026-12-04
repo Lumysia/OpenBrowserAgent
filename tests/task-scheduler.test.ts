@@ -56,7 +56,6 @@ test("run now starts a new run once the last one is recorded, before its notific
   let show = () => {};
   let held = false;
   const env = await schedulerEnv({
-    // The first notification waits until the test lets it show.
     showing: () =>
       held
         ? Promise.resolve()
@@ -100,16 +99,13 @@ test("a copied profile takes a new task device id when sync gives it a new id", 
     agentId: "custom",
     trigger: { kind: "interval", every: 1, unit: "hours" },
   });
-  // Sync found a copy of this profile and rotated its id.
   await storage.syncDeviceId.set("sync-2");
   const second = await ensureTaskDevice();
   assert.notEqual(second, first);
   const devices = (await storage.taskDevices.get()).map((device) => device.id);
   assert.ok(devices.includes(first) && devices.includes(second));
-  // The old device's tasks stay listed under it, not run by the copy.
   const [mine] = (await storage.tasks.get()).filter((t) => t.title === "Mine");
   assert.equal(mine.deviceId, first);
-  // A first sync id (sync turned on later) keeps the task id.
   await storage.taskDeviceSyncId.set("");
   await storage.syncDeviceId.set("sync-3");
   assert.equal(await ensureTaskDevice(), second);

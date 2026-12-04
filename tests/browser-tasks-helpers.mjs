@@ -12,14 +12,8 @@ import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 import { reply } from "./provider-fixtures.ts";
 
-// Shared by the task browser tests and the real-run check: the production
-// build, a local model and pages, and the side panel's task list driven
-// with input events.
-
 export const t = getMessages("en-US");
 
-// The model requests that started a run (the last message is the user's):
-// one per model run.
 export const runStarts = (requests) =>
   requests.filter(
     (request) =>
@@ -35,8 +29,6 @@ const lastUserText = (body) => {
   return typeof content === "string" ? content : JSON.stringify(content);
 };
 
-// A model that judges a watch: the page after the change shows the price
-// it waits for, or not. Any task run reports its outcome first.
 export function watchModel(metPrice) {
   return (body) => {
     const tools = body.messages.filter((m) => m.role === "tool").length;
@@ -101,7 +93,6 @@ export async function thisDevice(page) {
   return poll(() => storageValue(page, STORAGE_KEYS.taskDeviceId));
 }
 
-// The notifications the extension shows (the browser's own record).
 export function notifications(page) {
   return page.call(
     () => new Promise((resolve) => chrome.notifications.getAll(resolve)),
@@ -115,7 +106,6 @@ export function runNow(page, taskId) {
   });
 }
 
-// Waits until the task finished a run after `after` (its last run time).
 export function ranAfter(page, taskId, after = 0) {
   return poll(async () => {
     const state = (await taskStates(page))[taskId];
@@ -131,7 +121,6 @@ export async function openSidePanel(browser, extensionUrl) {
   return panel;
 }
 
-// Fills a form field as typing does: focus, select what is there, insert.
 export async function fill(page, selector, text) {
   await page.call((selector) => {
     const field = document.querySelector(selector);
@@ -157,7 +146,6 @@ export async function openTaskList(panel) {
   await poll(() => panel.call(() => !!document.querySelector(".tasks-page")));
 }
 
-// Creates a watch through the task form.
 export async function createWatchInUi(panel, { title, prompt, url, minutes }) {
   await openTaskList(panel);
   await clickElement(panel, `[aria-label="${t.tasks.newTask}"]`);
@@ -182,7 +170,6 @@ export async function createWatchInUi(panel, { title, prompt, url, minutes }) {
   );
 }
 
-// The text of the task's row in the list.
 export function taskRowText(panel, taskId) {
   return panel.call(
     (id) => document.querySelector(`[data-task-id="${id}"]`)?.textContent || "",
@@ -190,9 +177,6 @@ export function taskRowText(panel, taskId) {
   );
 }
 
-// Stores tasks as this device's own task list would: allowed here (see
-// tasks/approval.ts). `allowed: false` stores them as sync does: waiting
-// for the user's OK.
 export async function seedTasks(page, tasks, { allowed = true } = {}) {
   await page.call((items) => chrome.storage.local.set(items), {
     ...(allowed
@@ -209,7 +193,6 @@ export async function seedTasks(page, tasks, { allowed = true } = {}) {
   });
 }
 
-// An agent's permission to act on its own, allowed on this device.
 export function allowAgents(page, agents) {
   return page.call((items) => chrome.storage.local.set(items), {
     [STORAGE_KEYS.agentActApprovals]: Object.fromEntries(
@@ -218,14 +201,12 @@ export function allowAgents(page, agents) {
   });
 }
 
-// Whether the run is a scheduled task's (its instruction says so).
 export const isTaskRun = (body) =>
   JSON.stringify(body.messages).includes("You are running a scheduled task");
 
 export const pricePage = (price) =>
   `<!doctype html><title>Bracket</title><main><h1>Steel bracket</h1><p>Price: ${price}</p><p>In stock</p></main>`;
 
-// Sends a message from the side panel's composer.
 export async function send(panel, text) {
   await panel.call(() =>
     document.querySelector(".composer-box textarea").focus(),
@@ -237,8 +218,6 @@ export async function send(panel, text) {
 export const chatText = (panel) =>
   panel.call(() => document.querySelector(".messages")?.textContent || "");
 
-// A model that calls `steps` in order in the chat (one call per reply,
-// then a final answer); task runs report "nothing".
 export function scriptedModel(steps, final) {
   return (body) => {
     if (isTaskRun(body))

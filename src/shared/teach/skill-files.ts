@@ -21,11 +21,6 @@ import {
   type TeachStep,
 } from "./types";
 
-// A recording saved as an ordinary skill: SKILL.md (written by the model
-// from the transcript; its frontmatter `metadata` set here) and
-// references/demonstration.json, the recorded steps with their targets as
-// hints, without any typed value.
-
 export const DEMONSTRATION_PATH = "references/demonstration.json";
 const DEMONSTRATION_FORMAT = "openbrowseragent-demonstration/1";
 const FALLBACK_NAME = "recorded-task";
@@ -46,7 +41,6 @@ export type RecordedSkillInfo = {
   recordedAt: string;
 };
 
-// The skill's recording details, if it was recorded.
 export function recordedSkillInfo(skill: Skill): RecordedSkillInfo | undefined {
   const metadata = getSkillMetadata(skill);
   if (metadata.source !== RECORDED_SKILL_SOURCE) return undefined;
@@ -60,18 +54,11 @@ export function recordedSkillInfo(skill: Skill): RecordedSkillInfo | undefined {
   };
 }
 
-// Keys of a skill's metadata that only code sets: whether it was recorded
-// and whether its check passed. Edits by the agent, in Settings or by an
-// import keep the earlier values whatever the new SKILL.md says.
 const CODE_OWNED_METADATA = ["source", "status"] as const;
 
 const demonstrationFileOf = (skill: Skill) =>
   skill.files.find((file) => file.path === DEMONSTRATION_PATH)?.content;
 
-// `after`, an edit of `before` (undefined for a new or imported skill), with
-// the code-owned metadata of `before`. A new skill is never verified, and a
-// verified one whose instructions or demonstration changed is a draft
-// again: only a check run verifies.
 export function guardSkillEdit(
   before: Skill | undefined,
   after: Skill,
@@ -105,9 +92,6 @@ export function withRecordedStatus(
 const isFence = (line: string) => /^```[\w-]*$/.test(line.trim());
 const isRule = (line: string) => line.trim() === "---";
 
-// What the model wrote: a SKILL.md, possibly in a code fence, after a
-// short preamble ("Here is the skill:"), with any line endings. The
-// frontmatter is the first `---` block that names the skill.
 export function parseDraft(text: string): TeachDraft {
   const lines = text.replace(/\r\n?/g, "\n").trim().split("\n");
   for (let open = lines.findIndex(isRule); open >= 0;) {
@@ -119,7 +103,6 @@ export function parseDraft(text: string): TeachDraft {
     const { name, description } = parseSkillFrontmatter(frontmatter);
     if (name || description) {
       let rest = lines.slice(close + 1);
-      // The fence opened before the frontmatter closes after the body.
       if (lines.slice(0, open).some(isFence)) {
         const end = rest.findLastIndex(isFence);
         if (end >= 0) rest = rest.slice(0, end);
@@ -136,8 +119,6 @@ export function parseDraft(text: string): TeachDraft {
   return { name: "", description: "", body: body.trim() };
 }
 
-// An input the skill needs: each field the user typed in and each step
-// they marked as changing.
 type DemonstrationInput = {
   label: string;
   step: number;
@@ -163,7 +144,6 @@ function inputsOf(steps: TeachStep[]): DemonstrationInput[] {
   });
 }
 
-// The steps without anything the recorder keeps only for itself.
 function demonstrationStep(recorded: TeachStep, index: number) {
   const step = pageTextOf(recorded);
   const { id: _id, at: _at, field, choice, ...rest } = step;
@@ -202,14 +182,11 @@ export function demonstrationJson(
 
 const HINTS_NOTE = `Use \`${DEMONSTRATION_PATH}\` (read it with \`read\`) only as hints for finding each target: take a fresh snapshot and find the element again by its role and name; the page may have changed since the recording.`;
 
-// The body always points the agent to the hints, whatever the model wrote.
 export function bodyWithHintsNote(body: string) {
   if (body.includes(DEMONSTRATION_PATH)) return body.trim();
   return `${body.trim()}\n\n## Recording\n\n${HINTS_NOTE}\n`;
 }
 
-// The name the skill gets: the draft's (or the fallback), made unique
-// among the skills there are with -2, -3…
 export function recordedSkillName(name: string, existingNames: string[]) {
   return uniqueSkillName(
     normalizeSkillName(name) || FALLBACK_NAME,
@@ -266,8 +243,6 @@ export function buildRecordedSkill({
   };
 }
 
-// A recorded skill is used only when picked until a check run passed; then
-// the side panel offers to let the agent use it on its own.
 export const RECORDED_SKILL_INVOKE: SkillInvokeMode = "manual";
 
 export function offersAutomaticUse(skill: Skill, invoke: SkillInvokeMode) {
@@ -279,8 +254,6 @@ export function offersAutomaticUse(skill: Skill, invoke: SkillInvokeMode) {
 
 export type Demonstration = { startUrl: string; steps: TeachStep[] };
 
-// The recording a skill was made from, read back from its
-// demonstration file; steps get new ids.
 export function demonstrationOf(skill: Skill): Demonstration | undefined {
   const file = skill.files.find((item) => item.path === DEMONSTRATION_PATH);
   if (!file) return undefined;

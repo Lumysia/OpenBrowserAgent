@@ -1,7 +1,4 @@
-/* Smart bar, inside its shadow root. Tokens come from tokens.css with :root
-   mapped to .smart-bar-theme, colors from applyTheme() on that element. */
 .smart-bar-theme {
-  /* --smart-bar-margin is set from placement.ts. */
   --smart-bar-room: calc(100vw - 2 * var(--smart-bar-margin));
   color: var(--foreground);
   font-size: var(--text-md);
@@ -9,7 +6,6 @@
   text-align: left;
 }
 
-/* Radix positions overlays in wrappers with its own z-index; above the page. */
 .smart-bar-theme [data-radix-popper-content-wrapper] {
   z-index: var(--page-layer-top) !important;
 }
@@ -21,10 +17,6 @@
   z-index: var(--page-layer-top);
 }
 
-/* The card grows out of the selection: from above it when it sits below,
-   and the other way round (use-placement sets data-side and --origin-x).
-   The card moves, not the frame, so placement measures the frame as laid
-   out. A result unfolds from the toolbar the same way. */
 .smart-bar-frame > * {
   --enter-y: -6px;
   --enter-scale: 0.92;
@@ -77,9 +69,6 @@
   justify-content: flex-start;
   font-weight: 500;
 }
-/* One highlight at a time: the focused item. The pointer moves focus, so
-   hover alone draws nothing (else the arrow keys would leave two lit). The
-   menu itself holds focus without a ring. */
 .smart-bar-menu-item.ui-button:hover:not(:focus) {
   border-color: transparent;
   background: transparent;
@@ -93,7 +82,6 @@
 .smart-bar-menu:focus {
   outline: none;
 }
-/* Long site names end in an ellipsis rather than widening the menu. */
 .smart-bar-menu-label {
   min-width: 0;
   overflow: hidden;
@@ -101,8 +89,6 @@
   white-space: nowrap;
 }
 
-/* As wide as its text (it grows while the answer streams), up to a
-   readable line length. */
 .smart-bar-result {
   width: fit-content;
   min-width: min(240px, var(--smart-bar-room));
@@ -138,7 +124,6 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-/* An entry is taller than most answers. */
 .smart-bar-result-text[data-format="dictionary"] {
   max-height: min(420px, 60vh);
 }
@@ -175,7 +160,6 @@
   flex: 1;
 }
 
-/* Translate on a word or short phrase: a dictionary entry. */
 .smart-bar-dictionary {
   display: flex;
   flex-direction: column;

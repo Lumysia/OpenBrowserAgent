@@ -20,12 +20,7 @@ import { UI_STATE } from "../../src/ui/ui-state";
 import { useMessages } from "../../src/ui/messages";
 import { cssDurationMs, DURATION_TOKEN } from "../../src/ui/motion";
 
-export function AddContextMenu({
-  onPickFiles,
-}: {
-  // Opens the file picker for attachments.
-  onPickFiles: () => void;
-}) {
+export function AddContextMenu({ onPickFiles }: { onPickFiles: () => void }) {
   const t = useMessages();
   const composer = useComposer();
   const {
@@ -64,7 +59,6 @@ export function AddContextMenu({
     if (view === displayView) return;
     setLeavingView(displayView);
     setDisplayView(view);
-    // The leaving view is dropped once its exit animation ends.
     const timeout = window.setTimeout(
       () => setLeavingView(null),
       cssDurationMs(DURATION_TOKEN.fast),

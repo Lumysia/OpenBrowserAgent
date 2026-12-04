@@ -18,27 +18,6 @@ import {
 import { providerType, type ProviderId } from "../shared/providers";
 import { catalogModel } from "./model-catalog";
 
-// How a request asks the model to think, and to show its thinking.
-//
-// The user's effort and the quick-task level go to Pi as a thinking level,
-// which Pi writes in each API's own fields (Anthropic adaptive effort or
-// budget with interleaved thinking, Gemini thinking level or budget,
-// Responses effort with summaries). What a model allows comes from Pi's
-// model catalog. Chat Completions services take the effort in their
-// provider type's field instead (reasoningRequestParams), since one type
-// stands for many servers.
-//
-// Without a level ("default"), the endpoint decides how much the model
-// thinks, and the request only asks to be shown that thinking: summarized
-// thinking from a Claude model that thinks by default, Gemini's thoughts,
-// a Responses summary. Chat Completions servers send theirs unasked.
-//
-// Quick tasks (smart bar actions, page translation) ask the model to think
-// as little as it allows: a thinking model otherwise reasons for seconds
-// before the first word of a short answer, and the answer is no better for
-// it. Models the catalog does not know get only what their provider type
-// defines, or what the provider's thinking switch says.
-
 type RequestModel = {
   provider: ProviderId;
   baseUrl: string;
@@ -46,24 +25,17 @@ type RequestModel = {
   thinkingSwitch?: ThinkingSwitch;
 };
 
-// The model to send the request with, and how: at Pi's thinking level
-// (`streamSimple`; no level turns thinking off), or as is with what shows
-// the endpoint's own thinking (`stream`).
 export type RequestThinking =
   | { model: Model<Api>; level?: ThinkingLevel; visible?: undefined }
   | { model: Model<Api>; visible: VisibleThinking; level?: undefined };
 
 type VisibleThinking = {
-  // Pi's stream options for it (Gemini's includeThoughts).
   options: { thinking?: { enabled: true } };
-  // A Responses reasoning summary, which Pi asks for only with an effort
-  // (see withVisibleThinking).
   summary: boolean;
 };
 
 type ThinkingFormat = NonNullable<OpenAICompletionsCompat["thinkingFormat"]>;
 
-// Catalog compat flags that decide how Pi writes a thinking level.
 const THINKING_COMPAT_KEYS = [
   "thinkingFormat",
   "supportsReasoningEffort",
@@ -72,22 +44,17 @@ const THINKING_COMPAT_KEYS = [
   "supportsMidConvoEffort",
 ] as const;
 
-// chat_template_kwargs.enable_thinking, as llama.cpp, vLLM and SGLang pass
-// it to the model's chat template (Qwen, DeepSeek, GLM…).
 const CHAT_TEMPLATE_COMPAT = {
   thinkingFormat: "chat-template",
   chatTemplateKwargs: { enable_thinking: { $var: "thinking.enabled" } },
 } satisfies OpenAICompletionsCompat;
 
-// reasoning_effort "none" for a model whose levels are unknown. Ollama
-// defines it as thinking off for every model it serves.
 const EFFORT_NONE = {
   reasoning: true,
   thinkingLevelMap: { off: "none" },
   compat: { thinkingFormat: "openai", supportsReasoningEffort: true },
 } as const;
 
-// The Responses include that returns reasoning for replay with store off.
 const ENCRYPTED_REASONING = "reasoning.encrypted_content";
 
 function lowestLevel(model: Model<Api>): ThinkingLevel | undefined {
@@ -99,9 +66,6 @@ function withCompat(model: Model<Api>, compat: object): Model<Api> {
   return { ...model, compat: { ...model.compat, ...compat } } as Model<Api>;
 }
 
-// The request model with the catalog's thinking data for this model. A
-// model sent without a level keeps the request model's levels, so Pi writes
-// no "off" value for it.
 function fromCatalog(
   model: Model<Api>,
   known: Model<Api>,
@@ -134,7 +98,6 @@ function lowest(model: Model<Api>): RequestThinking {
 
 function chatTemplate(model: Model<Api>): RequestThinking {
   return {
-    // Asked for no level, Pi sends enable_thinking: false.
     model: withCompat({ ...model, reasoning: true }, CHAT_TEMPLATE_COMPAT),
   };
 }
@@ -152,7 +115,6 @@ function effortNone(model: Model<Api>): RequestThinking {
   };
 }
 
-// How to send a quick request to `model`, or undefined to send it as is.
 function quickThinking(
   config: RequestModel,
   model: Model<Api>,
@@ -174,18 +136,11 @@ function quickThinking(
     default:
       if (known) return lowest(fromCatalog(model, known, format, true));
       if (type.quickReasoningEffort) return effortNone(model);
-      // Servers on this device or the local network (llama.cpp, vLLM,
-      // SGLang) take the template switch; a cloud service is not sent a
-      // field it may not know.
       if (isLocalEndpoint(config.baseUrl)) return chatTemplate(model);
       return undefined;
   }
 }
 
-// What shows the thinking a model does by itself. Anthropic needs nothing
-// here: Pi asks for summarized thinking from the models the catalog marks
-// as thinking by default (supportsMidConvoEffort), and other Claude models
-// do not think unless asked.
 function visibleThinking(model: Model<Api>): VisibleThinking {
   const reasons = !!model.reasoning;
   return {
@@ -197,14 +152,12 @@ function visibleThinking(model: Model<Api>): VisibleThinking {
   };
 }
 
-// How to send a request at `reasoning`, or undefined to send it as is.
 export function requestThinking(
   config: RequestModel,
   model: Model<Api>,
   reasoning: RequestReasoning | undefined,
 ): RequestThinking | undefined {
   if (reasoning === QUICK_TASK_REASONING) return quickThinking(config, model);
-  // Chat Completions take the effort in the provider type's field.
   if (model.api === "openai-completions") return undefined;
   const known = catalogModel(config.provider, config.modelName);
   const format = providerType(config.provider).thinkingFormat || "openai";
@@ -215,8 +168,6 @@ export function requestThinking(
   return { model: base, visible: visibleThinking(base) };
 }
 
-// The Responses summary Pi writes only with an effort: asked for here
-// without one, so the endpoint keeps choosing how much the model reasons.
 export function withVisibleThinking(
   payload: unknown,
   visible: VisibleThinking | undefined,
@@ -238,7 +189,6 @@ export function withVisibleThinking(
   };
 }
 
-// Where each API carries the fields Pi writes for a thinking level.
 const THINKING_FIELDS: Partial<Record<Api, string[][]>> = {
   "openai-completions": [
     ["reasoning_effort"],
@@ -262,8 +212,6 @@ function at(payload: unknown, path: string[]) {
   );
 }
 
-// Field names a nested value adds: its keys of more than one word (single
-// words such as "type" or "effort" are slots of the field around them).
 function nestedNames(value: unknown): string[] {
   if (!value || typeof value !== "object" || Array.isArray(value)) return [];
   return Object.entries(value).flatMap(([key, inner]) => [
@@ -272,8 +220,6 @@ function nestedNames(value: unknown): string[] {
   ]);
 }
 
-// The names of the thinking fields in a request's payload, which the plain
-// request does not send.
 export function thinkingFieldNames(api: Api, payload: unknown): string[] {
   return (THINKING_FIELDS[api] || []).flatMap((path) => {
     const value = at(payload, path);

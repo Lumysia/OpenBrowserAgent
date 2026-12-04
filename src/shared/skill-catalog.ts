@@ -6,8 +6,6 @@ import type { Skill, SkillInvokeMode, SkillSettings } from "./types";
 export const SKILL_INVOKE_MODES: SkillInvokeMode[] = ["auto", "manual", "off"];
 const DEFAULT_SKILL_INVOKE_MODE: SkillInvokeMode = "auto";
 
-// builtin: shipped in the code; override: the user's copy of a built-in
-// (same name), which replaces it until deleted; user: the user's own.
 type SkillSource = "builtin" | "override" | "user";
 
 export type SkillEntry = {
@@ -16,9 +14,6 @@ export type SkillEntry = {
   invoke: SkillInvokeMode;
 };
 
-// Built-ins are read from the code every time, so every change to them
-// reaches existing profiles; storage holds only the user's skills and the
-// per-skill settings.
 export function resolveSkillCatalog(
   userSkills: Skill[],
   settings: SkillSettings,
@@ -76,8 +71,6 @@ export function setSkillInvokeMode(
   return next;
 }
 
-// Skills a run can use: auto ones are listed in the prompt, manual ones are
-// read only when the user picks them.
 export function availableSkills(entries: SkillEntry[]) {
   return entries
     .filter((entry) => entry.invoke !== "off")
@@ -98,8 +91,6 @@ export function findSkill(skills: Skill[], nameOrId: string) {
   );
 }
 
-// The user's editable copy of a built-in; it overrides the built-in until
-// deleted and takes over its invoke mode (see inheritSkillSettings).
 export function customizeBuiltinSkill(builtin: Skill) {
   return copySkill(builtin);
 }

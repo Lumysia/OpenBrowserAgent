@@ -17,8 +17,6 @@ export const Textarea = React.forwardRef<
 ));
 Textarea.displayName = "Textarea";
 
-// A draft of a saved text value, saved when editing ends (leaving the field,
-// or Enter in a one-line field); Escape restores the saved value.
 function useCommitDraft(
   value: string,
   onCommit: (value: string) => void,
@@ -46,8 +44,6 @@ type CommitProps<T> = Omit<T, "value" | "defaultValue" | "onChange"> & {
   onCommit: (value: string) => void;
 };
 
-// A text field saved when editing ends, not on every keystroke: settings
-// that sync are written once per edit.
 export const CommitInput = React.forwardRef<
   HTMLInputElement,
   CommitProps<React.InputHTMLAttributes<HTMLInputElement>>

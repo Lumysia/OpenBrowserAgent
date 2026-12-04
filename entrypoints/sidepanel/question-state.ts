@@ -5,9 +5,6 @@ import {
   type QuestionToolQuestion,
 } from "../../src/shared/types";
 
-// Whether the run waits on an ask call: only while its tool runs (the call
-// is being written or waits for the answer) in a run that has not ended.
-// Once the tool returned, failed or the run ended, nothing waits on it.
 export function isQuestionPending(part: ChatPart, runEnded: boolean) {
   if (runEnded || questionToolSubmittedAnswers(part.output).length)
     return false;

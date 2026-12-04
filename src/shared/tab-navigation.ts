@@ -24,8 +24,6 @@ export async function focusTab(tabId: number, url?: string) {
   return tab;
 }
 
-// A tab the UI refers to (attached to a message, cited as a source): that tab
-// while it still shows `url`, else a tab at `url`, opened when none is.
 export async function focusTabOrUrl(tabId?: number, url?: string) {
   if (tabId !== undefined) {
     const tab = await getBrowserApi()
@@ -42,11 +40,9 @@ async function openOrFocusTab(
 ) {
   const api = getBrowserApi();
   const tabs = await api.tabs.query({});
-  // A tab already at `url` first (setup open beside another settings tab).
   const existing =
     tabs.find((tab) => tab.url === url) ??
     tabs.find((tab) => tab.url && matches(tab.url));
   if (!existing?.id) return api.tabs.create({ url });
-  // Setting the same URL again would reload the page and lose its state.
   return focusTab(existing.id, existing.url === url ? undefined : url);
 }

@@ -114,8 +114,6 @@ test("a server the user names asks for its base URL first; a named service keeps
       minimax: "advanced",
     },
   );
-  // Every field shown first starts from the type's default (Ollama's local
-  // server), so an empty one still reaches a server.
   for (const type of PROVIDER_TYPES)
     if (providerBaseUrlPlacement(type) === "main")
       assert.ok(providerType(type).defaultBaseUrl, type);

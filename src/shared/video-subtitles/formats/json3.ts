@@ -1,6 +1,3 @@
-// "json3" timed text, recognized by its shape: `{ events: [{ tStartMs,
-// dDurationMs, segs: [{ utf8, tOffsetMs }] }] }`. Automatic captions time
-// each word with `tOffsetMs` and mark a new speaker with ">>".
 import { finishCues, type Cue, type CueWord } from "../cues";
 
 type Segment = { utf8?: unknown; tOffsetMs?: unknown };
@@ -42,7 +39,6 @@ export function parseJson3(text: string): Cue[] | undefined {
       .map((line) => line.replace(/\s+/g, " ").trim())
       .filter(Boolean)
       .join("\n");
-    // Events that only break the line in a rolling caption window.
     if (!text) continue;
     const start = startMs / 1000;
     const cue: Cue = {
@@ -61,7 +57,6 @@ export function parseJson3(text: string): Cue[] | undefined {
 
 function words(segments: Segment[], startMs: number): CueWord[] {
   return segments.flatMap((segment) => {
-    // Spacing kept: scripts written without spaces join as they are.
     const text = (segment.utf8 as string)
       .replace(SPEAKER_MARK, "")
       .replace(/\s+/g, " ");

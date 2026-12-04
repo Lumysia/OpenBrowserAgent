@@ -43,7 +43,6 @@ function progress(record: DownloadRecord, language: string) {
   return formatNumber(language, percent / 100, { style: "percent" });
 }
 
-// What became of one download, in the interface language.
 function downloadSummary(record: DownloadRecord, t: Messages) {
   const messages = t.downloads;
   const language = languageOf(t);
@@ -65,8 +64,6 @@ function downloadSummary(record: DownloadRecord, t: Messages) {
 
 type Title = keyof Messages["downloads"]["titles"];
 
-// The status a step's title names when it handled several downloads: the
-// one the user most needs to know about first.
 const TITLE_BY_STATUS: Array<[DownloadStatus, Title]> = [
   [DOWNLOAD_STATUS.failed, "failed"],
   [DOWNLOAD_STATUS.needsConfirmation, "waiting"],
@@ -76,8 +73,6 @@ const TITLE_BY_STATUS: Array<[DownloadStatus, Title]> = [
   [DOWNLOAD_STATUS.canceled, "canceled"],
 ];
 
-// The downloads tool's step title: what happened ("Downloaded", "Download
-// failed", "Waiting for you"), not the tool's name.
 export function downloadsOutcome(
   input: ToolRecord,
   output: ToolRecord,
@@ -95,7 +90,6 @@ export function downloadsOutcome(
     return action === DOWNLOAD_ACTION.list || action === DOWNLOAD_ACTION.cancel
       ? undefined
       : { title: titles.failed, failed: true, description: target };
-  // The output's action: a run that ended before the tool returned has none.
   if (output.action === DOWNLOAD_ACTION.list) return { title: titles.listed };
   const records = downloadRecords(output);
   if (!records.length)
@@ -112,7 +106,6 @@ export function downloadsOutcome(
   return { title: titles[key], failed: key === "failed" };
 }
 
-// The file or address a step works on, before its outcome is known.
 function downloadTarget(input: ToolRecord) {
   return (
     stringValue(input.filename) ||
@@ -121,7 +114,6 @@ function downloadTarget(input: ToolRecord) {
   );
 }
 
-// The downloads tool's step line.
 export function downloadsDetail(
   input: ToolRecord,
   output: ToolRecord,
@@ -137,8 +129,6 @@ export function downloadsDetail(
   return compactJoin([actionLabel(input.action, t), downloadTarget(input)]);
 }
 
-// Records whose file is on this device: the same download id with the same
-// path (a synced chat's ids belong to another device's browser).
 function useFilesOnDevice(records: DownloadRecord[]) {
   const [present, setPresent] = useState<number[]>([]);
   const key = records.map((record) => `${record.id}:${record.path}`).join("|");
@@ -171,12 +161,10 @@ function useFilesOnDevice(records: DownloadRecord[]) {
       active = false;
       api.onChanged?.removeListener(changed);
     };
-    // `key` names the records; the array itself is new on every render.
   }, [key]);
   return present;
 }
 
-// "Show in folder" for the files a step saved, in any tool's output.
 export function DownloadReferences({ output }: { output: unknown }) {
   const t = useMessages();
   const action = (output as ToolRecord | undefined)?.action;

@@ -16,15 +16,8 @@ import {
   type ReasoningRecording,
 } from "./reasoning-scenario";
 
-// Replays streams recorded from live endpoints (see
-// scripts/record-reasoning-fixtures.ts): a model reasons, calls a tool,
-// then reasons again over its result. Both reasonings must reach the chat as
-// reasoning parts in the order they streamed, and each request must ask for
-// the reasoning and send the earlier turn's back.
-
 type Case = {
   fixture: string;
-  // What the first request asks for, and what the second carries back.
   asks: (request: FixtureRequest) => void;
   replays: RegExp;
 };
@@ -44,8 +37,6 @@ const CASES: Case[] = [
     replays: /"type":"reasoning".*"encrypted_content":"[^"]+/,
   },
   {
-    // A model that thinks by default: summarized thinking, effort left at
-    // the API's default.
     fixture: "anthropic",
     asks: ({ body }) =>
       assert.deepEqual(
@@ -55,8 +46,6 @@ const CASES: Case[] = [
     replays: /"type":"thinking","thinking":"[^"]+","signature":"[^"]+/,
   },
   {
-    // A model with a thinking budget thinks between tool calls only with
-    // the interleaved thinking beta.
     fixture: "anthropic-budget",
     asks: ({ body, headers }) => {
       assert.equal(body.thinking.type, "enabled");
@@ -85,8 +74,6 @@ function recording(name: string): ReasoningRecording {
   );
 }
 
-// The run's chat parts, as the sidepanel builds them from the stream, with
-// the moment the tool's result came back.
 async function replay(name: string) {
   const recorded = recording(name);
   const fixture = await providerFixture((request, response, requests) => {

@@ -12,26 +12,15 @@ import {
   type WatchBaseline,
 } from "./types";
 
-// The decisions of a task's life, kept apart from timers and storage so
-// they can be tested: when it runs next, what a run's end changes, and
-// what a run cut off by a worker restart becomes.
-
-// A run cut off once is retried once; a second cut-off counts as a failure.
 const MAX_ATTEMPTS = 2;
-// A one-time task that failed tries again after this, times its failures.
 const ONCE_RETRY_MS = 5 * 60_000;
 
 export type RunContext = {
-  // This device's id among the task devices.
   deviceId: string;
-  // The global switch in settings.
   allPaused: boolean;
-  // Agents that may act on their own by their synced settings, but were not
-  // allowed to on this device (see approval.ts).
   agentsAwaitingOk?: string[];
 };
 
-// Why a task is not scheduled here, or undefined when it is.
 export function idleReason(
   task: ScheduledTask,
   state: TaskState,
@@ -51,9 +40,6 @@ export function idleReason(
   return undefined;
 }
 
-// When the task runs next on this device; undefined when it does not (it
-// is not this device's, paused, or a one-time task that ran). A time in the
-// past is due now.
 export function plannedRunAt(
   task: ScheduledTask,
   state: TaskState,
@@ -70,16 +56,12 @@ export function plannedRunAt(
 export type RunEnd = {
   result: TaskResult;
   failed: boolean;
-  // What a watch saw; it becomes the baseline only after a verdict.
   baseline?: WatchBaseline;
-  // The run could not reach its page (offline, load error): it is no
-  // failure and changes nothing but the next run's time.
   skipped?: boolean;
 };
 
 export type Notice = "result" | "met" | "needsUser" | "paused" | "needsOk";
 
-// The task's state after a run, and what to tell the user.
 export function afterRun(
   task: ScheduledTask,
   state: TaskState,
@@ -132,7 +114,6 @@ export function afterRun(
       retrying: undefined,
       lastRunAt: now,
       nextRunAt: nextRunAtValue,
-      // A watch check that did not run the model keeps the last result.
       lastResult:
         end.result.status === TASK_RESULT.unchanged && state.lastResult
           ? state.lastResult
@@ -140,8 +121,6 @@ export function afterRun(
       unseen: notice ? true : state.unseen,
       failures,
       pausedBy,
-      // Only a verdict replaces the baseline: after a failed check, a
-      // question or a run that never judged, the change is judged again.
       baseline: verdict ? (end.baseline ?? state.baseline) : state.baseline,
       conditionMet:
         status === TASK_RESULT.met
@@ -153,8 +132,6 @@ export function afterRun(
   };
 }
 
-// A run still marked as running when the worker starts was cut off: it is
-// retried once, then counted as a failed run.
 export function recoverInterrupted(
   task: ScheduledTask,
   state: TaskState,
@@ -184,7 +161,6 @@ export function recoverInterrupted(
   return { ...end, retry: false };
 }
 
-// The attempt the next run is: a retry of a cut-off run is the second.
 export function nextAttempt(state: TaskState) {
   return state.retrying ? MAX_ATTEMPTS : 1;
 }

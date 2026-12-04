@@ -2,9 +2,6 @@ import type { TaskDraft } from "../../../src/shared/tasks/edit";
 import { TASK_LIMITS } from "../../../src/shared/tasks/types";
 import type { ChatMessage, SelectedElement } from "../../../src/shared/types";
 
-// A task form prefilled from a message of a chat: its request, the chat's
-// agent, and, when the message was sent with an element picked on a page,
-// a watch of that element.
 export function taskDraftFromMessage(
   message: ChatMessage,
   agentId: string | undefined,

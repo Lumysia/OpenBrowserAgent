@@ -28,7 +28,6 @@ function isLoadedPage(tab: chrome.tabs.Tab) {
   );
 }
 
-// Resolves once the tab finished loading (or after the load timeout).
 export async function waitTabComplete(tabId: number, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const api = getBrowserApi();
@@ -52,7 +51,6 @@ export async function waitTabComplete(tabId: number, signal?: AbortSignal) {
     api.tabs.onUpdated.addListener(listener);
     const timer = setTimeout(finish, TAB_LOAD_WAIT_TIMEOUT_MS);
     signal?.addEventListener("abort", abort, { once: true });
-    // Subscribe before querying so a completed navigation is not missed.
     api.tabs.get(tabId).then(
       (tab) => tab.status === "complete" && finish(),
       (error) => {
@@ -77,9 +75,6 @@ export function tabLine(
   return `- tab ${tab.id}${marks ? ` (${marks})` : ""}${options.group ? ` [group: ${options.group}]` : ""}: ${tab.title || "(untitled)"} | ${tab.url || ""}`;
 }
 
-// Open tabs, optionally only those whose title or URL holds every word of
-// `query`, with the names of their tab groups, the run's working tab and
-// which ones this chat opened.
 async function listTabs(query: string, run: RunContext) {
   const api = getBrowserApi();
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -120,7 +115,6 @@ const GROUP_COLORS = [
   "orange",
 ];
 
-// Groups tabs per window (a group cannot span windows), or ungroups them.
 async function groupTabs(action: string, input: Record<string, unknown>) {
   const api = getBrowserApi();
   if (!api.tabs.group || !api.tabGroups)
@@ -167,7 +161,6 @@ function tabIdList(input: Record<string, unknown>) {
     : [Number(input.tabId)].filter((id) => Number.isFinite(id) && id > 0);
 }
 
-// Brings a tab to the front, only when the user asked to see it.
 async function focusTab(tabId: number) {
   const api = getBrowserApi();
   const tab = await api.tabs.update(tabId, { active: true });
@@ -191,8 +184,6 @@ const TAB_ACTIONS = [
 export const tabsTool: ToolDefinition = {
   name: TOOL_NAME.tabs,
   effects: {
-    // Opening a background tab of its own only looks; navigating or
-    // focusing a tab may take one the user is on.
     byAction: { list: "read", open: "read" },
   },
   group: "browser",
@@ -231,7 +222,6 @@ export const tabsTool: ToolDefinition = {
       if (!url) return fail("url is required to open a tab.");
       const { tab: created, group } = await openAgentTab(run, {
         url,
-        // Nobody watches an unattended run: its tabs never take focus.
         active: input.show === true && !run.unattended,
       });
       run.tab.use(created);
@@ -329,8 +319,6 @@ export const webSearchTool: ToolDefinition = {
     let keep = false;
     try {
       await api.search.query({ text: query, tabId });
-      // search.query returns before navigation starts, and engines that
-      // render results with script fill them in after the page loads.
       const end = Date.now() + TAB_LOAD_WAIT_TIMEOUT_MS;
       let tab = await api.tabs.get(tabId);
       while (!isLoadedPage(tab) && Date.now() < end) {

@@ -13,9 +13,6 @@ export type FixtureProtocol =
 export interface FixtureRequest {
   method: string;
   url: string;
-  // The JSON the extension sent (or the raw text of a body that is not
-  // JSON), typed as JSON.parse returns it: tests read whatever
-  // provider-specific fields they check.
   body: ReturnType<typeof JSON.parse>;
   protocol: FixtureProtocol;
   headers: IncomingHttpHeaders;
@@ -43,7 +40,6 @@ export interface FixtureReply {
   text?: string;
   thinking?: string;
   calls?: FixtureToolCall[];
-  // false leaves the stream open, like a model still writing.
   end?: boolean;
 }
 
@@ -55,7 +51,6 @@ function parseBody(text: string): ReturnType<typeof JSON.parse> {
   }
 }
 
-// Controlled HTTP protocol fixtures. These are not evidence of a real model run.
 export async function providerFixture(
   handle: FixtureHandler,
 ): Promise<ProviderFixture> {
@@ -101,7 +96,6 @@ export async function providerFixture(
   };
 }
 
-// Answers in one go, in the wire format of `protocol`.
 export function reply(
   response: ServerResponse,
   protocol: FixtureProtocol,
@@ -334,17 +328,12 @@ function openAiChunk(delta: object, finish_reason: string | null = null) {
   };
 }
 
-// How a producer's stream ends: `finishReason` "length" as at the model's
-// output limit, or null to drop the connection without one.
 export type StreamEnd = { finishReason: string | null };
 
 export type TextProducer = (
   write: (text: string) => void,
 ) => unknown | Promise<StreamEnd | void>;
 
-// Streams an OpenAI chat completion text piece by piece: each string of
-// `chunks`, or each `write` of a producer, is one delta, `delayMs` apart.
-// A producer may return how the stream ends (StreamEnd); else it stops.
 export async function streamText(
   response: ServerResponse,
   chunks: Iterable<string> | TextProducer,
@@ -370,7 +359,6 @@ export async function streamText(
   response.end("data: [DONE]\n\n");
 }
 
-// `text` cut into pieces of `size` characters, for streamText.
 export function pieces(text: string, size: number) {
   const result: string[] = [];
   for (let index = 0; index < text.length; index += size)
@@ -378,8 +366,6 @@ export function pieces(text: string, size: number) {
   return result;
 }
 
-// The tool results a request carries back to the model, in its protocol's
-// shape.
 export function toolResults(
   request: FixtureRequest,
 ): ReturnType<typeof JSON.parse>[] {

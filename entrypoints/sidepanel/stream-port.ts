@@ -14,8 +14,6 @@ import {
 import type { ActiveStreamMap } from "./sidepanel-menu-state";
 import type { RunEnd } from "./stream-handlers";
 
-// Ports of runs the user stopped. Each keeps listening until its run
-// settles, for the usage of the run's last request.
 const stoppingPorts = new WeakMap<chrome.runtime.Port, () => void>();
 
 export function closeStreamPort(
@@ -31,9 +29,7 @@ export function closeStreamPort(
       port.postMessage({
         type: AI_STREAM_REQUEST_TYPE.abort,
       } satisfies AiStreamRequest);
-  } catch {
-    // Port may already be closed.
-  }
+  } catch {}
   try {
     port.disconnect();
   } catch {
@@ -41,8 +37,6 @@ export function closeStreamPort(
   }
 }
 
-// Stops the chat's run. Its port no longer serves the chat, but stays open
-// until the run reports its end.
 export function stopStreamPort(
   portRefs: MutableRefObject<Record<string, chrome.runtime.Port | undefined>>,
   chatId: string,
@@ -55,9 +49,7 @@ export function stopStreamPort(
     port.postMessage({
       type: AI_STREAM_REQUEST_TYPE.abort,
     } satisfies AiStreamRequest);
-  } catch {
-    // The port is already closed; settle() disconnects it.
-  }
+  } catch {}
   settle();
 }
 
@@ -106,8 +98,6 @@ type StreamPortOptions = {
   lastStreamActivityRef: MutableRefObject<Record<string, number>>;
   setActiveStreams: Dispatch<SetStateAction<ActiveStreamMap>>;
   onStreamFinished: (chatId: string) => void;
-  // The background has no run of this reply: the panel shows it as over
-  // and stores nothing, since nothing about the reply changed.
   onRunStopped: (chatId: string, messageId: string) => void;
   appendStreamChunk: (
     chatId: string,
@@ -164,9 +154,7 @@ function connectStreamPort({
     window.clearTimeout(stopTimeout);
     try {
       port.disconnect();
-    } catch {
-      // Already closed.
-    }
+    } catch {}
   }
 
   stoppingPorts.set(port, () => {
@@ -234,7 +222,6 @@ function connectStreamPort({
   port.onMessage.addListener((message: AiStreamResponse) => {
     if (settled) return;
     if (stopping) {
-      // The reply stays as the user stopped it; only its usage still counts.
       if (message.type === "metrics") {
         const { stopReason: _stopReason, ...usage } = message.metrics;
         updateRunMetrics(activeMessageId, usage);

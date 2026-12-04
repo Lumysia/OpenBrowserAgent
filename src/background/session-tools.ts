@@ -38,8 +38,6 @@ async function searchChatHistory(input: Input) {
     min: 1,
     max: 30,
   });
-  // Titles of every chat; messages only of chats whose content is on this
-  // device, so a search never downloads every synced chat.
   const chats = await Promise.all(
     (await storage.chats.get()).map(async (chat) => ({
       chat,

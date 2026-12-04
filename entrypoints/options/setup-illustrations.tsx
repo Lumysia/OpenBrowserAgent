@@ -1,6 +1,3 @@
-// Small drawings of what each switch in setup's "On web pages" step adds
-// to a page, in the theme's colors. Decorative: the text says the same.
-
 const LINE = "setup-art-line";
 const ACCENT = "setup-art-accent";
 
@@ -25,7 +22,6 @@ function Page({ children }: { children: React.ReactNode }) {
   );
 }
 
-// A page with the translate button on its edge.
 export function TranslateButtonArt() {
   return (
     <Page>
@@ -42,7 +38,6 @@ export function TranslateButtonArt() {
   );
 }
 
-// Selected text with the smart bar above it.
 export function SmartBarArt() {
   return (
     <Page>
@@ -65,7 +60,6 @@ export function SmartBarArt() {
   );
 }
 
-// A video with a subtitle line and its translation under it.
 export function SubtitlesArt() {
   return (
     <Page>

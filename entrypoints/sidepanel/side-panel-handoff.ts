@@ -12,8 +12,6 @@ type ContinueHandoff = Extract<
   { task: typeof SIDE_PANEL_TASK.continue }
 >;
 
-// "Continue in side panel": a new chat holding the action and its result,
-// so the conversation goes on from there.
 export function continuedChat(handoff: ContinueHandoff, t: Messages): Chat {
   const now = Date.now();
   const action = t.smartBar.actions[handoff.result.action];
@@ -54,7 +52,6 @@ export function continuedChat(handoff: ContinueHandoff, t: Messages): Chat {
   };
 }
 
-// The selection as a Markdown quote.
 function quoteSelection(text: string) {
   return text
     .trim()

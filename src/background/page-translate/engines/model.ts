@@ -13,13 +13,9 @@ import {
 } from "../../quick-tasks";
 import type { EngineRequest, TranslationEngine } from "./types";
 
-// Changes when the prompt changes, so cached translations from an older
-// prompt aren't reused.
 const MODEL_PROMPT_VERSION = 2;
-// The same for the subtitle prompt.
 const MODEL_SUBTITLE_PROMPT_VERSION = 1;
 
-// How often the item being written is sent to the page.
 const PARTIAL_INTERVAL_MS = 80;
 
 export function modelEngine(model: ProviderModel): TranslationEngine {
@@ -59,8 +55,6 @@ async function translateWithModel(
     sentAt = now;
     request.onPartial(item.id, stripPlaceholders(item.text));
   };
-  // Placeholders keep waiting while a model thinks: only answer text
-  // reaches the parser.
   await requestQuickText(
     model,
     modelPrompt(request),
@@ -71,7 +65,6 @@ async function translateWithModel(
         emit(parser.push(delta));
         partial();
       },
-      // Items already complete stay delivered; the rest streams again.
       onRestart: () => {
         parser = createMarkedStreamParser();
       },
@@ -80,8 +73,6 @@ async function translateWithModel(
   emit(parser.end());
 }
 
-// Byte-stable for a language and content, so providers can cache the
-// system prompt; what changes per page and batch goes in the user prompt.
 export function modelPrompt(
   request: Pick<
     EngineRequest,
@@ -111,8 +102,6 @@ export function modelPrompt(
   const title = request.pageTitle?.trim();
   const description = request.pageDescription?.trim();
   const { headings, before } = request.context ?? {};
-  // Items are named in words here: a [[n]] line outside the list reads to
-  // some models as an item to answer.
   const roles = request.items.flatMap((item) =>
     item.role ? [`item ${item.id} is a ${item.role}`] : [],
   );
@@ -134,7 +123,6 @@ const ITEM_FORMAT = [
   "- Keep each item's number. Never merge, split or reorder items.",
 ];
 
-// Subtitles: consecutive lines said in a video, read while they are said.
 function subtitlePrompt(
   request: Pick<
     EngineRequest,

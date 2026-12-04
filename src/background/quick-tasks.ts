@@ -9,24 +9,14 @@ import {
   type TextRequestOptions,
 } from "./pi-provider";
 
-// Quick tasks are short requests a person waits for: smart bar actions and
-// page translation batches. They ask for the least thinking (see
-// request-thinking.ts) and share one queue per endpoint, where a smart bar
-// request goes before the page translation batches still waiting.
-
 export const QUICK_TASK_PRIORITY = {
-  // Someone waits for this answer now (the smart bar).
   interactive: "interactive",
-  // Work that can wait for it (page translation batches).
   background: "background",
 } as const;
 
 type QuickTaskPriority =
   (typeof QUICK_TASK_PRIORITY)[keyof typeof QUICK_TASK_PRIORITY];
 
-// Page translation batches at once on an endpoint. Servers on this device or
-// the local network usually run one request at a time, so parallel batches
-// would only queue there and delay the first translations.
 export function quickTaskConcurrency(
   model: Pick<ProviderModel, "provider" | "baseUrl">,
 ) {
@@ -40,9 +30,6 @@ type Queue = { active: number; waiting: Array<() => void> };
 
 const queues = new Map<string, Queue>();
 
-// Runs `run` in its turn on the model's endpoint. Interactive requests start
-// at once; background ones wait while the endpoint is at its concurrency,
-// counting the interactive requests that run.
 export async function withQuickTaskTurn<T>(
   model: Pick<ProviderModel, "provider" | "baseUrl">,
   priority: QuickTaskPriority,
@@ -69,8 +56,6 @@ export async function withQuickTaskTurn<T>(
   }
 }
 
-// Resolves, holding a slot, once a finished request makes room; rejects and
-// leaves the line when `signal` aborts first.
 function waitForTurn(queue: Queue, signal: AbortSignal | undefined) {
   signal?.throwIfAborted();
   return new Promise<void>((resolve, reject) => {
@@ -88,7 +73,6 @@ function waitForTurn(queue: Queue, signal: AbortSignal | undefined) {
   });
 }
 
-// A quick-task request: least thinking, in its turn on the endpoint.
 export function requestQuickText(
   model: ProviderModel,
   request: { system?: string; prompt: string },

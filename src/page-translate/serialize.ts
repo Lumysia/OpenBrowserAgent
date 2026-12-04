@@ -1,6 +1,3 @@
-// A paragraph's nodes as placeholder text for the engines, and a
-// translation back as nodes. Links, emphasis and code in the translation are
-// copies of the page's own elements; nothing from the engine becomes markup.
 import {
   atomTag,
   closeTag,
@@ -22,16 +19,9 @@ import {
 import { originalContent, originalText } from "./originals";
 
 export type Serialized = {
-  // Placeholder text; plain text when the page's own text looks like
-  // markers.
   text: string;
-  // The text as it reads, to notice when the page changes it.
   plain: string;
-  // Elements by marker number. A pair can stand for nested elements around
-  // the same text (a link around bold text): outermost first.
   elements: Map<number, Element[]>;
-  // The text nodes and markers in order, to put a translation in place of
-  // the text (translation-only display).
   tokens: SourceToken[];
 };
 
@@ -56,23 +46,17 @@ export function serializeNodes(nodes: Node[]): Serialized {
     }
     if (node.nodeType !== 1 || isOwn(node)) return;
     const element = node as Element;
-    // Icons and images aren't part of the text (see isDecorative).
     if (isDecorative(element)) return;
     const text = originalContent(element);
-    // Code, images and controls in the sentence, and elements with nothing
-    // to translate in them (footnote marks such as [1]), stay as they are.
     if (isKept(element) || (text.trim() && !LETTER.test(text))) {
       const id = elements.size + 1;
       elements.set(id, [element]);
       marked += atomTag(id);
       tokens.push({ type: "atom", id });
-      // Line breaks read as spaces; marks are read as they are.
       if (element.localName === "br") plain += " ";
       else if (!isKept(element)) plain += text;
       return;
     }
-    // An element holding only a space (a non-breaking space between links)
-    // is a space in the sentence.
     if (!text.trim()) {
       if (text) {
         plain += " ";
@@ -95,7 +79,6 @@ export function serializeNodes(nodes: Node[]): Serialized {
   };
   nodes.forEach(visit);
   plain = compact(plain);
-  // Text that already reads as markers goes as plain text.
   if (hasMarkerSyntax(plain))
     return {
       text: plain,
@@ -106,13 +89,8 @@ export function serializeNodes(nodes: Node[]): Serialized {
   return { text: tidyMarkers(compact(marked)), plain, elements, tokens };
 }
 
-// Atoms (see isAtom), and the page's controls inside a sentence: a
-// paragraph never holds a control's label as its text (see blocks.ts).
 const isKept = (element: Element) => isAtom(element) || isControl(element);
 
-// An element and the elements nested in it around the same content, as one
-// pair of markers (fewer markers translate better). Plain wrappers add
-// nothing and are left out.
 function wrappers(element: Element) {
   const chain: Element[] = [];
   for (let current: Element | undefined = element; current;) {
@@ -137,7 +115,6 @@ function innermost(element: Element) {
   return current;
 }
 
-// The element's single child element when it has no other content.
 function onlyChild(element: Element) {
   let only: Element | undefined;
   for (const child of element.childNodes) {
@@ -149,9 +126,6 @@ function onlyChild(element: Element) {
   return only;
 }
 
-// A translation whose markers don't match the source's (an engine dropped,
-// invented or crossed some): plain text, with the source's atoms (code,
-// images) where the translation has them, each once.
 function looseTree(source: string, translation: string): PlaceholderTree {
   const atoms = new Set(
     tokenizePlaceholders(source).flatMap((token) =>
@@ -165,7 +139,6 @@ function looseTree(source: string, translation: string): PlaceholderTree {
   return tree;
 }
 
-// Spaces just inside a pair move outside it.
 function tidyMarkers(text: string) {
   return text
     .replace(/(<b\d+>) /g, " $1")
@@ -174,8 +147,6 @@ function tidyMarkers(text: string) {
     .trim();
 }
 
-// The translation as nodes for `document`. When its markers don't match the
-// source's (an engine dropped or invented some), it is shown as plain text.
 export function buildTranslation(
   document: Document,
   source: Serialized,
@@ -203,7 +174,6 @@ function appendTree(
     const chain = elements.get(node.id);
     if (!chain?.length) continue;
     if (node.type === "atom" && !isCopiedInTranslation(chain[0])) continue;
-    // Atoms are copied whole; pairs as empty copies around the translation.
     const made = chain.map((original) =>
       copyOf(original, node.type === "atom"),
     );
@@ -221,7 +191,6 @@ function copyOf(original: Element, deep: boolean) {
   return copy;
 }
 
-// Copies don't take their originals' ids (they would be duplicates).
 function withoutIds(element: Element) {
   element.removeAttribute("id");
   element
@@ -229,8 +198,6 @@ function withoutIds(element: Element) {
     .forEach((child) => child.removeAttribute("id"));
 }
 
-// The page's element each copy was made from, so clicking a copied link
-// acts like clicking the original.
 const copies = new WeakMap<Element, Element>();
 
 export function originalOf(element: Element) {

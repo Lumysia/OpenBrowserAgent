@@ -21,8 +21,6 @@ import { EngineError } from "../src/background/page-translate/engines/types";
 import { PAGE_TRANSLATE_ERROR } from "../src/shared/page-translate/protocol";
 import { providerFixture } from "./provider-fixtures";
 
-// Responses recorded from the live services on 2026-10-14 for the requests
-// below (see tests/fixtures/page-translate/).
 const fixture = (name: string) =>
   readFileSync(
     new URL(`./fixtures/page-translate/${name}`, import.meta.url),
@@ -167,7 +165,6 @@ test("Google: a refused key switches to the keyless endpoint for a while", async
     };
     assert.deepEqual(await translate(), ["Bonjour"]);
     assert.deepEqual(await translate(), ["Bonjour"]);
-    // The key was tried once; the next request went straight to the fallback.
     assert.equal(failures, 1);
     assert.equal(fetch.calls.length, 3);
   } finally {
@@ -197,8 +194,6 @@ test("Google HTML: markers in, markers out", () => {
     toGoogleHtml("A <b1>x & y</b1> < {2}"),
     "A <a i=1>x &amp; y</a> &lt; <code i=2>{2}</code>",
   );
-  // Google's space before punctuation after a tag, entities, and the
-  // original sentences some clients add in <i>.
   assert.equal(
     fromGoogleHtml(
       "Bonjour <a i=0>le monde</a> . C&#39;est <b><i>It is</i>moi</b> &amp; toi <code i=1>[1]</code> .",
@@ -249,7 +244,6 @@ test("failures: rate limits, refusals, oversize requests, network", async () => 
   };
   assert.deepEqual(kind(429), ["rateLimited", false]);
   assert.deepEqual(kind(503), ["rateLimited", false]);
-  // Google's "unusual traffic" page instead of JSON.
   assert.deepEqual(
     kind(200, "<!DOCTYPE html><title>Sorry...</title>", "text/html"),
     ["rateLimited", false],
@@ -301,7 +295,6 @@ test("engine gate: concurrency limit and a pause after a rate limit", async () =
   const started = Date.now();
   await withEngineSlot("gate-pause", 1, signal, async () => undefined);
   assert.ok(Date.now() - started >= 40);
-  // Without Retry-After the pause doubles from 2 s.
   assert.equal(pauseEngine("gate-backoff"), 2000);
   assert.equal(pauseEngine("gate-backoff"), 4000);
 });
@@ -428,7 +421,6 @@ test("built-in translator: detects the source, one translator per pair", async (
       await translate([{ id: 2, text: "Good night" }], "zh-TW"),
       ["[zh-Hant] Good night"],
     );
-    // Already in the target language: returned as it is.
     assert.deepEqual(await translate([{ id: 3, text: "Bonjour" }], "fr"), [
       "Bonjour",
     ]);
@@ -442,7 +434,6 @@ test("built-in translator: detects the source, one translator per pair", async (
 test("built-in translator: a mixed batch keeps the texts already in the target language", async () => {
   const translated: string[] = [];
   const scope = globalThis as Record<string, unknown>;
-  // Chinese texts, English texts, and a short one it isn't sure of.
   scope.LanguageDetector = {
     availability: async () => "available",
     create: async () => ({
@@ -480,7 +471,6 @@ test("built-in translator: a mixed batch keeps the texts already in the target l
     assert.equal(results.get(1), "今天天气很好");
     assert.equal(results.get(3), "我们明天去公园散步吧");
     assert.equal(results.get(2), "[en>zh] The weather is lovely today");
-    // Unsure on its own: the batch as a whole (English here) decides.
     assert.equal(results.get(4), "[en>zh] OK");
     assert.deepEqual(translated, ["The weather is lovely today", "OK"]);
   } finally {
@@ -491,7 +481,6 @@ test("built-in translator: a mixed batch keeps the texts already in the target l
 
 test("built-in translator: a text it refuses doesn't take the batch's others with it", async () => {
   const scope = globalThis as Record<string, unknown>;
-  // Refuses texts by its own rules: filtered output, then an unknown error.
   let refuse = (text: string): DOMException | undefined =>
     text === "Second"
       ? new DOMException("filtered", "NotReadableError")
@@ -524,12 +513,10 @@ test("built-in translator: a text it refuses doesn't take the batch's others wit
       [3, "[fr] Third"],
       [4, "[fr] Fourth"],
     ]);
-    // Nothing translated: the batch fails with the translator's error.
     refuse = () => new DOMException("unknown", "UnknownError");
     await assert.rejects(translate(["First", "Second"]), {
       name: "UnknownError",
     });
-    // A translator that is turned off fails the batch at once.
     refuse = (text) =>
       text === "Second"
         ? new DOMException("disabled", "NotAllowedError")
@@ -542,9 +529,6 @@ test("built-in translator: a text it refuses doesn't take the batch's others wit
   }
 });
 
-// Like Chrome's detector: whole sentences are read right; a short title is
-// read as another language, sometimes with confidence. Pairs from Latin and
-// Japanese can't be set up here.
 async function withMisreadingTranslator(
   run: (
     translate: (texts: string[]) => Promise<Map<number, string>>,
@@ -592,16 +576,12 @@ async function withMisreadingTranslator(
 
 test("built-in translator: a short text read as another language takes the batch's", () =>
   withMisreadingTranslator(async (translate) => {
-    // Translated from English (a translator made for English in an
-    // earlier test may answer).
     const results = await translate([
       "Harbor - 7.05",
       "Patch 7.05 contains gameplay and stability fixes.",
     ]);
     assert.deepEqual([...results.keys()], [1, 2]);
     assert.match(results.get(1)!, /^\[(en>)?zh\] Harbor - 7\.05$/);
-    // Only titles in the batch: the detector isn't sure of them together,
-    // and the page's language decides.
     const titles = await translate(["Harbor - 7.04", "Harbor - 7.03"]);
     assert.equal(titles.size, 2);
   }));
@@ -618,8 +598,6 @@ test("built-in translator: a text in a language it has no pair for is refused al
       [1, 3],
       "the English texts are translated",
     );
-    // The batch's own language has no pair: the batch fails, and the page
-    // goes on with the fallback engine.
     await assert.rejects(
       translate([
         "きょうはとてもいいてんきですね",

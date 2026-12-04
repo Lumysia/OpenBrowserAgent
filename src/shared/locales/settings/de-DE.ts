@@ -21,9 +21,7 @@ export const settingsDeDE: SettingsMessages = {
   translatePageCommand: "Diese Seite übersetzen oder das Original anzeigen",
   sidePanelShortcutHint:
     "Wählen Sie eine Taste in den Tastenkürzel-Einstellungen des Browsers, zum Beispiel {keys}.",
-  // One command's keys, with a button to change them.
   commandShortcut: {
-    // {shortcut}: the keys, as the browser shows them.
     current: "Tastenkombination: {shortcut}",
     none: "Keine Tastenkombination festgelegt",
     change: "Tastenkombination ändern",

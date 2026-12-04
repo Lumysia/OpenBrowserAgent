@@ -1,8 +1,3 @@
-// Translation-only display: the translation goes into the paragraph's own
-// text nodes, so the page keeps its elements, styles and layout; no node is
-// added or removed. Links,
-// emphasis and code stay the page's own elements; only their text changes.
-// Swapping out puts back exactly what the page had.
 import {
   parsePlaceholders,
   plainText,
@@ -27,9 +22,6 @@ export function swapIn(source: Serialized, translation: string): Swap {
     moveHomeless(gaps, texts);
     gaps.forEach((gap, index) => fill(swap, gap, texts[index]));
   } else {
-    // Markers that don't line up with the page's elements (an engine
-    // reordered or dropped some): the whole translation as plain text in
-    // the paragraph's first text outside them, the rest emptied.
     const plain = plainText(translation);
     const all = gaps.flatMap((gap) => gap.nodes);
     const first =
@@ -46,7 +38,6 @@ export function swapOut(swap: Swap) {
   swap.nodes = [];
 }
 
-// The text nodes between markers, with the marker before each run.
 function sourceGaps(tokens: SourceToken[]) {
   const gaps: Gap[] = [{ nodes: [], depth: 0 }];
   let depth = 0;
@@ -61,8 +52,6 @@ function sourceGaps(tokens: SourceToken[]) {
   return gaps;
 }
 
-// The translation's text between the same markers, when its markers come
-// in the page's order.
 function alignedTexts(gaps: Gap[], tree: PlaceholderTree) {
   const texts = [""];
   const markers: Marker[] = [];
@@ -91,9 +80,6 @@ function alignedTexts(gaps: Gap[], tree: PlaceholderTree) {
   return same ? texts : undefined;
 }
 
-// Text the translation has where the page has no text, or only spaces
-// (between two images, before a field), joins the nearest text after it,
-// else before it: spaces in a grid or a flex row don't show, text would.
 function moveHomeless(gaps: Gap[], texts: string[]) {
   const home = (gap: Gap) => gap.nodes.some(hasText);
   gaps.forEach((gap, index) => {
@@ -128,8 +114,6 @@ function fill(swap: Swap, gap: Gap, text: string) {
     );
 }
 
-// The page's spaces around the text stay (indentation, a space before a
-// link); a space the translation has there is kept too.
 function keepSpaces(first: Text, last: Text, core: string, text = core) {
   const lead = originalText(first).match(/^\s*/)![0];
   const trail = originalText(last).match(/\s*$/)![0];

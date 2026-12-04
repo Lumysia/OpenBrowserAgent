@@ -87,7 +87,6 @@ test("a change past the kept copy reaches the model as the actual change", async
       ...filler.slice(1500),
       `Price: ${price}`,
     ].join("\n");
-  // Near the end: the kept tail shows both sides.
   const before = await observation(page("60", "Note: none"), 1);
   const text = normalizeWatchedText(page("40", "Note: none"));
   const after = await observation(text, 2);
@@ -97,8 +96,6 @@ test("a change past the kept copy reaches the model as the actual change", async
   assert.match(end.before, /Price: 60/);
   assert.match(end.after, /Price: 40/);
   assert.doesNotMatch(end.after, /Row 0 /);
-  // In the middle, past both kept parts: the new lines come from the
-  // whole text; the old ones are named as not kept.
   const middle = normalizeWatchedText(page("60", "Note: sale today"));
   const check = compareWithBaseline(
     before,

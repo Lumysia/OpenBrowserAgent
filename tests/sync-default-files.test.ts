@@ -7,11 +7,6 @@ import {
   normalizeWorkspaces,
 } from "../src/shared/workspace";
 
-// Workspaces two devices changed without a shared base merge from the
-// default files, except where the side holding a default file's text is
-// the newer edit of that file: a file set back to its default then counts
-// as an edit.
-
 const workspaces = syncCollection("workspaces")!;
 const file = (path: string, content: string, updatedAt: number) => ({
   path,
@@ -36,8 +31,6 @@ test("review8 W1: no base, a newer clear of MEMORY.md to its default text wins a
     ["MEMORY.md", CLEARED],
     ["MEMORY.conflict-x.md", FACTS],
   ]);
-  // The other device's record is the newer one: its text keeps the name,
-  // the clear is kept beside it.
   assert.deepEqual(merge(mine, theirs, "theirs"), [
     ["MEMORY.md", FACTS],
     ["MEMORY.conflict-x.md", CLEARED],
@@ -51,7 +44,6 @@ test("review8 W1: no base, an older clear loses to the newer text", () => {
 });
 
 test("review8 W1: default files a new workspace holds were never edited: any real edit wins", () => {
-  // MEMORY.md and USER.md sync with the settings, the other files apart.
   const created = createWorkspace("ag", 50).files.filter((entry) =>
     isPromptFile(entry.path),
   );

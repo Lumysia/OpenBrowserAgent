@@ -1,13 +1,8 @@
 import { compact } from "../shared/text";
 
-// A name for a link or button that has none (an icon-only control), taken
-// from what it holds or where it goes, and where it came from, so the
-// reader knows it is a guess.
-
 export type NameSource = "title" | "icon" | "image" | "href";
 export type Named = { name: string; from?: NameSource };
 
-// Roles that get a guessed name when they have none.
 export const GUESSED_NAME_ROLES = new Set(["link", "button"]);
 
 const QUERY_MAX_CHARS = 30;
@@ -16,7 +11,6 @@ const HREF_MAX_CHARS = 80;
 const clipped = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1)}…` : text;
 
-// What an icon inside says about itself: a label, an SVG title, a tooltip.
 function iconName(element: Element) {
   for (const inner of element.querySelectorAll(
     "[aria-label], svg title, [title]",
@@ -47,9 +41,6 @@ function decoded(text: string) {
   }
 }
 
-// Where a link goes, briefly: the path (and a clipped query) on this
-// site, the host and path on another, the fragment of a link within the
-// page.
 function hrefName(element: Element) {
   const href = (element as HTMLAnchorElement).href;
   if (typeof href !== "string" || !href) return "";
@@ -89,6 +80,5 @@ export function guessedName(element: Element, role: string): Named {
   return href ? { name: href, from: "href" } : { name: "" };
 }
 
-// How a guessed name's source is written after it: ` (from href)`.
 export const nameSourceNote = (named: Named) =>
   named.from ? ` (from ${named.from})` : "";

@@ -19,24 +19,12 @@ import {
 } from "./describe";
 import { typedValues } from "./typed-values";
 
-// Listens to what the user does on the page, in the capture phase so the
-// page cannot hide it, and reports steps: trusted clicks, changes of
-// selects, checkboxes and radios, fields once committed (blur, change or
-// Enter), and shortcut keys. A field's value never leaves this script: a
-// step says which field, its type and the entry's length; the value stays
-// here (for this document only) in case the user keeps it as an example,
-// which the background asks for by step and only for fields that are not
-// secret. Every step passes through `send`, which takes out the page's
-// echoes of what was typed (typed-values.ts).
-
-// Ctrl/Cmd + these keys in a field edit text; they are not steps.
 const EDITING_KEYS = new Set(["a", "c", "v", "x", "z", "y"]);
 const MODIFIER_KEYS = new Set(["Control", "Meta", "Alt", "Shift", "AltGraph"]);
 
 export type Capture = {
   stop(): void;
   exampleOf(stepId: string): ExampleReply;
-  // A URL the tab moved to, without echoes of what was typed here.
   redact(url: string): string;
 };
 
@@ -44,13 +32,9 @@ export function startCapture(
   report: (event: TeachEvent) => void,
   config: TeachPageConfig,
 ): Capture {
-  // Fields typed in and not committed yet.
   const dirty = new Set<Element>();
-  // Fields that were password fields at some point.
   const passwords = new WeakSet<Element>();
-  // Committed fields that are not secret and their values, by step.
   const values = new Map<string, { field: Element; value: string }>();
-  // Open shadow roots whose type changes are watched.
   const watched = new WeakSet<Node>();
   const typed = typedValues(config.typed);
 
@@ -77,9 +61,6 @@ export function startCapture(
       ? String((field as HTMLInputElement).value)
       : (field as HTMLElement).innerText || "";
 
-  // The one way out of the page: what is being typed counts as typed (a
-  // suggestion may echo it before the field is committed), and the step
-  // carries no echo of it.
   function send(event: TeachEvent) {
     for (const field of dirty)
       typed.add(valueOf(field), isSecretElement(field, passwords.has(field)));
@@ -182,8 +163,6 @@ export function startCapture(
     if (field) notePassword(field);
   }
 
-  // Before the page's own handlers run (a show-password button in a shadow
-  // root): watch the shadow roots the pointer is in.
   function onPointerDown(event: Event) {
     watchShadowRoots(event);
   }
@@ -223,9 +202,6 @@ export function startCapture(
     send({ ...step(TEACH_STEP_KIND.key), key });
   }
 
-  // A show-password toggle turns a password field into a text field: it
-  // stays secret. Watched in the document and in each open shadow root
-  // (found at the start, or when focus or the pointer goes into one).
   const types = new MutationObserver((records) => {
     for (const record of records)
       if (record.oldValue === "password" && record.target instanceof Element)

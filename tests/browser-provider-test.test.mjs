@@ -7,9 +7,6 @@ import { startSmartBar } from "./smart-bar-page.mjs";
 
 const t = getMessages("en-US");
 
-// "Test model" in Settings goes through the background's model path: a
-// working provider answers, and one without permission to receive content
-// is stopped before any request.
 const REMOTE = "ai.model-test.test";
 
 test(
@@ -26,7 +23,6 @@ test(
       fixture.requests.filter((request) => request.url.startsWith("/v1/"))
         .length;
     const port = new URL(fixture.baseUrl).port;
-    // Opens the provider named `name` and presses its model's test button.
     const testIn = async (name) => {
       await options.call((name) => {
         const trigger = [
@@ -47,7 +43,6 @@ test(
             const button = item?.querySelector(`button[aria-label="${label}"]`);
             if (!button) return false;
             button.click();
-            // The result shows in the model's row.
             button
               .closest(".ui-accordion-item")
               .querySelector(".model-row-trigger")

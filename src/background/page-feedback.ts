@@ -7,11 +7,8 @@ import {
 import { getBrowserApi } from "../shared/browser-api";
 import { PAGE_SCRIPT } from "../shared/page-scripts";
 
-// How long the toolbar badge shows.
 const BADGE_MS = 4_000;
 
-// A short note on the page (see src/page-toast): the page script that draws
-// it goes in first. False where the page can't be scripted.
 export async function showPageNote(
   tabId: number,
   message: string,
@@ -33,7 +30,6 @@ export async function showPageNote(
   }
 }
 
-// Runs in the page (serialized, so self-contained).
 function callPageToast(
   name: string,
   message: string,
@@ -46,7 +42,6 @@ function callPageToast(
   return true;
 }
 
-// A short note on the toolbar button, for pages that can't be scripted.
 export async function flashBadge(tabId: number, title: string) {
   const api = getBrowserApi();
   const action = api.action ?? (api as typeof chrome).browserAction;

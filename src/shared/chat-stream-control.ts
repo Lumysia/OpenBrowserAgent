@@ -7,8 +7,6 @@ type AbortChatStreamsRequest = {
   chatIds: string[];
 };
 
-// Closing a chat owns cancellation by chat ID, including background sessions
-// retained after a panel disconnect. Ordinary Stop remains port-owned.
 export async function abortChatStreams(chatIds: Iterable<string>) {
   await sendRuntimeRequest<void>(
     {

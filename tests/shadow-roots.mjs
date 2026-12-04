@@ -1,15 +1,7 @@
-// Our UI in web pages lives in closed shadow roots, out of reach of page
-// scripts. Tests reach them through CDP: a DevTools DOM snapshot pierces
-// closed roots.
-
-// Runs `fn(root, argument)` in the page with the first shadow root that
-// `matches` (a CDP DOM node), or with null when there is none.
 export async function inShadowRoot(page, matches, fn, argument) {
   const options = { awaitPromise: true, returnByValue: true };
   const objectGroup = "shadow-root-test";
   let object;
-  // The snapshot's node ids go stale when the host moves (into or out of a
-  // modal dialog or a fullscreen element) right after it was taken.
   for (let attempt = 0; !object; attempt++) {
     const { root } = await page.send("DOM.getDocument", {
       depth: -1,
@@ -61,7 +53,6 @@ function findShadowRoot(node, matches) {
   return undefined;
 }
 
-// Whether a CDP node's `class` attribute lists `name`.
 export function hasClass(node, name) {
   const attributes = node.attributes || [];
   const index = attributes.indexOf("class");

@@ -8,9 +8,6 @@ type StorageItem<T> = {
   watch(callback: (newValue: T, oldValue: T) => void): () => void;
 };
 
-// `freshUpdates`: an updater function is stored by applying it to the
-// stored value (locked read-modify-write), not by writing the value it gave
-// for this page's copy, which may miss another context's latest write.
 export function useStoredState<T>(
   item: StorageItem<T>,
   { freshUpdates = false } = {},
@@ -24,10 +21,6 @@ export function useStoredState<T>(
     values: new Set(),
   });
   const [loading, setLoading] = useState(true);
-  // While this page's own writes are in flight, a value from elsewhere may
-  // predate them (e.g. sync bookkeeping re-storing what it read earlier).
-  // Showing it would undo the page's write on screen, so it waits; storage
-  // is read again once the writes are done.
   const writesInFlightRef = useRef(0);
   const missedUpdateRef = useRef(false);
 
@@ -75,8 +68,6 @@ export function useStoredState<T>(
   }, [item]);
 
   async function update(next: T | ((previous: T) => T)) {
-    // Controls can become usable before a slower storage item has loaded. Keep
-    // the update pending so callers awaiting persistence cannot silently lose it.
     if (valueRef.current === undefined) await initialLoadRef.current;
     const previous = valueRef.current;
     if (previous === undefined)
@@ -89,9 +80,6 @@ export function useStoredState<T>(
     if (resolvedSnapshot && resolvedSnapshot === snapshotRef.current)
       return resolved;
     show(resolved, resolvedSnapshot);
-    // Resolves once stored; a failed write is logged, the value stays shown.
-    // Stored over what storage holds then, keeping changes made elsewhere
-    // that this page has not shown yet.
     const write =
       freshUpdates && typeof next === "function"
         ? () => item.update(next as (previous: T) => T)

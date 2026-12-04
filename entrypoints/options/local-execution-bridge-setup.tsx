@@ -24,17 +24,12 @@ import {
 import { useMessages } from "../../src/ui/messages";
 import { useTransient } from "../../src/ui/use-transient";
 
-// The browser this page runs in, as the installer names it where that can
-// be told from the extension's own URL; the user picks another brand.
 function defaultBrowser(): LocalExecutionBridgeBrowser {
   return getBrowserApi().runtime.getURL("").startsWith("moz-extension:")
     ? "firefox"
     : "chrome";
 }
 
-// Setting up a bridge in two steps: run the installer command (with this
-// extension's ID in it), then paste what it prints to add and test the
-// bridge.
 export function LocalExecutionBridgeSetup({
   onAdd,
 }: {

@@ -81,7 +81,6 @@ export function SidepanelView({
   );
 }
 
-// The open chat's list entry stands in while its content loads.
 function currentMeta({
   currentChat,
   chats,

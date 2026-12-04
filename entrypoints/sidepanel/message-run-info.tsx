@@ -155,7 +155,6 @@ function RunInfoSection({
   );
 }
 
-// Share of input tokens the provider served from its prompt cache.
 function CacheShareBar({ usage }: { usage: TokenUsage | undefined }) {
   const t = useMessages();
   const input = usage?.inputTokens || 0;

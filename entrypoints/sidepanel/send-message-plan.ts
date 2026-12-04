@@ -25,19 +25,14 @@ import { selectedElementImageAttachments } from "./selected-element-attachment";
 import { generateLocalTitle } from "./sidepanel-context";
 import type { SkillCheckMetadata } from "../../src/shared/teach/check";
 
-// A request from the context menu or the smart bar: the tabs and selected
-// text it is about, and how the agent should carry it out (see
-// side-panel-requests).
 export type SendRequest = {
   instruction: string;
   tabs: AttachmentTab[];
   selectedTexts?: SelectedText[];
-  // Skills the request picks (a recorded skill's check run).
   skills?: PickedSkill[];
   skillCheck?: SkillCheckMetadata;
 };
 
-// The instruction a request's message carries, kept for a resend.
 export function messageInstruction(message: ChatMessage | undefined) {
   const instruction = message?.metadata?.instruction;
   return typeof instruction === "string" ? instruction : undefined;
@@ -134,9 +129,6 @@ function toSelectedElementMetadata(element: SelectedElement) {
   return metadata;
 }
 
-// Queued messages carry no extras; an edit or resend reuses the extras of the
-// message it replaces; a request brings its own tabs and nothing else; a
-// fresh send takes the composer's current extras.
 export function pickSendInputs({
   chat,
   queued,
@@ -197,7 +189,6 @@ export function pickSendInputs({
   const imageAttachments = selectedElementImageAttachments(sentElements);
   return {
     activeEdit: edit,
-    // An edit or resend replaces the message and everything after it.
     baseChat: edit
       ? {
           ...chat,
@@ -247,7 +238,6 @@ export function sendMessagesRequest({
   };
 }
 
-// What a run of `chat` runs with: the agent, model, language and files.
 export function sendMessagesBody(
   chat: Pick<Chat, "kind"> | undefined,
   { preferences, agent, language, uploadedAttachments }: SendChoices,

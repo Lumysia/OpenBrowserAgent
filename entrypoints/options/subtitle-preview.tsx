@@ -8,9 +8,6 @@ import {
 } from "../../src/video-subtitles/overlay-css";
 import { layerPlacement } from "../../src/video-subtitles/placement";
 
-// A sample frame, half bright and half dark, with the subtitle layer the
-// pages get (same elements and CSS), sized and placed as over a video of
-// this size.
 export function SubtitlePreview({ style }: { style: SubtitleStyle }) {
   const frame = useRef<HTMLDivElement>(null);
   const [parts, setParts] = useState<ReturnType<typeof createSubtitleLayer>>();

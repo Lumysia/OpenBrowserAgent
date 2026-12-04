@@ -17,11 +17,8 @@ import {
 import { DEMO_URLS, loadDemo, renderPage } from "./demo.mjs";
 import { seedChat } from "./chat-shots.mjs";
 
-// The article is shown in another language and translated into the
-// locale's: English for every locale but English, which reads Japanese.
 const sourceLocale = (locale) => (locale === "en-US" ? "ja-JP" : "en-US");
 
-// The texts of the article, in the same order in every locale.
 const leaves = (value) =>
   typeof value === "string" ? [value] : Object.values(value).flatMap(leaves);
 
@@ -29,9 +26,6 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const CODE = /`([^`]+)`/g;
 const hasCode = (text) => text.includes("`");
 
-// Translates like a model from the demo texts: the article in `from` and in
-// `to` are the same items, so each item is answered with its counterpart.
-// Code spans reach the model as `{n}` markers, which the answer keeps.
 function demoTranslator(from, to) {
   const pairs = leaves(from.article).map((source, index) => [
     source,
@@ -50,7 +44,6 @@ function demoTranslator(from, to) {
       ),
       target,
     }));
-  // Longest first, so a sentence wins over a word inside it.
   const plain = pairs
     .filter(([source]) => !hasCode(source))
     .sort(([a], [b]) => b.length - a.length);
@@ -62,8 +55,6 @@ function demoTranslator(from, to) {
         return target.replace(CODE, () => atoms.shift());
       }
     }
-    // Inline markers (`<b1>`, `{2}`) stay; the text between them is
-    // replaced piece by piece.
     return text
       .split(/(<\s*\/?\s*b\d+\s*>|\{\s*\d+\s*\})/)
       .map((part, index) =>
@@ -78,8 +69,6 @@ function demoTranslator(from, to) {
   };
 }
 
-// The translate button on the page's edge, in its closed shadow root: its
-// center and edge once it has stopped moving.
 function pageButton(tab) {
   return inShadowRoot(
     tab,
@@ -99,8 +88,6 @@ function pageButton(tab) {
   );
 }
 
-// The button sits half tucked into the edge; the pointer on its visible
-// half slides it out, as a user sees it before clicking.
 async function showPageButton(tab) {
   const tucked = await poll(() => pageButton(tab));
   const inward = {
@@ -110,8 +97,6 @@ async function showPageButton(tab) {
     bottom: { x: 0, y: -6 },
   }[tucked.edge];
   const point = { x: tucked.x + inward.x, y: tucked.y + inward.y };
-  // Pointed at again until it is out: a move while it still settles from
-  // the page's changes can go unseen.
   for (let attempt = 0; attempt < 5; attempt++) {
     await movePointer(tab, { x: FRAME.width / 2, y: FRAME.height / 2 });
     await movePointer(tab, point);
@@ -133,9 +118,6 @@ const userText = (body) =>
     )
     .join("\n");
 
-// The demo article in another language, translated with the original kept
-// above each translation, and the translate button on the page's edge. The
-// translation is started from the toolbar menu's Translate tile.
 export async function translateShot(demo) {
   const source = await loadDemo(sourceLocale(demo.locale));
   const translate = demoTranslator(source, demo);
@@ -164,7 +146,6 @@ export async function translateShot(demo) {
       await renderPage("article", source),
     );
     await size(tab, FRAME);
-    // The menu in a background tab reads the active tab: the article.
     const menu = await chromium.open(
       extensionUrl(chromium, TOOLBAR_MENU_PAGE.slice(1)),
       { background: true },
@@ -178,10 +159,7 @@ export async function translateShot(demo) {
       ),
     );
     await click(menu, ".toolbar-menu-tiles .ui-toggle-tile");
-    // Capturing the menu renders it as the visible tab; the page only
-    // translates what it sees once it is in front again.
     await tab.send("Page.bringToFront");
-    // Done once every block of the article that shows has its translation.
     await poll(
       () =>
         tab.call(() => {

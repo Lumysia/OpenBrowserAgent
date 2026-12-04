@@ -8,17 +8,11 @@ import { TOOL_NAME } from "../shared/tool-names";
 import { WORKSPACE_FILE_PATH } from "../shared/workspace";
 import type { Agent, AgentWorkspace, Skill } from "../shared/types";
 
-// The system prompt says how to work, never what each tool does: tool
-// descriptions carry that. Sections appear only when the agent has the
-// tools they talk about.
 export function createSystemPrompt(options: {
   agent: Agent;
-  // The skills to list: auto ones, for agents with the skills group.
   skills: Skill[];
   workspace?: AgentWorkspace;
-  // Local execution bridges that are configured and tested.
   bridges: number;
-  // Tool steps a run may take; 0 for none.
   maxToolSteps?: number;
   now?: Date;
   timeZone?: string;

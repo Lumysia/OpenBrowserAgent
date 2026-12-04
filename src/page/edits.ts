@@ -2,11 +2,6 @@ import { errorMessage } from "../shared/error-message";
 import { compact } from "../shared/text";
 import { refFor, resolveRef } from "./refs";
 
-// `editPage` operations, run in the page in order; the batch stops at the
-// first failure. Edits never run or load script or frames: page JavaScript
-// is a separate, default-off tool group. Every path (insert, html, attribute
-// changes) goes through the same allowlist of tags and attributes.
-
 const SAFE_TAGS = new Set(
   `a abbr address article aside b bdi bdo blockquote br button caption cite code col colgroup data dd del details dfn div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hr i img input ins kbd label legend li main mark nav ol option p pre q rp rt ruby s samp section select small span strong sub summary sup table tbody td textarea tfoot th thead time tr u ul var wbr`.split(
     " ",
@@ -93,7 +88,6 @@ function apply(op: EditOp): string | undefined {
       const name = (op.name || "").trim();
       if (!name) throw new Error("name is required.");
       checkAttribute(name, op.value ?? "");
-      // A URL on a frame, script or object element would load it.
       if (URL_ATTRIBUTES.has(name.toLowerCase())) checkTag(element.localName);
       element.setAttribute(name, op.value ?? "");
       return;
@@ -115,9 +109,6 @@ function apply(op: EditOp): string | undefined {
   }
 }
 
-// Replaces the text of a block. Links and controls the snapshot showed as
-// [label](e12) can be kept by writing them the same way; the element moves
-// into place with the new label.
 function setText(element: Element, text: string) {
   if (
     element instanceof HTMLInputElement ||
@@ -128,7 +119,6 @@ function setText(element: Element, text: string) {
   if ((element as HTMLElement).isContentEditable)
     throw new Error("This is an editor. Use act with a type step.");
   const nodes: Node[] = [];
-  // Labels may contain brackets themselves, like a citation "[16]".
   const pattern = /\[((?:[^[\]]|\[[^\]]*\])*)\]\((e\d+)\)/g;
   let last = 0;
   for (const match of text.matchAll(pattern)) {
@@ -196,8 +186,6 @@ function textOutside(wrapper: Element) {
     .join("");
 }
 
-// Markup the model wrote is refused as a whole if any part is not allowed,
-// so nothing is silently dropped.
 function checkMarkup(root: DocumentFragment) {
   for (const element of Array.from(root.querySelectorAll("*"))) {
     if (element.namespaceURI !== "http://www.w3.org/1999/xhtml")

@@ -1,17 +1,3 @@
-// The AI engine's batch format: every item is headed by its own `[[n]]` line
-// and the list ends with `[[end]]`.
-//
-//   [[1]]
-//   First paragraph
-//   [[2]]
-//   Second paragraph
-//   [[end]]
-//
-// Items are matched by number, never by position, so a model that drops,
-// merges or reorders items can't put a translation under the wrong
-// paragraph. The parser reads a stream: an item is complete when the next
-// header arrives.
-
 const END_MARKER = "[[end]]";
 
 export function markItems(items: Array<{ id: number; text: string }>) {
@@ -55,26 +41,22 @@ export function createMarkedStreamParser() {
         };
       return completed;
     }
-    // Text before the first header is the model talking; it is dropped.
     current?.lines.push(value);
     return [];
   };
 
   return {
-    // Completed items in `delta`.
     push(delta: string): MarkedItem[] {
       buffer += delta;
       const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() ?? "";
       return lines.flatMap(line);
     },
-    // The rest, when the stream ends (with or without `[[end]]`).
     end(): MarkedItem[] {
       const rest = buffer;
       buffer = "";
       return [...(rest ? line(rest) : []), ...(ended ? [] : finish())];
     },
-    // The item being written, for showing it as it arrives.
     partial(): MarkedItem | undefined {
       if (ended || !current || done.has(current.id)) return undefined;
       const tail = /^\s*(\[|`)/.test(buffer) ? "" : buffer;

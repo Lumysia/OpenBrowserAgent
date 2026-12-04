@@ -1,14 +1,9 @@
 import { queryPattern } from "../shared/text";
 import { snapshotLines } from "./snapshot";
 
-// Characters of a long line shown around a match, and of its role/ref
-// prefix at most.
 const LINE_WINDOW = 300;
 const PREFIX_MAX_CHARS = 40;
 
-// Lines of the whole page (no viewport, no item caps) that match `query`:
-// plain text (case-insensitive) or /regex/flags. `matchingLines` counts the
-// lines, `occurrences` every non-overlapping hit in them.
 export function findLines(query: string, limit: number) {
   const { lines } = snapshotLines(document.body, { mode: "all" });
   return matchLines(
@@ -43,7 +38,6 @@ function toMatcher(query: string): Matcher {
   };
 }
 
-// Keeps the role/ref prefix and a window around the match.
 function window(text: string, index: number) {
   if (text.length <= LINE_WINDOW) return text;
   const head = text.slice(0, text.indexOf(":") + 1 || PREFIX_MAX_CHARS);

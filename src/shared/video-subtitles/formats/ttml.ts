@@ -1,10 +1,6 @@
-// TTML / DFXP / IMSC (https://www.w3.org/TR/ttml2/): each timed `<p>` is a
-// cue. Read with patterns rather than an XML parser so it runs anywhere;
-// timing inherited from a parent `<div>` or `<body>` is not applied.
 import { clockSeconds, finishCues, plainCueText, type Cue } from "../cues";
 
 const ROOT = /<(?:[\w-]+:)?tt[\s>]/;
-// A ruby annotation span (`tts:ruby="text"`): the reading over the text.
 const RUBY_TEXT =
   /<((?:[\w-]+:)?span)\b[^>]*\s(?:[\w-]+:)?ruby\s*=\s*["']text["'][^>]*>[\s\S]*?<\/\1\s*>/g;
 const PARAGRAPH = /<((?:[\w-]+:)?p)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1\s*>)/g;
@@ -37,7 +33,6 @@ export function parseTtml(text: string): Cue[] {
       timeExpression(attribute(attributes, "end"), rates) ??
       addDuration(start, timeExpression(attribute(attributes, "dur"), rates));
     if (end === undefined) continue;
-    // Line breaks in the source are spacing, `<br/>` is a line break.
     cues.push({
       start,
       end,
@@ -53,7 +48,6 @@ function addDuration(start: number, duration: number | undefined) {
   return duration === undefined ? undefined : start + duration;
 }
 
-// An attribute's value by its local name (`ttp:tickRate` as `tickRate`).
 function attribute(tag: string, name: string) {
   const match = new RegExp(
     `(?:^|\\s)(?:[\\w-]+:)?${name}\\s*=\\s*("([^"]*)"|'([^']*)')`,
@@ -61,9 +55,6 @@ function attribute(tag: string, name: string) {
   return match ? (match[2] ?? match[3]) : undefined;
 }
 
-// A TTML time expression in seconds: a clock time (`00:01:02.5`, or with
-// frames `00:01:02:12`) or an offset (`1.5s`, `1500ms`, `2m`, `30f`,
-// `10000t`).
 function timeExpression(
   value: string | undefined,
   rates: Rates,

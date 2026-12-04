@@ -4,8 +4,6 @@ import {
   WORKSPACE_TOTAL_MAX_CHARS,
 } from "./config";
 
-// Why a workspace change failed. `error` is the English text the agent's
-// tools return; the settings editor shows `code` in the UI language.
 export const WORKSPACE_ERROR_TEXT = {
   pathRequired: "Path is required",
   pathTooLong: `Path must be ${WORKSPACE_PATH_MAX_LENGTH} characters or less`,

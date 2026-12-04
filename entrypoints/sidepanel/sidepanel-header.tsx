@@ -76,7 +76,6 @@ export function SidepanelHeader({
               </Button>
             </IconTooltip>
           )}
-          {/* Sync is for people who turned it on; Settings leads to it. */}
           {syncOn && (
             <IconTooltip label={cloudStatus.label}>
               <Button

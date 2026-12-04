@@ -26,7 +26,6 @@ export function SyncPage() {
   const [activeSyncBackendId, setActiveSyncBackendId] = useStoredState(
     storage.activeSyncBackendId,
   );
-  // Keys are being turned on: the passphrase form shows first.
   const [askingPassphrase, setAskingPassphrase] = useState(false);
   const keysLocked = useSyncKeysLocked();
   const t = useMessages();
@@ -37,7 +36,6 @@ export function SyncPage() {
     (backend) => backend.id === activeSyncBackendId,
   );
 
-  // Settings apply at once; the background sync follows storage changes.
   function updateGroup(group: SyncGroup, value: boolean) {
     void storage.syncGroups
       .update((groups) => ({ ...groups, [group]: value }))
@@ -75,8 +73,6 @@ export function SyncPage() {
       description: t.sync.groupKeysDescription,
       icon: <KeyRound size={18} />,
       value: syncGroups[SYNC_GROUPS.keys],
-      // Turning keys on asks for the passphrase first; setting it turns
-      // them on. Turning them off removes the keys from the server.
       onChange: (value) => {
         setAskingPassphrase(value);
         if (!value) updateGroup(SYNC_GROUPS.keys, false);
@@ -115,8 +111,6 @@ export function SyncPage() {
   );
 }
 
-// Synced API keys wait for the passphrase another device set: asked first
-// on the page, whichever way sync was connected.
 function SyncUnlockCard() {
   const t = useMessages();
   return (

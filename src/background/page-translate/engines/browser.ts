@@ -12,8 +12,6 @@ import {
   type TranslationEngine,
 } from "./types";
 
-// Chrome's on-device Translator and LanguageDetector APIs (Chrome 138+,
-// Edge 148+), where the background has them.
 type Availability =
   "unavailable" | "downloadable" | "downloading" | "available";
 type TranslatorInstance = {
@@ -43,12 +41,9 @@ const detectorApi = () =>
   (globalThis as { LanguageDetector?: DetectorApi }).LanguageDetector;
 
 const SERVICE = "Built-in translator";
-// Raised when subtitles saved before would now be translated differently.
 const BROWSER_SUBTITLES_CACHE_VERSION = 1;
 
-// One translator per language pair; each translates one text at a time.
 const translators = new Map<string, Promise<TranslatorInstance>>();
-// The detector of the LanguageDetector API it was made from.
 let detector:
   { api: DetectorApi; instance: ReturnType<DetectorApi["create"]> } | undefined;
 
@@ -56,8 +51,6 @@ export function browserEngine(): TranslationEngine {
   return {
     id: "browser",
     cacheKey: "browser",
-    // Subtitles have a key of their own: lines saved under "browser" were
-    // taken to be in the page's language and some were left untranslated.
     contentCacheKeys: {
       [PAGE_TRANSLATE_CONTENT.subtitles]: `browser:subtitles:${BROWSER_SUBTITLES_CACHE_VERSION}`,
     },
@@ -77,16 +70,10 @@ async function translateInBrowser(request: EngineRequest) {
       `${SERVICE}: no ${request.target}`,
     );
   const { groups, language } = await groupBySource(request);
-  // The translator refuses some texts one by one (filtered output, too
-  // long, an unknown failure, a language it has no pair for): the batch's
-  // other items still go through. A batch it translated none of fails with
-  // the first refusal.
   let refusal: unknown;
   let translated = false;
   for (const [source, items] of groups) {
     if (request.signal.aborted) return;
-    // Already in the target language: kept as it is. The translator would
-    // otherwise treat it as the source language and garble it.
     if (sameLanguage(source, request.target)) {
       for (const item of items) request.onItem(item.id, item.text);
       translated = true;
@@ -96,9 +83,6 @@ async function translateInBrowser(request: EngineRequest) {
     try {
       instance = await translatorFor(translator, source, target);
     } catch (error) {
-      // No pair for the batch's language: the page is in a language this
-      // translator can't do. Texts in another language of their own (a
-      // quote) are refused alone.
       if (sameLanguage(source, language)) throw error;
       refusal ??= error;
       continue;
@@ -121,27 +105,10 @@ async function translateInBrowser(request: EngineRequest) {
   if (refusal && !translated) throw refusal;
 }
 
-// The detector's guess for one text is taken only when it is this sure and
-// the text has this many words (numbers aside): short texts such as titles,
-// buttons and names ("Harbor - 7.05") are easily misread, also with high
-// confidence.
 const MIN_ITEM_CONFIDENCE = 0.6;
 const MIN_ITEM_WORDS = 3;
-// Characters given to the detector for a batch as a whole.
 const DETECT_CHARS = 2000;
 
-// The batch's items by source language, and the language of the batch as a
-// whole. Pages mix languages (posts in several languages, a Chinese line in
-// an English page), so each text long enough to tell is detected on its
-// own; the others take the language their source declares, else the
-// batch's: the detector's guess for all of its text (with the earlier text
-// of its source when that alone tells nothing) when it is sure, else the
-// page's declared language, else the detector's unsure guess, else the
-// language hint. Every source but the hint is evidence of what the text is
-// in, so a text is left as it is only on evidence: a hint in the target
-// language says nothing (an English video on a site whose interface is in
-// the target language). A text in no language found is refused: the page
-// says the built-in translator can't translate it.
 async function groupBySource(request: EngineRequest) {
   const texts = request.items.map((item) => stripPlaceholders(item.text));
   const joined = texts.join("\n");
@@ -153,8 +120,6 @@ async function groupBySource(request: EngineRequest) {
         : undefined,
     ),
   ]);
-  // Too little to tell (a few short subtitle lines): the same source's
-  // earlier text with it, before giving up.
   const whole =
     batch ??
     (request.sample
@@ -191,9 +156,6 @@ async function groupBySource(request: EngineRequest) {
   return { groups, language };
 }
 
-// Translator errors about the text it was given, not about the translator
-// (see the Translator API's errors): disabled by policy (`NotAllowedError`)
-// or ended (`AbortError`, `InvalidStateError`) applies to every text.
 const TRANSLATOR_ERRORS = new Set([
   "NotAllowedError",
   "AbortError",
@@ -236,8 +198,6 @@ function translatorFor(
   if (!instance) {
     instance = (async () => {
       const options = { sourceLanguage, targetLanguage };
-      // A pair the browser rejects or can't set up counts as unavailable:
-      // the page says to choose another engine.
       const unavailable = (reason: unknown) =>
         new EngineError(
           PAGE_TRANSLATE_ERROR.unavailable,
@@ -251,7 +211,6 @@ function translatorFor(
       }
       if (availability === "unavailable") throw unavailable(availability);
       try {
-        // Downloads the language pack the first time.
         return await translator.create(options);
       } catch (error) {
         throw unavailable(error);

@@ -12,8 +12,6 @@ import {
 } from "./smart-bar-page.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// Translate on a word answers with a dictionary entry;
-// sentences and the other actions keep their plain results.
 const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Smart bar</title>
 <style>body{font:16px/1.4 sans-serif;margin:20px}p{width:420px;margin:0 0 24px}</style>
 <p>What a <span id="word">serendipity</span> it was to meet her.</p>
@@ -49,7 +47,6 @@ test("smart bar dictionary", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         return write("A happy accident.");
       if (selected(prompt, "ephemeral")) return write("short-lived");
       if (selected(prompt, "serendipity")) {
-        // Streamed in small pieces, fenced as some models do.
         const answer = "```json\n" + JSON.stringify(ENTRY, null, 2) + "\n```";
         for (let index = 0; index < answer.length; index += 24) {
           write(answer.slice(index, index + 24));
@@ -94,7 +91,6 @@ test("smart bar dictionary", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         senses: text(".smart-bar-dictionary-senses > li"),
         inContext: text("li[data-in-context]").length,
         examples: text(".smart-bar-dictionary-example"),
-        // The entry alone: no second translation under it.
         plainTranslation: /happy accident$/.test(entry.textContent.trim()),
       };
     });
@@ -117,10 +113,7 @@ test("smart bar dictionary", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       assert.equal(shown.plainTranslation, false);
       const request = lastRequest();
       assert.match(JSON.stringify(request.body), /dictionary entry/);
-      // The page around the word went along, for the meaning in context.
       assert.match(JSON.stringify(request.body), /to meet her/);
-      // The bar knew the word's language, on its first run in the frame
-      // too: the entry language is fixed, not left to the model.
       assert.match(
         JSON.stringify(request.body),
         /The entry language is English\. /,
@@ -132,12 +125,10 @@ test("smart bar dictionary", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       "a word in another language gets the Translate into language",
       async () => {
         await run("#chinese", "Translate");
-        // English UI, no "Translate into": the extension's language.
         assert.match(
           JSON.stringify(lastRequest().body),
           /The entry language is English\. /,
         );
-        // The language page translation uses, not the UI language.
         await session.setPreferences({
           pageTranslate: { targetLanguage: "ja" },
         });
@@ -161,7 +152,6 @@ test("smart bar dictionary", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       assert.equal(await card(), undefined);
       assert.equal((await resultText(page)).trim(), "A happy accident.");
       assert.doesNotMatch(JSON.stringify(lastRequest().body), /dictionary/);
-      // The answer can be selected; the buttons around it cannot.
       assert.deepEqual(
         await inSmartBar(page, (root) =>
           [".smart-bar-result-text", ".smart-bar-result button"].map(

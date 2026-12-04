@@ -11,9 +11,6 @@ import type { TeachController } from "./use-teach";
 
 type CheckEntry = SkillCheckResult & { chatId: string };
 
-// How the check run of a recorded skill came out, in its chat: a pass
-// offers automatic use; a mismatch offers to fix the steps, record again
-// from that step, or keep the draft.
 export function TeachCheckCard({
   check,
   teach,
@@ -113,7 +110,6 @@ export function TeachCheckCard({
   );
 }
 
-// The checked skill as stored now, with its invoke mode.
 function useRecordedSkill(skillId: string) {
   const [skill, setSkill] = useState<{
     name: string;

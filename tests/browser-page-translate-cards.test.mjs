@@ -7,11 +7,6 @@ import {
   startPageTranslate,
 } from "./page-translate-fixture.mjs";
 
-// A release log of cards, each one link: a short title, platform tags, and
-// a teaser ending in a "Read more" the page sets on a line of its own. The
-// browser's built-in translator is faked in the background like Chrome's:
-// it reads sentences right but takes short titles for other languages,
-// some with confidence, and has no pair for those languages.
 const VERSIONS = ["7.06", "7.05", "7.04", "7.03.1", "7.03", "7.02", "7.01"];
 
 const card = (version) => `
@@ -81,7 +76,6 @@ test(
         deviceScaleFactor: 1,
         mobile: false,
       });
-      // Translations taken out again after they showed.
       await tab.call(() => {
         window.removedTranslations = 0;
         new MutationObserver((records) => {
@@ -101,14 +95,11 @@ test(
             return {
               title: title?.textContent,
               teaser: teaser?.textContent,
-              // What the teaser's translation sits between.
               around: teaser && [
                 teaser.previousSibling?.nodeName,
                 teaser.nextElementSibling?.className,
               ],
               more: more?.textContent,
-              // The title's, the teaser's and "Read more"'s. The platform
-              // tags are sent too: a link's text alone isn't a name.
               translations: card.querySelectorAll(
                 ":not(.tag) > oba-translation",
               ).length,
@@ -123,11 +114,7 @@ test(
       });
       for (const [index, version] of VERSIONS.entries())
         assert.deepEqual(shown[index], {
-          // Every title by the built-in translator: one it misread didn't
-          // stop it or hand the page to the AI model.
           title: `ZH: Harbor - ${version}`,
-          // The teaser's translation under its text, before "Read more",
-          // without a second "Read more" in it.
           teaser: `ZH: Patch ${version} contains gameplay and stability fixes.`,
           around: ["BR", "more"],
           more: "ZH: Read more",

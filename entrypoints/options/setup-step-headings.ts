@@ -17,7 +17,6 @@ type SetupText = {
   [Key in keyof Setup]: Setup[Key] extends string ? Key : never;
 }[keyof Setup];
 
-// Each setup step's icon and heading.
 export const SETUP_STEP_HEADINGS: Record<
   SetupStep,
   { icon: LucideIcon; title: SetupText; description: SetupText }

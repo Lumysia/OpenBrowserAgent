@@ -3,20 +3,11 @@ import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { launchExtension, poll } from "./chromium.mjs";
 import { providerFixture } from "./provider-fixtures.ts";
 
-// The one setup every browser test builds on: a local fixture server (for
-// the model and the test pages), the production build in Chromium, its
-// options page, and storage seeded before the test starts.
-
-// Per-test timeout; OBA_TEST_TIMEOUT (ms) raises it on slow machines.
 export const BROWSER_TEST_TIMEOUT =
   Number(process.env.OBA_TEST_TIMEOUT) || 240000;
 
-// How long a test watches for something that must not happen when the
-// product gives no signal that it decided against it.
 export const QUIET_MS = 500;
 
-// Resolves with `getValue()` once it stayed the same for `quietMs`; rejects
-// as soon as it changes.
 export async function unchangedFor(getValue, quietMs = QUIET_MS) {
   const value = await getValue();
   const end = Date.now() + quietMs;
@@ -29,7 +20,6 @@ export async function unchangedFor(getValue, quietMs = QUIET_MS) {
   return value;
 }
 
-// The stored provider record for the fixture server (OpenAI-compatible).
 export function fixtureProvider(baseUrl, extra = {}) {
   return {
     id: "fixture",
@@ -40,7 +30,6 @@ export function fixtureProvider(baseUrl, extra = {}) {
   };
 }
 
-// Merges `change` into the stored preferences, as a settings change does.
 export function setPreferences(page, change) {
   return page.call(
     async ({ key, change }) => {
@@ -51,10 +40,6 @@ export function setPreferences(page, change) {
   );
 }
 
-// Starts the fixture server with `handle(request, response, requests)` (none:
-// every request gets a 404), launches the extension with `launch` options
-// (plus `args`), opens its options page, and stores `storage(baseUrl)` there.
-// `close` stops both, also after a failed start.
 export async function startExtension({
   handle = (_request, response) => response.writeHead(404).end(),
   storage,
@@ -88,12 +73,9 @@ export async function startExtension({
       options,
       extensionUrl,
       close,
-      // A page of the fixture server; another host name makes it another
-      // site.
       url: (path, host = "127.0.0.1") =>
         fixture.baseUrl.replace("127.0.0.1", host) + path,
       setPreferences: (change) => setPreferences(options, change),
-      // The background's service worker.
       worker: () =>
         browser.attach(
           (url) => url === extensionUrl("background.js"),
@@ -106,10 +88,6 @@ export async function startExtension({
   }
 }
 
-// Answers fixture page requests from `pages[path]`: HTML, or
-// `{ html, headers }` (`html` may be any text or a Buffer, such as a video,
-// which is served in the ranges a media element asks for). Returns false
-// for other paths.
 export function servePages(pages, request, response) {
   const page = pages[new URL(request.url, "http://host").pathname];
   if (page === undefined) return false;
@@ -138,8 +116,6 @@ export function servePages(pages, request, response) {
   return true;
 }
 
-// Waits until the extension registered the page script `script` (a file
-// such as PAGE_SCRIPT.smartBar; the smart bar's once it is turned on).
 export function contentScriptsRegistered(page, script) {
   return poll(() =>
     page.call(

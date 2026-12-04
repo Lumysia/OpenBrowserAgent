@@ -4,9 +4,6 @@ import { poll } from "./chromium.mjs";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// A run works on the tab it started on while the user switches tabs: the
-// actions land there, the user's tabs are untouched and stay in front, and
-// the agent never takes the user's tab or window.
 const AGENT_PAGE = `<!doctype html><title>Agent page</title>
 <button onclick="window.presses = (window.presses || 0) + 1">Press</button>
 <input aria-label="Name">
@@ -50,7 +47,6 @@ test(
     try {
       const userTab = await fixture.open("/user");
       const otherTab = await fixture.open("/other");
-      // The run starts while the agent page is the one in front.
       const agentTab = await fixture.open("/agent");
       await page.call(() => {
         globalThis.focusLog = { activated: [], windows: [] };
@@ -119,9 +115,6 @@ test(
             }
           : { text: "Fixture complete." };
       });
-      // The user switches tabs during the act batch, and again while the
-      // script runs.
-      // A tool runs once its validated input is announced.
       const running = (toolName) =>
         poll(() =>
           page.call(
@@ -172,8 +165,6 @@ test(
         ).startsWith("data:image/jpeg;base64,"),
       );
 
-      // The user's tabs saw no input and the last one they chose is in
-      // front; the agent activated no tab and focused no window.
       for (const id of [userTab, otherTab])
         assert.deepEqual(await fixture.evaluate(id, "events"), []);
       const state = await page.call(async () => ({
@@ -184,8 +175,6 @@ test(
       }));
       assert.deepEqual(state.active, [otherTab]);
       assert.deepEqual(state.log.windows, []);
-      // The browser shows the tab the agent's page opened, and the user's tab
-      // is put back right away.
       const linked = Number(acted.match(/Opened new tab (\d+)/)[1]);
       assert.deepEqual(state.log.activated, [
         userTab,

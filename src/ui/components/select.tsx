@@ -8,7 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 const Select = SelectPrimitive.Root;
 const SelectValue = SelectPrimitive.Value;
 
-// The keys a closed trigger opens on or picks a value with (typeahead).
 const isSelectKey = (event: React.KeyboardEvent) =>
   !event.ctrlKey &&
   !event.altKey &&
@@ -16,11 +15,6 @@ const isSelectKey = (event: React.KeyboardEvent) =>
   (event.key.length === 1 ||
     ["Enter", "ArrowUp", "ArrowDown"].includes(event.key));
 
-// `inline`: a trigger that reads as part of a line of text, for a choice
-// inside a sentence ("Translate into: French ▾"). `unavailableReason`: the
-// choice can't be changed now, and why. Unlike `disabled`, the trigger stays
-// focusable and keeps pointer events (aria-disabled), so hovering or focusing
-// it shows the reason; screen readers read it as the trigger's description.
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
@@ -33,7 +27,6 @@ const SelectTrigger = React.forwardRef<
     ref,
   ) => {
     const descriptionId = React.useId();
-    // Prevented events skip Radix's own handlers, which open the list.
     const block = (event: React.SyntheticEvent) => event.preventDefault();
     const trigger = (
       <SelectPrimitive.Trigger
@@ -67,7 +60,6 @@ const SelectTrigger = React.forwardRef<
           <TooltipTrigger asChild>{trigger}</TooltipTrigger>
           <TooltipContent>{unavailableReason}</TooltipContent>
         </Tooltip>
-        {/* The reason for screen readers, also while the tooltip is closed. */}
         <span id={descriptionId} className="visually-hidden">
           {unavailableReason}
         </span>

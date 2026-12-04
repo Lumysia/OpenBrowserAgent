@@ -1,6 +1,3 @@
-/* Square on/off tiles (ToggleTile): an icon over a short label. On is
-   filled with the accent; --accent-strong keeps 4.5:1 against --card in
-   both schemes. */
 .ui-toggle-tile {
   display: flex;
   flex-direction: column;

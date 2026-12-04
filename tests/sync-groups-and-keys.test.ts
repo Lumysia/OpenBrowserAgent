@@ -16,10 +16,6 @@ import {
   type MemoryServer,
 } from "./sync-fixtures";
 
-// The keys group: API keys and MCP headers sync end to end encrypted with
-// the sync passphrase; a device without it keeps its own keys and leaves
-// the synced ones alone.
-
 const PROVIDERS = STORAGE_KEYS.provider;
 const MCP = STORAGE_KEYS.mcpServers;
 type Providers = Record<string, { apiKey?: string; model?: string }>;
@@ -40,7 +36,6 @@ const rootText = async (server: MemoryServer) =>
 const apiKey = (on: Device, id = "openai") =>
   on.get<Providers>(PROVIDERS)?.[id]?.apiKey;
 
-// A device with key sync on that has no key for the passphrase (yet).
 function locked(on: Device) {
   delete on.env.local.data[`${STORAGE_KEYS.syncKeyring}:${TEST_SCOPE}`];
   return on;
@@ -85,8 +80,6 @@ test("without the passphrase a device keeps its keys and leaves the synced ones"
   const before = (await decodeRoot(server.root!)).records[
     "provider-keys/openai"
   ];
-  // Key sync on, passphrase never entered here; and a device with key sync
-  // off. Both have a key of their own for the same AI provider.
   const c = locked(on("deviceC"));
   const d = on("deviceD", KEYS_OFF);
   for (const each of [c, d]) {
@@ -128,7 +121,6 @@ test("a wrong passphrase is reported and stores nothing; the right one unlocks",
   );
   const result = await c.sync();
   assert.deepEqual(result.keys, { onServer: true, unlocked: true });
-  // Both changed the key without a common version: the newer one wins.
   assert.equal(apiKey(c), "sk-mine");
   await a.sync();
   assert.equal(apiKey(a), "sk-mine");
@@ -156,15 +148,12 @@ test("changing the passphrase seals the keys again; other devices ask once", asy
     old.records["provider-keys/openai"].sealed,
   );
   assert.equal(apiKey(a), "sk-1");
-  // The old key is kept until a read shows the new keyring took hold (a
-  // server that ignores If-Match may have dropped the write).
   assert.ok((await loadLocalKeyring(a.env.local, TEST_SCOPE))?.previous);
   await a.sync();
   assert.equal(
     (await loadLocalKeyring(a.env.local, TEST_SCOPE))?.previous,
     undefined,
   );
-  // b's key belongs to the old passphrase: it keeps its keys and asks.
   clock.now += 60_000;
   await a.set(PROVIDERS, { openai: { apiKey: "sk-2", model: "gpt" } });
   await a.sync("edit");
@@ -201,7 +190,6 @@ test("turning keys off removes them from the server; every device keeps its own"
     [],
   );
   assert.equal(await loadLocalKeyring(a.env.local, TEST_SCOPE), undefined);
-  // b learns the switch is off (its own setting follows) and keeps its keys.
   await b.sync();
   assert.equal(
     b.get<Record<string, boolean>>(STORAGE_KEYS.syncGroups)[SYNC_GROUPS.keys],
@@ -215,7 +203,6 @@ test("a device that has not seen keys turned on does not remove them", async () 
   const a = on("deviceA");
   await a.set(PROVIDERS, { openai: { apiKey: "sk-1", model: "gpt" } });
   await a.sync("edit");
-  // d still has keys off locally, and never changed that setting.
   const d = on("deviceD", KEYS_OFF);
   clock.now += 60_000;
   await d.set(PROVIDERS, { other: { model: "m" } });
@@ -234,7 +221,6 @@ test("an API key cleared on one device is cleared on the others; an empty one ne
   const a = on("deviceA");
   await a.set(PROVIDERS, { openai: { apiKey: "sk-1", model: "gpt" } });
   await a.sync("edit");
-  // A new device whose provider form stored an empty key before joining.
   const b = on("deviceB");
   await b.set(PROVIDERS, { openai: { apiKey: "", model: "gpt" } });
   clock.now += 60_000;

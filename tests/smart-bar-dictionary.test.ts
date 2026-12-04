@@ -96,23 +96,19 @@ test("a known source language fixes the entry and target language", () => {
       { action: "translate", text, sourceLanguage },
       languages("zh-CN"),
     ).prompt;
-  // An English word for a Chinese reader: a Chinese entry, no choice left.
   const english = prompt("time", "en");
   assert.match(english, /The entry language is Chinese \(China\)\./);
   assert.doesNotMatch(english, /unless the selected text/);
   assert.doesNotMatch(english, /"entryLanguage"/);
-  // A Chinese word for a Chinese reader: an English entry.
   const chinese = prompt("时间", "zh");
   assert.match(chinese, /The entry language is English\./);
   assert.doesNotMatch(chinese, /unless the selected text/);
-  // Unknown: the model decides, as before.
   const unknown = prompt("time");
   assert.match(
     unknown,
     /entry language is Chinese \(China\), unless the selected text itself is written in Chinese \(China\): then English/,
   );
   assert.match(unknown, /"entryLanguage"/);
-  // Plain translations follow the same rule.
   const sentence = "It is time to go home now.";
   assert.match(
     prompt(sentence, "en-GB"),
@@ -191,7 +187,6 @@ test("dictionary answers: invalid JSON falls back to plain text", () => {
     kind: "text",
     text: broken,
   });
-  // No headword: no card, but the translation is still there.
   assert.deepEqual(readDictionaryAnswer('{"translation": "短暂的"}', true), {
     kind: "text",
     text: "短暂的",
@@ -208,13 +203,10 @@ test("dictionary answers read while they stream", () => {
   assert.deepEqual(readDictionaryAnswer('{"headw', false), {
     kind: "pending",
   });
-  // Plain text streams as text, as today.
   assert.deepEqual(readDictionaryAnswer("短暂", false), {
     kind: "text",
     text: "短暂",
   });
-  // Every prefix reads without throwing; once the headword is in, it is a
-  // card that only grows.
   let sawEntry = false;
   for (let end = 1; end <= full.length; end++) {
     const reading = readDictionaryAnswer(full.slice(0, end), false);
@@ -271,7 +263,6 @@ test("a dictionary entry copies as plain text", () => {
 });
 
 test("Translate and the dictionary write in the shared Translate into language", () => {
-  // The extension in English, "Translate into" Japanese.
   const languages = { reply: "en-US", translate: "ja" };
   assert.match(
     smartBarPrompt({ action: "translate", text: "She ran home." }, languages)

@@ -30,9 +30,6 @@ import { useConnectionTest } from "./use-connection-test";
 import { useProviderDraft } from "./use-provider-draft";
 import { useProviders } from "./use-providers";
 
-// Setup's AI provider step: pick a kind of provider, fill in how to reach
-// it, test the connection and pick a model. `providerId`: the provider this
-// setup added, edited again when it comes back here.
 export function SetupProviderStep({
   providerId,
   onProviderId,
@@ -46,12 +43,10 @@ export function SetupProviderStep({
     useProviders();
   if (!providers) return null;
   const own = providerId ? providers[providerId] : undefined;
-  // A provider with a model, added here, before, or through sync.
   const ready = Object.values(providers).find(
     (provider) => provider.models?.length,
   );
 
-  // Another kind replaces the provider this setup added.
   function pickType(type: ProviderId) {
     if (own?.type === type) return;
     if (own) deleteProvider(own.id);
@@ -111,7 +106,6 @@ function SetupProviderForm({
     onChange,
   );
   const [typedModel, setTypedModel] = useState("");
-  // Setup gives its provider one model: the one picked replaces it.
   function chooseModel(model: ModelConfig) {
     const added = modelWithProviderLabel(model, draft);
     setDraft((current) => ({ ...current, models: [added] }));

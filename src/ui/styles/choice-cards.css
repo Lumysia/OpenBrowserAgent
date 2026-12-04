@@ -1,4 +1,3 @@
-/* Large choices, one card each (ChoiceCards / ChoiceCard). */
 .ui-choice-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
@@ -26,9 +25,6 @@
   border-color: var(--accent-strong);
   background: var(--selected-surface);
 }
-/* After the chosen state, so the chosen card answers the pointer too; its
-   accent edge stays. A hovered card stays short of the chosen one: a
-   lighter edge and fill. */
 .ui-choice-card:hover {
   border-color: var(--hover-border);
   background: var(--hover-surface);

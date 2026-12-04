@@ -63,8 +63,6 @@ export function chatMeta(chat: ChatMeta): ChatMeta {
   return meta as ChatMeta;
 }
 
-// What the list keeps about a chat's content. `attachmentIds` is derived when
-// the content is stored (it scans the whole content).
 export function chatFacts(content: ChatContent, attachmentIds?: string[]) {
   return {
     messageCount: content.messages.length,
@@ -77,7 +75,6 @@ export function chatSummary(chat: Chat): ChatSummary {
   return { ...chatMeta(chat), ...chatFacts(chat) };
 }
 
-// A list entry with new metadata or facts; facts left out are cleared.
 export function withChatFacts(
   summary: ChatMeta,
   facts: ReturnType<typeof chatFacts>,
@@ -85,8 +82,6 @@ export function withChatFacts(
   return { ...chatMeta(summary), ...facts };
 }
 
-// The list without these chats (their contents leave with them) and without
-// links to them.
 export function withoutChats(
   chats: ChatSummary[],
   removedIds: ReadonlySet<string>,
@@ -108,13 +103,10 @@ export function joinChat(meta: ChatMeta, content: ChatContent): Chat {
   return { ...chatMeta(meta), ...content };
 }
 
-// A summary differs in what the list shows or sync needs.
 export function sameChatSummary(left: ChatSummary, right: ChatSummary) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-// Merge an incoming copy of a chat's content into the one in use, keeping the
-// progress of a reply that is still streaming here.
 export function reconcileChatContent(
   current: ChatContent | undefined,
   incoming: ChatContent,
@@ -124,7 +116,6 @@ export function reconcileChatContent(
   return reconciled === incoming ? incoming : chatContent(reconciled);
 }
 
-// Cheap fingerprint of content, enough to recognize a copy this context wrote.
 export function chatContentSnapshot(content: ChatContent) {
   const tokens = [
     String(content.messages.length),
@@ -324,7 +315,6 @@ function partProgress(parts: ChatPart[] | undefined) {
   );
 }
 
-// `index`: its place in a stored list, which names it when it has no id.
 function normalizeChat(value: unknown, index = 0): Chat {
   const chat = recordOf(value);
   return {
@@ -345,8 +335,6 @@ function normalizeChat(value: unknown, index = 0): Chat {
       : undefined,
     sources: Array.isArray(chat.sources) ? chat.sources : undefined,
     pinnedAt: finiteNumber(chat.pinnedAt),
-    // 0: unknown (a record stored without it); reading never invents a
-    // time, so two reads give the same chat.
     createdAt: finiteNumber(chat.createdAt, 0),
     updatedAt: finiteNumber(chat.updatedAt, 0),
   };
@@ -382,8 +370,6 @@ function normalizeChatPart(
     id: readId(value, index),
     type: type as ChatPart["type"],
     text: optionalString(part.text),
-    // Only a streamed delta carries it: a stored part without it must stay
-    // the same, or every load would rewrite the chat's earlier messages.
     append: part.append === true || undefined,
     toolName: optionalString(part.toolName),
     state: CHAT_PART_STATES.has(state)

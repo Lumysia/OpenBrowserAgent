@@ -12,9 +12,6 @@ import {
 } from "../shared/offscreen";
 import { offscreenRequest } from "./offscreen";
 
-// Runs code in the sandbox. Background pages host it themselves; Chrome's
-// service worker has no DOM and asks the offscreen document. Either way the
-// manifest says whether the sandboxed page exists.
 export async function runSandboxedCode(
   request: CodeRunRequest,
   signal?: AbortSignal,

@@ -8,12 +8,8 @@ import {
   settleDownload,
 } from "./tracker";
 
-// A small file a click starts is usually done within this time.
 const CLICK_DOWNLOAD_WAIT_MS = 3000;
 
-// Downloads that the agent's steps on a page started since `since` (ms):
-// they become this chat's, are waited on briefly, and are reported with
-// the step, so the agent knows where the file went.
 export async function downloadsStartedSince(
   run: Pick<RunContext, "chatId" | "parentChatId">,
   since: number,

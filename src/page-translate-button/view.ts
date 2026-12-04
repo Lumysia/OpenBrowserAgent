@@ -1,5 +1,3 @@
-// The button's elements, in a closed shadow root: the page's styles and
-// scripts can't reach them.
 import { markOwnUi } from "../shared/page-ui";
 import { PAGE_BUTTON_HOST_ATTRIBUTE } from "../shared/page-translate/button";
 import { iconSvg } from "../page-toast/icons";
@@ -11,7 +9,6 @@ const CSS = pageShadowCss(ROOT_CLASS, [], [buttonCss]);
 
 type Icon = Parameters<typeof iconSvg>[0];
 
-// Lucide's "languages", "loader-circle" and "x".
 export const ICONS = {
   translate: [
     ["path", { d: "m5 8 6 6" }],

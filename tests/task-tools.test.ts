@@ -128,10 +128,8 @@ test("an agent that may act gets its acting tools, still within its groups", () 
   const acting = names(createToolSet(setup(false)));
   assert.ok(acting.includes(TOOL_NAME.act));
   assert.ok(acting.includes("mcp__Notes__write"));
-  // Ask has no browser group: acting never adds tools beyond the agent's.
   const ask = names(createToolSet(setup(false, ASK_AGENT)));
   assert.ok(!ask.includes(TOOL_NAME.act));
-  // Outside task runs, nothing changes, and the task result tool is absent.
   const chat = names(createToolSet(setup(undefined)));
   assert.ok(chat.includes(TOOL_NAME.act));
   assert.ok(chat.includes(TOOL_NAME.tasks));
@@ -143,7 +141,6 @@ test("a tool whose actions all act is dropped; one that only reads is kept as is
   assert.equal(readingTool(read), read);
   const act = BUILTIN_TOOLS.find((tool) => tool.name === TOOL_NAME.act)!;
   assert.equal(readingTool(act), undefined);
-  // Calls a paid outside service and saves the image.
   const image = BUILTIN_TOOLS.find(
     (tool) => tool.name === TOOL_NAME.generateImage,
   )!;
@@ -156,8 +153,6 @@ test("MCP tools read only when the server says so (readOnlyHint)", () => {
   assert.equal(server.tools?.[1].readOnlyHint, undefined);
 });
 
-// The 0.2.0 reader of stored agents (frozen copy of its normalizeAgent),
-// to check that what this version stores still reads there.
 function readAgentIn020(agent: Agent) {
   return {
     ...agent,
@@ -170,7 +165,6 @@ function readAgentIn020(agent: Agent) {
 }
 
 test("agents of 0.2.0 read as not acting; built-ins never act", () => {
-  // As 0.2.0 stored a custom agent.
   const stored = [
     {
       id: "custom",
@@ -186,7 +180,6 @@ test("agents of 0.2.0 read as not acting; built-ins never act", () => {
   const custom = agents.find((agent) => agent.id === "custom")!;
   assert.equal(custom.actUnattended, false);
   assert.equal(mayActUnattended(custom), false);
-  // Read and saved without a change: the field is not written.
   assert.deepEqual(keepStoredForm(stored, agents, agents), stored);
   for (const builtin of [DEFAULT_AGENT, ASK_AGENT]) {
     const read = normalizeAgents([{ ...builtin, actUnattended: true }])[0];
@@ -199,7 +192,6 @@ test("an agent this version stores keeps its permission through a 0.2.0 read and
   const saved = { ...createAgentDraft("Buyer"), actUnattended: true };
   const old = readAgentIn020(saved);
   assert.equal(old.actUnattended, true);
-  // 0.2.0 saving another field keeps the one it does not know.
   const edited = keepStoredForm([saved], [old], [{ ...old, prompt: "x" }]);
   assert.equal((edited as Agent[])[0].actUnattended, true);
 });
@@ -250,8 +242,6 @@ test("a task run of an agent without the permission is not offered act; with it,
   });
   assert.ok(looking.includes(TOOL_NAME.read));
   assert.ok(looking.includes(TOOL_NAME.taskResult));
-  // The run knows the current local time, in its message, not the system
-  // prompt.
   assert.match(looking.user, /<current_time>\w+day \d{4}-\d\d-\d\dT/);
   assert.ok(!looking.includes(TOOL_NAME.act));
   const acting = await offeredInTaskRun({
@@ -259,7 +249,6 @@ test("a task run of an agent without the permission is not offered act; with it,
     actUnattended: true,
   });
   assert.ok(acting.includes(TOOL_NAME.act));
-  // Turned on on another device and not allowed here yet: it only looks.
   const synced = await offeredInTaskRun(
     { ...ALL_GROUPS_AGENT, actUnattended: true },
     false,

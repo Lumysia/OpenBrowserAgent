@@ -1,7 +1,3 @@
-// Translate on a word or short phrase answers with a dictionary entry. The
-// page and the background decide the same way from the selected text, so the
-// page knows how to read the answer the background asks for. Dependency-free:
-// the page scripts import this module.
 import { parseJsonPrefix } from "./json-prefix";
 import { SMART_BAR_ACTION, type SmartBarGenerateAction } from "./smart-bar";
 import type { SpeechSegment } from "./speech-language";
@@ -14,8 +10,6 @@ export const SMART_BAR_RESULT_FORMAT = {
 export type SmartBarResultFormat =
   (typeof SMART_BAR_RESULT_FORMAT)[keyof typeof SMART_BAR_RESULT_FORMAT];
 
-// What counts as a word or short phrase. Scripts written without spaces
-// (Chinese, Japanese) count characters; the others count words.
 const SMART_BAR_SHORT_SELECTION = {
   maxWords: 4,
   maxUnspacedChars: 8,
@@ -23,14 +17,9 @@ const SMART_BAR_SHORT_SELECTION = {
 } as const;
 
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
-// Quotes, brackets and trailing punctuation that come along with a
-// double-clicked or dragged word.
 const EDGE_PUNCTUATION =
   /^[\p{Ps}\p{Pi}\p{Pf}"']+|[\p{Pe}\p{Pi}\p{Pf}"'.,:、，：]+$/gu;
-// A sentence end, or one sentence running into the next.
 const SENTENCE_BREAK = /[!?。！？；;…]|[.:：]\s/u;
-// A period ends a sentence after more than one word ("She ran home."), not
-// after a single word or abbreviation ("Handschuh.", "U.S.").
 const FINAL_PERIOD = /\S\s+\S.*\.$/su;
 
 export function isShortSelection(text: string) {
@@ -60,8 +49,6 @@ export function smartBarResultFormat(
 
 type DictionaryExample = { text: string; translation?: string };
 
-// The answer the model gives, as the prompt asks for it. Everything but the
-// headword may be missing: the model leaves out what it is unsure about.
 export type DictionaryEntry = {
   headword: string;
   pronunciation?: string;
@@ -75,15 +62,10 @@ export type DictionaryEntry = {
 };
 
 type DictionaryReading =
-  // Still streaming and nothing to show yet.
   | { kind: "pending" }
   | { kind: "entry"; entry: DictionaryEntry }
-  // Not a usable entry: shown as a plain translation.
   | { kind: "text"; text: string };
 
-// Reads a dictionary answer, also while it streams (`complete` false): a
-// partial entry shows as far as it got. A finished answer that is no usable
-// entry falls back to plain text, never to a broken card.
 export function readDictionaryAnswer(
   answer: string,
   complete: boolean,
@@ -102,7 +84,6 @@ export function readDictionaryAnswer(
   return { kind: "text", text: translation || answer };
 }
 
-// An object with text around it ("Here is the entry: {…}").
 function embeddedObject(answer: string) {
   const start = answer.indexOf("{");
   const end = answer.lastIndexOf("}");
@@ -155,10 +136,6 @@ function stringList(value: unknown) {
     : [];
 }
 
-// The entry as it is read aloud: the card's parts in its order, each with the
-// hints for its language. The headword, examples, synonyms and collocations
-// are in the selected text's language; the rest in the entry language. The
-// pronunciation is notation (IPA, pinyin), not words to read.
 export function dictionarySpeech(
   entry: DictionaryEntry,
   hints: { source: SpeechSegment["hints"]; entry: SpeechSegment["hints"] },
@@ -189,7 +166,6 @@ export type DictionaryLabels = {
   collocations: string;
 };
 
-// The entry as plain text, for Copy and the side panel.
 export function dictionaryPlainText(
   entry: DictionaryEntry,
   labels: DictionaryLabels,

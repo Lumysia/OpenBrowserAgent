@@ -1,6 +1,3 @@
-/* Teach mode's cards above the composer (see sidepanel/teach): the step
-   list while recording, the start and save forms. They are composer
-   cards; this adds only what they hold. */
 .teach-card .composer-card-header strong {
   min-width: 0;
 }

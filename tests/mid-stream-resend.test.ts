@@ -29,8 +29,6 @@ import {
   type FixtureReply,
 } from "./provider-fixtures";
 
-// A run against a fixture endpoint, with the chat the sidepanel would build
-// from the run's stream.
 async function run(
   provider: ProviderId,
   answer: (
@@ -40,7 +38,6 @@ async function run(
   ) => unknown,
   { abortOnText = false } = {},
 ) {
-  // Resolves once the agent has seen streamed content of the current attempt.
   let streamed = Promise.withResolvers<void>();
   const handler: FixtureHandler = async (request, response, requests) => {
     streamed = Promise.withResolvers<void>();

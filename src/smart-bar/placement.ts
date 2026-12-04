@@ -1,25 +1,17 @@
 import type { Rect } from "./selection";
 
-// Between the bar and the selection, and between the bar and the window's
-// edges.
 const SMART_BAR_GAP = 8;
 export const SMART_BAR_MARGIN = 8;
-// Half a line of text in a field: the anchor at the mouse in a text control.
 const HALF_LINE_PX = 12;
 
 export type Placement = {
   left: number;
   top: number;
-  // Which side of the anchor the bar is on.
   side: "below" | "above";
-  // Where the anchor's centre is, from the bar's left edge.
   originX: number;
   offscreen: boolean;
 };
 
-// Below the anchor at `x` (else centred), above it when there is no room
-// below, always kept inside the viewport. `offscreen`: the anchor itself
-// has scrolled out of view.
 export function placeSmartBar({
   anchor,
   x,
@@ -50,9 +42,6 @@ export function placeSmartBar({
   };
 }
 
-// The anchor for a snapshot: the selected text, or for text controls (whose
-// selection has no box) a line at the mouse within the field, kept relative
-// to the field as it scrolls.
 export function anchorRect(
   base: Rect,
   pointOffset: { x: number; y: number } | undefined,

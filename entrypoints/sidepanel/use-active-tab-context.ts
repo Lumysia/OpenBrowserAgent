@@ -17,7 +17,6 @@ export function useActiveTabContext({
   autoAttachSuppressedRef,
 }: {
   attachedTabs: AttachmentTab[];
-  // The attached tab stays when another tab becomes active.
   pinned: boolean;
   setAttachedTabs: Dispatch<SetStateAction<AttachmentTab[]>>;
   setSelectedElements: Dispatch<SetStateAction<SelectedElement[]>>;

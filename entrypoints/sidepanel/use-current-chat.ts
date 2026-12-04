@@ -6,8 +6,6 @@ import { useChatEntry, type useChats } from "./use-chats";
 
 export type CurrentChatStatus = "ready" | "loading" | "error" | "unavailable";
 
-// The open chat: a stored chat whose content loads on opening, or the
-// composer's draft (dropped once stored).
 export function useCurrentChat({
   chats,
   activeChatId,
@@ -23,7 +21,6 @@ export function useCurrentChat({
   const storedId = storedSummary?.id;
   const entry = useChatEntry(store, storedId);
 
-  // Load on opening (again after an earlier failure) and when dropped.
   const openedId = useRef<string | undefined>(undefined);
   useEffect(() => {
     const opened = openedId.current !== storedId;
@@ -58,7 +55,6 @@ export function useCurrentChat({
   };
 }
 
-// Only the open chat and chats still streaming keep their content in memory.
 export function useRetainedChats(
   chats: ReturnType<typeof useChats>,
   activeChatId: string | undefined,

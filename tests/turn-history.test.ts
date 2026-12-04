@@ -52,8 +52,6 @@ function call(
   };
 }
 
-// A messenger task the way the side panel stores it: one call per model
-// response, a long snapshot, a screenshot, a failed step, and a check.
 function chat(): ChatMessage[] {
   return [
     { id: "u1", role: "user", content: "Send meow to myself", createdAt: 1 },
@@ -150,11 +148,9 @@ test("an earlier turn replays its tool calls and shortened results in order", ()
     ["call_send", "act"],
   ]);
   const results = messages.filter((message) => message.role === "toolResult");
-  // Each result follows its own call.
   results.forEach((result, index) =>
     assert.equal(result.toolCallId, calls[index][0]),
   );
-  // Long outputs keep a head and the artifact with the full text.
   const snap = texts(results[0]);
   assert.ok(
     snap.length < tokenChars(CONTEXT_POLICY.historyToolOutputTokens) + 200,
@@ -164,7 +160,6 @@ test("an earlier turn replays its tool calls and shortened results in order", ()
     snap,
     /showed \d+ of \d+ characters\. The full output is "art-snap"/,
   );
-  // Images are never replayed; the model is told one was there.
   assert.ok(
     results[1].role === "toolResult" &&
       results[1].content.every((part) => part.type === "text"),
@@ -172,11 +167,9 @@ test("an earlier turn replays its tool calls and shortened results in order", ()
   assert.match(texts(results[1]), /earlier image was removed/);
   assert.equal(results[3].role === "toolResult" && results[3].isError, true);
   assert.match(texts(results[4]), /meow ✓ delivered/);
-  // Text and reasoning: text stays with its response, reasoning is dropped.
   assert.match(texts(messages[1]), /^Looking\./);
   assert.doesNotMatch(JSON.stringify(messages), /Plan the steps/);
   assert.equal(texts(messages.at(-2)!), "Sent and checked.");
-  // The latest user message is rendered as before.
   assert.match(texts(messages.at(-1)!), /<message>\nWhat did you do\?/);
 });
 
@@ -186,7 +179,6 @@ test("replayed turns render identically every time", () => {
       messages.map((message) => ({ ...message, timestamp: undefined })),
     );
   assert.equal(strip(render()), strip(render()));
-  // A later turn does not change how an earlier one renders.
   const longer = [
     ...chat(),
     { id: "a2", role: "assistant", content: "Done.", createdAt: 4 },
@@ -260,7 +252,6 @@ test("export writes what the model saw, and import reads it back", async () => {
   assert.equal(tool("call_shot")?.content, "Tab 7: Messenger\n[image]");
   assert.doesNotMatch(JSON.stringify(payload), /"steps":1,"done":1/);
   assert.deepEqual(payload.tool_errors, ["call_type"]);
-  // One assistant message per model response.
   const assistants = payload.messages.filter(
     (message) => message.role === "assistant",
   );
@@ -274,8 +265,6 @@ test("export writes what the model saw, and import reads it back", async () => {
     imported.messages.map((message) => message.role),
     ["user", "assistant", "user"],
   );
-  // Artifacts stay in the browser that made them; everything else of a
-  // tool part the model sees comes back.
   const local = messages.map((message) => ({
     ...message,
     parts: message.parts?.map((part) =>
@@ -298,8 +287,6 @@ test("export writes what the model saw, and import reads it back", async () => {
     toolParts(imported.messages[1].parts),
     toolParts(local[1].parts),
   );
-  // The imported chat replays to the model as the original would without
-  // its artifacts.
   const replay = (items: ChatMessage[]) =>
     JSON.stringify(
       render(items).map((message) => ({ ...message, timestamp: 0 })),

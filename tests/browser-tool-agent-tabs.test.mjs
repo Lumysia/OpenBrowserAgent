@@ -3,8 +3,6 @@ import { test } from "node:test";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// read fetches web pages without opening tabs; tabs the agent opens land in
-// the chat's tab group and the user's own tabs stay as they are.
 const ARTICLE = `<!doctype html><html><head><title>Pelicans at dawn</title>
 <script>fetch("/script-ran"); document.title = "Script ran";</script></head>
 <body><nav><a href="/">Home</a> <a href="/about">About</a></nav>
@@ -98,8 +96,6 @@ test(
           /Only 0 characters of text in the fetched HTML: the page may need JavaScript, a login or a bot check\. Open it with tabs/,
         );
         assert.match(latin, /Un café crème, s'il vous plaît\./);
-        // Scripts did not run, images did not load, and the site's cookies were
-        // sent as a tab would send them.
         const urls = hits.map((hit) => hit.url);
         for (const url of ["/script-ran", "/image-loaded", "/bundle.js"])
           assert.ok(!urls.includes(url), `${url} was requested`);
@@ -157,7 +153,6 @@ test(
       });
 
       await t.test("a tab a click opens joins the group", async () => {
-        // Real input goes to the visible tab.
         await page.call(
           (id) => chrome.tabs.update(id, { active: true }),
           userTab,

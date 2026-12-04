@@ -92,8 +92,6 @@ export function useParallelChatStreams({
     activeStreamsRef,
     lastStreamActivityRef,
     getChat,
-    // A run this panel started is sent again as it was; one it attached to
-    // (started before the panel opened) with the panel's current choices.
     bodyFor: (chatId) =>
       streamBodiesRef.current[chatId] ??
       sendMessagesBody(getChat(chatId), {
@@ -200,7 +198,6 @@ export function useParallelChatStreams({
     try {
       await abortChatStreams(ids);
     } finally {
-      // Also abort over each port, in case the background never acknowledged.
       ids.forEach((id) => closeStreamPort(portRefs, id, true));
       setActiveStreams((items) =>
         Object.fromEntries(

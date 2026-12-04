@@ -27,7 +27,6 @@ export function useChatActions({
   const { summaries, summariesRef, setSummaries, store, loadChat, saveChats } =
     chats;
 
-  // A new chat is a draft until its first message is sent.
   const createChat = useCallback(() => {
     const chat = createChatDraft(t.words.newChat);
     dispatchSelection({ type: "create", chat });
@@ -42,8 +41,6 @@ export function useChatActions({
   const closeChat = useCallback(
     async (chatId: string) => {
       const list = summariesRef.current || [];
-      // Closing must not depend on the background acknowledging the abort;
-      // otherwise the close button silently does nothing.
       const ids = await abortClosedChatStreams(chatId).catch((error) => {
         console.warn("Failed to close chat streams", error);
         return closedChatIds(list, chatId);

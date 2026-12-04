@@ -49,20 +49,17 @@ test(
       assert.equal(task.trigger.everyMinutes, 1);
       assert.equal(task.deviceId, await thisDevice(options));
 
-      // The first look takes the baseline (one model run, condition not met).
       const first = await ranAfter(options, task.id);
       assert.equal(first.lastResult.status, "notMet");
       assert.equal(runStarts(fixture.requests).length, 1);
       assert.ok(first.baseline?.hash);
 
-      // Unchanged page: the check reads it, no model run.
       await runNow(options, task.id);
       const second = await ranAfter(options, task.id, first.lastRunAt);
       assert.equal(second.baseline.hash, first.baseline.hash);
       assert.equal(runStarts(fixture.requests).length, 1);
       assert.deepEqual(await notifications(options), {});
 
-      // The page changes: exactly one model run, which finds the condition.
       price = 39;
       await runNow(options, task.id);
       const third = await ranAfter(options, task.id, second.lastRunAt);
@@ -78,22 +75,18 @@ test(
         shown[0],
         new RegExp(`${task.id}:${third.lastResult.chatId}`),
       );
-      // The run is an ordinary chat, linked to its task.
       const chats = await storageValue(options, STORAGE_KEYS.chats);
       const chat = chats.find((item) => item.id === third.lastResult.chatId);
       assert.equal(chat?.taskId, task.id);
-      // The page text reached the model as untrusted data.
       const judged = runStarts(fixture.requests)[1].body.messages.at(-1);
       assert.match(JSON.stringify(judged.content), /untrusted/);
 
-      // The list shows the result; unchanged again: still no model run.
       await poll(async () =>
         (await taskRowText(panel, task.id)).includes(t.tasks.results.met),
       );
       await runNow(options, task.id);
       await ranAfter(options, task.id, third.lastRunAt);
       assert.equal(runStarts(fixture.requests).length, 2);
-      // The toolbar badge counts the result until the list is seen again.
       const badge = () => options.call(() => chrome.action.getBadgeText({}));
       assert.equal(await badge(), "1");
       await clickElement(panel, `[aria-label="${t.sidepanel.backToChat}"]`);
@@ -105,8 +98,6 @@ test(
   },
 );
 
-// A custom agent with every tool group; whether it may act on its own is
-// the test's.
 const agent = (actUnattended) => ({
   id: actUnattended ? "doer" : "looker",
   name: actUnattended ? "Doer" : "Looker",
@@ -130,7 +121,6 @@ test(
       const tools = body.messages.filter((m) => m.role === "tool");
       const offered = (body.tools || []).map((tool) => tool.function.name);
       if (!offered.includes(TOOL_NAME.act))
-        // The fixture model tries to act anyway.
         return tools.length
           ? { text: "I could not act." }
           : { calls: [{ id: "a1", name: TOOL_NAME.act, args: { steps: [] } }] };
@@ -198,7 +188,6 @@ test(
       assert.equal(lookerRuns.length, 1);
       assert.ok(!offeredTools(lookerRuns[0]).includes(TOOL_NAME.act));
       assert.ok(offeredTools(lookerRuns[0]).includes(TOOL_NAME.read));
-      // The refused call never reached a page.
       assert.equal(
         original.filter((request) => request.url === "/clicked").length,
         0,
@@ -223,7 +212,6 @@ test(
   "the task list pauses, resumes, runs now and deletes",
   { timeout: BROWSER_TEST_TIMEOUT },
   async () => {
-    // The outcome, then a final answer.
     const session = await startTaskExtension({
       model: (body) =>
         body.messages.some((m) => m.role === "tool")
@@ -296,7 +284,6 @@ test(
       );
       assert.ok(Object.keys(await notifications(options)).length >= 1);
 
-      // Opening the result shows the run's chat.
       await clickElement(panel, `${row} .history-select`);
       await poll(() =>
         panel.call(() =>

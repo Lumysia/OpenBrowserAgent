@@ -3,8 +3,6 @@ import type { SetupPath } from "../../src/shared/setup-steps";
 import { ChoiceCard, ChoiceCards } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 
-// Setup's question whether OpenBrowserAgent is new here: a first-time user
-// sets it up, a returning one syncs it from another device.
 export function SetupPathStep({
   path,
   onChoose,

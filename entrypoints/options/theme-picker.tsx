@@ -17,7 +17,6 @@ import {
 import { resolveScheme } from "../../src/ui/apply-theme";
 import { useMessages } from "../../src/ui/messages";
 
-// The color themes, then the pride flags, as one choice.
 export function ThemePicker({
   value,
   colorScheme,
@@ -67,7 +66,6 @@ export function ThemePicker({
   );
 }
 
-// Horizontal stripes of equal height, as on the flag.
 function flagGradient(stripes: string[]) {
   const step = 100 / stripes.length;
   const stops = stripes.map(

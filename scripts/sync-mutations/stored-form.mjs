@@ -1,5 +1,3 @@
-// App writes: storing only what changed, in the stored form, with ids
-// that read the same way every time.
 export default [
   {
     name: "B1: synced storage items keep a blind set",

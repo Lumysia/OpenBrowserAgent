@@ -21,9 +21,6 @@ const MODELS = [
   { id: "fixture-beta", name: "fixture-beta" },
 ];
 
-// The Models table's Translation row: chosen with the AI engine only; with
-// the built-in translator or a free service the model is never used, so
-// the row says why instead of taking a choice, and keeps the stored one.
 test(
   "Models table: the Translation model follows the page translation engine",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -72,8 +69,6 @@ test(
         engine: t.pageTranslate.engineNames[engine],
       });
     const unavailable = unavailableFor(PAGE_TRANSLATE_ENGINE.google);
-    // Not editable, the stored model still shown, the engine's reason on
-    // hover.
     const assertUnavailable = async (engine) => {
       await poll(async () => (await row()).unavailable);
       assert.deepEqual(await row(), {
@@ -84,7 +79,6 @@ test(
       });
       await options.call(() => document.activeElement?.blur());
       const point = await elementCenter(options, TRIGGER);
-      // Polled: the row may still show the last engine's reason.
       const expected = unavailableFor(engine);
       const shown = await poll(async () => {
         const text = await hoverTooltip(options, point);
@@ -103,8 +97,6 @@ test(
       await click(options, point);
       assert.equal(await unchangedFor(listOpen), false);
 
-      // And on keyboard focus; the keys that open a select or pick by
-      // typing do nothing.
       await options.call(() => document.activeElement?.blur());
       await options.call(
         (selector) => document.querySelector(selector).focus(),
@@ -131,8 +123,6 @@ test(
       assert.equal(await unchangedFor(listOpen), false);
       assert.equal(await storedModelId(), MODELS[1].id);
 
-      // The AI engine, chosen on the page translation settings: the row
-      // takes a choice again, with the stored model.
       await setEngine(PAGE_TRANSLATE_ENGINE.model);
       await poll(async () => !(await row()).unavailable);
       assert.deepEqual(await row(), {
@@ -145,7 +135,6 @@ test(
       await poll(listOpen);
       await pressKey(options, "Escape");
 
-      // The built-in translator and Microsoft never use the model either.
       for (const engine of [
         PAGE_TRANSLATE_ENGINE.browser,
         PAGE_TRANSLATE_ENGINE.microsoft,

@@ -13,8 +13,6 @@ const LIMITS: Partial<Record<WorkspaceErrorCode, number>> = {
   workspaceTooLarge: WORKSPACE_TOTAL_MAX_CHARS,
 };
 
-// A failed workspace change, in the UI language (the tools get the English
-// `error` text instead).
 export function workspaceErrorText(code: WorkspaceErrorCode, t: Messages) {
   const limit = LIMITS[code];
   const text = t.options.agentWorkspaceErrors[code];

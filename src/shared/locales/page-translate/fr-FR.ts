@@ -110,11 +110,9 @@ export const pageTranslateFrFR: PageTranslateLocaleMessages = {
     liveOnly:
       "Les sous-titres affichés sont traduits au fur et à mesure. Pour les traduire à l’avance, désactivez puis réactivez les sous-titres du lecteur.",
     noVideo: "Aucune vidéo dont traduire les sous-titres ici.",
-    // Settings: subtitles start by themselves on every video.
     setting: "Traduire automatiquement les sous-titres des vidéos",
     settingDescription:
       "Les vidéos avec sous-titres affichent chaque ligne avec sa traduction en dessous, sur tous les sites. « Traduire les sous-titres » dans le menu contextuel d’une vidéo les désactive ou les réactive pour cette vidéo. Quand cette option est désactivée, le menu et « Traduire cette page » les traduisent toujours.",
-    // Settings: how translated subtitles look; the preview's two lines.
     style: {
       title: "Style des sous-titres",
       description:

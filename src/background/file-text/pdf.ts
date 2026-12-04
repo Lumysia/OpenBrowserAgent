@@ -1,9 +1,3 @@
-// Text of a PDF without a PDF library: the page content streams in page
-// order, decoded with each font's ToUnicode map where it has one. Enough for
-// text PDFs (reports, papers, invoices); scanned pages have no text.
-
-// Interfaces, not object types: they get no implicit index signature, so
-// `isDict` tells them apart from dictionaries.
 interface Ref {
   ref: number;
 }
@@ -41,7 +35,6 @@ export async function pdfText(bytes: Uint8Array) {
     }
     objects.set(Number(match[1]), object);
   }
-  // Objects packed in object streams.
   for (const object of [...objects.values()]) {
     if (!isDict(object.value) || object.value.Type !== "/ObjStm") continue;
     const data = latin1(await decodeStream(object.value, object.stream));
@@ -132,8 +125,6 @@ const isDict = (value: unknown): value is Dict =>
   !("ref" in value) &&
   !("bytes" in value);
 
-// Flate is the only filter text streams use in practice; a stream with
-// another filter yields nothing.
 async function decodeStream(dict: Dict, data: Uint8Array | undefined) {
   if (!data) return new Uint8Array();
   const filters = [dict.Filter].flat().filter(Boolean);
@@ -151,9 +142,7 @@ async function decodeStream(dict: Dict, data: Uint8Array | undefined) {
       if (done) break;
       chunks.push(value);
     }
-  } catch {
-    // Trailing bytes after the compressed data; keep what was read.
-  }
+  } catch {}
   const out = new Uint8Array(chunks.reduce((sum, c) => sum + c.length, 0));
   let offset = 0;
   for (const chunk of chunks) {
@@ -179,7 +168,6 @@ class Parser {
     }
   }
 
-  // The next token: a value, or an operator word as { op }.
   token(): Value | { op: string } | undefined {
     this.skip();
     const text = this.text;
@@ -245,7 +233,6 @@ class Parser {
     if (start === this.pos) this.pos++;
     const word = text.slice(start, this.pos);
     if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(word)) {
-      // "12 0 R" is a reference.
       const after = text.slice(this.pos).match(/^\s+(\d+)\s+R(?![A-Za-z])/);
       if (/^\d+$/.test(word) && after) {
         this.pos += after[0].length;
@@ -329,7 +316,6 @@ function parseCMap(text: string) {
   return map;
 }
 
-// Runs the text operators of a content stream.
 function contentText(content: string, fonts: Map<string, Font>) {
   const parser = new Parser(content, 0);
   const operands: Value[] = [];

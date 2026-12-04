@@ -34,8 +34,6 @@ const BROWSER_BACKEND = DEFAULT_SYNC_BACKENDS.find(
   (backend) => backend.id === BROWSER_SYNC_BACKEND_ID,
 )!;
 
-// Sync that didn't work out: what happened, and either trying again or
-// going on as a first-time user.
 export function SetupSyncFallback({
   message,
   onRetry,
@@ -61,17 +59,12 @@ export function SetupSyncFallback({
   );
 }
 
-// The returning path's first step: connect sync the way the other device
-// does, with its sync code (recommended), the browser account, or a WebDAV
-// server. Connecting tests the backend, makes it active and syncs once.
 export function SetupSyncStep({
   connected: syncOn,
   onBusy,
   onConnected,
   onNewUser,
 }: {
-  // Sync is on already (setup came back here): connecting again is for
-  // other details, and Next goes on.
   connected: boolean;
   onBusy: SetupBusyReport;
   onConnected: () => void;

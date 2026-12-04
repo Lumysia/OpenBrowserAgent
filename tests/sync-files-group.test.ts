@@ -20,11 +20,6 @@ import {
   type Device,
 } from "./sync-fixtures";
 
-// Files (skill files, workspace files other than MEMORY.md and USER.md)
-// sync only where their group is on and the backend has room. A device
-// without them shows the skills and agents, and never uploads its empty
-// files over the real ones or deletes them.
-
 const SKILLS = STORAGE_KEYS.skills;
 const WORKSPACES = STORAGE_KEYS.agentWorkspaces;
 const FILES_OFF = { ...ALL_ON, [SYNC_GROUPS.files]: false };
@@ -63,7 +58,6 @@ test("a device without files gets skills and agents' memory, and keeps the files
     WORKSPACE_FILE_PATH.user,
   ]);
 
-  // b edits the agent's memory and the skill's description.
   clock.now += 60_000;
   const workspace = b.get<Array<Files & object>>(WORKSPACES)[0];
   await b.set(WORKSPACES, [
@@ -100,7 +94,6 @@ test("a device without files gets skills and agents' memory, and keeps the files
   for (const id of ["skill-files/s1", "workspace-files/ag"])
     assert.ok(root.records[id] && !root.records[id].deleted, id);
 
-  // Files turned on later: b gets them, nothing was lost.
   b.context.settings[SYNC_GROUPS.files] = true;
   await b.sync();
   assert.deepEqual(paths(b, SKILLS), ["SKILL.md"]);
@@ -134,9 +127,6 @@ test("browser sync never holds files, even with the files group on", async () =>
   );
 });
 
-// What a well-used setup stores in browser account sync: several AI
-// providers with keys, five agents with full MEMORY.md and USER.md, ten
-// MCP servers with headers, a dozen skills.
 test("a realistic set of settings fits browser account sync with room to spare", async () => {
   const clock = { now: 1_000_000_000 };
   const area = memoryArea();
@@ -146,7 +136,6 @@ test("a realistic set of settings fits browser account sync with room to spare",
     clock,
     ALL_ON,
   );
-  // Random letters and spaces: compresses about as badly as prose can.
   let state = 1;
   const text = (size: number) =>
     Array.from({ length: size }, () => {
@@ -221,7 +210,6 @@ test("a realistic set of settings fits browser account sync with room to spare",
       new TextEncoder().encode(JSON.stringify(value)).length,
     0,
   );
-  // Measured: about 39 KB in 69 items, of 100 KB and 512 items.
   assert.ok(
     used < BROWSER_SYNC_LIMITS.totalBytes * 0.6,
     `browser sync holds ${used} bytes`,

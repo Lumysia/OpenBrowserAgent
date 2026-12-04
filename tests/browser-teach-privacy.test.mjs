@@ -15,14 +15,6 @@ import {
 } from "./browser-teach-helpers.mjs";
 import { poll } from "./chromium.mjs";
 
-// What a recording lets out of the page, read where it leaves: every
-// message the background gets from the recording page or the side panel,
-// every storage.session value while recording, and the model request.
-// Pages echo what the user typed (a suggestion, the title, a heading, the
-// path; on the same page and on the next one), and fields turn secret in
-// ways the first look misses (CSS masking, other languages, a shadow root's
-// show-password toggle, a page that makes a field secret later).
-
 const QUERY = "divorce lawyer near me";
 const TERM = "Quarterly Tax Filing Help";
 const KENNWORT = "Masked-Kennwort-1";
@@ -51,7 +43,6 @@ q.addEventListener('input', () => {
 });
 </script>`;
 
-// The next document echoes the term it was sent in its title and heading.
 const RESULTS = `<!doctype html><title>Results</title>
 <main><h1 id="h"></h1><a id="hit" href="/secrets">First hit</a></main>
 <script>
@@ -91,7 +82,6 @@ function model(body) {
 
 const current = async (panel) => Object.values(await teachSessions(panel))[0];
 
-// Every echo form of the typed values, as the page wrote them.
 const LEAKS = [
   QUERY,
   "divorce-lawyer-near-me",
@@ -121,7 +111,6 @@ test(
     });
     const { browser, fixture } = session;
     try {
-      // Everything the background receives and keeps from now on.
       const worker = await session.worker();
       await worker.call((key) => {
         self.teachLog = [];
@@ -142,8 +131,6 @@ test(
       assert.ok(started?.ok, JSON.stringify(started));
       await poll(async () => (await current(panel))?.typedKey);
 
-      // 1. Echoes on the same page: a suggestion, the title, a heading and
-      //    the path (pushState), before and after the field is committed.
       await typeText(page, QUERY, 'input[name="q"]');
       await poll(() =>
         page.call(() => !!document.querySelector("#suggest button")),
@@ -156,7 +143,6 @@ test(
         ),
       );
 
-      // 2. Echoes on the next document: it never saw the value.
       await typeText(page, TERM, 'input[name="q2"]');
       await clickElement(page, "form button");
       await poll(() =>
@@ -173,7 +159,6 @@ test(
         ),
       );
 
-      // 3. Fields that are secret in ways a first look misses.
       await waitForRecorder(panel, tabId);
       await typeText(page, KENNWORT, "#f1");
       const show = await page.call(() => {
@@ -200,7 +185,6 @@ test(
         return fields.length >= 5;
       });
 
-      // No example is kept of them: the tick asks the page again.
       const fields = (await current(panel)).steps.filter(
         (step) => step.kind === "field",
       );
@@ -225,12 +209,10 @@ test(
         JSON.stringify(after),
       );
 
-      // What the recording holds while recording has the markers instead.
       const recorded = JSON.stringify((await current(panel)).steps);
       assert.ok(recorded.includes(TYPED_VALUE_MARKER), recorded);
       assertNoLeak(recorded, "the recording");
 
-      // Stop: the transcript goes to the model.
       await teach(panel, { type: TEACH_MESSAGE.stop, tabId });
       await poll(
         async () => (await current(panel))?.state === TEACH_STATE.review,

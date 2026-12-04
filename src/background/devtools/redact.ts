@@ -1,14 +1,7 @@
 import { isRecord } from "../../shared/values";
 
-// Captured traffic goes to the model; the owner's credentials must not.
-// Redaction is always on: header values, and values of URL, form and JSON
-// fields whose names say they hold a secret, plus anything shaped like a
-// credential (bearer tokens, JWTs, long random tokens) wherever it appears.
-
 export const REDACTED = "[redacted]";
 
-// Parts of a header or field name that mark its value as secret. Cookie,
-// Set-Cookie, Authorization and Proxy-Authorization are among them.
 const SECRET_NAME_PARTS = [
   "token",
   "secret",
@@ -32,13 +25,9 @@ export const isSecretName = (name: string) => SECRET_NAME.test(name);
 
 const CREDENTIAL = /\b(Bearer|Basic|Token)\s+[\w.~+/=-]{8,}/gi;
 const JWT = /\beyJ[\w-]{4,}\.[\w-]{4,}\.[\w-]*/g;
-// 32 or more token characters with upper- and lower-case letters and
-// digits: random tokens, not words, paths or (lower-case) hex hashes.
 const LONG_TOKEN = /(?<![\w+-])[\w+-]{32,}={0,2}(?![\w+-])/g;
 const isLongToken = (value: string) =>
   /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
-// name=value and "name": "value" pairs in text that is neither JSON nor a
-// form (console messages, cut bodies).
 const PAIR =
   /(["']?)([\w.-]+)\1(\s*[:=]\s*)("(?:[^"\\]|\\.)*(?:"|$)|'[^']*'|[^\s&,;"'}\]]+)/g;
 
@@ -65,8 +54,6 @@ export function redactHeaders(
   );
 }
 
-// Redacted query or form fields, or undefined when none needed it (so the
-// original spelling is kept).
 function redactParams(text: string) {
   const params = new URLSearchParams(text);
   let changed = false;
@@ -81,8 +68,6 @@ function redactParams(text: string) {
     .replaceAll(encodeURIComponent(REDACTED), REDACTED);
 }
 
-// Query and fragment fields, a password in the URL, token-shaped path
-// parts.
 export function redactUrl(url: string): string {
   let parsed: URL;
   try {
@@ -125,8 +110,6 @@ function redactJson(value: unknown): unknown {
 
 const FORM = /^[\w.%[\]-]+=[^&\s]*(?:&[\w.%[\]-]+=[^&\s]*)*$/;
 
-// A request or response body or a WebSocket message: JSON and forms field
-// by field, anything else as text.
 export function redactBody(body: string): string {
   const trimmed = body.trim();
   if (/^[[{]/.test(trimmed))
@@ -134,9 +117,7 @@ export function redactBody(body: string): string {
       const parsed = JSON.parse(trimmed);
       const redacted = JSON.stringify(redactJson(parsed));
       return redacted === JSON.stringify(parsed) ? body : redacted;
-    } catch {
-      // Not JSON after all: redacted as text.
-    }
+    } catch {}
   if (FORM.test(trimmed)) return redactParams(trimmed) ?? body;
   return redactText(body);
 }

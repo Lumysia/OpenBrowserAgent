@@ -5,19 +5,12 @@ import { compareClocks } from "./hlc";
 import { mergeChanges } from "./merge-content";
 import type { SyncRecord } from "./root";
 
-// Deciding one record: this device's copy with its clock against the
-// remote record. The newer clock wins; when both sides changed the record
-// since the version this device's change was made from, data and blob are
-// taken per field and blobs both changed are merged.
-
-// Content to merge when both sides changed a record's blob.
 export type BlobMerge = { base?: string; mine: string; theirs: string };
 
 export type Side = "mine" | "theirs";
 
 export type Decision =
   | { kind: "none" }
-  // The remote root holds this device's change.
   | { kind: "accept" }
   | { kind: "push"; record: SyncRecord }
   | { kind: "apply"; record: SyncRecord }
@@ -27,23 +20,15 @@ export type Decision =
       blob?: string | BlobMerge;
       size?: number;
       newer: Side;
-      // The two versions merged, which the merged one includes.
       versions: SyncRecord[];
     };
 
 export type DecisionInput = {
-  // This device's copy as a record; undefined when it has neither a copy
-  // nor a clock for it.
   local?: SyncRecord;
-  // The copy has no clock (never changed since changes were recorded):
-  // `local.clock` is the unknown-age clock and loses to any other.
   untracked?: boolean;
-  // The copy is a change made here that no backend confirmed yet, made
-  // from `base` (undefined: made without knowing any remote version).
   changedHere?: boolean;
   base?: Version;
   remote?: SyncRecord;
-  // The collection merges concurrent blob changes instead of picking one.
   mergesContent: boolean;
   dataHash: (data: unknown) => Promise<string>;
 };
@@ -55,26 +40,18 @@ const apply = (record: SyncRecord): Decision => ({ kind: "apply", record });
 export async function decide(input: DecisionInput): Promise<Decision> {
   const { local, remote } = input;
   if (!local) return remote ? apply(remote) : NONE;
-  // Missing remotely (a new record, the server lost it, another backend):
-  // never a delete. A delete the remote never had needs no record.
   if (!remote) return local.deleted ? NONE : push(local);
   if (input.untracked) return conflict(input, local, remote, undefined, false);
   if (local.clock === remote.clock)
     return input.changedHere ? { kind: "accept" } : NONE;
-  // The remote version was made from (or merged) this change: nothing of it
-  // is left to send, and its base would undo what was done since.
   if (input.changedHere && includes(remote, local.clock)) return apply(remote);
   const mineNewer = compareClocks(local.clock, remote.clock) > 0;
   if (!input.changedHere) return mineNewer ? push(local) : apply(remote);
-  // This change was made on top of the remote version (one this device
-  // pushed, say, whose answer was lost): nothing to merge.
   if (includes(local, remote.clock)) return push(local);
   if (mineNewer && input.base?.clock === remote.clock) return push(local);
   return conflict(input, local, remote, input.base, mineNewer);
 }
 
-// Both sides changed the record since `base` (undefined: they never shared
-// a version, so every difference is a change on both sides).
 async function conflict(
   { mergesContent, dataHash }: DecisionInput,
   mine: SyncRecord,
@@ -82,7 +59,6 @@ async function conflict(
   base: Version | undefined,
   mineNewer: boolean,
 ): Promise<Decision> {
-  // A delete against an edit: the newer one wins.
   if (mine.deleted || theirs.deleted)
     return mineNewer ? push(mine) : apply(theirs);
 
@@ -90,7 +66,6 @@ async function conflict(
     dataHash(mine.data),
     dataHash(theirs.data),
   ]);
-  // Both hold the same content.
   if (mineData === theirsData && mine.blob === theirs.blob)
     return apply(theirs);
   const mineDataChanged = mineData !== base?.dataHash;
@@ -127,10 +102,6 @@ async function conflict(
   };
 }
 
-// Both sides changed an object's fields since `base`: each part from the
-// side that changed it, the newer side's where both changed the same value
-// (nested objects and lists of items with ids merge too, as page saves do).
-// Undefined when the base data is unknown or the values are not objects.
 export function mergeFields(
   base: unknown,
   mine: unknown,
@@ -141,7 +112,6 @@ export function mergeFields(
   const merged = mineNewer
     ? mergeChanges(base, mine, theirs)
     : mergeChanges(base, theirs, mine);
-  // Same as one side: that side's object, so the decision stays simple.
   if (sameJson(merged, theirs)) return theirs;
   if (sameJson(merged, mine)) return mine;
   return merged;

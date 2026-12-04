@@ -1,5 +1,3 @@
-// A Retry-After header (seconds or an HTTP date) in milliseconds, held
-// within `min` and `max`; undefined when there is none or it is not one.
 export function parseRetryAfter(
   value: string | null,
   { min = 0, max = Infinity }: { min?: number; max?: number } = {},

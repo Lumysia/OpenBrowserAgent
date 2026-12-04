@@ -21,10 +21,6 @@ import { tasksTool } from "../src/background/tools/tasks";
 import type { ToolContext } from "../src/background/tools/types";
 import { DEVICE, schedulerEnv, settle, task } from "./task-scheduler-env";
 
-// The agent's task tool, action by action. The user asked for what it
-// does in the chat, so it runs as made; only an agent's permission to act
-// on its own that was not allowed on this device still waits.
-
 afterEach(() => mock.restoreAll());
 
 const AGENT = { ...createAgentDraft("Helper"), id: "custom" };
@@ -82,7 +78,6 @@ test("list and get show each task's schedule, state and runs (read)", async () =
   assert.equal(got.prompt, "Check the prices");
   assert.deepEqual(got.recentRuns, [{ chatId: "run-1", at: localIsoTime(5) }]);
   assert.equal((await call({ action: "get", id: "nope" })).isError, true);
-  // Reading actions stay in read-only runs; the others do not.
   const reading = readingTool(tasksTool)!;
   const actions = (
     reading.parameters.properties as Record<string, { enum: string[] }>
@@ -105,13 +100,11 @@ test("create makes a task that runs without a separate OK", async () => {
   assert.doesNotMatch(String(created.note), /OK/);
   const id = String(created.taskId);
   assert.equal((await stored(id)).reason, undefined);
-  // Nothing to notify or count on the badge.
   await armTasks();
   await settle();
   assert.equal(env.notifications.length, 0);
   const { task: made, state } = await stored(id);
   assert.equal(badgeCount([made], { [id]: state }, await loadRunContext()), 0);
-  // The agent's runNow and the list's run now both run it.
   assert.equal((await call({ action: "runNow", id })).started, true);
   await settle();
   assert.equal(env.runs.length, 1);
@@ -119,7 +112,6 @@ test("create makes a task that runs without a separate OK", async () => {
 
 test("a task of an agent whose acting is not allowed here still waits", async () => {
   const env = await schedulerEnv({ tasks: [] });
-  // Turned on on another device: synced, not allowed here.
   const buyer = { ...AGENT, actUnattended: true };
   await storage.agents.replace([buyer]);
   const created = await call({
@@ -134,9 +126,7 @@ test("a task of an agent whose acting is not allowed here still waits", async ()
   const id = String(created.taskId);
   assert.equal((await stored(id)).reason, "needsOk");
   assert.equal(await runTask(id, { manual: true }), false);
-  // The tool never allows the agent itself.
   assert.deepEqual(await storage.agentActApprovals.get(), {});
-  // Allowed here (task list or agent settings): it runs.
   await storage.agentActApprovals.set({ [buyer.id]: agentActApproval(buyer) });
   assert.equal((await stored(id)).reason, undefined);
   assert.equal(await runTask(id, { manual: true }), true);
@@ -158,10 +148,8 @@ test("a one-time task in some minutes is counted from now; times read as local",
   assert.equal(made.trigger.kind, "once");
   const at = (made.trigger as { at: number }).at;
   assert.ok(at >= before + 5 * 60_000 && at <= Date.now() + 5 * 60_000);
-  // The result gives the run time as local time with its offset.
   assert.equal(created.nextRun, localIsoTime(at));
   assert.equal(created.schedule, `once at ${localIsoTime(at)}`);
-  // An absolute time with an offset is that moment.
   const fixed = await call({
     action: "update",
     id,
@@ -197,7 +185,6 @@ test("update, pause and resume run as made; discard goes back to what was allowe
     unit: "hours",
   });
   assert.equal((await stored("t1")).reason, undefined);
-  // Same checks as the task list: no watch of a file.
   const bad = await call({
     action: "update",
     id: "t1",
@@ -212,7 +199,6 @@ test("update, pause and resume run as made; discard goes back to what was allowe
   const resumed = await call({ action: "resume", id: "t1" });
   assert.equal(resumed.waitingForOk, false);
   assert.equal(resumed.status, "scheduled");
-  // A synced change waits; Discard goes back to what was allowed.
   await storage.tasks.update((tasks) =>
     tasks.map((item) => ({ ...item, prompt: "Buy everything" })),
   );
@@ -247,7 +233,6 @@ test("delete removes the task; discard of a synced task never allowed deletes it
   await schedulerEnv();
   assert.equal((await call({ action: "delete", id: "t1" })).deleted, true);
   assert.equal((await storage.tasks.get()).length, 0);
-  // As sync stores it: the definition, nothing allowed here.
   await storage.tasks.replace([task({ id: "synced" })]);
   assert.equal((await stored("synced")).reason, "needsOk");
   await discardTask("synced");

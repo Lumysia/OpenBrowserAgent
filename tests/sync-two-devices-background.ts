@@ -1,5 +1,3 @@
-// Two-device WebDAV cases of a reply's run seen from another device: the
-// partial copy of a long reply, and a reply whose run died.
 import assert from "node:assert/strict";
 import {
   openChatContent,
@@ -10,7 +8,6 @@ import {
 } from "./sync-app-fixture";
 import { CHATS, messages, pair, tick } from "./sync-two-devices-helpers";
 
-// Longer than the 15 minutes after which a running chat used to upload.
 const LONG_RUN = { updatedAt: Date.now() - 16 * 60_000 };
 
 export function backgroundWriteCases(baseA: string, baseB: string) {
@@ -35,7 +32,6 @@ export function backgroundWriteCases(baseA: string, baseB: string) {
       });
       await a.sync("edit");
       await tick();
-      // b opens the chat before its next sync.
       if (b.get(`${CHATS}/X`)) await reattachToRun(b, "X", "a1");
       await b.sync();
       await tick();

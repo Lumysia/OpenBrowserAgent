@@ -1,5 +1,3 @@
-// The round itself: root writes and validation, blobs, WebDAV, browser
-// sync items and storing remote changes locally.
 export default [
   {
     name: "skip If-Match on root writes",

@@ -12,18 +12,12 @@ import {
   type TaskTrigger,
 } from "./types";
 
-// What the task form and the agent's task tool give to create a task.
 export type TaskDraft = Pick<
   ScheduledTask,
   "title" | "prompt" | "agentId" | "trigger"
 > &
   Partial<Pick<ScheduledTask, "deviceId" | "enabled">>;
 
-// Edits here are the user's, made in the task list or asked of the agent
-// in a chat: they are allowed on this device as made (see approval.ts).
-
-// A new task from a draft, run by this device unless the draft names
-// another; undefined when the draft cannot be one (no usable trigger).
 export async function createTask(draft: TaskDraft) {
   const now = Date.now();
   const deviceId = draft.deviceId || (await storage.taskDeviceId.get());
@@ -35,9 +29,7 @@ export async function createTask(draft: TaskDraft) {
     createdAt: now,
     updatedAt: now,
   });
-  // Only a schedule this version can run makes a new task.
   if (!task || !isKnownTrigger(task.trigger)) return undefined;
-  // The approval first: the scheduler sees the task allowed when it comes.
   await updateTaskState(task.id, (state) => ({
     ...state,
     approved: approvalOf(task, now),
@@ -50,11 +42,6 @@ export type TaskPatch = Partial<
   Omit<ScheduledTask, "id" | "createdAt" | "updatedAt">
 >;
 
-// The task with `patch` applied, read as stored tasks are (same limits and
-// checks as a new one); undefined when that is no task (an unusable
-// trigger). `restart`: the trigger or prompt really changed, so the
-// schedule counts from now and a watch takes a new baseline. Saving the
-// same values again (the form saves every field) changes nothing.
 export function editedTask(
   task: ScheduledTask,
   patch: TaskPatch,
@@ -68,7 +55,6 @@ export function editedTask(
     updatedAt: task.updatedAt,
   });
   if (!next) return undefined;
-  // A new schedule must be one this version runs.
   if (patch.trigger && !isKnownTrigger(next.trigger)) return undefined;
   const restart =
     next.prompt !== task.prompt || !sameJson(next.trigger, task.trigger);
@@ -80,17 +66,12 @@ export function editedTask(
   };
 }
 
-// Changes a task's definition. Returns the task as stored after it, or
-// undefined when there is no such task or the change makes no valid one.
-// The edit is allowed as made, turning a task on included.
 export async function updateTask(id: string, patch: TaskPatch) {
   const current = (await storage.tasks.get()).find((task) => task.id === id);
   if (!current) return undefined;
   const now = Date.now();
   const edit = editedTask(current, patch, now);
   if (!edit) return undefined;
-  // The state first: the scheduler sees the edit allowed when the task
-  // changes.
   await updateTaskState(id, (state) => ({
     ...state,
     ...(edit.restart ? RESTART : {}),
@@ -104,7 +85,6 @@ export async function updateTask(id: string, patch: TaskPatch) {
   );
 }
 
-// What a changed trigger or prompt starts over.
 const RESTART = {
   nextRunAt: undefined,
   lastRunAt: undefined,
@@ -112,8 +92,6 @@ const RESTART = {
   conditionMet: undefined,
 } satisfies Partial<TaskState>;
 
-// The user set an agent's tools or its permission to act on its own on
-// this device: what it may do on its own is allowed here as set.
 export function allowAgentHere(agent: Agent) {
   return storage.agentActApprovals.update((approvals) => {
     const next = { ...approvals };
@@ -123,8 +101,6 @@ export function allowAgentHere(agent: Agent) {
   });
 }
 
-// The user's OK on this device for the task as it is now, and for its
-// agent acting on its own when that is what it waits for.
 export async function approveTask(id: string) {
   const task = (await storage.tasks.get()).find((item) => item.id === id);
   if (!task) return false;
@@ -140,9 +116,6 @@ export async function approveTask(id: string) {
   return true;
 }
 
-// The user declines what waits for the OK: a task never allowed is
-// deleted, a changed one goes back to what was allowed, and one that
-// waits only for its agent's permission is paused.
 export async function discardTask(id: string) {
   const task = (await storage.tasks.get()).find((item) => item.id === id);
   if (!task) return false;
@@ -170,7 +143,6 @@ export async function deleteTask(id: string) {
   return removed;
 }
 
-// Forgets what this device learned of these tasks.
 export function dropTaskStates(ids: string[]) {
   return storage.taskStates.update((states) =>
     ids.some((id) => id in states)
@@ -191,7 +163,6 @@ export function updateTaskState(
   }));
 }
 
-// The task's schedule in plain English, for the agent's tools.
 export function describeTrigger(trigger: TaskTrigger) {
   switch (trigger.kind) {
     case "once":

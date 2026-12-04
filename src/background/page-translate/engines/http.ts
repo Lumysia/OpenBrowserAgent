@@ -3,10 +3,6 @@ import { parseRetryAfter } from "../../../shared/retry-after";
 import { PAGE_TRANSLATE_ERROR } from "../../../shared/page-translate/protocol";
 import { EngineError } from "./types";
 
-// A request to a free web service. Throws an EngineError that says what
-// went wrong: rate limits (429, 503, or the captcha page Google sends instead
-// of JSON), refusals (401/403, an invalid key), oversized requests, network
-// failures. Returns the parsed JSON otherwise.
 export async function fetchJson(
   service: string,
   url: string,

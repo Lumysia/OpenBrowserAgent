@@ -1,6 +1,3 @@
-// Where the page button sits: always on one of the viewport's edges, its
-// middle at a stored fraction along that edge (see PageButtonPosition).
-// Pure, so the drag and the keyboard share it and tests can pin it.
 import {
   PAGE_BUTTON_EDGES,
   type PageButtonEdge,
@@ -10,7 +7,6 @@ import {
 export type Size = { width: number; height: number };
 export type Point = { x: number; y: number };
 
-// The order the "next edge" key goes round: clockwise.
 const CLOCKWISE: Record<PageButtonEdge, PageButtonEdge> = {
   top: "right",
   right: "bottom",
@@ -18,7 +14,6 @@ const CLOCKWISE: Record<PageButtonEdge, PageButtonEdge> = {
   left: "top",
 };
 
-// One arrow key press moves it this far along its edge.
 export const KEY_STEP = 0.05;
 
 const vertical = (edge: PageButtonEdge) => edge === "left" || edge === "right";
@@ -26,8 +21,6 @@ const vertical = (edge: PageButtonEdge) => edge === "left" || edge === "right";
 const clamp = (value: number, min: number, max: number) =>
   max < min ? (min + max) / 2 : Math.min(max, Math.max(min, value));
 
-// The button's middle on its edge, kept `margin` px from the corners so the
-// whole button stays inside the viewport at any size.
 export function edgePoint(
   { edge, along }: PageButtonPosition,
   viewport: Size,
@@ -47,8 +40,6 @@ export function edgePoint(
   }
 }
 
-// A free point (where a drag let go) to the nearest edge, keeping its place
-// along that edge.
 export function snapToEdge(point: Point, viewport: Size): PageButtonPosition {
   const distances: Record<PageButtonEdge, number> = {
     left: point.x,
@@ -65,7 +56,6 @@ export function snapToEdge(point: Point, viewport: Size): PageButtonPosition {
   return { edge, along: clamp(along || 0, 0, 1) };
 }
 
-// Inside the viewport, `margin` px from its sides: where a drag can take it.
 export function clampPoint(point: Point, viewport: Size, margin: number) {
   return {
     x: clamp(point.x, margin, viewport.width - margin),
@@ -73,8 +63,6 @@ export function clampPoint(point: Point, viewport: Size, margin: number) {
   };
 }
 
-// The arrow key that moves the button along its edge: -1 back (up, left),
-// 1 forward (down, right), 0 for keys across it.
 export function keyDirection(edge: PageButtonEdge, key: string) {
   const [back, forward] = vertical(edge)
     ? ["ArrowUp", "ArrowDown"]

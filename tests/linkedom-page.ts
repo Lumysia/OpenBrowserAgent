@@ -1,14 +1,11 @@
 import { parseHTML } from "linkedom";
 
-// Inherited text properties the page-translate rules read, and their
-// initial values.
 const INHERITED: Record<string, string> = {
   "white-space": "normal",
   "font-family": "serif",
   "font-feature-settings": "normal",
 };
 
-// Properties the rules read that aren't inherited: the element's own.
 const OWN = ["display", "position", "float"];
 
 const camel = (name: string) =>
@@ -27,7 +24,6 @@ const PRECEDING = 2;
 const CONTAINS = 8;
 const CONTAINED_BY = 16;
 
-// Document order as browsers report it; linkedom compares nodes by depth.
 function compareDocumentPosition(this: Node, other: Node) {
   if (this === other) return 0;
   const chain = (node: Node) => {
@@ -48,9 +44,6 @@ function compareDocumentPosition(this: Node, other: Node) {
     : PRECEDING;
 }
 
-// A parsed page (linkedom has no layout): computed styles are the inline
-// `style` attributes with inheritance, enough for the rules that read
-// inherited text properties, and a few of the element's own (OWN).
 export function parsePage(html: string) {
   const parsed = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
   let nodePrototype = Object.getPrototypeOf(parsed.document.createTextNode(""));

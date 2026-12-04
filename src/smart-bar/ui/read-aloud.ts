@@ -1,6 +1,3 @@
-// What the card's read-aloud buttons read, and the language hints for each
-// part: what we know about the text first, then the page's language, then the
-// UI language.
 import {
   SMART_BAR_ACTION,
   smartBarTranslationLanguage,
@@ -21,13 +18,9 @@ export type ReadAloudInput = {
   source: string;
   output: Pick<SmartBarOutput, "entry" | "write">;
   languages: {
-    // The selected text's language as sent with the run, if it was known.
     source?: string;
-    // The selection's nearest lang attribute.
     page?: string;
-    // What Explain is written in.
     reply: string;
-    // What Translate writes in.
     translate: string;
     ui: string;
   };
@@ -73,8 +66,6 @@ export async function readResultPieces(
   );
 }
 
-// What the run sent, so a translation is read in the language it was asked
-// for; else the best guess.
 async function sourceLanguage(
   { source, languages }: ReadAloudInput,
   detect?: DetectLanguage,

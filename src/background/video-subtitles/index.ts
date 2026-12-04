@@ -1,8 +1,3 @@
-// Translated video subtitles: registers their scripts while they are always
-// on (registration.ts), else injects the subtitle script into the frame
-// with the video when the user starts them (the right-click menu,
-// "Translate this page"), and puts the caption observer it asks for in the
-// page's world (see src/video-subtitles/caption-observer.ts).
 import { getMessages } from "../../shared/i18n";
 import { normalizePageTranslateSettings } from "../../shared/page-translate/settings";
 import { getBrowserApi } from "../../shared/browser-api";
@@ -28,7 +23,6 @@ export function setupVideoSubtitles() {
   registerVideoSubtitles();
 }
 
-// Subtitle page messages; false for other messages.
 export function handleVideoSubtitlesMessage(
   message: unknown,
   sender: Sender,
@@ -62,7 +56,6 @@ export function handleVideoSubtitlesMessage(
   }
 }
 
-// "Translate subtitles" in the right-click menu on a video.
 export async function toggleVideoSubtitles(
   tab: chrome.tabs.Tab | undefined,
   frameId: number,
@@ -90,8 +83,6 @@ async function toggleInFrame(tabId: number, frameId: number, srcUrl?: string) {
   });
 }
 
-// "Translate this page" also translates the subtitles of the page's
-// videos, in every frame that has one.
 export async function startVideoSubtitles(tabId: number) {
   const { scripting } = getBrowserApi();
   const results = await scripting
@@ -115,7 +106,6 @@ export async function startVideoSubtitles(tabId: number) {
   );
 }
 
-// "Show original" stops them again, where the script is.
 export async function stopVideoSubtitles(tabId: number) {
   const message: VideoSubtitlesStopAllMessage = {
     type: VIDEO_SUBTITLES_MESSAGE.stopAll,
@@ -125,7 +115,6 @@ export async function stopVideoSubtitles(tabId: number) {
     .catch(() => undefined);
 }
 
-// Runs in each frame (serialized, so self-contained).
 function hasWatchableVideo(width: number, height: number) {
   return [...document.getElementsByTagName("video")].some((video) => {
     const rect = video.getBoundingClientRect();
@@ -133,7 +122,6 @@ function hasWatchableVideo(width: number, height: number) {
   });
 }
 
-// The script guards against running twice in a frame.
 function injectScript(tabId: number, frameId: number) {
   return getBrowserApi()
     .scripting.executeScript({

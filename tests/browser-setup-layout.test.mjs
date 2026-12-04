@@ -4,9 +4,6 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { launchExtension, nextFrames, poll } from "./chromium.mjs";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 
-// The guided setup's step and its Back / Next row are one group, a little
-// above the middle of the window (the free height splits 38 : 62, see
-// setup.css); a step taller than the window scrolls with the row in view.
 const ABOVE_SHARE = 0.38;
 
 async function show(page, step, [width, height]) {
@@ -29,7 +26,6 @@ async function show(page, step, [width, height]) {
   );
   await nextFrames(page);
   return page.call(async () => {
-    // The step's entrance moves it.
     await Promise.all(
       document
         .getAnimations()
@@ -71,15 +67,11 @@ test(
       const page = await browser.open(
         `chrome-extension://${browser.id}/options.html#/welcome`,
       );
-      // A short step: the row right under it, the group above the middle.
       const short = await show(page, "path", [1280, 800]);
       assert.ok(Math.abs(short.gap - short.rowGap) <= 1, `${short.gap}`);
       assert.equal(short.scrolls, false);
       const share = short.above / (short.above + short.below);
       assert.ok(Math.abs(share - ABOVE_SHARE) < 0.02, `${share}`);
-      // A step taller than the window starts at the top and scrolls; the
-      // row stays in view.
-      // (The shortcuts list in it arrives a moment later.)
       const tall = await poll(async () => {
         const layout = await show(page, "done", [1024, 480]);
         return layout.scrolls && layout;

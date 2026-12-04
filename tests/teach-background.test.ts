@@ -43,8 +43,6 @@ function session(partial: Partial<TeachSession> = {}): TeachSession {
   };
 }
 
-// A chrome with the tab, scripting and events the recorder uses; `emit`
-// fires a browser event.
 function installBrowser() {
   const events = {
     onRemoved: eventListeners<(tabId: number) => void>(),
@@ -92,7 +90,6 @@ beforeEach(() => {
   events = installBrowser();
 });
 
-// Until the background is done with what an event started.
 const settled = (check: () => Promise<boolean>) =>
   (async () => {
     for (let tries = 0; tries < 100; tries++) {
@@ -151,13 +148,11 @@ test("teach errors reach the side panel as codes it shows in the UI language", a
 
 test("one recording at a time", async () => {
   await startRecording({ tabId: 7 });
-  // The same tab again is the same recording.
   assert.equal((await startRecording({ tabId: 7 })).tabId, 7);
   await assert.rejects(
     startRecording({ tabId: 8 }),
     (error: { code?: string }) => error.code === "teachBusy",
   );
-  // An ended recording waiting for the user blocks a new one too.
   await teachSessions.update((sessions) => ({
     7: { ...sessions[7], state: "ended", endedBy: "idle" },
   }));
@@ -213,7 +208,6 @@ test("a recording whose tab closes or goes idle waits for the user", async () =>
   await settled(
     async () => (await teachSessions.get())[7]?.state !== "recording",
   );
-  // Not written (no model is set up: writing would have failed).
   assert.equal((await teachSessions.get())[7].state, "ended");
   assert.equal((await teachSessions.get())[7].endedBy, "tabClosed");
 

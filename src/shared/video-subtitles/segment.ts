@@ -1,25 +1,14 @@
-// Cues grouped into the lines that are translated and shown: whole
-// sentences where the timing allows. Automatic captions are time slices,
-// not sentences; human ones are usually a line each, and a sentence over
-// two cues reads (and translates) better as one. Dependency-free: the page
-// script imports this module.
 import type { Cue, CueWord } from "./cues";
 
 export type SubtitleLine = {
-  // Seconds from the start of the video.
   start: number;
   end: number;
-  // The original text, translated as one item.
   text: string;
-  // For lines with timed words: the text in the order said, each part with
-  // the spacing before it, so they join into `text`.
   words?: CueWord[];
 };
 
 export const SEGMENT_LIMITS = {
-  // A pause this long between words or cues ends a line.
   pauseSeconds: 0.6,
-  // A timed word is said for at most this long.
   wordSeconds: 1,
   maxWords: 32,
   maxChars: 200,
@@ -29,14 +18,10 @@ type Piece = {
   start: number;
   end: number;
   text: string;
-  // Joins the text before it with a space: a cue's first word or a whole
-  // cue. The other words of a cue bring their own spacing.
   spaced: boolean;
-  // A word with its own time.
   timed: boolean;
 };
 
-// Sentence-final punctuation, then closing quotes or brackets.
 const SENTENCE_END = /[.!?…。！？][\s"'”’)\]」』]*$/u;
 
 const segmenter =
@@ -91,8 +76,6 @@ export function segmentCues(cues: readonly Cue[]): SubtitleLine[] {
     words += count;
   }
   flush();
-  // Overlapping lines (rolling captions keep a line up while the next one
-  // is said) end where the next begins.
   for (let index = 0; index + 1 < lines.length; index++) {
     const line = lines[index]!;
     const next = lines[index + 1]!;
@@ -120,7 +103,6 @@ function* pieces(cues: readonly Cue[]): Generator<Piece> {
       previous = [];
       continue;
     }
-    // Rolling captions repeat the previous cue's last lines first.
     let lines = cue.text.split("\n");
     let repeated = Math.min(previous.length, lines.length - 1);
     while (
@@ -141,8 +123,6 @@ function* pieces(cues: readonly Cue[]): Generator<Piece> {
   }
 }
 
-// Each piece's part of the line's text: spacing collapsed, none at the
-// ends; the parts join into the line.
 function joinPieces(group: Piece[]) {
   const parts: string[] = [];
   let text = "";

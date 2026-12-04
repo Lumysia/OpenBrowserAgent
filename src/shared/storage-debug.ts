@@ -46,9 +46,6 @@ export async function clearAppStorage({
     (target) => STORAGE_KEY_GROUPS[target],
   );
   const localKeys = scope === "sync" ? [] : selectedKeys;
-  // The background clears, between sync rounds and with sync off too, and
-  // forgets when the cleared data changed: it is downloaded again rather
-  // than deleted on other devices.
   await resetSync(scope !== "local", localKeys);
 
   if (scope === "local" && targets.includes("all"))

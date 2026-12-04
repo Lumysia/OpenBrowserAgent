@@ -1,9 +1,5 @@
 import JSZip from "jszip";
 
-// Text of Office Open XML (docx, xlsx, pptx) and OpenDocument (odt, ods,
-// odp) files: zip archives of XML. Paragraphs become lines, table rows and
-// sheet rows become "a | b | c" lines.
-
 export async function officeText(bytes: Uint8Array) {
   const zip = await JSZip.loadAsync(bytes);
   const read = (path: string) => zip.file(path)?.async("string");
@@ -45,7 +41,6 @@ function decode(text: string) {
     .replace(/&amp;/g, "&");
 }
 
-// The text runs (`run` elements) of each paragraph element, one per line.
 function paragraphs(xml: string, paragraph: string, run: string) {
   const runs = new RegExp(`<${run}(?:\\s[^>]*)?>([\\s\\S]*?)</${run}>`, "g");
   return [

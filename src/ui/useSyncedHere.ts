@@ -3,9 +3,6 @@ import { syncBackendCapabilities } from "../shared/sync-backends";
 import { enabledCollections } from "../shared/sync/collections";
 import { useStoredState } from "./useStoredState";
 
-// Whether sync is on and leaves out the collection `name` on this device
-// (its group is off, or the backend has no room for it), so its content
-// here may not be the whole of it.
 export function useNotSyncedHere(name: string) {
   const [activeId] = useStoredState(storage.activeSyncBackendId);
   const [backends] = useStoredState(storage.syncBackends);

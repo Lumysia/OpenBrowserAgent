@@ -1,10 +1,7 @@
 import type { ChatMessage, ChatPart, RunMetrics } from "./types";
 
-// How a reply's run ended (RunMetrics.stopReason). Replies stored before it
-// was recorded have none and count as finished.
 export const RUN_STOP_REASON = {
   finished: "finished",
-  // The model reached its output limit.
   length: "length",
   aborted: "aborted",
   error: "error",
@@ -15,15 +12,11 @@ export type RunStopReason =
 
 export type CutReason = Exclude<RunStopReason, "finished">;
 
-// A "notice" part keeps what the run reported about the reply, apart from
-// its text, so the panel, the export and the next request all see it.
 export const CHAT_NOTICE_KIND = { error: "error" } as const;
 
 export type ChatNoticeKind =
   (typeof CHAT_NOTICE_KIND)[keyof typeof CHAT_NOTICE_KIND];
 
-// One error per run end; the id keeps a repeated end (the panel and the
-// background both record a sub-agent's) from adding it twice.
 export function errorNoticePart(text: string): ChatPart {
   return {
     id: "run-error",
@@ -39,7 +32,6 @@ function noticeParts(message: ChatMessage, kind: ChatNoticeKind) {
   );
 }
 
-// A reply that ended before it was finished: why, and the errors it got.
 export function replyCutOff(
   message: ChatMessage,
 ): { reason: CutReason; errors: string[] } | undefined {

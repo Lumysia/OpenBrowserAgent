@@ -49,7 +49,6 @@ export function SmartBarResultCard({
 }) {
   const t = config.messages;
   const [copied, setCopied] = useState(false);
-  // The user changed the selected text meanwhile: Copy only.
   const [changed, setChanged] = useState(false);
   const streaming = result.status === "streaming";
   const output = useMemo(
@@ -59,10 +58,8 @@ export function SmartBarResultCard({
   const ready = result.status === "done" && !!output.copy;
   const Icon = SMART_BAR_ICONS[result.action];
   const [reading, setReading] = useState<"source" | "result">();
-  // Languages the last read found no voice for.
   const [noVoice, setNoVoice] = useState<string[]>();
   const stopReading = useRef<() => void>(undefined);
-  // Reading stops with the card.
   useEffect(() => () => stopReading.current?.(), []);
   const pageLanguage = selectionLanguage(snapshot);
   const read = (which: "source" | "result") => {
@@ -272,7 +269,6 @@ export function SmartBarResultCard({
   );
 }
 
-// "Japanese and Korean", in the UI language.
 function languageNames(languages: string[], uiLanguage: string) {
   const names = languages.map((language) =>
     languageName(language, { inLanguage: uiLanguage, fallback: language }),

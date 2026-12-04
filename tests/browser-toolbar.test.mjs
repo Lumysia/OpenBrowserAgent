@@ -16,8 +16,6 @@ import {
   translationIn,
 } from "./page-translate-fixture.mjs";
 
-// The toolbar button, its menu, and the side panel's keyboard shortcut.
-
 const t = getMessages("en-US");
 
 test(
@@ -31,7 +29,6 @@ test(
       );
       const shortcut = (name) =>
         commands.find((command) => command.name === name)?.shortcut;
-      // Chrome leaves the shortcut empty when it refuses the suggested key.
       assert.equal(shortcut(SIDE_PANEL_COMMAND), SIDE_PANEL_SHORTCUT.default);
       assert.equal(shortcut(ACTION_COMMAND), "");
     } finally {
@@ -44,8 +41,6 @@ const VIDEO_PAGE = `<!doctype html><html lang="en"><head><title>Video</title></h
 <video id="video" muted style="width:480px;height:270px;background:#000"></video>
 </body></html>`;
 
-// The menu as it shows: the heading and each tile by label, with its state
-// and tooltip text (what screen readers read as its description).
 function menuView(menu) {
   return menu.call(() => ({
     site: document.querySelector(".toolbar-menu-site")?.textContent,
@@ -98,7 +93,6 @@ test(
     const isOpen = async (target) =>
       (await browser.targets()).some((item) => item.url === target);
     try {
-      // The menu in a tab of the same window: the active tab is the page.
       const menu = await browser.open(extensionUrl(TOOLBAR_MENU_PAGE.slice(1)));
       const page = await browser.open(url("/article"));
       await page.send("Page.bringToFront");
@@ -107,7 +101,6 @@ test(
           const value = await menuView(menu);
           return check(value) ? value : null;
         });
-      // Records the titles the right-click menu's subtitles item gets.
       await worker.call((id) => {
         const menus = chrome.contextMenus;
         const update = menus.update.bind(menus);
@@ -175,7 +168,6 @@ test(
       });
 
       await t_.test("Subtitles work on a page with a video", async () => {
-        // Unavailable: pressing it does nothing.
         await pressTile(menu, p.subtitlesLabel);
         const video = await browser.open(url("/video"));
         await video.send("Page.bringToFront");
@@ -187,7 +179,6 @@ test(
         );
         await pressTile(menu, p.subtitlesLabel);
         await menuIs((value) => value.tiles[p.subtitlesLabel].on);
-        // The video's own right-click item says it hides them now.
         await poll(
           async () =>
             (await subtitleTitle()) === t.pageTranslate.subtitles.menuHide,
@@ -235,7 +226,6 @@ test(
       await t_.test("Open side panel opens the panel", async () => {
         const panelUrl = extensionUrl("sidepanel.html");
         assert.equal(await isOpen(panelUrl), false);
-        // The language list has closed (it holds the pointer while open).
         await poll(() =>
           menu.call(() => !document.querySelector(".ui-select-content")),
         );
@@ -248,10 +238,6 @@ test(
   },
 );
 
-// A key press is a user gesture only until the first await: the command
-// must ask for the panel at once, in the window of the tab it came from.
-// (CDP key events don't reach the browser's shortcuts, and a dispatched
-// command carries no gesture, so the test watches the call itself.)
 test(
   "the side panel's shortcut opens the panel at once",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -274,7 +260,6 @@ test(
         };
         try {
           chrome.commands.onCommand.dispatch(command, tab);
-          // Read before anything else runs.
           return { calls: [...calls], windowId: tab.windowId };
         } finally {
           chrome.sidePanel.open = open;

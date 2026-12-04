@@ -14,14 +14,11 @@ import type { LocalExecutionBridgeConfig } from "../shared/types";
 import { stringOf, trimmedString } from "../shared/values";
 import { bridgeHostError } from "./bridge-connection";
 
-// What the localCommand tool asks a bridge to run.
 export type LocalCommandRequest = {
   command: string;
-  // Bridge id or name; the first bridge when empty.
   bridge?: string;
   cwd?: string;
   shell?: string;
-  // Asked for by the model; the bridge's own timeout when missing.
   timeoutMs?: unknown;
 };
 
@@ -32,7 +29,6 @@ type Task = {
     "id" | "name" | "hostName" | "hostAddress" | "bridgeKey"
   >;
   state: "running" | "done" | "error" | "canceled";
-  // The tail of the output, and how many characters arrived in total.
   output: string;
   received: number;
   error?: string;
@@ -100,18 +96,15 @@ async function startTask(request: LocalCommandRequest, signal?: AbortSignal) {
     updatedAt: Date.now(),
   };
   tasks.set(task.taskId, task);
-  // Keep only recent finished tasks; Map order is insertion order.
   const finished = [...tasks.values()].filter((t) => t.state !== "running");
   for (const old of finished.slice(0, -FINISHED_TASK_LIMIT))
     tasks.delete(old.taskId);
   try {
     const runtime = getBrowserApi().runtime;
-    // No ping first: command.run reports a bad key or secret itself.
     const port = runtime.connectNative(bridge.hostName);
     task.port = port;
     const receive = (message: unknown) => receiveMessage(task, message);
     const disconnect = () => {
-      // Read lastError even on terminal disconnects to consume Chrome's error.
       const error = runtime.lastError?.message;
       if (task.state === "running")
         finish(
@@ -146,10 +139,6 @@ async function startTask(request: LocalCommandRequest, signal?: AbortSignal) {
   return status(task.taskId);
 }
 
-// Runs one command and resolves when it finishes, fails, times out or the
-// run is stopped (which cancels it). The host stops the command at its
-// timeout; the extension stops waiting a little later in case the host
-// cannot say so.
 export async function runLocalCommand(
   request: LocalCommandRequest,
   signal?: AbortSignal,
@@ -172,13 +161,9 @@ export async function runLocalCommand(
   return status(task.taskId);
 }
 
-// Starts a command that keeps running after the call returns (a dev server,
-// a long job) until it ends, times out or is cancelled. Stopping the chat
-// does not cancel it.
 export async function startLocalCommand(request: LocalCommandRequest) {
   const started = await startTask(request);
   const task = tasks.get(String((started as { taskId?: string }).taskId || ""));
-  // A command that fails at once (bad key, unknown shell) says so now.
   if (task?.state === "running")
     await new Promise((resolve) =>
       setTimeout(resolve, LOCAL_EXECUTION_BRIDGE_LIMITS.startSettleMs),
@@ -196,8 +181,6 @@ export function cancelLocalCommand(taskId: string) {
   return status(taskId);
 }
 
-// Disconnecting closes the host's stdin; the host then kills every task's
-// process group, so there is no acknowledgement to wait for.
 function cancelTask(task: Task) {
   if (task.state !== "running") return;
   try {
@@ -205,9 +188,7 @@ function cancelTask(task: Task) {
       type: BRIDGE_MESSAGE.cancel,
       taskId: task.taskId,
     });
-  } catch {
-    // The port is already gone; disconnect below still applies.
-  }
+  } catch {}
   finish(task, "canceled");
 }
 
@@ -219,7 +200,6 @@ function receiveMessage(task: Task, value: unknown) {
   task.events.push(event);
   if (task.events.length > EVENT_LIMIT)
     task.events.splice(0, task.events.length - EVENT_LIMIT);
-  // Preserve command output whitespace; trimming corrupts streamed text.
   if (OUTPUT_MESSAGES.has(stringOf(event.type))) {
     const chunk = stringOf(event.data);
     task.output = (task.output + chunk).slice(-OUTPUT_LIMIT);

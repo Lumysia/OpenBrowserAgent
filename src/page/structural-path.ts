@@ -1,7 +1,3 @@
-// A path to an element by tags and their places among siblings only, so
-// it finds the same part of the page after a reload: a page watch reads it
-// (see tasks), and a recording keeps it as a last-resort hint. Shared by the
-// element picker and the recorder so both describe elements the same way.
 export function structuralPath(element: Element) {
   const steps: string[] = [];
   let node: Element | null = element;

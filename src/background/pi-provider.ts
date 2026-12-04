@@ -66,36 +66,24 @@ export type ProviderModel = {
   modelName: string;
   contextLength?: number;
   thinkingSwitch?: ThinkingSwitch;
-  // The configured model this is, which keeps what it refused.
   ref?: ModelRef;
 };
 
 export function piModel(model: ProviderModel): Model<Api> {
   const { api } = providerType(model.provider);
-  // What Pi's catalog knows of the model; an unknown one is assumed to take
-  // images and reasoning, and createProviderStream falls back when it
-  // refuses them.
   const known = catalogModel(model.provider, model.modelName);
   return {
     id: model.modelName,
     name: model.modelName,
     api,
     provider: model.provider,
-    // The Anthropic SDK appends /v1/messages to this; anthropicFetch sends
-    // the request to the stored URL's /messages instead.
     baseUrl: providerApiBase(model.provider, model.baseUrl),
     reasoning: known?.reasoning ?? true,
-    // "default" means let the endpoint choose; Pi otherwise sends effort=none.
     thinkingLevelMap: { off: null },
     input: known?.input ?? ["text", "image"],
     contextWindow: model.contextLength || CONTEXT_POLICY.defaultContextWindow,
-    // Requests send only a known limit (see createProviderStream); the
-    // Anthropic API requires one and falls back to this value.
     maxTokens: known?.maxTokens || CONTEXT_POLICY.fallbackOutputTokens,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    // Tools loaded mid-run are declared in a system message after the cached
-    // prefix instead of changing the tool list. Models without this support
-    // reject such a request; createProviderStream then falls back.
     ...(api === "anthropic-messages"
       ? {
           compat: {
@@ -138,7 +126,6 @@ export function assistantMessage(model: Model<Api>): AssistantMessage {
   };
 }
 
-// Pi's adapter for each API the provider types use.
 const APIS = {
   "openai-completions": chatApi,
   "openai-responses": responsesApi,
@@ -150,23 +137,10 @@ function apiOf(model: Model<Api>) {
   return APIS[model.api as keyof typeof APIS] || chatApi;
 }
 
-// Transient failures (429, 5xx, network) before the response starts are
-// retried with backoff by Pi's provider wrapper (Retry-After honoured).
 const PROVIDER_RETRIES = 3;
 
-// Pi's SDKs require an API key; endpoints without one get this, and no
-// auth header (see createProviderStream).
 const NO_API_KEY = "local-no-key";
 
-// Pi owns parsing and streaming. This adapter supplies extension configuration,
-// retries, and the product's single retries without what a model rejects:
-// image content, mid-conversation tool declarations (the tool list then
-// carries every loaded tool), or the quick-task thinking fields. What it
-// rejected is remembered for the model (model-limits.ts), so later requests
-// leave it out from the start. Prompt caching uses Pi's defaults: Anthropic
-// breakpoints on tools, system prompt and the latest message; automatic
-// caching elsewhere. A reply whose connection drops mid-stream is requested
-// again and replaces what it streamed (reply-attempts.ts).
 export function createProviderStream(
   configuration: ProviderModel,
   reasoning?: RequestReasoning,
@@ -178,7 +152,6 @@ export function createProviderStream(
     configuration.provider,
     configuration.modelName,
   );
-  // Whether the user has been told this run's images are left out.
   let imagesNoticed = false;
   const noticeImagesLeftOut = () => {
     if (imagesNoticed) return;
@@ -198,8 +171,6 @@ export function createProviderStream(
       };
       if (refuses.has(MODEL_REFUSAL.inlineTools))
         model = { ...model, compat: undefined };
-      // What a model refuses of the thinking fields: the quick level's, or
-      // those of the user's effort and of showing its thinking.
       const thinkingRefusal = quick
         ? MODEL_REFUSAL.quickThinking
         : MODEL_REFUSAL.thinking;
@@ -211,8 +182,6 @@ export function createProviderStream(
         const thinking = plain
           ? undefined
           : requestThinking(configuration, model, reasoning);
-        // The thinking fields this request sends, which the plain request
-        // leaves out.
         let thinkingFields: string[] = [];
         const responses = responseRecorder(
           model.api === "anthropic-messages"
@@ -223,12 +192,10 @@ export function createProviderStream(
           ...options,
           maxTokens: options?.maxTokens ?? outputLimit,
           apiKey: configuration.apiKey || NO_API_KEY,
-          // Without a key, no placeholder key is sent.
           headers: configuration.apiKey
             ? undefined
             : { [providerAuthHeader(configuration.provider)]: null },
           maxRetries: PROVIDER_RETRIES,
-          // The Gemini SDK takes no fetch function.
           fetch:
             model.api === "google-generative-ai" ? undefined : responses.fetch,
           onPayload: (payload: unknown) => {
@@ -302,8 +269,6 @@ export function createProviderStream(
             model = { ...model, compat: undefined };
             return run(messages, canRetry);
           }
-          // Only a refusal that names a thinking field this request added:
-          // the same request is then sent without them.
           if (
             rejection &&
             rejectsField(rejection, thinkingFields, FIELD_REJECTION_STATUSES)
@@ -312,9 +277,6 @@ export function createProviderStream(
             return run(messages, canRetry);
           }
 
-          // Delay only the empty start, not content. A rejected request must
-          // not append a phantom assistant to Pi's transcript before its
-          // retry.
           if (pendingStart) {
             reply.push(pendingStart);
             pendingStart = undefined;
@@ -333,7 +295,6 @@ export function createProviderStream(
     };
     void start().catch((error) => {
       const message = assistantMessage(model);
-      // What the reply streamed before the failure stays its content.
       message.content = [...(reply.shown()?.content ?? [])];
       message.stopReason = options?.signal?.aborted ? "aborted" : "error";
       message.errorMessage = errorMessage(error);
@@ -348,8 +309,6 @@ export function createProviderStream(
   };
 }
 
-// The user's reasoning effort in a Chat Completions request, in the field
-// the provider type takes (see request-thinking.ts for the other APIs).
 function withEffort(
   payload: unknown,
   provider: ProviderId,
@@ -373,8 +332,6 @@ function hasImages(messages: Message[]) {
 }
 
 function anthropicFetch({ provider, baseUrl }: ProviderModel): typeof fetch {
-  // Pi's SDK appends /v1/messages. The extension's saved base URLs historically
-  // target <base>/messages, including proxies whose path has no /v1 suffix.
   return (input, init) => {
     const original = new URL(
       input instanceof Request ? input.url : String(input),
@@ -388,9 +345,6 @@ function anthropicFetch({ provider, baseUrl }: ProviderModel): typeof fetch {
   };
 }
 
-// Endpoints word these refusals in their own ways; the patterns cover the
-// wordings seen from the supported servers. They are not limited to 4xx
-// statuses: proxies also report them inside a 200 event stream.
 const INLINE_TOOLS_REJECTION =
   /tool_addition|tool_removal|inline-tools|\bsystem\b.{0,40}(role|message)|(role|message).{0,40}\bsystem\b/i;
 
@@ -423,11 +377,6 @@ function withoutImages(messages: Message[]): Message[] {
   ];
 }
 
-// One plain-text request outside the agent loop (titles, compaction, smart
-// bar, page translation). `onText` receives the answer's text as it streams;
-// `onThinking` is called when the model reasons before answering, and
-// `onRestart` when the request was sent again after its connection dropped:
-// the text streamed until then is void, and the answer streams anew.
 export type TextRequestOptions = {
   signal?: AbortSignal;
   reasoning?: RequestReasoning;

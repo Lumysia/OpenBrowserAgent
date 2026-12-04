@@ -26,8 +26,6 @@ export const SMART_BAR_ICONS: Record<SmartBarAction, LucideIcon> = {
   [SMART_BAR_ACTION.fixGrammar]: SpellCheck,
 };
 
-// Sent from the click itself: the background opens the side panel only
-// during the user's gesture.
 export function openInSidePanel(request: SmartBarSidePanelRequest) {
   const message: SmartBarOpenSidePanelRequest = {
     type: SMART_BAR_MESSAGE.openSidePanel,

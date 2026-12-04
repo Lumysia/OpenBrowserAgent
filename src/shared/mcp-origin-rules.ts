@@ -2,14 +2,6 @@ import type { McpServerConfig } from "./mcp";
 import { getBrowserApi } from "./browser-api";
 import { storage } from "./storage";
 
-// Some MCP servers reject any request with an Origin header, and a browser
-// adds one to every request an extension page or worker makes. For servers
-// with `omitOrigin`, a declarativeNetRequest rule removes it from this
-// extension's own requests to the server's URL; nothing else is touched.
-// The rules are dynamic (they outlive the service worker) and are rebuilt
-// from the stored servers at startup and on every change.
-
-// Dynamic rule ids this module owns; other ids are left alone.
 export const MCP_ORIGIN_RULE_ID_BASE = 41_000;
 export const MCP_ORIGIN_RULE_LIMIT = 200;
 
@@ -25,7 +17,6 @@ export class McpOriginRulesUnsupportedError extends Error {
   }
 }
 
-// The URL a request to the server is made to, as the browser matches it.
 export function mcpRequestUrl(url: string) {
   try {
     const parsed = new URL(url);
@@ -40,9 +31,6 @@ export function mcpRequestUrl(url: string) {
 const escapeRegex = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
-// One rule per distinct server URL with the option on. `initiatorHost` is the
-// host of this extension's origin (its id in Chromium, a per-install UUID in
-// Firefox).
 export function buildMcpOriginRules(
   servers: readonly McpServerConfig[],
   initiatorHost: string,
@@ -95,10 +83,6 @@ const OWN_RULE_IDS = Array.from(
   (_, index) => MCP_ORIGIN_RULE_ID_BASE + index,
 );
 
-// Replaces this module's rules with those for the stored servers and `extra`
-// (a server about to be contacted that may not be stored yet). One update
-// removes the whole id range and adds the new rules, so calls from several
-// extension contexts cannot leave a mix.
 export async function syncMcpOriginRules(extra?: McpServerConfig) {
   const api = dnrApi();
   if (!api) return false;
@@ -113,15 +97,12 @@ export async function syncMcpOriginRules(extra?: McpServerConfig) {
   return true;
 }
 
-// Before a request to `server`: its rule must be in place, or the request
-// would go out with an Origin the server rejects.
 export async function prepareMcpRequest(server: McpServerConfig) {
   if (!server.omitOrigin) return;
   if (!(await syncMcpOriginRules(server)))
     throw new McpOriginRulesUnsupportedError();
 }
 
-// Background: keep the rules in step with the stored servers.
 export function setupMcpOriginRules() {
   if (!mcpOriginRulesSupported()) return;
   syncMcpOriginRules().catch((error) =>

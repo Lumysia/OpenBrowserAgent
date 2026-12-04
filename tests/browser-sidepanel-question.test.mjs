@@ -29,16 +29,12 @@ const askCall = (id) => ({
   },
 });
 
-// Each scenario's prompt names it; the reply depends on how many tool
-// results came back since that prompt.
 const SCENARIOS = {
-  // A failed tool earlier in the reply, then the answer and a question.
   FAILFIRST: [
     { calls: [{ id: "fail_1", name: TOOL_NAME.tabs, args: { action: "x" } }] },
     { text: "There is a Return items entry. ", calls: [askCall("ask_1")] },
     { text: "FAILFIRST done." },
   ],
-  // The question with another call after it in the same message.
   ASKTHEN: [
     {
       text: "Before I go on: ",
@@ -49,12 +45,10 @@ const SCENARIOS = {
     },
     { text: "ASKTHEN done." },
   ],
-  // The user writes in the message box instead of answering.
   TYPED: [{ calls: [askCall("ask_3")] }, { text: "TYPED done." }],
   STOPPED: [{ calls: [askCall("ask_4")] }],
   REOPEN: [{ calls: [askCall("ask_5")] }, { text: "REOPEN done." }],
   WORKER: [{ calls: [askCall("ask_6")] }],
-  // A model that writes the call as text: it is text, not a question.
   TEXTCALL: [
     {
       text: `Will do. <tool_call>${JSON.stringify({ name: "ask", arguments: askCall("x").args })}</tool_call>`,
@@ -111,7 +105,6 @@ test(
         panel.call(() => !!document.querySelector(".composer-box textarea")),
       );
     };
-    // The last question card of the chat.
     const card = () =>
       panel.call(() => {
         const cards = [...document.querySelectorAll(".tool-card")].filter(
@@ -166,21 +159,17 @@ test(
     try {
       await openPanel();
 
-      // A failed tool earlier in the reply does not end the reply.
       await send("FAILFIRST please");
       await pending();
       await answer("Yes");
       await poll(async () => (await text()).includes("FAILFIRST done."));
       assert.match(lastToolResult(await requestFor("ask_1"), "ask_1"), /Yes/);
 
-      // A call after the question in the same message waits its turn.
       await send("ASKTHEN please");
       await pending();
       await answer("No");
       await poll(async () => (await text()).includes("ASKTHEN done."));
 
-      // Writing in the message box instead closes the question and sends
-      // the message on.
       await send("TYPED please");
       await pending();
       await send("Only the bracket, thanks");
@@ -191,7 +180,6 @@ test(
         JSON.stringify(typed.body.messages).includes("Only the bracket"),
       );
 
-      // Stopped: nothing waits; the message box starts the next turn.
       await send("STOPPED please");
       await pending();
       await clickElement(panel, ".stop-button");
@@ -199,7 +187,6 @@ test(
       await send("AFTER stop");
       await poll(async () => (await text()).includes("AFTER done."));
 
-      // A reopened panel can still answer.
       await send("REOPEN please");
       await pending();
       await panel.send("Page.close").catch(() => undefined);
@@ -208,7 +195,6 @@ test(
         panel,
         `button[aria-label="${t.sidepanel.chatHistory}"]`,
       );
-      // The history page fills the panel's width.
       assert.equal(
         await panel.call(
           () =>
@@ -222,7 +208,6 @@ test(
       await answer("Later");
       await poll(async () => (await text()).includes("REOPEN done."));
 
-      // The background restarted: the question closes.
       await send("WORKER please");
       await pending();
       const worker = (await browser.targets()).find(
@@ -235,7 +220,6 @@ test(
       });
       await closed();
 
-      // A call written as text is shown as text; nothing waits.
       const cards = () =>
         panel.call(() => document.querySelectorAll(".tool-card").length);
       const before = await cards();

@@ -13,14 +13,8 @@ import { OPTIONS_ROUTE } from "../../src/shared/config.ts";
 import { movePointer } from "../../tests/cdp-input.mjs";
 import { seedOptions } from "./seed.mjs";
 
-// Space kept between the frame edges and the content that must show whole.
 const MARGIN = 16;
 
-// Each settings shot opens a route and expands one card with a real click.
-// Cards are found by what the seed stored, not by UI text: an agent id, the
-// main AI provider's name. `fit` is the content that must end inside the
-// frame: the last card on the page, or the last control of the expanded card
-// when the page goes on below it.
 export const OPTIONS_SHOTS = [
   {
     name: "agents",
@@ -36,8 +30,6 @@ export const OPTIONS_SHOTS = [
   },
 ];
 
-// Scrolls as far as the page heading allows for the `fit` content to end
-// above the bottom edge, then reports what the frame still cuts.
 function fitFrame(page, fit) {
   return page.call(
     ({ fit, margin, height }) => {
@@ -66,8 +58,6 @@ function fitFrame(page, fit) {
         ? Math.max(0, heading.getBoundingClientRect().top - margin / 2)
         : Infinity;
       scroller.scrollTo(0, Math.min(Math.max(0, bottom - height), limit));
-      // The next card may show its top edge below the content: an empty
-      // sliver that only says the page goes on.
       const sliver = (element, rect) =>
         element.matches(".ui-card, .ui-accordion-item") &&
         rect.top > height - margin * 1.5;

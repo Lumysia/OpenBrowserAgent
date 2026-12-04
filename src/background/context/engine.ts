@@ -17,9 +17,7 @@ type ContextEngineOptions = {
   chatId: string;
   store: ArtifactStore;
   contextWindow?: number;
-  // Window of the model that summarizes (the helper model).
   summarizerWindow?: number;
-  // One plain-text model request; the runtime picks the helper model.
   summarize: (
     system: string,
     prompt: string,
@@ -27,17 +25,12 @@ type ContextEngineOptions = {
   ) => Promise<string>;
   onCompacted?: (summary: string) => void;
   onCompactionFailed?: (error: string) => void;
-  // Tools whose long arguments (such as translated text) shrink once old.
   compactArgs?: (toolName: string) => boolean;
 };
 
 export const DROPPED_IMAGE =
   "[An earlier image was removed to save context; take a new screenshot if you need it.]";
 
-// Owns what the model sees of one run. The agent transcript itself stays
-// complete; `transform` derives each request from it. Every step is sticky
-// (a masked output stays masked, a summary stays in place) so consecutive
-// requests share the longest possible prefix.
 export function createContextEngine(options: ContextEngineOptions) {
   const { chatId, store } = options;
   const window = options.contextWindow || CONTEXT_POLICY.defaultContextWindow;
@@ -56,7 +49,6 @@ export function createContextEngine(options: ContextEngineOptions) {
   let retryCompactionAbove = 0;
 
   function view(messages: AgentMessage[]): AgentMessage[] {
-    // Images of the latest tool batch stay; older ones are dropped.
     const latestBatch = messages.findLastIndex(
       (message) => message.role === "assistant",
     );
@@ -105,8 +97,6 @@ export function createContextEngine(options: ContextEngineOptions) {
     ];
   }
 
-  // Masks older outputs in one batch once enough of them can go. The newest
-  // outputs and the latest tool batch are never masked.
   async function mask(messages: AgentMessage[]) {
     const protect = windowShare(window, CONTEXT_POLICY.protectRecentToolTokens);
     const batch = windowShare(window, CONTEXT_POLICY.maskBatchTokens);
@@ -139,7 +129,6 @@ export function createContextEngine(options: ContextEngineOptions) {
       recent += tokens;
       if (index > latestBatch || recent <= protect) continue;
       if (index < (compaction?.covered || 0)) break;
-      // Results of earlier turns arrive shortened (see history.ts).
       if (!outputs.has(message.toolCallId)) continue;
       oldCalls.add(message.toolCallId);
       if (masks.has(message.toolCallId)) continue;
@@ -212,7 +201,6 @@ export function createContextEngine(options: ContextEngineOptions) {
         } catch (error) {
           if (signal?.aborted) throw error;
           options.onCompactionFailed?.(errorMessage(error));
-          // Retry once the transcript has grown noticeably.
           retryCompactionAbove =
             tokens + windowShare(window, CONTEXT_POLICY.keepRecentTokens);
         }
@@ -237,8 +225,6 @@ function contentChars(message: Extract<AgentMessage, { role: "toolResult" }>) {
   );
 }
 
-// Long strings of an old call's arguments, replaced by their length: the
-// call already ran and its effect is on the page.
 export function shrinkArguments(value: unknown): unknown {
   if (typeof value === "string")
     return value.length > CONTEXT_POLICY.shrinkArgumentChars

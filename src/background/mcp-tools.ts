@@ -194,8 +194,6 @@ const sameEndpoint = (left: McpServerConfig, right: McpServerConfig) =>
   left.omitOrigin === right.omitOrigin &&
   sameJson(left.headers, right.headers);
 
-// The server is asked first; its answer is stored on the server as stored
-// then, unless its address or headers changed meanwhile.
 export async function testMcpServer(input: Input) {
   const serverId = trimmedString(input.serverId || input.id);
   if (!serverId) return { success: false, error: "Missing MCP server ID" };

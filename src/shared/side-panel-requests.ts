@@ -6,11 +6,6 @@ import {
   type SidePanelHandoffRequest,
 } from "./side-panel-handoff";
 
-// Requests the side panel sends to the agent for the context menu and the
-// smart bar. The chat shows `content` in the user's language; the agent also
-// gets `instruction`, written in English like every other prompt, which says
-// how to do it and which language to reply in.
-
 type SidePanelRequestTask = Extract<
   SidePanelHandoffRequest["task"],
   "summarizePage" | "searchWeb" | "summarizeLink"
@@ -30,8 +25,6 @@ export function isSidePanelRequest(
   );
 }
 
-// `attached`: whether the page's tab goes with the message (pages the
-// extension cannot read do not).
 export function sidePanelRequest(
   handoff: SidePanelHandoff & { task: SidePanelRequestTask },
   t: Messages,

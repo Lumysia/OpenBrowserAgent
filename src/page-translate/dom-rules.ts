@@ -1,7 +1,3 @@
-// Which page elements are translated, and how. Decided by tag, role and
-// attribute; the page's styles are read only for the few candidates markup
-// can't decide (see styles.ts): reading them on every element stalls large
-// pages.
 import {
   BLOCK_SELECTOR,
   CODE_TAGS,
@@ -16,16 +12,9 @@ import {
 } from "../shared/dom-vocabulary";
 import { isLigatureIcon } from "./styles";
 
-// The attribute on our own elements: translations and the style sheet.
 export const TRANSLATION_ATTRIBUTE = "data-oba-translation";
 export const TRANSLATION_TAG = "oba-translation";
 
-// What each tag is to translation, by tag group (see dom-vocabulary.ts):
-// `atom`: never translated nor looked into, kept as it is inside the
-// sentence around it; `inline`: part of the paragraph around it;
-// `uncopied`: left out of the translation (a copy of a form field or of
-// media would be a second, dead one); `decorative`: decorates the text
-// without being part of it, so it is neither sent nor shown again.
 type Trait = "atom" | "inline" | "uncopied" | "decorative";
 
 const TAG_GROUPS: Array<[Iterable<string>, Trait[]]> = [
@@ -90,8 +79,6 @@ for (const [tags, traits] of TAG_GROUPS)
 const hasTrait = (element: Element, trait: Trait) =>
   !!TAG_TRAITS.get(element.localName)?.has(trait);
 
-// Headings and paragraphs keep a translation on its own line however short
-// (see isTextBlock).
 const TEXT_BLOCK_TAGS: ReadonlySet<string> = new Set([
   "p",
   ...HEADING_TAGS,
@@ -107,10 +94,6 @@ export function isCopiedInTranslation(element: Element) {
   return !hasTrait(element, "uncopied");
 }
 
-// Media, page metadata and icons decorate the text but aren't part of it.
-// Icons: an element marked hidden from assistive technology, private-use
-// characters of an icon font, a one-word ligature icon, or an empty element
-// the page draws into with its style sheet.
 const PRIVATE_USE = /^[\uE000-\uF8FF\s]+$/u;
 const ICON_TAGS: ReadonlySet<string> = new Set(["i", "span"]);
 
@@ -124,8 +107,6 @@ export function isDecorative(element: Element) {
   return /^\p{L}[\p{L}_]*$/u.test(text) && isLigatureIcon(element);
 }
 
-// Dates and times marked up as such: the page's own labels for them stay
-// (see metadata.ts).
 function isTime(element: Element) {
   const tag = element.localName;
   return (
@@ -133,9 +114,6 @@ function isTime(element: Element) {
   );
 }
 
-// Inline elements kept as they are inside a translated paragraph: the
-// translation shows a copy of them in the same place (see
-// isCopiedInTranslation).
 export function isAtom(element: Element) {
   return (
     hasTrait(element, "atom") ||
@@ -151,9 +129,6 @@ export function isOwn(node: Node) {
   );
 }
 
-// Marked not to translate (the `translate` attribute, or the `notranslate`
-// class most translators follow), edited by the user, hidden, or code (see
-// also isCodeView for code views drawn without code elements).
 function isNoTranslate(element: Element) {
   const editable = element.getAttribute("contenteditable");
   return (
@@ -165,9 +140,6 @@ function isNoTranslate(element: Element) {
   );
 }
 
-// The attributes that hide content: the page sets them on what it shows
-// later (a carousel's other slides), and the content is looked at again
-// when they go (see units.ts).
 export const HIDING_ATTRIBUTES = ["aria-hidden", "hidden"];
 
 export function isHiddenElement(element: Element) {
@@ -177,19 +149,15 @@ export function isHiddenElement(element: Element) {
   );
 }
 
-// Left out together with everything inside.
 export function isSkipped(element: Element) {
   return isOwn(element) || isAtom(element);
 }
 
-// Part of the text around it, unless it wraps blocks.
 export function isInline(element: Element) {
   if (!hasTrait(element, "inline")) return false;
   return !element.querySelector(BLOCK_SELECTOR);
 }
 
-// Paragraphs, headings and the like by their tag (see chrome.ts'
-// isTextBlock for controls whose label is content).
 export function isTextTag(element: Element) {
   return hasTag(element, TEXT_BLOCK_TAGS);
 }
@@ -200,7 +168,6 @@ export function isHeading(element: Element) {
   );
 }
 
-// Inline elements without attributes add nothing to the translation.
 const PLAIN_WRAPPER_TAGS: ReadonlySet<string> = new Set(["span", "font"]);
 
 export function isPlainWrapper(element: Element) {

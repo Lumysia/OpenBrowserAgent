@@ -7,9 +7,6 @@ import { poll } from "./chromium.mjs";
 
 const t = getMessages("en-US");
 
-// "Fetch models" in Settings asks the background, which lists the models
-// from the provider's endpoint; a provider without permission to receive
-// content gets no request (it would carry the API key).
 const REMOTE = "ai.model-list.test";
 const MODELS = ["fixture-alpha", "fixture-beta"];
 
@@ -32,7 +29,6 @@ test(
       fixture.requests.filter((request) => request.url === "/v1/models");
     const port = new URL(fixture.baseUrl).port;
     const shownText = () => options.call(() => document.body.textContent);
-    // Opens the provider named `name` and presses its fetch button.
     const fetchIn = (name) =>
       poll(() =>
         options.call(

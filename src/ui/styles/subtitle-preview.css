@@ -1,6 +1,3 @@
-/* Settings' subtitle preview: a sample video frame, half bright and half
-   dark, so the subtitle style can be judged on both. The frame stands for
-   video content, so its colours don't follow the theme. */
 .subtitle-preview {
   --subtitle-preview-bright: #e8eef3;
   --subtitle-preview-dark: #16181d;

@@ -10,8 +10,6 @@ import {
 import { Button } from "./button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
-// A settings row that opens: the summary opens it, the actions next to it
-// (test, switch, delete…) do not, and a chevron button opens it too.
 export function SettingsAccordionItem({
   id,
   value,
@@ -25,7 +23,6 @@ export function SettingsAccordionItem({
   contentClassName,
   children,
 }: {
-  // The element id, to scroll to the item.
   id?: string;
   value: string;
   summary: ReactNode;
@@ -71,8 +68,6 @@ export function SettingsAccordionItem({
 
 type TestState = "idle" | "testing" | "done";
 
-// The icon button that tests a connection: a flask, a spinner while it
-// runs, and a check for a moment after it passed.
 export function TestButton({
   state,
   label,
@@ -90,8 +85,6 @@ export function TestButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {/* A disabled button gets no pointer events; the wrapper keeps the
-            tooltip. */}
         <span className="tooltip-button-wrapper">
           <Button
             size="icon"

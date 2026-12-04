@@ -10,9 +10,6 @@ import type { ProviderConfig } from "../../src/shared/types";
 import { Button, Checkbox, Feedback } from "../../src/ui/components";
 import { providerConsentAgreement } from "../../src/ui/provider-display";
 
-// The user's permission for the provider to receive their content: a
-// required checkbox naming the endpoint's host, or, once saved for that
-// host, its state with a way to withdraw it. Local endpoints need none.
 export function ProviderConsentField({
   t,
   saved,

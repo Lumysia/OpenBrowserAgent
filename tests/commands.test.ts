@@ -27,7 +27,6 @@ test("command titles follow the UI language, not the browser's description", () 
       commandTitle({ name, description: "In the browser's language" }, zh),
       zh.settings[COMMAND_TITLES[name]],
     );
-  // A command the table doesn't know keeps the browser's description.
   assert.equal(
     commandTitle({ name: "other", description: "Other" }, zh),
     "Other",

@@ -29,26 +29,14 @@ import { CONTEXT_POLICY, tokenChars } from "./policy";
 
 type HistoryOptions = {
   model: Model<Api>;
-  // Attachments of the request, for the latest user message.
   attachments: UploadedAttachment[];
-  // Whether the request declares tools. Providers reject tool calls in a
-  // request without tools, so earlier calls are then replayed as text.
   tools: boolean;
-  // Tools whose long arguments shrink once applied (as in the engine).
   compactArgs: (toolName: string) => boolean;
-  // The skills the run can use, to resolve skills the user picked.
   skills: Skill[];
 };
 
-// Assistant messages replayed from the chat are marked as coming from
-// another model, so Pi adapts their tool call ids to the current provider
-// and never treats them as the provider's own stored items.
 const REPLAYED_PROVIDER = "openbrowseragent-history";
 
-// The chat as Pi messages. An earlier assistant turn keeps its tool calls
-// and their results, with each result shortened (see replayedResults); the
-// rendering depends only on the turn itself, so it stays the same from one
-// request to the next and the cached prefix holds.
 export function historyMessages(
   messages: ChatMessage[],
   options: HistoryOptions,
@@ -91,8 +79,6 @@ export function imageContent(dataUrl: string, mimeType?: string): ImageContent {
   };
 }
 
-// A reply of this run that reached the output limit, followed by a queued
-// message, carries the same note as a stored one (see assistantTurn).
 export function noteCutReplies(messages: AgentMessage[]): AgentMessage[] {
   return messages.map((message) =>
     message.role === "assistant" && message.stopReason === "length"
@@ -107,8 +93,6 @@ export function noteCutReplies(messages: AgentMessage[]): AgentMessage[] {
   );
 }
 
-// A reply that ended early ends with a note that says so; Pi itself drops
-// replies stored as aborted or failed, so the note is how the model learns.
 function assistantTurn(
   message: ChatMessage,
   options: HistoryOptions,
@@ -161,7 +145,6 @@ function replayedTurn(
   const steps = turnSteps(message.parts || []);
   const reply = (content: AssistantMessage["content"], toolUse = false) =>
     replayedReply(message, options, content, toolUse);
-  // Reasoning is not replayed: only the model that wrote it could use it.
   if (!steps.some((step) => step.calls.length))
     return [reply([{ type: "text", text: message.content }])];
   const results = replayedResults(steps.flatMap((step) => step.calls));
@@ -212,9 +195,6 @@ function replayedTurn(
   ]);
 }
 
-// Each result is shortened to a head; within the turn's budget the latest
-// results (usually the checks of what was done) are kept, and older ones
-// become one-line stubs. Full outputs stay readable by artifact handle.
 function replayedResults(calls: ChatPart[]) {
   const outputChars = tokenChars(CONTEXT_POLICY.historyToolOutputTokens);
   let budget = tokenChars(CONTEXT_POLICY.historyTurnToolTokens);
@@ -234,7 +214,6 @@ function replayedResults(calls: ChatPart[]) {
 
 function shortened(text: string, max: number, artifact?: string) {
   if (text.length <= max) return text;
-  // Cut at a line end so no line (and no ref) is shown half.
   const cut = text.slice(0, max);
   const head = cut.slice(0, Math.max(cut.lastIndexOf("\n"), max / 2));
   return `${head}\n[Shortened in this earlier turn: showed ${head.length} of ${text.length} characters.${fullOutput(artifact)}]`;

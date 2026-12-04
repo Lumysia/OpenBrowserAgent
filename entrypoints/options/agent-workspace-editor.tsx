@@ -34,8 +34,6 @@ type Draft = {
   originalPath: string;
   path: string;
   content: string;
-  // File text when editing started; a save is rejected if the stored file no
-  // longer matches it (an agent run changed it meanwhile).
   baseContent: string;
 };
 
@@ -64,8 +62,6 @@ export function AgentWorkspaceEditor({
     setError("");
   }
 
-  // Applies one change to the latest stored workspace so files written by a
-  // running agent since this page loaded are kept.
   async function save(
     mutate: (current: AgentWorkspace) => WorkspaceMutationResult,
   ) {
@@ -83,7 +79,6 @@ export function AgentWorkspaceEditor({
     const path = normalizeWorkspacePath(newPath);
     if (!path.ok) return setError(workspaceErrorText(path.code, t));
     setNewPath("");
-    // An existing path opens that file rather than replacing it with "".
     if (fileContent(workspace.files, path.path) !== undefined) {
       if (draft?.originalPath !== path.path) startEdit(path.path);
       return;
@@ -121,7 +116,6 @@ export function AgentWorkspaceEditor({
       return upsertWorkspaceFile(current, path.path, submitted.content);
     });
     if (!saved) return;
-    // Close the editor unless the user kept typing while the save ran.
     setDraft((current) =>
       current === submitted
         ? undefined

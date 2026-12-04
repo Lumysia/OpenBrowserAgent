@@ -1,5 +1,3 @@
-// DOM reading helpers for the in-page agent: visibility, ARIA-style roles,
-// accessible names and the inline/block structure the snapshot follows.
 import {
   BLOCK_SELECTOR,
   BLOCK_TAGS,
@@ -87,7 +85,6 @@ const INTERACTIVE_ROLES = new Set([
   "clickable",
 ]);
 
-// Containers that get their own line and indent their children.
 export const CONTAINER_ROLES = new Set([
   "navigation",
   "main",
@@ -112,7 +109,6 @@ export const CONTAINER_ROLES = new Set([
   "radiogroup",
 ]);
 
-// Elements that may be controls; roleOf and isInteractive decide.
 export const CONTROL_CANDIDATES =
   "a[href],button,input,select,textarea,summary,[role],[contenteditable],[tabindex],[onclick]";
 
@@ -124,8 +120,6 @@ export function isSkipped(element: Element) {
   return hasTag(element, NON_RENDERED_TAGS);
 }
 
-// A parsed document that is not rendered (DOMParser) has no layout and no
-// computed styles: visibility and block structure come from markup alone.
 function isRendered(element: Element) {
   return !!element.ownerDocument.defaultView;
 }
@@ -156,8 +150,6 @@ export function isHidden(element: Element) {
     })
   )
     return false;
-  // Elements without a box of their own (slots, display: contents) show
-  // their children.
   return getComputedStyle(element).display !== "contents";
 }
 
@@ -217,8 +209,6 @@ function textById(ids: string) {
   );
 }
 
-// Label text without the text of controls inside the label (a select's
-// options would otherwise become part of its name).
 function labelText(element: Element) {
   const control = element as HTMLInputElement;
   const labels = control.labels ? Array.from(control.labels) : [];
@@ -232,14 +222,10 @@ function labelText(element: Element) {
   return compact(labels.map(text).join(" "));
 }
 
-// Accessible name, simplified: ARIA naming, labels, alt/title/placeholder,
-// then visible text for roles named by their content. A link or button
-// without one gets a guessed name (see guessed-name.ts).
 export function nameOf(element: Element, role = roleOf(element)): string {
   return namedFrom(element, role).name;
 }
 
-// The name and, for a guessed one, where it came from.
 export function namedFrom(element: Element, role = roleOf(element)): Named {
   const name = contentName(element, role);
   if (name) return { name };
@@ -301,9 +287,6 @@ const BLOCK_DISPLAYS = new Set([
 ]);
 
 export function isBlock(element: Element) {
-  // Unrendered documents have no styles: the default style sheet's blocks.
-  // Custom elements usually wrap blocks with a display set by script or
-  // style sheet; without either, holding a block makes them one.
   if (!isRendered(element))
     return (
       hasTag(element, BLOCK_TAGS) ||

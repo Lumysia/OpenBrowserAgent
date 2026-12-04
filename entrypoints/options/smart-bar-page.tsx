@@ -148,7 +148,6 @@ export function SmartBarPage() {
             {s.siteModeAllowList}
           </ToggleGroupItem>
         </ToggleGroup>
-        {/* Only the list the chosen mode uses; the other keeps its sites. */}
         {settings.siteMode === SMART_BAR_SITE_MODE.allowList ? (
           <HostListEditor
             label={s.allowedSites}

@@ -10,8 +10,6 @@ import {
   type ContentScript,
 } from "../content-script-registration";
 
-// Every frame, also frames without their own origin (about:blank editor
-// frames), only on the sites the bar may run on.
 const TRIGGER_SCRIPT: ContentScript = {
   id: REGISTERED_SCRIPT_ID.smartBar,
   file: PAGE_SCRIPT.smartBar,
@@ -25,7 +23,6 @@ export function registerSmartBarTrigger() {
   );
 }
 
-// The page script guards against running twice in a frame.
 export function injectTrigger(tabId: number) {
   return injectContentScript(tabId, TRIGGER_SCRIPT);
 }

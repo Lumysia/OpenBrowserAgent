@@ -33,7 +33,6 @@ import { memoryArea } from "./fake-chrome";
 test("HLC clocks order by wall time, then counter, then device", () => {
   const [first, state] = tickClock(INITIAL_HLC, "a", 1000);
   const [second, state2] = tickClock(state, "a", 1000);
-  // The wall clock went backwards: the clock still moves forward.
   const [third] = tickClock(state2, "a", 500);
   assert.ok(compareClocks(first, second) < 0);
   assert.ok(compareClocks(second, third) < 0);
@@ -43,7 +42,6 @@ test("HLC clocks order by wall time, then counter, then device", () => {
   assert.ok(
     compareClocks(formatClock(999, 99, "z"), formatClock(1000, 0, "a")) < 0,
   );
-  // A clock seen from a device that ran ahead pushes later local clocks past it.
   const ahead = formatClock(5000, 3, "b");
   const [after] = tickClock(observeClock(state2, ahead), "a", 1001);
   assert.ok(compareClocks(after, ahead) > 0);
@@ -57,17 +55,14 @@ const decideFor = (input: Omit<DecisionInput, "mergesContent" | "dataHash">) =>
 test("record merge: newer clock wins, untouched fields follow the other side", async () => {
   const base = { clock: clock(1), dataHash: await hashJson({ v: 1 }) };
   const synced = { clock: clock(1), data: { v: 1 } };
-  // Only the remote changed: apply.
   const remote = { clock: clock(2, "b"), data: { v: 2 } };
   assert.deepEqual(await decideFor({ local: synced, remote }), {
     kind: "apply",
     record: remote,
   });
-  // Only this device changed: push.
   const mine = { clock: clock(3), data: { v: 3 } };
   const changed = { local: mine, changedHere: true, base };
   assert.equal((await decideFor({ ...changed, remote: synced })).kind, "push");
-  // Both changed: the newer clock wins either way round.
   const remoteOlder = { clock: clock(2, "b"), data: { v: 2 } };
   assert.equal(
     (await decideFor({ ...changed, remote: remoteOlder })).kind,
@@ -78,9 +73,7 @@ test("record merge: newer clock wins, untouched fields follow the other side", a
     kind: "apply",
     record: remoteNewer,
   });
-  // The remote already holds this device's change.
   assert.equal((await decideFor({ ...changed, remote: mine })).kind, "accept");
-  // A version stored here from elsewhere (another backend) that is newer.
   assert.equal(
     (await decideFor({ local: mine, remote: remoteOlder })).kind,
     "push",
@@ -112,7 +105,6 @@ test("tombstones: a delete wins only when newer than the edit", async () => {
     ).kind,
     "apply",
   );
-  // A local delete against a newer remote edit loses.
   assert.equal(
     (
       await decideFor({
@@ -124,7 +116,6 @@ test("tombstones: a delete wins only when newer than the edit", async () => {
     ).kind,
     "apply",
   );
-  // A delete the remote never had needs no record.
   assert.equal(
     (await decideFor({ local: { clock: clock(2), deleted: true } })).kind,
     "none",
@@ -147,7 +138,6 @@ test("joining an account: a value with no clock loses, a newer change wins, secr
     (await decideFor({ local: unknownAge, untracked: true, remote })).kind,
     "apply",
   );
-  // Changes made here without knowing the account's version.
   const made = (wall: number, data: string) => ({
     local: { clock: clock(wall), data },
     changedHere: true,
@@ -179,15 +169,12 @@ test("chat message union keeps messages from both devices in time order", () => 
     merged.messages.map((entry) => entry.id),
     ["m1", "a2", "b3", "a4"],
   );
-  // Same result whichever side merges.
   assert.deepEqual(
     mergeChatBodies(base, theirs, mine, "theirs").messages.map(
       (entry) => entry.id,
     ),
     ["m1", "a2", "b3", "a4"],
   );
-  // A message deleted on one side and untouched on the other stays deleted;
-  // edited on the other side, it stays.
   const deleted = mergeChatBodies(base, { messages: [] }, base, "mine");
   assert.deepEqual(deleted.messages, []);
   const kept = mergeChatBodies(
@@ -197,7 +184,6 @@ test("chat message union keeps messages from both devices in time order", () => 
     "mine",
   );
   assert.equal(kept.messages[0].content, "edited");
-  // Without a base nothing is dropped.
   assert.equal(
     mergeChatBodies(undefined, { messages: [] }, base, "mine").messages.length,
     1,
@@ -323,7 +309,6 @@ test("browser sync: records split into items under 8 KB, quotas enforced", async
   const transport = createBrowserSyncTransport(area);
   const root = emptyRoot("a");
   root.records["preferences/theme"] = { clock: clock(1), data: "dark" };
-  // Incompressible random text far above one item.
   let seed = 42;
   const big = Array.from({ length: 20_000 }, () => {
     seed = (seed * 1103515245 + 12345) % 2147483648;
@@ -341,22 +326,18 @@ test("browser sync: records split into items under 8 KB, quotas enforced", async
   const read = await transport.readRoot();
   assert.equal(read.status, "ok");
   assert.deepEqual(read.status === "ok" && read.root.records, root.records);
-  // Writing the same records again changes nothing.
   const stored = structuredClone(area.data);
   await transport.writeRoot(root, undefined);
   assert.deepEqual(area.data, stored);
-  // Unchanged: same version.
   const again = await transport.readRoot(read.status === "ok" ? read.etag : "");
   assert.equal(again.status, "unchanged");
 
-  // A part still on its way: wait, never read as missing.
   const part = Object.keys(area.data).find((key) => key.endsWith(":1"))!;
   const saved = area.data[part];
   delete area.data[part];
   await assert.rejects(transport.readRoot(), SyncNotReadyError);
   area.data[part] = saved;
 
-  // Over the total quota: refused before writing anything.
   const huge = emptyRoot("a");
   for (let index = 0; index < 20; index++)
     huge.records[`skills/s${index}`] = {
@@ -367,7 +348,6 @@ test("browser sync: records split into items under 8 KB, quotas enforced", async
   await assert.rejects(transport.writeRoot(huge, undefined), SyncQuotaError);
   assert.equal(JSON.stringify(area.data), before);
 
-  // Replaced large records leave no parts behind.
   const small = emptyRoot("a");
   small.records["preferences/theme"] = { clock: clock(4), data: "light" };
   small.records["skills/s1"] = { clock: clock(4), deleted: true };
@@ -385,12 +365,10 @@ test("browser sync: parts of a write that never landed go after a day", async ()
   const transport = createBrowserSyncTransport(area, () => time.now);
   const payload = new TextEncoder().encode("skill files");
   const hash = await sha256Hex(payload);
-  // The blob was uploaded, then the root write failed (write quota).
   await transport.putBlob(hash, payload);
   const root = emptyRoot("a");
   root.records["preferences/theme"] = { clock: clock(1), data: "dark" };
   await transport.writeRoot(root, undefined);
-  // Another device's write may still be arriving: kept for now.
   assert.ok(`p:${hash}` in area.data);
   time.now += 25 * 60 * 60_000;
   await transport.writeRoot(root, undefined);

@@ -11,9 +11,6 @@ import { startCapture, type Capture } from "../src/teach-recorder/capture";
 import { showRecordingPill } from "../src/teach-recorder/pill";
 import { watchUnseen } from "../src/teach-recorder/unseen";
 
-// Teach mode's recorder (see src/teach-recorder): the background injects it
-// into the top frame of a tab it records, again after each navigation, and
-// starts it through the global. Never in the manifest.
 type Recorder = { capture: Capture; end: () => void };
 
 type Globals = typeof globalThis & {
@@ -23,7 +20,6 @@ type Globals = typeof globalThis & {
 
 export default defineContentScript({
   registration: "runtime",
-  // Tells the page nothing about the extension.
   noScriptStartedPostMessage: true,
   main() {
     const globals = globalThis as Globals;

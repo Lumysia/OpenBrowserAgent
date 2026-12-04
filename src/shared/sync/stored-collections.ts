@@ -12,25 +12,15 @@ import {
 import { readKey, type SyncEnv } from "./env";
 import { defaultsBase, mergeFiles } from "./merge-content";
 
-// Collections stored under one storage key. An item can be split into
-// parts that sync as separate collections (a provider's settings and its
-// API key, a skill and its files), each with its own group.
-
 type Item = Record<string, unknown>;
 type FileItem = Item & { path: string };
 
 const isRecord = (value: unknown): value is Item =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
-// One part of each stored item. The owner part holds what makes an item
-// exist: it creates and deletes items. Any other part only changes the
-// items there are, and has no record for an item that holds none of it, so
-// a device without that content never uploads an empty part.
 type ItemPart = {
   owner: boolean;
-  // The part's record of an item; undefined: the item holds none of it.
   split(item: Item): LocalEntry | undefined;
-  // The item without this part (what the other parts hold).
   rest(item: Item): Item;
   join(rest: Item, entry: LocalEntry): Item;
 };
@@ -53,8 +43,6 @@ const isEmpty = (value: unknown) =>
   value === "" ||
   (typeof value === "object" && !Object.keys(value).length);
 
-// The item without `fields` (owner), or just `fields` (a part with no
-// record while they are all empty: an API key nobody entered).
 export function fieldsPart(fields: string[], owner: boolean): ItemPart {
   return owner
     ? {
@@ -74,8 +62,6 @@ export function fieldsPart(fields: string[], owner: boolean): ItemPart {
       };
 }
 
-// The item's files matching `owns` as the body. The owner part's data is
-// the item without its files; another part has no data of its own.
 export function filesPart(
   field: string,
   owns: (path: string) => boolean,
@@ -119,17 +105,13 @@ type StoredOptions = {
   body?: "json";
   ordered?: boolean;
   mergeBodies?: Collection["mergeBodies"];
-  // Values the app uses while a field was never stored.
   defaults?: Record<string, unknown>;
 };
 
-// One stored value holding the whole collection. `fromEntries` gets the
-// stored value the entries replace (other parts of its items).
 export function storedCollection(
   options: StoredOptions & {
     toEntries(value: unknown): Map<string, LocalEntry>;
     fromEntries(entries: Map<string, LocalEntry>, previous: unknown): unknown;
-    // Whether a change can be stored (a part needs its item).
     accepts?(previous: unknown, change: Change): boolean;
   },
 ): Collection {
@@ -171,7 +153,6 @@ export function storedCollection(
   };
 }
 
-// A record per key of a stored object (`part`: which fields of each value).
 export function recordMap(
   options: StoredOptions & { part?: ItemPart },
 ): Collection {
@@ -221,10 +202,6 @@ export function recordMap(
 const createdAt = (item: Item) =>
   typeof item.createdAt === "number" ? item.createdAt : 0;
 
-// A list of items keyed by `idField`. `newBody`: the body any device gives
-// an item it creates without user input, the base of a merge where the
-// devices never agreed on one (so untouched defaults count as unchanged;
-// see defaultsBase).
 export function list(
   options: StoredOptions & {
     idField?: string;

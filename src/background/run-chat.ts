@@ -39,8 +39,6 @@ import type {
   UnattendedRun,
 } from "./tools/types";
 
-// A run nobody watches. `readOnly`: already limited to reading (a read-only
-// run's sub-agent); otherwise the agent's own permission decides.
 export type UnattendedRequest = Omit<UnattendedRun, "readOnly"> & {
   readOnly?: boolean;
 };
@@ -49,17 +47,13 @@ type RunRequest = {
   agentId?: string;
   modelId?: string;
   attachments?: UploadedAttachment[];
-  // 0 for chats, 1 for sub-agents (which cannot start sub-agents).
   depth?: number;
   parentChatId?: string;
-  // The tab a parent run hands to its sub-agent.
   tabId?: number;
   unattended?: UnattendedRequest;
   skillCheck?: SkillCheckRun;
 };
 
-// An agent acts on its own only where the user allowed it (approval.ts):
-// one whose permission came by sync runs read-only until then.
 function unattendedRun(
   request: UnattendedRequest | undefined,
   agent: Agent,
@@ -72,9 +66,6 @@ function unattendedRun(
   };
 }
 
-// What a run of an agent is set up with, resolved from storage: the side
-// panel only names the agent, so chats and background sub-agents are set up
-// the same way. A description (`store: false`) writes nothing.
 async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
   const [
     agents,
@@ -106,9 +97,6 @@ async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
           ),
         }
       : resolved;
-  // Every agent can read the skills that are not off (the prompt, tools and
-  // the user's picks point to them); only agents with the skills group get
-  // the list of auto ones.
   const catalog = resolveSkillCatalog(userSkills, skillSettings);
   const skills = availableSkills(catalog);
   const listed = hasToolGroup(agent, "skills") ? listedSkills(catalog) : [];
@@ -126,7 +114,6 @@ async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
     depth,
     parentChatId: request.parentChatId,
     tab,
-    // The agent as stored: a sub-agent's narrower groups are not a change.
     unattended: unattendedRun(request.unattended, resolved, approvals),
     ...(request.skillCheck ? { skillCheck: request.skillCheck } : {}),
   };
@@ -166,12 +153,9 @@ export async function runChat(
     language?: string;
   },
 ) {
-  // Chosen before anything slow, while the user is still on the tab they
-  // sent the message from.
   const { tab, start, earlier } = request.unattended
     ? await handedRunTab(session.chatId, request.tabId)
     : await startRunTab(session.chatId, request.messages.at(-1), request.tabId);
-  // The agent does not work in a tab the user is recording.
   await refuseRecordingTab(start?.id);
   const skillCheck = skillCheckOf(request.messages.at(-1));
   const prepared = await prepareRun(
@@ -207,8 +191,6 @@ export async function runChat(
   return prepared;
 }
 
-// The system prompt and the tools a run of this agent starts with, for
-// chat export.
 export async function describeRun(agentId: string | undefined) {
   const prepared = await runSetup({ agentId }, false, createRunTab(""));
   const toolSet = createToolSet(prepared.setup);

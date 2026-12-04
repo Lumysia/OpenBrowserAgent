@@ -1,7 +1,5 @@
-// Where teach mode's writing instructions live in this skill.
 export const SKILL_FROM_DEMONSTRATION_PATH = "references/from-demonstration.md";
 
-// Design sources: docs/credits.md.
 export const skillCreator = {
   name: "skill-creator",
   description:
@@ -43,7 +41,6 @@ Ask (\`ask\`) only for what is missing: what the skill does, when it should be u
 - Tell the user the skill's name and how to use it: it is used automatically when a request fits, or picked with \`/name\` in the side panel.
 `,
   references: {
-    // Also the instructions of teach mode's writer (background/teach).
     [SKILL_FROM_DEMONSTRATION_PATH]: `# Skill from a recorded demonstration
 
 The user showed a browser task once. You get a transcript of the recording: numbered steps, each target in words (role, name, label, container), and the pages as URL patterns. Typed values are not in it: «value withheld» marks where the user typed, «secret value withheld» marks a password, code or other secret.

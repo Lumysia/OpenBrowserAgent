@@ -199,7 +199,6 @@ test("a stored recorded skill reads back in the current reader", () => {
   assert.equal(stored.files[1].kind, "text");
   assert.ok(validateSkill(stored).every((check) => check.ok));
   assert.equal(recordedSkillInfo(stored)?.status, "draft");
-  // The catalog lists it as the user's own skill.
   const [entry] = resolveSkillCatalog([stored], {}, []);
   assert.equal(entry.source, "user");
 });
@@ -214,8 +213,6 @@ test("status moves from draft to verified only by marking it", () => {
   const verified = withRecordedStatus(skill, "verified");
   assert.equal(recordedSkillInfo(verified)?.status, "verified");
   assert.equal(getSkillBody(verified), getSkillBody(skill));
-  // Edits keep the metadata: a rename in settings, a copy, a rewrite of
-  // SKILL.md by the agent that leaves it out.
   const renamed = normalizeSkill({
     ...verified,
     files: replaceSkillEntryFile(verified, "new-name", "Changed", "Body"),
@@ -227,7 +224,6 @@ test("status moves from draft to verified only by marking it", () => {
     '---\nname: "x"\ndescription: "y"\n---\n\nNew body',
   );
   assert.match(rewritten, /status: "verified"/);
-  // An ordinary skill has no recording details.
   assert.equal(
     recordedSkillInfo(normalizeSkill({ name: "plain", description: "d" })),
     undefined,

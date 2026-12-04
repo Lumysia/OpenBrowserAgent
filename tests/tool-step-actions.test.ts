@@ -27,8 +27,6 @@ function part(
   };
 }
 
-// Every `action` a built-in tool accepts, from its parameter schema. act
-// steps are summarized separately (see tool-step-summary.test.ts).
 const toolActions = BUILTIN_TOOLS.filter(
   (tool) => tool.name !== TOOL_NAME.act,
 ).flatMap((tool) => {
@@ -61,14 +59,11 @@ test("no tool step line shows a raw action name", () => {
           t,
         );
         const where = `${name} ${action} in ${language}: ${description}`;
-        // The localized word may contain the action ("Went back", pt-BR
-        // "Consulta de status"); nothing else may.
         assert.doesNotMatch(
           description.replace(actions[action], ""),
           new RegExp(`\\b${action}\\b`, "i"),
           where,
         );
-        // localCommand shows the task state; a tab list shows its count.
         if (name === TOOL_NAME.localCommand) continue;
         if (name === TOOL_NAME.tabs && action === "list")
           assert.equal(
@@ -110,7 +105,6 @@ test("local command states and loaded tools are localized", () => {
       ).description,
       "2 个工具",
     );
-    // An action this version does not know shows nothing, not English.
     assert.equal(
       toolDisplay(
         TOOL_NAME.devtools,

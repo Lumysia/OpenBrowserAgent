@@ -16,12 +16,6 @@ import { cn } from "../../../src/ui/utils";
 import { teachStepText } from "./step-text";
 import type { TeachController } from "./use-teach";
 
-// The recording while it records: the steps so far, newest last, each
-// with "changes each time", "keep as an example" (fields that are not
-// secret, while the page still has the value) and delete. A recording that
-// ended without the user (its tab closed, it went idle, or Stop on the page
-// before the provider was allowed) shows the same steps and waits for them
-// to write the skill.
 export function TeachRecordingCard({
   session,
   teach,

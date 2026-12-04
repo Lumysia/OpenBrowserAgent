@@ -109,17 +109,13 @@ test("paragraphs: text held by one element is that element's content", () => {
       inline: false,
       wrapper: "item-link",
     },
-    // Line breaks at a paragraph's edges aren't part of it.
     { parent: "cell", text: "Second line", whole: true, inline: true },
-    // Page metadata inside the text doesn't split it.
     {
       parent: "meta",
       text: "Native words in a sentence",
       whole: true,
       inline: false,
     },
-    // Lines in a box of values are paragraphs of their own; in running
-    // text a line break is part of the text.
     { parent: "lines", text: "First value", whole: false, inline: false },
     {
       parent: "line-link",
@@ -134,8 +130,6 @@ test("paragraphs: text held by one element is that element's content", () => {
       whole: true,
       inline: false,
     },
-    // A row of short links is labels (none); a link before a hidden
-    // tooltip holds all of the text.
     {
       parent: "star-link",
       text: "Star this repo",
@@ -147,8 +141,6 @@ test("paragraphs: text held by one element is that element's content", () => {
 });
 
 test("paragraphs: an inline element laid out as a block at a run's edge is a line of its own", () => {
-  // A card that is one link: a title, and a teaser whose "Read more" the
-  // page sets on a line of its own.
   const { found } = paragraphsOf(`
     <a href="/2026/09/cosmos-7-05/"><div>
       <h2 id="title">Harbor - 7.05</h2>
@@ -162,7 +154,6 @@ test("paragraphs: an inline element laid out as a block at a run's edge is a lin
     <p id="drop"><span style="display: block; float: left">T</span>he story begins here today.</p>`);
   assert.deepEqual(found.map(summary), [
     { parent: "title", text: "Harbor - 7.05", whole: true, inline: false },
-    // The text's translation goes under the text, before "Read more".
     {
       parent: "teaser",
       text: "Patch 7.05 contains gameplay and stability fixes.",
@@ -189,14 +180,12 @@ test("paragraphs: an inline element laid out as a block at a run's edge is a lin
       whole: false,
       inline: false,
     },
-    // Inline elements stay part of the text, also after a line break.
     {
       parent: "inline",
       text: "A sentence with <b1>a note</b1>{2}and its next line",
       whole: true,
       inline: false,
     },
-    // Alone in its run, the element holds all of the text (its wrapper).
     {
       parent: "only",
       text: "Only this line",
@@ -204,7 +193,6 @@ test("paragraphs: an inline element laid out as a block at a run's edge is a lin
       inline: false,
       wrapper: "only",
     },
-    // A box out of the flow (a drop cap) takes no line of its own.
     {
       parent: "drop",
       text: "<b1>T</b1>he story begins here today.",
@@ -238,9 +226,6 @@ test("paragraphs: the page's interface only where it reads as content, unless me
     paragraphsOf(page, options).found.map(
       (paragraph) => paragraph.source.plain,
     );
-  // Short labels of the page's interface stay; what reads as content in it
-  // (a dialog's sentences, a question) is translated. A button inside a
-  // sentence stays in it, kept as it is.
   assert.deepEqual(texts(), [
     "We use cookies here.",
     "Accept the cookies?",
@@ -267,7 +252,6 @@ test("paragraphs: the page's interface only where it reads as content, unless me
     "Bake the cookies.",
     "Footer text",
   ]);
-  // A change inside the page's chrome finds nothing to translate there.
   const { document } = paragraphsOf(page);
   const nav = document.querySelector("nav a")!;
   assert.equal([...walkParagraphs(nav)].filter(Boolean).length, 0);
@@ -297,8 +281,6 @@ test("paragraphs: code, fields, hidden and no-translate content are skipped", ()
     <p id="kept">This one is translated.</p>
     <p style="white-space: pre-wrap">Verse kept in its lines.</p>
     <p style="font-family: Courier, monospace">Prose in a typewriter font.</p>`);
-  // Code is told by its markup or by its look (text kept as written, in a
-  // monospace font), not by the class names of a site or library.
   assert.deepEqual(
     found.map((paragraph) => paragraph.source.text),
     [
@@ -328,7 +310,6 @@ test("serialize: nested formatting, plain spans and text that looks like markers
   const { document, found } = paragraphsOf(`
     <p id="a">A <a href="/x" class="link"><strong>bold link</strong></a> and <span>plain</span> <span class="c">styled</span> text.</p>
     <p id="b">Literal <b>markers</b> like {1} and &lt;b2&gt; stay text.</p>`);
-  // The link and its bold text are one pair of markers.
   assert.equal(
     found[0].source.text,
     "A <b1>bold link</b1> and plain <b2>styled</b2> text.",
@@ -345,7 +326,6 @@ test("serialize: nested formatting, plain spans and text that looks like markers
     container.innerHTML,
     'Un <a href="/x" class="link"><strong>lien gras</strong></a> et du texte <span class="c">stylé</span>.',
   );
-  // Plain text when the page's text could be read as markers.
   assert.equal(
     found[1].source.text,
     "Literal markers like {1} and <b2> stay text.",
@@ -374,7 +354,6 @@ test("restore: copies of links, bold and code around the translated words", () =
     container.innerHTML,
     'Lisez le <a href="/guide" target="_blank">guide</a> avant de <strong>partir</strong> et lancez <code>check</code>.',
   );
-  // The originals stay where they were, with their ids.
   assert.ok(document.getElementById("link"));
   assert.ok(document.getElementById("code"));
 });
@@ -394,8 +373,6 @@ test("restore: a translation with wrong markers is shown as plain text", () => {
     );
     return container.innerHTML;
   };
-  // A marker dropped, one invented, pairs crossed, a pair twice.
-  // Code stays where the translation has it.
   assert.equal(
     render("Lisez le guide et lancez {2}."),
     "Lisez le guide et lancez <code>check</code>.",
@@ -484,13 +461,10 @@ test("paragraphs: labels are told by markup, in any script", () => {
   assert.deepEqual(
     found.map((paragraph) => paragraph.source.plain),
     [
-      // A link alone is a label, not a name: its text may be a title.
       "Privacy Policy",
       "Privacy Policy",
       "Sports & Outdoors",
       "3 new messages",
-      // Two long headlines aren't a row of short labels: words are counted
-      // in scripts written without spaces too.
       "第一篇很长的新闻标题讲述海岸上的风暴 第二篇很长的新闻标题讲述山区的降雪",
       "Snow closes the northern pass for a second week",
     ],

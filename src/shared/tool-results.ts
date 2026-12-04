@@ -6,13 +6,8 @@ import {
   type UploadedAttachment,
 } from "./types";
 
-// A tool output's field with the sources it added to the chat (see
-// run-tool.ts), read back by extractSourcesFromPart.
 export const TOOL_OUTPUT_SOURCES = "_sources";
 
-// What a tool output says of an image moved to the chat's attachments, so
-// storage holds no inline data URL. Written by image generation and by
-// offloadToolOutputImages, read by the side panel.
 type StoredToolImage = {
   imageAttachmentId: string;
   imageAttachmentName: string;
@@ -33,15 +28,12 @@ export function storedToolImage(
   };
 }
 
-// Model-facing notes for calls without a recorded result, and the marker
-// that stands for an image in exported results.
 export const TOOL_RESULT_NOTE = {
   stopped: "[No result: the run stopped before this call finished.]",
   missing: "[No result was recorded for this call.]",
   image: "[image]",
 } as const;
 
-// What the model received for a tool call, rebuilt from its chat part.
 export function toolModelResult(
   part: ChatPart,
 ): ToolModelResult & { isError: boolean } {
@@ -56,7 +48,6 @@ export function toolModelResult(
   };
 }
 
-// The result as one string: an attached image becomes a marker line.
 export function toolResultText(result: ToolModelResult) {
   return result.image
     ? `${result.text}\n${TOOL_RESULT_NOTE.image}`
@@ -70,9 +61,6 @@ export function parseToolResultText(text: string): ToolModelResult {
     : { text };
 }
 
-// One model response of an assistant turn: its reasoning and text, then the
-// tool calls it made. Text after a call, or a call of another response
-// (see ChatPart.step), starts the next one.
 type TurnStep = { reasoning: string; text: string; calls: ChatPart[] };
 
 export function turnSteps(parts: ChatPart[]): TurnStep[] {

@@ -10,7 +10,6 @@ import {
 import { reply } from "./provider-fixtures.ts";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// The chat request, not the one for the chat title.
 async function chatRequest(fixture) {
   const find = () =>
     fixture.requests
@@ -20,9 +19,6 @@ async function chatRequest(fixture) {
   return find();
 }
 
-// The "/" skill picker in the real side panel: typing "/" lists skills,
-// typing filters them, the keyboard picks one, and the picked skill's
-// instructions go to the model with the request typed after it.
 test(
   "the / picker picks a skill for the request",
   { timeout: BROWSER_TEST_TIMEOUT },
@@ -46,8 +42,6 @@ test(
       await typeComposer(page, "/");
       await poll(async () => (await options()).length >= 2);
       await typeText(page, "bridge");
-      // Names match before descriptions; built-in skills show a name in
-      // the UI language.
       await poll(async () => {
         const shown = await options();
         return (
@@ -61,7 +55,6 @@ test(
         box.focus();
         box.setSelectionRange(box.value.length, box.value.length);
       });
-      // Back to the full list, then move down to the second skill.
       await page.call(() => {
         const box = document.querySelector(".composer-box textarea");
         const setter = Object.getOwnPropertyDescriptor(
@@ -92,11 +85,9 @@ test(
       await typeComposer(page, "Help me with this.");
       await sendComposer(page);
       const sent = await chatRequest(fixture);
-      // The model gets the skill under its own name, not the shown one.
       assert.match(sent, /<skill name=\\"[a-z0-9-]+\\">/);
       assert.match(sent, /picked this skill for this request/);
       assert.match(sent, /Help me with this\./);
-      // The chip is gone after sending and the message shows the skill.
       await poll(() =>
         page.call(
           (name) =>

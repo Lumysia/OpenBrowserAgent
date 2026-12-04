@@ -11,8 +11,6 @@ async function zip(files: Record<string, string>) {
   return archive.generateAsync({ type: "uint8array" });
 }
 
-// A minimal PDF: one page, a compressed content stream, and a Type0 font
-// whose ToUnicode map decodes two-byte codes.
 function pdf() {
   const content = deflateSync(
     Buffer.from(

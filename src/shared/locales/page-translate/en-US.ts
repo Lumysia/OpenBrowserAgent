@@ -3,7 +3,6 @@ export const pageTranslateEnUS = {
     translatePage: "Translate this page",
     showOriginal: "Show original",
   },
-  // The context menu settings' row for the item.
   menuItemLabel: "Translate this page / Show original",
   settingsTitle: "Page translation",
   settingsDescription:
@@ -26,14 +25,12 @@ export const pageTranslateEnUS = {
     microsoft:
       "An unofficial free service, not a Microsoft API. It can stop working at any time.",
   },
-  // Shown while Google or Microsoft is selected.
   cloudNotice: {
     google:
       "Page text is sent to Google to translate it. If Google fails on a page, Microsoft translates the rest of it.",
     microsoft:
       "Page text is sent to Microsoft to translate it. If Microsoft fails on a page, Google translates the rest of it.",
   },
-  // Engine names inside sentences (the notes below).
   engineNames: {
     model: "the AI model",
     browser: "the built-in translator",
@@ -45,7 +42,6 @@ export const pageTranslateEnUS = {
   targetLanguage: "Translate into",
   targetLanguageDescription:
     "Pages, video subtitles and the smart bar's Translate use this language. It doesn't change the extension's language.",
-  // {language}: the extension's language.
   followInterface: "Extension's language ({language})",
   display: "Display",
   displayDescription:
@@ -63,7 +59,6 @@ export const pageTranslateEnUS = {
   clearCache: "Clear saved translations",
   cacheCleared: "Saved translations cleared.",
   clearCacheFailed: "Couldn't clear saved translations",
-  // Notes on the page. {engine}: the engine's name.
   errors: {
     unavailable:
       "{engine} can't translate this page. Choose another engine in Page translation settings.",
@@ -76,7 +71,6 @@ export const pageTranslateEnUS = {
     allFailed:
       "Neither {engine} nor {fallback} could translate this page. Try again later or choose another engine in Settings.",
   },
-  // {engine}: the engine that failed; {fallback}: the one used instead.
   switched: {
     rateLimited:
       "Switched to {fallback} for this page: {engine} is limiting requests.",
@@ -85,49 +79,37 @@ export const pageTranslateEnUS = {
     unavailable:
       "Switched to {fallback} for this page: {engine} can't translate it here.",
   },
-  // Below the engine choice where the browser has no built-in translator.
   browserMissing:
     "This browser has no built-in translator. Choose another engine.",
-  // The page script was injected but didn't answer.
   notStarted:
     "Couldn't start translating this page. Reload the page and try again.",
   unavailablePage:
     "Can't translate this page: the browser doesn't let extensions change it.",
-  // The button on an edge of the page and its close control's menu.
   button: {
     translating: "Translating…",
     hide: "Hide translate button",
-    // {site}: the page's host.
     hideOnSite: "Hide on {site}",
     hideEverywhere: "Hide everywhere",
-    // Settings.
     setting: "Translate button on pages",
     settingDescription:
       'A small button on the edge of web pages translates the page or shows the original. Drag it to move it; it stays on the nearest edge of the window. It shows only on pages that aren\'t already in your "Translate into" language.',
-    // Its accessible description, for the keyboard.
     move: "Arrow keys move it along the edge; E moves it to the next edge.",
     hiddenSites: "Hidden on these sites",
     hiddenSitesDescription:
       "The button doesn't show on these sites. A site includes its subdomains.",
   },
-  // Video subtitles: the original line with its translation under it.
   subtitles: {
-    // The right-click menu item on a video; it also hides them again.
     menu: "Translate subtitles",
-    // While the tab's video has translated subtitles.
     menuHide: "Hide translated subtitles",
-    // The context menu settings' row for the item.
     menuItemLabel: "Translate subtitles / Hide them (on videos)",
     noCaptions:
       "No subtitles found for this video yet. Turn on its captions in the player; they are translated as soon as they show.",
     liveOnly:
       "Translating the captions on screen as they show. To translate ahead, turn the player's captions off and on again.",
     noVideo: "No video to translate subtitles for here.",
-    // Settings: subtitles start by themselves on every video.
     setting: "Translate video subtitles automatically",
     settingDescription:
       'Videos with subtitles show each line with its translation under it, on every site. "Translate subtitles" in a video\'s right-click menu turns them off or on for that video. When this is off, the menu and "Translate this page" still translate them.',
-    // Settings: how translated subtitles look; the preview's two lines.
     style: {
       title: "Subtitle style",
       description:
@@ -142,9 +124,6 @@ export const pageTranslateEnUS = {
         grey: "Gray",
         theme: "Theme color",
       },
-      // The colour fields: the swatch that opens the colour picker, the
-      // field for the colour's hex code, the note when that code isn't a
-      // colour, and the note when the chosen colour has little contrast.
       pickColor: "Choose a color",
       hexColor: "Hex code",
       invalidColor: "Enter a hex color, like #ffcc00.",

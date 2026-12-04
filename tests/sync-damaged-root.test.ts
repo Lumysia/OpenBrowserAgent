@@ -8,12 +8,6 @@ import { createWebDavTransport } from "../src/shared/sync/webdav";
 import { ALL_ON, device } from "./sync-fixtures";
 import { memoryDav } from "./webdav-fixture";
 
-// A root that cannot be read never stops sync for good. Koofr once left
-// root.json.gz as an empty file: its PUT stores an empty version first and
-// the upload stopped there. A device that finds the root unreadable rebuilds
-// it from the copy of the root it replaced (root.prev.json.gz) and its own
-// data, writes it, and shows a note; other devices upload what is missing.
-
 const ROOT = "root.json.gz";
 const PREVIOUS = "root.prev.json.gz";
 const PROVIDERS = STORAGE_KEYS.provider;
@@ -60,7 +54,6 @@ for (const [damage, damaged] of Object.entries(DAMAGES))
       clock.now += 60_000;
       await c.set(PROVIDERS, { p3: { model: "c" } });
       await c.sync("edit");
-      // Each write kept the root it replaced.
       const previous = await decodeRoot(dav.get(PREVIOUS)!);
       assert.ok(previous.records["providers/p1"]);
       assert.ok(!previous.records["providers/p3"]);
@@ -73,15 +66,12 @@ for (const [damage, damaged] of Object.entries(DAMAGES))
       assert.deepEqual(result.warnings, [SYNC_WARNINGS.recoveredRoot]);
       const rebuilt = await decodeRoot(dav.get(ROOT)!);
       assert.ok(rebuilt.records["providers/p2"]);
-      // The previous copy's records come back with it.
       assert.equal(!!rebuilt.records["providers/p1"], withPrevious);
       assert.deepEqual(
         models(b.get(PROVIDERS)),
         withPrevious ? { p1: "a", p2: "b" } : { p2: "b" },
       );
 
-      // The other devices upload what the rebuilt root misses; no device
-      // lost anything, and nothing was deleted.
       for (const each of [a, c, b, a, c]) {
         clock.now += 60_000;
         assert.deepEqual((await each.sync()).warnings, []);
@@ -115,7 +105,6 @@ test("a damaged root with a damaged previous copy is rebuilt from local data", a
   );
 });
 
-// Koofr answers 423 to a PUT of a file another client is still uploading.
 for (const name of [ROOT, PREVIOUS])
   test(`${name} locked by another upload: the round reads again and retries`, async () => {
     const { clock, dav, on } = setup();
@@ -159,7 +148,6 @@ test("a root in an older format is replaced quietly, local data kept", async () 
     "sync-groups/syncKeys",
   ]);
   assert.deepEqual(models(a.get(PROVIDERS)), { p2: "a" });
-  // An older root is not kept as the previous copy.
   assert.equal(dav.get(PREVIOUS), undefined);
 });
 

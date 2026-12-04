@@ -16,11 +16,6 @@ import type { CodeRunner } from "./run-queue";
 const DEAD_FRAME =
   "The code sandbox page stopped answering; it starts again for the next run.";
 
-// Loads the sandboxed page in a hidden iframe and runs code through it. The
-// load and the page's ready message share one timeout; a page that does not
-// start is an error. Undefined: the page started without an opaque origin
-// (the browser does not apply `sandbox.pages`). A page that stops answering
-// a run is removed and `onDead` is called, so the host builds a new one.
 export async function startFrame(
   init: CodeSandboxInit,
   onDead: () => void,
@@ -52,10 +47,7 @@ export async function startFrame(
       };
       iframe.addEventListener(
         "load",
-        () =>
-          // The page's origin is opaque, so no target origin can name it;
-          // everything after this message goes over the private port.
-          iframe.contentWindow?.postMessage(init, "*", [channel.port2]),
+        () => iframe.contentWindow?.postMessage(init, "*", [channel.port2]),
         { once: true },
       );
       iframe.src = getBrowserApi().runtime.getURL(`/${CODE_SANDBOX_PATH.page}`);
@@ -96,8 +88,6 @@ export async function startFrame(
       if (dead)
         return Promise.resolve(stoppedResult(CODE_RUN_STOP.killed, DEAD_FRAME));
       return new Promise((resolve) => {
-        // The page's own watchdog ends every run before this fires; when it
-        // does, the page (or its renderer) is gone.
         const timer = setTimeout(
           die,
           request.timeoutMs +

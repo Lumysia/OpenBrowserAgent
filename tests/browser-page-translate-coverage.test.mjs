@@ -8,13 +8,6 @@ import {
 } from "./page-translate-fixture.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 
-// Text the page sets in ways that once kept it from showing its
-// translation: lines with trimmed leading (the text reaches below its box,
-// and so does the translation after it) and a heading animated word by
-// word next to a visually hidden copy of the whole sentence, and text in an
-// element without a box of its own (`display: contents`).
-// Enough text below for a large page: only paragraphs near the window are
-// sent, as each comes into view.
 const NOTES = Array.from(
   { length: 48 },
   (_, index) =>
@@ -67,7 +60,6 @@ test(
         async () => {
           for (const selector of ["#trimmed-title", "#trimmed-text"]) {
             assert.match(await translationIn(page, selector), /^FR: /);
-            // Not moved into a tooltip.
             assert.equal(
               await page.call(
                 (selector) =>
