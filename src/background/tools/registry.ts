@@ -1,10 +1,10 @@
 import { hasToolGroup } from "../../shared/agents";
 import {
   clampWorkingBudget,
-  ESTIMATED_CHARS_PER_TOKEN,
   MCP_DEFER_BUDGET_SHARE,
   MCP_DEFER_TOOL_COUNT,
 } from "../../shared/config";
+import { tokenChars } from "../context/policy";
 import { TOOL_NAME } from "../../shared/tool-names";
 import { actTool } from "./act";
 import { askTool } from "./ask";
@@ -177,7 +177,7 @@ function shouldDefer(tools: ToolDefinition[], setup: ToolSetup) {
     0,
   );
   const budget = clampWorkingBudget(setup.preferences?.workingBudgetTokens);
-  return chars / ESTIMATED_CHARS_PER_TOKEN > budget * MCP_DEFER_BUDGET_SHARE;
+  return chars > tokenChars(budget * MCP_DEFER_BUDGET_SHARE);
 }
 
 export function readingTool(tool: ToolDefinition): ToolDefinition | undefined {

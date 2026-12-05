@@ -4,6 +4,8 @@ import { runPiAgent } from "../src/background/pi-runtime";
 import { createToolSet } from "../src/background/tools/registry";
 import type { ChatMessage } from "../src/shared/types";
 import { installPiRuntimeBrowser, setupPiRuntime } from "./pi-runtime-helpers";
+import { DEFAULT_PREFERENCES } from "../src/shared/default-preferences";
+import { MIN_WORKING_BUDGET_TOKENS } from "../src/shared/config";
 import { NOTES_TOOL, notesServer } from "./mcp-tools-fixture";
 import { providerFixture, reply } from "./provider-fixtures";
 
@@ -130,6 +132,27 @@ test("a tool loaded in an earlier turn stays loaded for the chat", async () => {
   ];
   const [next] = await loadingTurn("openai", { history });
   assert.ok(toolNames(next).includes(NOTES_TOOL(1)));
+  const used: ChatMessage[] = [
+    ...history.slice(0, 1),
+    {
+      id: "a2",
+      role: "assistant",
+      content: "Looked.",
+      createdAt: 2,
+      parts: [
+        {
+          id: "p2",
+          type: `tool-${NOTES_TOOL(7)}`,
+          toolName: NOTES_TOOL(7),
+          output: { text: "ok" },
+        },
+      ],
+    },
+    history[2],
+  ];
+  const [afterUse] = await loadingTurn("openai", { history: used });
+  assert.ok(toolNames(afterUse).includes(NOTES_TOOL(7)));
+  assert.ok(!toolNames(afterUse).includes(NOTES_TOOL(8)));
   const [anthropic] = await loadingTurn("anthropic", { history });
   assert.ok(!toolNames(anthropic).includes(NOTES_TOOL(1)));
   assert.match(JSON.stringify(anthropic.messages), /"tool_addition"/);
@@ -138,11 +161,12 @@ test("a tool loaded in an earlier turn stays loaded for the chat", async () => {
 function toolSetFor(
   servers: ReturnType<typeof notesServer>[],
   loaded: string[] = [],
+  overrides: Record<string, unknown> = {},
 ) {
   const setup = setupPiRuntime("http://127.0.0.1:9", "openai");
   setup.close();
   return createToolSet(
-    { ...setup.options.setup, mcpServers: servers } as never,
+    { ...setup.options.setup, mcpServers: servers, ...overrides } as never,
     loaded,
   );
 }
@@ -232,4 +256,44 @@ test("a few small MCP tools are declared directly; many, or large ones, wait beh
   const heavy = toolSetFor([large]);
   assert.ok(heavy.find("toolSearch"));
   assert.ok(!heavy.declared().some((tool) => tool.name === NOTES_TOOL(1)));
+});
+
+test("the count is exactly the limit: 20 MCP tools are declared, 21 wait", () => {
+  assert.ok(!toolSetFor([notesServer(20)]).find("toolSearch"));
+  assert.ok(toolSetFor([notesServer(21)]).find("toolSearch"));
+});
+
+test("the size rule follows the working context setting", () => {
+  const medium = notesServer(8, "x".repeat(12_000));
+  const preferences = (workingBudgetTokens: number) => ({
+    preferences: { ...DEFAULT_PREFERENCES, workingBudgetTokens },
+  });
+  assert.ok(!toolSetFor([medium], [], preferences(200_000)).find("toolSearch"));
+  assert.ok(
+    toolSetFor([medium], [], preferences(MIN_WORKING_BUDGET_TOKENS)).find(
+      "toolSearch",
+    ),
+  );
+});
+
+test("a read-only run counts only the MCP tools it may use", () => {
+  const server = notesServer(30, "Search the notes", 10);
+  const readOnly = {
+    unattended: { readOnly: true, needsUser() {}, report() {} },
+  };
+  const narrowed = toolSetFor([server], [], readOnly);
+  assert.ok(!narrowed.find("toolSearch"));
+  assert.equal(
+    narrowed.declared().filter((tool) => tool.name.startsWith("mcp__")).length,
+    10,
+  );
+  assert.ok(toolSetFor([server]).find("toolSearch"));
+});
+
+test("a chat that loaded a built-in tool under the old rule keeps it, declared once", () => {
+  const toolSet = toolSetFor([], ["runCode", "downloads"]);
+  const names = toolSet.declared().map((tool) => tool.name);
+  assert.equal(names.filter((name) => name === "runCode").length, 1);
+  assert.equal(names.filter((name) => name === "downloads").length, 1);
+  assert.ok(!names.includes("toolSearch"));
 });
