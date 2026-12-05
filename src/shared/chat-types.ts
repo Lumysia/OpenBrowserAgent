@@ -1,10 +1,13 @@
 import type { ChatMessage, ChatSource, ImageGenerationJob } from "./types";
 
+export const CHAT_KINDS = ["normal", "subagent", "outside"] as const;
+export type ChatKind = (typeof CHAT_KINDS)[number];
+
 export type ChatMeta = {
   id: string;
   title: string;
   agentId?: string;
-  kind?: "normal" | "subagent";
+  kind?: ChatKind;
   parentChatId?: string;
   parentMessageId?: string;
   parentToolCallId?: string;

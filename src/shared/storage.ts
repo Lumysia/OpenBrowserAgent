@@ -6,6 +6,7 @@ import { normalizeChatSummaries } from "./chats";
 import { DEFAULT_PREFERENCES, mergePreferences } from "./default-preferences";
 import { normalizeLocalExecutionBridges } from "./local-execution-bridges";
 import { normalizeMcpServers } from "./mcp";
+import { normalizeOutsideAgents, type OutsideAgent } from "./outside-agents";
 import { forgetRemovedModels } from "./model-roles";
 import {
   forgetEditedModels,
@@ -279,6 +280,11 @@ export const storage = {
     STORAGE_KEYS.agentActApprovals,
     () => ({}),
     { normalize: normalizeAgentActApprovals },
+  ),
+  outsideAgents: createItem<OutsideAgent[]>(
+    STORAGE_KEYS.outsideAgents,
+    () => [],
+    { normalize: normalizeOutsideAgents },
   ),
   syncDeviceId: createItem<string>(STORAGE_KEYS.syncDeviceId, () => ""),
   taskStates: createItem<TaskStates>(STORAGE_KEYS.taskStates, () => ({}), {

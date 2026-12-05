@@ -1,4 +1,3 @@
-import { getBrowserApi } from "../shared/browser-api";
 import { LOCAL_EXECUTION_BRIDGE_LIMITS } from "../shared/config";
 import {
   BRIDGE_MESSAGE,
@@ -9,6 +8,7 @@ import { normalizeLocalExecutionBridges } from "../shared/local-execution-bridge
 import { storage } from "../shared/storage";
 import { USER_ERROR_CODE, UserError } from "../shared/user-errors";
 import { recordOf, trimmedString } from "../shared/values";
+import { requestNativeHost } from "./native-request";
 
 type BridgePing = {
   success: true;
@@ -49,32 +49,20 @@ export async function testLocalExecutionBridge(
       USER_ERROR_CODE.bridgeHostRequired,
       "Native host name is required.",
     );
-  const runtime = getBrowserApi().runtime;
-  const port = runtime.connectNative(bridge.hostName);
-  return new Promise<BridgePing>((resolve, reject) => {
-    const cleanup = () => {
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", abort);
-      port.onMessage.removeListener(receive);
-      port.onDisconnect.removeListener(disconnect);
-      port.disconnect();
-    };
-    const fail = (error: unknown) => {
-      cleanup();
-      reject(error);
-    };
-    const abort = () => fail(signal?.reason);
-    const disconnect = () =>
-      fail(new Error(runtime.lastError?.message || "Disconnected."));
-    const receive = (value: unknown) => {
-      const message = recordOf(value);
-      if (message.type === BRIDGE_MESSAGE.error) {
-        fail(bridgeHostError(message));
-        return;
-      }
-      if (message.type !== BRIDGE_MESSAGE.pong) return;
-      cleanup();
-      resolve({
+  return requestNativeHost<BridgePing>({
+    hostName: bridge.hostName,
+    message: { type: BRIDGE_MESSAGE.ping, command: bridgeCommand(bridge) },
+    timeoutMs: LOCAL_EXECUTION_BRIDGE_LIMITS.pingTimeoutMs,
+    timeoutError: () =>
+      new UserError(
+        USER_ERROR_CODE.bridgeTimeout,
+        "Local execution bridge test timed out.",
+      ),
+    signal,
+    reply(message) {
+      if (message.type === BRIDGE_MESSAGE.error) throw bridgeHostError(message);
+      if (message.type !== BRIDGE_MESSAGE.pong) return undefined;
+      return {
         success: true,
         shell: trimmedString(message.shell),
         shellArgsPreview: Array.isArray(message.shellArgsPreview)
@@ -87,29 +75,8 @@ export async function testLocalExecutionBridge(
         localCli: Array.isArray(message.localCli)
           ? message.localCli.map(recordOf)
           : undefined,
-      });
-    };
-    const timer = setTimeout(
-      () =>
-        fail(
-          new UserError(
-            USER_ERROR_CODE.bridgeTimeout,
-            "Local execution bridge test timed out.",
-          ),
-        ),
-      LOCAL_EXECUTION_BRIDGE_LIMITS.pingTimeoutMs,
-    );
-    port.onMessage.addListener(receive);
-    port.onDisconnect.addListener(disconnect);
-    signal?.addEventListener("abort", abort, { once: true });
-    try {
-      port.postMessage({
-        type: BRIDGE_MESSAGE.ping,
-        command: bridgeCommand(bridge),
-      });
-    } catch (error) {
-      fail(error);
-    }
+      };
+    },
   });
 }
 
