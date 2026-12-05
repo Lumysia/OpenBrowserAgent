@@ -146,11 +146,45 @@ export function isHidden(element: Element) {
   if (
     check.call(element, {
       visibilityProperty: true,
+      opacityProperty: !FORM_CONTROL_TAGS.has(element.localName),
       contentVisibilityAuto: false,
     })
   )
     return false;
   return getComputedStyle(element).display !== "contents";
+}
+
+const FORM_CONTROL_TAGS = new Set(["input", "select", "textarea"]);
+const CLIPPING_OVERFLOW = /hidden|clip/;
+const OUT_OF_FLOW = new Set(["absolute", "fixed"]);
+
+export function isClippedAway(element: Element) {
+  const rect = element.getBoundingClientRect();
+  if (!rect.width && !rect.height) return false;
+  if (OUT_OF_FLOW.has(getComputedStyle(element).position)) return false;
+  for (
+    let node = element.parentElement;
+    node && node !== document.body && node !== document.documentElement;
+    node = node.parentElement
+  ) {
+    const style = getComputedStyle(node);
+    const clips = CLIPPING_OVERFLOW.test(
+      `${style.overflowX} ${style.overflowY}`,
+    );
+    if (!clips) {
+      if (OUT_OF_FLOW.has(style.position)) return false;
+      continue;
+    }
+    const box = node.getBoundingClientRect();
+    if (
+      rect.right <= box.left ||
+      rect.left >= box.right ||
+      rect.bottom <= box.top ||
+      rect.top >= box.bottom
+    )
+      return true;
+  }
+  return false;
 }
 
 export function roleOf(element: Element): string {

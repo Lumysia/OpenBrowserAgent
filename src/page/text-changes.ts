@@ -9,10 +9,9 @@ import {
   isSkipped,
   roleOf,
 } from "./dom";
-import { watchMutations } from "./page-mutations";
+import { OBSERVE_BEFORE_ACT_MS, watchMutations } from "./page-mutations";
 
 const LIVE_ROLES = new Set(["status", "alert", "timer", "log", "marquee"]);
-const TEXT_LISTED = 8;
 const TEXT_LINE_MAX_CHARS = 120;
 const WAS_MAX_CHARS = 40;
 const TICKING_LISTED = 2;
@@ -54,6 +53,40 @@ function blockOf(
 
 let mutations: ReturnType<typeof watchMutations> | undefined;
 
+const SETTLE = {
+  quietMs: 250,
+  afterChangeQuietMs: 600,
+  maxMs: 3_000,
+  pollMs: 200,
+} as const;
+
+export function watchPage() {
+  mutations ??= watchMutations((element) => blockOf(element));
+  return mutations;
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function observeBeforeAct() {
+  const wait = OBSERVE_BEFORE_ACT_MS - watchPage().watchedFor();
+  if (wait > 0) await sleep(wait);
+}
+
+export async function settle() {
+  const watch = watchPage();
+  const end = performance.now() + SETTLE.maxMs;
+  while (performance.now() < end) {
+    const wanted = watch.changed() ? SETTLE.afterChangeQuietMs : SETTLE.quietMs;
+    const quiet = watch.quietFor();
+    if (quiet >= wanted) return;
+    await sleep(Math.min(wanted - quiet, SETTLE.pollMs));
+  }
+}
+
+export function changedSinceBegin() {
+  return !!mutations?.changed();
+}
+
 function readTexts(screens: number): PageTexts {
   const top = -innerHeight * screens;
   const bottom = innerHeight * (1 + screens);
@@ -93,8 +126,7 @@ function readTexts(screens: number): PageTexts {
 }
 
 export function beginTexts(): PageTexts {
-  mutations ??= watchMutations((element) => blockOf(element));
-  mutations.begin();
+  watchPage().begin();
   return readTexts(BEFORE_SCREENS);
 }
 
@@ -115,7 +147,11 @@ const label = (block: Element) =>
 
 type Found = { block: Element; text: string; was?: string; rank: number };
 
-export function textChanges(before: PageTexts, skip: Element[]) {
+export function textChanges(
+  before: PageTexts,
+  skip: Element[],
+  listed: number,
+) {
   mutations?.end();
   const found: Found[] = [];
   const ticking: string[] = [];
@@ -124,7 +160,7 @@ export function textChanges(before: PageTexts, skip: Element[]) {
     if (was === text || !inView(block)) continue;
     if (skip.some((root) => root.contains(block))) continue;
     if (!before.read.has(block) && !mutations?.touched(block)) continue;
-    if (was !== undefined && mutations?.ticks(block)) {
+    if (mutations?.restless(block)) {
       ticking.push(`${label(block)}: ${clip(text, WAS_MAX_CHARS)}`);
       continue;
     }
@@ -132,7 +168,7 @@ export function textChanges(before: PageTexts, skip: Element[]) {
     found.push({ block, text, was, rank });
   }
   const shown = new Set(
-    [...found].sort((a, b) => a.rank - b.rank).slice(0, TEXT_LISTED),
+    [...found].sort((a, b) => a.rank - b.rank).slice(0, listed),
   );
   const line = (item: Found) =>
     `- ${label(item.block)}: ${clip(item.text, TEXT_LINE_MAX_CHARS)}${item.was === undefined ? "" : ` (was: ${clip(item.was, WAS_MAX_CHARS)})`}`;
@@ -153,7 +189,9 @@ export function textChanges(before: PageTexts, skip: Element[]) {
   return {
     lines,
     ticking: ticking.length
-      ? [`Ticking: ${ticking.slice(0, TICKING_LISTED).join("; ")}`]
+      ? [
+          `Changing on its own, not counted as an effect: ${ticking.slice(0, TICKING_LISTED).join("; ")}`,
+        ]
       : [],
   };
 }

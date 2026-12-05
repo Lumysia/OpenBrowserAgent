@@ -42,10 +42,8 @@ const isXhr = (entry: HttpEntry) =>
   entry.type === "XHR" || entry.type === "Fetch";
 
 function isNotable(entry: CaptureEntry) {
-  if (entry.kind === "http") {
-    const state = httpState(entry);
-    return state === "failed" || (state === "pending" && isXhr(entry));
-  }
+  if (entry.kind === "http")
+    return httpState(entry) === "failed" || isXhr(entry);
   if (entry.kind === "console")
     return entry.level === "error" || entry.level === "warning";
   return true;
@@ -149,16 +147,60 @@ function counts(recording: Recording) {
   return facts.join(" ");
 }
 
+export type CaptureFilter = { all: boolean; types: string[]; match: string };
+
+function matchesFilter(entry: CaptureEntry, filter: CaptureFilter) {
+  if (filter.types.length) {
+    const type = entry.kind === "http" ? entry.type?.toLowerCase() : undefined;
+    if (!type || !filter.types.includes(type)) return false;
+  }
+  if (!filter.match) return true;
+  const text =
+    entry.kind === "http" ||
+    entry.kind === "websocket" ||
+    entry.kind === "navigation"
+      ? entry.url
+      : entry.text;
+  return text.toLowerCase().includes(filter.match.toLowerCase());
+}
+
+function consoleKey(entry: CaptureEntry) {
+  return entry.kind === "console"
+    ? `${entry.level}\n${entry.text}\n${entry.location || ""}`
+    : undefined;
+}
+
+function collapsed(entries: CaptureEntry[]) {
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    const key = consoleKey(entry);
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const seen = new Set<string>();
+  return entries.flatMap((entry) => {
+    const key = consoleKey(entry);
+    if (!key) return [entryLine(entry)];
+    if (seen.has(key)) return [];
+    seen.add(key);
+    const count = counts.get(key)!;
+    return [`${entryLine(entry)}${count > 1 ? ` (${count} times)` : ""}`];
+  });
+}
+
 export function summaryText(
   header: string,
   recording: Recording,
-  all: boolean,
+  filter: CaptureFilter,
 ) {
-  const listed = recording.entries.filter((entry) => all || isNotable(entry));
-  const shown = listed.slice(-CAPTURE_TEXT_LIMITS.summaryEntries);
-  const hidden = listed.length - shown.length;
+  const filtered = !!(filter.types.length || filter.match);
+  const listed = recording.entries.filter((entry) =>
+    filtered ? matchesFilter(entry, filter) : filter.all || isNotable(entry),
+  );
+  const lines = collapsed(listed);
+  const shown = lines.slice(-CAPTURE_TEXT_LIMITS.summaryEntries);
+  const hidden = lines.length - shown.length;
   const unlisted = recording.entries.length - listed.length;
-  const example = shown.findLast(
+  const example = listed.findLast(
     (entry) => entry.kind === "http" || entry.kind === "websocket",
   );
   const notes = [
@@ -167,7 +209,9 @@ export function summaryText(
       : "",
     hidden ? `${hidden} earlier entries are not shown.` : "",
     unlisted
-      ? `${unlisted} successful, canceled or low-level entries are not listed; all: true lists them.`
+      ? filtered
+        ? `${unlisted} entries do not match the filter.`
+        : `${unlisted} loaded files, canceled requests or low-level entries are not listed; all: true lists them.`
       : "",
     example
       ? `Headers and bodies: {"action":"request","id":"${example.id}"}.`
@@ -176,7 +220,7 @@ export function summaryText(
   return [
     header,
     counts(recording),
-    ...shown.map(entryLine),
+    ...shown,
     ...notes.map((note) => `[${note}]`),
   ].join("\n");
 }

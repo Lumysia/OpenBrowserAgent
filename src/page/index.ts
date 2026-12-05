@@ -1,5 +1,12 @@
 import { errorMessage } from "../shared/error-message";
-import { beginChanges, collectChanges, hasBaseline } from "./changes";
+import {
+  beginChanges,
+  CHANGE_LIMITS,
+  hasBaseline,
+  settledChanges,
+  stepChanges,
+} from "./changes";
+import { observeBeforeAct, watchPage } from "./text-changes";
 import {
   editableText,
   hasText,
@@ -9,7 +16,8 @@ import {
 } from "./actions";
 import { submittingRef } from "./form-submit";
 import { inputPoint } from "./pointer-actions";
-import { runEdits, type EditOp } from "./edits";
+import { noteCss, runEdits, type EditOp } from "./edits";
+import { armFilePickerGuard, filePickerGuardOutcome } from "./file-inputs";
 import { mainMarkdown } from "./html-markdown";
 import { pageMarkdown } from "./markdown";
 import {
@@ -102,7 +110,11 @@ function optionalNumber(args: Args, name: string) {
 const methods: Record<string, (args: Args) => unknown> = {
   snapshot,
   find: (args) =>
-    findLines(String(args.query || ""), requiredNumber(args, "limit")),
+    findLines(
+      String(args.query || ""),
+      requiredNumber(args, "limit"),
+      args.ref ? String(args.ref) : undefined,
+    ),
   markdown: () => ({
     text: pageMarkdown(document.body || document.documentElement),
   }),
@@ -125,11 +137,21 @@ const methods: Record<string, (args: Args) => unknown> = {
     };
   },
   submits: (args) => submittingRef(args.step as ActStep),
-  begin: () => beginChanges(),
+  begin: async () => {
+    await observeBeforeAct();
+    beginChanges();
+  },
   sameDocument: () => hasBaseline(),
-  changes: () => collectChanges(),
+  stepChanges: () => stepChanges(CHANGE_LIMITS.step),
+  changes: (args) =>
+    settledChanges(
+      args.perStep === true ? CHANGE_LIMITS.step : CHANGE_LIMITS.whole,
+    ),
   edits: (args) => runEdits((args.ops as EditOp[]) || []),
+  noteCss: (args) => noteCss(String(args.css ?? "")),
   hasText: (args) => hasText(String(args.text || "")),
+  armFilePickerGuard,
+  filePickerGuardOutcome,
   prepareTrusted: (args) =>
     prepareTrustedInput(String(args.ref || ""), args.clear !== false),
   editableText: (args) => editableText(String(args.ref || "")),
@@ -138,6 +160,7 @@ const methods: Record<string, (args: Args) => unknown> = {
       focus: args.focus === true,
       pointer: args.pointer === true,
       force: args.force === true,
+      scroll: args.scroll !== false,
     }),
   searchResults: (args) => searchResults(requiredNumber(args, "limit")),
   box,
@@ -152,6 +175,7 @@ export function installPageAgent() {
     __obaPageAgent?: (method: string, args: Args) => Promise<PageAgentReply>;
   };
   if (scope.__obaPageAgent) return;
+  watchPage();
   scope.__obaPageAgent = async (method, args) => {
     raiseFloor(args?.refFloor);
     takeRefNotes();

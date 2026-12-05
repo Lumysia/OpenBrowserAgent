@@ -12,7 +12,7 @@ import {
 import { pageTab } from "../page-agent";
 import { RUN_TAB_ID_PARAM } from "../run-tab";
 import { pageHeader } from "./page";
-import { textSlice } from "./read";
+import { textSlice } from "./read-text";
 import { fail, ok, schema, type ToolDefinition } from "./types";
 
 const available = () => areCdpAvailable();
@@ -77,7 +77,7 @@ export const devtoolsTool: ToolDefinition = {
   available,
   summary: "Network and console recording, resources, device emulation",
   description:
-    "Developer diagnostics for a tab. capture (record failed requests, console errors and warnings, uncaught exceptions and WebSockets, across reloads, until the end of this reply), captured (what was recorded, with ids), request (one request's headers and bodies, or a WebSocket's frames, by id; credentials are always redacted), resources (resources the page loaded, with timing and size), emulate (viewport like 390x844x2,mobile: a mobile viewport also sets the screen size and turns on touch; userAgent, which is unchanged unless given; colorScheme dark/light/auto; lasts until reset), reset (ends all emulation). Out-of-process frames and service workers are not recorded.",
+    "Developer diagnostics for a tab. capture (record requests, console messages, uncaught exceptions and WebSockets, across reloads and in tabs the page opens, until the end of this reply), captured (what was recorded, with ids: failed requests, XHR and fetch, console errors and warnings by default), request (one request's headers and bodies, or a WebSocket's frames, by id; credentials are always redacted), resources (resources the page loaded, with timing and size), emulate (viewport like 390x844x2,mobile: a mobile viewport also sets the screen size and turns on touch; userAgent, which is unchanged unless given; colorScheme dark/light/auto; lasts until reset), reset (ends all emulation). Out-of-process frames and service workers are not recorded. Data a page shows only after a click or hover usually comes from a fetch or XHR request, which read can fetch directly.",
   parameters: schema(
     {
       action: {

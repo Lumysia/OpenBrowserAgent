@@ -4,7 +4,7 @@ import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { JsonObject } from "@earendil-works/pi-ai";
 import { createContextEngine } from "../src/background/context/engine";
 import { assistantMessage, piModel } from "../src/background/pi-provider";
-import { textSlice } from "../src/background/tools/read";
+import { textSlice } from "../src/background/tools/read-text";
 import { memoryArtifacts } from "./pi-runtime-helpers";
 
 const model = piModel({

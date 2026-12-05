@@ -1,6 +1,8 @@
 import { base64ToBytes } from "../../shared/binary";
 import { errorMessage } from "../../shared/error-message";
 import { isTextType } from "../../shared/mime";
+import { CHARSET_ORIGIN, decodeText } from "../../shared/text-decoding";
+import { tabCharacterSet } from "../page-agent";
 import { isCdpHeld, releaseCdp, withCdp, type CdpSend } from "../cdp";
 import type { RunContext } from "../tools/types";
 import {
@@ -17,12 +19,15 @@ import {
   socketDetail,
   summaryText,
   type BodyText,
+  type CaptureFilter,
 } from "./capture-text";
 
 type TabRecording = Recording & {
   active: boolean;
   stopReason?: string;
   runs: WeakSet<RunContext>;
+  run: RunContext;
+  opened: Set<number>;
 };
 
 const recordings = new Map<number, TabRecording>();
@@ -68,7 +73,8 @@ async function keepErrorBody(
       "Network.getResponseBody",
       { requestId: entry.requestId },
     )) as Record<string, any>;
-    const body = responseBody(entry, result);
+    if (source.tabId === undefined) return;
+    const body = await responseBody(source.tabId, entry, result);
     entry.errorBody =
       "text" in body
         ? { text: body.text.slice(0, CAPTURE_LIMITS.errorBodyChars) }
@@ -96,11 +102,22 @@ function markStopped(recording: TabRecording, reason: string) {
   recording.stopReason = reason;
 }
 
+function onTabCreated(tab: chrome.tabs.Tab) {
+  const opener =
+    tab.openerTabId === undefined ? undefined : current(tab.openerTabId);
+  if (!opener?.active || tab.id === undefined) return;
+  opener.opened.add(tab.id);
+  void startCapture(tab.id, [...opener.include], opener.run).catch(() => {
+    opener.opened.delete(tab.id!);
+  });
+}
+
 function updateListeners() {
   const recording = [...recordings.values()].some((item) => item.active);
   for (const [event, listener] of [
     [chrome.debugger.onEvent, onEvent],
     [chrome.debugger.onDetach, onDetach],
+    [chrome.tabs.onCreated, onTabCreated],
   ] as const) {
     const has = event.hasListener(listener as never);
     if (recording && !has) event.addListener(listener as never);
@@ -125,8 +142,14 @@ export async function startCapture(
 ) {
   const existing = current(tabId);
   const recording: TabRecording = existing?.active
-    ? Object.assign(existing, { include: new Set(include) })
-    : { ...newRecording(include), active: true, runs: new WeakSet() };
+    ? Object.assign(existing, { include: new Set(include), run })
+    : {
+        ...newRecording(include),
+        active: true,
+        runs: new WeakSet(),
+        run,
+        opened: new Set(),
+      };
   recordings.set(tabId, recording);
   updateListeners();
   const domains = new Set([
@@ -177,7 +200,7 @@ export function captureNotFound(tabId: number) {
 
 export async function capturedSummary(
   tabId: number,
-  options: { all: boolean; clear: boolean; stop: boolean },
+  options: CaptureFilter & { clear: boolean; stop: boolean },
 ) {
   const recording = current(tabId);
   if (!recording) return undefined;
@@ -187,13 +210,22 @@ export async function capturedSummary(
     ? `[Recording ${kinds} on tab ${tabId}; still recording.]`
     : `[Recorded ${kinds} on tab ${tabId}; stopped: ${recording.stopReason}.]`;
   const text = recording.entries.length
-    ? summaryText(header, recording, options.all)
-    : `${header}\nNothing recorded yet. Reproduce the problem (reload the page, or ask the user to try again and wait for their answer), then read captured again.`;
+    ? summaryText(header, recording, options)
+    : `${header}\nNothing recorded yet.`;
+  const opened = [...recording.opened].filter((id) => recordings.has(id));
+  const notes = [
+    ...(opened.length
+      ? [
+          `[Tabs this page opened are recorded too: ${opened.map((id) => `tab ${id}`).join(", ")}; read them with their tabId.]`,
+        ]
+      : []),
+    ...(options.clear
+      ? [`[Cleared${recording.active ? "; still recording" : ""}.]`]
+      : []),
+  ];
   if (options.clear) clearRecording(recording);
   return {
-    text: options.clear
-      ? `${text}\n[Cleared${recording.active ? "; still recording" : ""}.]`
-      : text,
+    text: [text, ...notes].join("\n"),
     active: recording.active,
     entries: recording.entries.length,
   };
@@ -261,7 +293,7 @@ async function bodies(
         ? await send("Network.getResponseBody", {
             requestId: entry.requestId,
           }).then(
-            (result) => responseBody(entry, result),
+            (result) => responseBody(tabId, entry, result, signal),
             (error) => ({ note: unavailable(error) }),
           )
         : entry.errorBody,
@@ -270,7 +302,12 @@ async function bodies(
   );
 }
 
-function responseBody(entry: HttpEntry, result: Record<string, any>): BodyText {
+async function responseBody(
+  tabId: number,
+  entry: HttpEntry,
+  result: Record<string, any>,
+  signal?: AbortSignal,
+): Promise<BodyText> {
   const body = String(result.body ?? "");
   if (!result.base64Encoded) return { text: body };
   const bytes = base64ToBytes(body);
@@ -278,5 +315,16 @@ function responseBody(entry: HttpEntry, result: Record<string, any>): BodyText {
     return {
       note: `${bytes.length} bytes of ${entry.mimeType || "binary data"}, not shown`,
     };
-  return { text: new TextDecoder().decode(bytes) };
+  const contentType = responseContentType(entry) || entry.mimeType || "";
+  const decoded = decodeText(bytes, { contentType });
+  if (decoded.origin !== CHARSET_ORIGIN.invalid) return { text: decoded.text };
+  const fallback = await tabCharacterSet(tabId, signal).catch(() => undefined);
+  return { text: decodeText(bytes, { contentType, fallback }).text };
+}
+
+function responseContentType(entry: HttpEntry) {
+  const header = Object.entries(entry.responseHeaders || {}).find(
+    ([name]) => name.toLowerCase() === "content-type",
+  );
+  return header ? String(header[1]) : undefined;
 }

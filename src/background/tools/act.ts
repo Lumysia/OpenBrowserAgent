@@ -20,8 +20,15 @@ import {
   type StepOutcome,
 } from "./act-steps";
 import { CONTEXT_POLICY, tokenChars } from "../context/policy";
-import { pageOutcomeLines } from "./act-report";
+import {
+  inertLine,
+  pageOutcomeLines,
+  stepReportLines,
+  type StepReport,
+} from "./act-report";
+import { areCdpAvailable } from "../../shared/runtime-capabilities";
 import { refuseUnconfirmedSubmit } from "./check-submit";
+import { uploadStep, UPLOAD_SOURCES_HELP } from "./act-upload";
 import { pageHeader } from "./page";
 import { tabLine, waitTabComplete } from "./tabs";
 import { errorMessage } from "../../shared/error-message";
@@ -40,9 +47,43 @@ const ACTIONS = [
   "wait",
   "drag",
   "dialog",
+  "upload",
 ];
 
+const SELF_EVIDENT_ACTIONS = new Set([
+  "upload",
+  "scroll",
+  "wait",
+  "dialog",
+  "type",
+  "select",
+]);
+
 const pageUrl = (url: string) => url.split("#")[0];
+
+type PageChanges = {
+  lines: string[];
+  notes?: string[];
+  fresh?: boolean;
+  mutated?: boolean;
+};
+
+async function pageChanges(
+  tabId: number,
+  method: "stepChanges" | "changes",
+  args: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<PageChanges> {
+  try {
+    return (await callPage<PageChanges>(tabId, method, args, signal)).value;
+  } catch (error) {
+    signal?.throwIfAborted();
+    return {
+      lines: [`(Could not read changes: ${errorMessage(error)})`],
+      mutated: true,
+    };
+  }
+}
 
 export const actTool: ToolDefinition = {
   name: TOOL_NAME.act,
@@ -51,7 +92,7 @@ export const actTool: ToolDefinition = {
   timeoutMs: 120_000,
   summary: "Click, type, select, press keys, scroll on a page",
   description:
-    "Run steps on a page in order, by snapshot ref: click (double for a double-click; or x,y viewport pixels from a screenshot), type (text; clear defaults to true; submit presses Enter), press (key like Enter or Control+A; ref optional), select (value or option text of a select), hover, scroll (ref, or direction up/down/top/bottom), wait (ms, or text to wait for), drag (ref to ref 'to'), dialog (value accept or dismiss, text for a prompt: how JavaScript dialogs opened by later steps are answered; without it they are dismissed and reported). trusted: true sends real mouse or keyboard input for click, hover and press when the page ignores the normal ones. Click, hover and drag on an element another one covers (a banner, an overlay) fail and name the cover: close it, or act on it; force: true acts on the covered element anyway, only for a cover you know is decorative. Stops at the first failing step. Returns what changed (navigation, new or gone controls, dialogs, new or changed text), not a full snapshot.",
+    "Run steps on a page in order, by snapshot ref or x,y viewport pixels from a screenshot: click (double for a double-click), type (text; clear defaults to true; submit presses Enter), press (key like Enter, Escape, F5 or Control+A; ControlOrMeta is Meta on macOS; ref optional), select (value or option text of a select), hover, scroll (ref, or direction up/down/top/bottom; scrolls the element that really scrolls), wait (ms, or text to wait for), drag (ref or x,y to ref 'to' or toX,toY), upload (files into a file input; clicking one is refused because it opens the user's file picker), dialog (value accept or dismiss, text for a prompt: how JavaScript dialogs opened by later steps are answered; without it they are dismissed and reported). trusted: true sends real mouse or keyboard input for click, hover, scroll, drag and press when the page ignores the normal ones (x,y uses it when it can). Click, hover and drag on an element another one covers (a banner, an overlay) fail and name the cover: close it, or act on it; force: true acts on the covered element anyway, only for a cover you know is decorative. Stops at the first failing step. Returns what changed (navigation, new or gone controls, dialogs, new or changed text), with several steps under each step that changed something, and says when a step had no effect; regions that change on their own are not counted.",
   parameters: schema(
     {
       tabId: RUN_TAB_ID_PARAM,
@@ -83,6 +124,13 @@ export const actTool: ToolDefinition = {
             force: { type: "boolean" },
             x: { type: "number" },
             y: { type: "number" },
+            toX: { type: "number" },
+            toY: { type: "number" },
+            files: {
+              type: "array",
+              items: { type: "string" },
+              description: `For upload: ${UPLOAD_SOURCES_HELP}.`,
+            },
           },
           ["action"],
         ),
@@ -109,6 +157,18 @@ export const actTool: ToolDefinition = {
     const done: string[] = [];
     let failure = "";
     let navigated = false;
+    let lastRun = 0;
+    const multi = steps.length > 1;
+    const reports: StepReport[] = [];
+    const report = (index: number, changes: PageChanges) =>
+      reports.push({
+        index,
+        label: stepLabel(steps[index]),
+        action: steps[index].action,
+        trusted: steps[index].trusted === true,
+        lines: changes.lines,
+        mutated: changes.mutated !== false,
+      });
     const record = (index: number, step: Step, result: StepOutcome) => {
       if (result.error) {
         failure = `Step ${index + 1} (${stepLabel(step)}) failed: ${result.error}${index < steps.length - 1 ? " Later steps were not run." : ""}`;
@@ -150,11 +210,14 @@ export const actTool: ToolDefinition = {
           );
           result = refused
             ? { error: refused }
-            : await runStep(tab.id, step, signal);
+            : step.action === "upload"
+              ? await uploadStep(run, tab.id, step, signal)
+              : await runStep(tab.id, step, signal);
         } catch (error) {
           if (!(error instanceof PageError)) signal?.throwIfAborted();
           result = { error: errorMessage(error) };
         }
+        lastRun = index;
         if (!record(index, step, result)) break;
         await delay(STEP_SETTLE_MS, signal);
         const current = await api.tabs.get(tab.id);
@@ -178,6 +241,8 @@ export const actTool: ToolDefinition = {
             break;
           }
         }
+        if (multi && index < steps.length - 1)
+          report(index, await pageChanges(tab.id, "stepChanges", {}, signal));
       }
       await delay(BATCH_SETTLE_MS, signal);
     } finally {
@@ -192,23 +257,18 @@ export const actTool: ToolDefinition = {
     if (failure) lines.push(failure);
     lines.push(...dialogs);
     const after = await api.tabs.get(tab.id);
-    let changes: string[] = [];
     let notes: string[] = [];
     let fresh = navigated;
     if (!navigated) {
-      try {
-        const { value } = await callPage<{
-          lines: string[];
-          notes?: string[];
-          fresh?: boolean;
-        }>(tab.id, "changes", {}, signal);
-        changes = value.lines;
-        notes = value.notes || [];
-        fresh = !!value.fresh;
-      } catch (error) {
-        signal?.throwIfAborted();
-        changes = [`(Could not read changes: ${errorMessage(error)})`];
-      }
+      const final = await pageChanges(
+        tab.id,
+        "changes",
+        { perStep: multi },
+        signal,
+      );
+      notes = final.notes || [];
+      fresh = !!final.fresh;
+      if (!fresh) report(lastRun, final);
     }
     const openTabs: chrome.tabs.Tab[] = [];
     for (const id of opened) {
@@ -217,10 +277,22 @@ export const actTool: ToolDefinition = {
     }
     for (const current of openTabs) await adoptAgentTab(run, current);
     const downloads = await downloadsStartedSince(run, since, signal);
-    const moved = steps.some((step) =>
-      ["scroll", "wait", "dialog"].includes(step.action),
+    const selfEvident = steps.some((step) =>
+      SELF_EVIDENT_ACTIONS.has(step.action),
     );
     const url = after.url || "";
+    const urlChanged = pageUrl(url) !== pageUrl(tab.url);
+    const quiet =
+      !fresh &&
+      !urlChanged &&
+      !dialogs.length &&
+      !openTabs.length &&
+      !downloads.length;
+    const canTrust = areCdpAvailable();
+    const perStep = multi ? stepReportLines(reports, { quiet, canTrust }) : [];
+    const single = multi ? undefined : reports[0];
+    const inert =
+      single && quiet && !failure ? inertLine(single, canTrust) : undefined;
     lines.push(
       ...pageOutcomeLines({
         newPage: fresh,
@@ -229,17 +301,20 @@ export const actTool: ToolDefinition = {
           after.pendingUrl && pageUrl(after.pendingUrl) !== pageUrl(url)
             ? after.pendingUrl
             : undefined,
-        urlChanged: pageUrl(url) !== pageUrl(tab.url),
+        urlChanged,
         title: after.title,
         url,
-        changes,
+        changes: single?.lines || [],
         otherwiseReported:
           !!failure ||
           !!dialogs.length ||
           !!openTabs.length ||
           !!downloads.length ||
-          moved,
+          !!perStep.length ||
+          selfEvident,
+        inert,
       }),
+      ...perStep,
       ...openTabs.map(
         (current) =>
           `Opened new ${tabLine(current, { mine: true }).slice(2)}. Pass its tabId to work on it.`,

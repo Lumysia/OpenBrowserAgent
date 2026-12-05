@@ -4,11 +4,14 @@ import { areCdpAvailable } from "../../shared/runtime-capabilities";
 import { withCdp, type CdpSend } from "../cdp";
 import { callMainWorld, callPage, PageError } from "../page-agent";
 import { errorMessage } from "../../shared/error-message";
+import { CDP_MODIFIER_BITS, parseKeyChord } from "../../shared/keys";
 
 export type Step = Record<string, unknown> & { action: string };
 export type StepOutcome = { error?: string; note?: string };
 
 export const STEP_SETTLE_MS = 120;
+const POINTER_ACTIONS = new Set(["click", "hover", "scroll", "drag"]);
+const WHEEL_SHARE = 0.8;
 const WAIT_DEFAULT_MS = 1_000;
 const WAIT_MAX_MS = 10_000;
 const NO_DEBUGGER =
@@ -48,10 +51,14 @@ export async function runStep(
   if (step.action === "wait")
     return { error: await waitStep(tabId, step, signal) };
   if (step.action === "dialog") return dialogStep(tabId, step, signal);
-  const atPoint = step.action === "click" && !step.ref && step.x !== undefined;
+  const atPoint = !step.ref && step.x !== undefined;
+  const pointer =
+    POINTER_ACTIONS.has(step.action) &&
+    !(step.action === "scroll" && !step.direction);
   if (
-    (atPoint || step.trusted === true) &&
-    (step.action === "click" || step.action === "hover")
+    pointer &&
+    (step.trusted === true || (atPoint && areCdpAvailable())) &&
+    (step.ref || atPoint)
   )
     return { error: await trustedPointer(tabId, step, signal) };
   if (step.trusted === true && step.action === "press")
@@ -77,7 +84,8 @@ async function waitStep(tabId: number, step: Step, signal?: AbortSignal) {
     await delay(ms, signal);
     return undefined;
   }
-  const end = Date.now() + (Number(step.ms) ? ms : 5_000);
+  const limit = Number(step.ms) ? ms : 5_000;
+  const end = Date.now() + limit;
   while (Date.now() < end) {
     const { value } = await callPage<boolean>(
       tabId,
@@ -88,7 +96,7 @@ async function waitStep(tabId: number, step: Step, signal?: AbortSignal) {
     if (value) return undefined;
     await delay(250, signal);
   }
-  return `"${text}" did not appear. Take a snapshot to see the page.`;
+  return `"${text}" did not appear within ${limit / 1000} s.`;
 }
 
 async function withInput(
@@ -159,11 +167,64 @@ async function trustedPointer(tabId: number, step: Step, signal?: AbortSignal) {
   if ("error" in point && point.error) return point.error;
   if (!Number.isFinite(point.x) || !Number.isFinite(point.y))
     return "Give a ref, or x and y in viewport pixels (from a screenshot).";
-  await withInput(
+  const to =
+    step.action === "drag" ? await dragEnd(tabId, step, signal) : undefined;
+  if (to && "error" in to) return to.error;
+  const click = step.action === "click";
+  if (click) await callPage(tabId, "armFilePickerGuard", {}, signal);
+  try {
+    await pointerInput(tabId, step, point, to, signal);
+  } finally {
+    if (click) {
+      const { value } = await callPage<{ error?: string }>(
+        tabId,
+        "filePickerGuardOutcome",
+        {},
+        signal,
+      ).catch(() => ({ value: {} as { error?: string } }));
+      if (value.error) return value.error;
+    }
+  }
+  return undefined;
+}
+
+function pointerInput(
+  tabId: number,
+  step: Step,
+  point: { x: number; y: number },
+  to: { x: number; y: number } | undefined,
+  signal?: AbortSignal,
+) {
+  return withInput(
     tabId,
     async (send) => {
       await mouse(send, "mouseMoved", point);
       if (step.action === "hover") return;
+      if (step.action === "scroll") {
+        const { height } = await viewportSize(send);
+        const sign =
+          step.direction === "up" || step.direction === "top" ? -1 : 1;
+        const far = step.direction === "top" || step.direction === "bottom";
+        await mouse(send, "mouseWheel", point, {
+          deltaX: 0,
+          deltaY: sign * (far ? 1e6 : Math.round(height * WHEEL_SHARE)),
+        });
+        return;
+      }
+      if (to) {
+        await mouse(send, "mousePressed", point, {
+          button: "left",
+          buttons: 1,
+          clickCount: 1,
+        });
+        await mouse(send, "mouseMoved", to, { button: "left", buttons: 1 });
+        await mouse(send, "mouseReleased", to, {
+          button: "left",
+          buttons: 0,
+          clickCount: 1,
+        });
+        return;
+      }
       for (let clicks = 1; clicks <= (step.double === true ? 2 : 1); clicks++) {
         const button = { button: "left", clickCount: clicks };
         await mouse(send, "mousePressed", point, { ...button, buttons: 1 });
@@ -172,7 +233,30 @@ async function trustedPointer(tabId: number, step: Step, signal?: AbortSignal) {
     },
     signal,
   );
-  return undefined;
+}
+
+async function dragEnd(
+  tabId: number,
+  step: Step,
+  signal?: AbortSignal,
+): Promise<{ x: number; y: number } | { error: string }> {
+  if (step.toX !== undefined)
+    return { x: Number(step.toX), y: Number(step.toY) };
+  if (!step.to) return { error: "A drag needs to (a ref) or toX and toY." };
+  const { value } = await callPage<{ x: number; y: number; error?: string }>(
+    tabId,
+    "inputPoint",
+    { ref: step.to, pointer: true, force: step.force === true, scroll: false },
+    signal,
+  );
+  return value.error ? { error: value.error } : value;
+}
+
+async function viewportSize(send: CdpSend) {
+  const metrics = (await send("Page.getLayoutMetrics")) as {
+    cssVisualViewport?: { clientHeight?: number };
+  };
+  return { height: metrics.cssVisualViewport?.clientHeight || 800 };
 }
 
 function mouse(
@@ -184,44 +268,21 @@ function mouse(
   return send("Input.dispatchMouseEvent", { type, ...point, ...extra });
 }
 
-const MODIFIERS: Record<string, number> = {
-  alt: 1,
-  control: 2,
-  ctrl: 2,
-  meta: 4,
-  cmd: 4,
-  shift: 8,
-};
-const VIRTUAL_KEYS: Record<string, number> = {
-  Enter: 13,
-  Tab: 9,
-  Escape: 27,
-  Backspace: 8,
-  Delete: 46,
-  ArrowLeft: 37,
-  ArrowUp: 38,
-  ArrowRight: 39,
-  ArrowDown: 40,
-  " ": 32,
-};
-
 async function trustedKey(tabId: number, step: Step, signal?: AbortSignal) {
   if (!areCdpAvailable()) return NO_DEBUGGER;
   if (step.ref)
     await callPage(tabId, "inputPoint", { ref: step.ref, focus: true }, signal);
-  const parts = String(step.key || "Enter").split("+");
-  const named = parts.pop() || "Enter";
-  const key = named === "Space" ? " " : named;
-  const modifiers = parts.reduce(
-    (bits, part) => bits | (MODIFIERS[part.toLowerCase()] || 0),
+  const chord = parseKeyChord(String(step.key || "Enter"));
+  const { key } = chord;
+  const modifiers = [...chord.modifiers].reduce(
+    (bits, modifier) => bits | CDP_MODIFIER_BITS[modifier],
     0,
   );
   const event = {
     key,
+    code: chord.code,
     modifiers,
-    windowsVirtualKeyCode:
-      VIRTUAL_KEYS[key] ||
-      (key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0),
+    windowsVirtualKeyCode: chord.keyCode,
   };
   const text =
     key === "Enter" ? "\r" : key.length === 1 && !(modifiers & 6) ? key : "";

@@ -28,6 +28,22 @@ function isLoadedPage(tab: chrome.tabs.Tab) {
   );
 }
 
+function unopenableUrl(url: string) {
+  if (isScriptableUrl(url)) return undefined;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url)?.[1];
+  return scheme
+    ? `${scheme}: URLs are not supported: tabs open http, https and file pages (file only when the user lets the extension access file URLs).`
+    : `"${url}" is not a full URL; give it with https://.`;
+}
+
+function sameUrl(a: string | undefined, b: string) {
+  try {
+    return !!a && new URL(a).href === new URL(b).href;
+  } catch {
+    return a === b;
+  }
+}
+
 export async function waitTabComplete(tabId: number, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const api = getBrowserApi();
@@ -220,6 +236,8 @@ export const tabsTool: ToolDefinition = {
     if (action === "open") {
       const url = trimmedString(input.url);
       if (!url) return fail("url is required to open a tab.");
+      const refused = unopenableUrl(url);
+      if (refused) return fail(refused);
       const { tab: created, group } = await openAgentTab(run, {
         url,
         active: input.show === true && !run.unattended,
@@ -266,9 +284,12 @@ export const tabsTool: ToolDefinition = {
         url: tab.url,
       });
     }
+    const before = (await api.tabs.get(tabId)).url;
+    const url = trimmedString(input.url);
     if (action === "navigate") {
-      const url = trimmedString(input.url);
       if (!url) return fail("url is required to navigate.");
+      const refused = unopenableUrl(url);
+      if (refused) return fail(refused);
       await api.tabs.update(tabId, { url });
     } else if (action === "back") await api.tabs.goBack(tabId);
     else if (action === "forward") await api.tabs.goForward(tabId);
@@ -278,8 +299,18 @@ export const tabsTool: ToolDefinition = {
     await delay(100, signal);
     await waitTabComplete(tabId, signal);
     const tab = await api.tabs.get(tabId);
+    if (
+      action !== "reload" &&
+      !tab.pendingUrl &&
+      tab.url === before &&
+      !(action === "navigate" && sameUrl(before, url))
+    )
+      return fail(
+        `Tab ${tabId} is still on ${tab.title || "(untitled)"} | ${tab.url}${action === "navigate" ? `: the browser did not open ${url}` : ""}.`,
+        { action, tabId, url: tab.url },
+      );
     return {
-      text: `${tabLine(tab).slice(2)}\nRefs from the previous page are gone; take a snapshot.`,
+      text: `${tabLine(tab).slice(2)}\nRefs from the previous page are gone.`,
       details: { action, tabId, title: tab.title, url: tab.url },
       sources: [
         {
@@ -341,7 +372,7 @@ export const webSearchTool: ToolDefinition = {
         keep = true;
         await adoptAgentTab(run, tab);
         return fail(
-          `No results could be read from the search page (tab ${tabId}: ${tab.title || tab.url}). It stays open: snapshot it to see what it shows.`,
+          `The search page has no result links (tab ${tabId}: ${tab.title || tab.url}); it may be showing a check instead of results. The tab stays open.`,
           { query, tabId },
         );
       }

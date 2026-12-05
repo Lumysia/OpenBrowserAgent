@@ -37,6 +37,27 @@ function mouseInit({ x, y }: { x: number; y: number }) {
   };
 }
 
+let hovered: Element | undefined;
+
+function moveTo(element: Element, init: MouseEventInit) {
+  const previous = hovered?.isConnected ? hovered : undefined;
+  hovered = element;
+  if (!previous || previous === element) return;
+  const out = { ...init, relatedTarget: element };
+  pointer(previous, "pointerout", out);
+  previous.dispatchEvent(new MouseEvent("mouseout", out));
+  for (
+    let node: Element | null = previous;
+    node && !node.contains(element);
+    node = node.parentElement
+  ) {
+    pointer(node, "pointerleave", { ...out, bubbles: false });
+    node.dispatchEvent(
+      new MouseEvent("mouseleave", { ...out, bubbles: false }),
+    );
+  }
+}
+
 function pointer(element: Element, type: string, init: MouseEventInit) {
   element.dispatchEvent(
     new PointerEvent(type, {
@@ -60,6 +81,7 @@ export function click(
   const target = pointerTarget(element, force);
   if ("error" in target) return failed(target.error);
   const init = mouseInit(target.point);
+  moveTo(element, init);
   if (element instanceof HTMLElement) element.focus({ preventScroll: true });
   pointer(element, "pointerover", init);
   for (let detail = 1; detail <= (double ? 2 : 1); detail++) {
@@ -81,6 +103,7 @@ export function hover(element: Element, force: boolean): StepResult {
   const target = pointerTarget(element, force);
   if ("error" in target) return failed(target.error);
   const init = mouseInit(target.point);
+  moveTo(element, init);
   pointer(element, "pointerover", init);
   pointer(element, "pointerenter", { ...init, bubbles: false });
   element.dispatchEvent(new MouseEvent("mouseover", init));
@@ -93,11 +116,20 @@ export function hover(element: Element, force: boolean): StepResult {
 
 export function inputPoint(
   ref: string,
-  options: { focus?: boolean; pointer?: boolean; force?: boolean },
+  options: {
+    focus?: boolean;
+    pointer?: boolean;
+    force?: boolean;
+    scroll?: boolean;
+  },
 ): { x: number; y: number; error?: string } {
   const element = resolveRef(ref);
   if (options.pointer) {
-    const target = pointerTarget(element, options.force === true);
+    const target = pointerTarget(
+      element,
+      options.force === true,
+      options.scroll !== false,
+    );
     return "error" in target
       ? { ...centerOf(element), error: target.error }
       : target.point;

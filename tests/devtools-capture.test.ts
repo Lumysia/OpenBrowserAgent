@@ -215,7 +215,7 @@ test("captured lists what went wrong, counts the rest, and redacts", async () =>
     "   at a (x.js:1:1)",
     "   at b (x.js:2:1)",
     "w1 WebSocket wss://ha.test/api/websocket → 101 Switching Protocols, 1 sent, 1 received, closed after 200 ms (the debugger does not see close codes)",
-    "[3 successful, canceled or low-level entries are not listed; all: true lists them.]",
+    "[3 loaded files, canceled requests or low-level entries are not listed; all: true lists them.]",
     '[Headers and bodies: {"action":"request","id":"w1"}.]',
   ]);
   assert.doesNotMatch(text, /hunter2|s3cr3t|eyJ/);
@@ -227,6 +227,74 @@ test("captured lists what went wrong, counts the rest, and redacts", async () =>
   );
   assert.match(all.text, /r2 GET .* → canceled: net::ERR_ABORTED/);
   assert.match(all.text, /c2 console log: debug noise/);
+  await end();
+});
+
+test("captured lists data requests, filters, and merges repeated messages", async () => {
+  const f = cdpFixture([
+    { id: "page-1", tabId: 501 },
+    { id: "page-2", tabId: 502 },
+  ]);
+  const { context, end } = runContext();
+  await call(context, { action: "capture" });
+  const request = (tabId: number, id: string, url: string, type: string) => {
+    f.emit(tabId, "Network.requestWillBeSent", {
+      requestId: id,
+      request: { method: "GET", url, headers: {} },
+      type,
+      timestamp: 1,
+    });
+    f.emit(tabId, "Network.responseReceived", {
+      requestId: id,
+      type,
+      response: { status: 200, statusText: "OK", headers: {} },
+    });
+    f.emit(tabId, "Network.loadingFinished", {
+      requestId: id,
+      timestamp: 1.01,
+    });
+  };
+  request(501, "1", "https://shop.test/app.js", "Script");
+  request(501, "2", "https://shop.test/api/orders?id=7", "XHR");
+  request(501, "3", "https://shop.test/api/track?id=7", "Fetch");
+  for (let index = 0; index < 15; index++)
+    f.emit(501, "Runtime.consoleAPICalled", {
+      type: "warning",
+      args: [{ type: "string", value: "Permissions-Policy header: unknown" }],
+    });
+  const { text } = await call(context, { action: "captured" });
+  assert.match(text, /r2 GET https:\/\/shop\.test\/api\/orders\?id=7 → 200 OK/);
+  assert.match(text, /r3 GET https:\/\/shop\.test\/api\/track\?id=7 → 200 OK/);
+  assert.doesNotMatch(text, /app\.js/);
+  assert.equal(
+    text.match(/Permissions-Policy/g)?.length,
+    1,
+    "one line for the repeated warning",
+  );
+  assert.match(
+    text,
+    /console warning: Permissions-Policy header: unknown \(15 times\)/,
+  );
+
+  const filtered = await call(context, {
+    action: "captured",
+    types: ["Fetch"],
+    match: "track",
+  });
+  assert.match(filtered.text, /r3 GET/);
+  assert.doesNotMatch(filtered.text, /r2 GET|console warning/);
+  assert.match(filtered.text, /entries do not match the filter/);
+
+  (chrome.tabs.onCreated as unknown as { emit(tab: object): void }).emit({
+    id: 502,
+    openerTabId: 501,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  request(502, "9", "https://shop.test/api/search?q=x", "Fetch");
+  const opened = await call(context, { action: "captured", tabId: 502 });
+  assert.match(opened.text, /r1 GET https:\/\/shop\.test\/api\/search\?q=x/);
+  const parent = await call(context, { action: "captured" });
+  assert.match(parent.text, /Tabs this page opened are recorded too: tab 502/);
   await end();
 });
 

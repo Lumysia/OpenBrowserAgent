@@ -127,6 +127,7 @@ export function fakeTabs(initial: FakeTab[] = [], active = initial[0]?.id) {
         tab: chrome.tabs.Tab,
       ) => void
     >();
+  const onCreated = eventListeners<(tab: chrome.tabs.Tab) => void>();
   const api = {
     async get(id: number) {
       const tab = tabs.get(id);
@@ -149,8 +150,12 @@ export function fakeTabs(initial: FakeTab[] = [], active = initial[0]?.id) {
         id,
         url: props.url,
         ...(props.windowId === undefined ? {} : { windowId: props.windowId }),
+        ...(props.openerTabId === undefined
+          ? {}
+          : { openerTabId: props.openerTabId }),
       });
       if (props.active !== false) state.active = id;
+      onCreated.emit(view(tabs.get(id)!));
       return view(tabs.get(id)!);
     },
     async update(id: number, props: chrome.tabs.UpdateProperties = {}) {
@@ -163,6 +168,7 @@ export function fakeTabs(initial: FakeTab[] = [], active = initial[0]?.id) {
       for (const id of [ids].flat()) tabs.delete(id);
     },
     onUpdated,
+    onCreated,
   };
   return { api, state };
 }

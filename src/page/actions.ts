@@ -2,7 +2,16 @@ import { errorMessage } from "../shared/error-message";
 import { editingHost } from "../shared/dom-vocabulary";
 import { compact } from "../shared/text";
 import { clip } from "./dom";
+import { parseKeyChord } from "../shared/keys";
 import { click, drag, hover } from "./pointer-actions";
+import { scroll } from "./scrolling";
+import {
+  FILE_PICKER_REFUSAL,
+  upload,
+  withoutFilePicker,
+  type UploadFile,
+} from "./file-inputs";
+import { isFileInput } from "./snapshot-controls";
 import { RefError, resolveRef } from "./refs";
 import { shownFieldValue } from "./secret-field";
 import {
@@ -26,19 +35,46 @@ export type ActStep = {
   submit?: boolean;
   double?: boolean;
   force?: boolean;
+  x?: number;
+  y?: number;
+  toX?: number;
+  toY?: number;
+  uploads?: UploadFile[];
 };
 
-const SCROLL_PAGE_SHARE = 0.8;
+function atPoint(x: unknown, y: unknown) {
+  const element =
+    Number.isFinite(x) && Number.isFinite(y)
+      ? document.elementFromPoint(Number(x), Number(y))
+      : null;
+  if (!element) throw new RefError(`Nothing at ${x},${y} in the viewport.`);
+  return element;
+}
+
+function target(step: ActStep) {
+  return step.ref || step.x === undefined
+    ? resolveRef(step.ref)
+    : atPoint(step.x, step.y);
+}
 
 export function runStep(step: ActStep): StepResult | Promise<StepResult> {
   try {
     switch (step.action) {
-      case "click":
-        return click(
-          resolveRef(step.ref),
-          step.double === true,
-          step.force === true,
+      case "click": {
+        const element = target(step);
+        if (
+          isFileInput(element) ||
+          (element instanceof HTMLLabelElement &&
+            !!element.control &&
+            isFileInput(element.control))
+        )
+          return failed(`${describe(element)} ${FILE_PICKER_REFUSAL}`);
+        return withoutFilePicker(() =>
+          click(element, step.double === true, step.force === true),
         );
+      }
+      case "upload":
+        return upload(target(step), step.uploads || []);
       case "type":
         return type(
           resolveRef(step.ref),
@@ -54,21 +90,23 @@ export function runStep(step: ActStep): StepResult | Promise<StepResult> {
       case "select":
         return select(resolveRef(step.ref), step.value ?? step.text ?? "");
       case "hover":
-        return hover(resolveRef(step.ref), step.force === true);
+        return hover(target(step), step.force === true);
       case "scroll":
         return scroll(
-          step.ref ? resolveRef(step.ref) : undefined,
+          step.ref || step.x !== undefined ? target(step) : undefined,
           step.direction,
         );
       case "drag":
         return drag(
-          resolveRef(step.ref),
-          resolveRef(step.to),
+          target(step),
+          step.to || step.toX === undefined
+            ? resolveRef(step.to)
+            : atPoint(step.toX, step.toY),
           step.force === true,
         );
       default:
         return failed(
-          `Unknown action "${step.action}". Use click, type, press, select, hover, scroll, drag or wait.`,
+          `Unknown action "${step.action}". Use click, type, press, select, hover, scroll, drag, upload or wait.`,
         );
     }
   } catch (error) {
@@ -198,33 +236,21 @@ export function editableText(ref: string) {
   return compact((host as HTMLElement).innerText);
 }
 
-const KEY_CODES: Record<string, string> = {
-  Enter: "Enter",
-  Escape: "Escape",
-  Tab: "Tab",
-  " ": "Space",
-  Backspace: "Backspace",
-  ArrowDown: "ArrowDown",
-  ArrowUp: "ArrowUp",
-  ArrowLeft: "ArrowLeft",
-  ArrowRight: "ArrowRight",
-};
-
 function press(element: Element, combo: string): StepResult {
-  const parts = combo.split("+");
-  const key = parts.pop() || "Enter";
-  const mods = new Set(parts.map((part) => part.toLowerCase()));
+  const chord = parseKeyChord(combo);
+  const { key } = chord;
   const init = {
-    key: key === "Space" ? " " : key,
-    code:
-      KEY_CODES[key] || (key.length === 1 ? `Key${key.toUpperCase()}` : key),
+    key,
+    code: chord.code,
+    keyCode: chord.keyCode,
+    which: chord.keyCode,
     bubbles: true,
     cancelable: true,
     composed: true,
-    ctrlKey: mods.has("control") || mods.has("ctrl"),
-    shiftKey: mods.has("shift"),
-    altKey: mods.has("alt"),
-    metaKey: mods.has("meta") || mods.has("cmd"),
+    ctrlKey: chord.modifiers.has("control"),
+    shiftKey: chord.modifiers.has("shift"),
+    altKey: chord.modifiers.has("alt"),
+    metaKey: chord.modifiers.has("meta"),
   };
   if (element instanceof HTMLElement) element.focus({ preventScroll: true });
   const down = new KeyboardEvent("keydown", init);
@@ -284,37 +310,6 @@ function select(element: Element, wanted: string): StepResult {
   element.focus({ preventScroll: true });
   setNativeValue(element, option.value);
   return ok(`selected "${compact(option.text)}"`);
-}
-
-function scroll(element: Element | undefined, requested?: string): StepResult {
-  const by = (sign: number) =>
-    sign * Math.round(innerHeight * SCROLL_PAGE_SHARE);
-  if (element && !requested) {
-    reveal(element);
-    return ok();
-  }
-  const direction = requested || "down";
-  const target: Element | Window = element || window;
-  if (direction === "top") target.scrollTo({ top: 0, behavior: "instant" });
-  else if (direction === "bottom")
-    target.scrollTo({
-      top: element
-        ? element.scrollHeight
-        : document.documentElement.scrollHeight,
-      behavior: "instant",
-    });
-  else if (direction === "up")
-    target.scrollBy({ top: by(-1), behavior: "instant" });
-  else if (direction === "down")
-    target.scrollBy({ top: by(1), behavior: "instant" });
-  else if (element) reveal(element);
-  else
-    return failed(
-      `Unknown scroll direction "${direction}". Use up, down, top or bottom.`,
-    );
-  return ok(
-    `scrollY=${Math.round(scrollY)} of ${document.documentElement.scrollHeight}`,
-  );
 }
 
 export function hasText(text: string) {

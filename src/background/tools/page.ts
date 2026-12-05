@@ -96,10 +96,14 @@ export const findTool: ToolDefinition = {
   readOnly: true,
   summary: "Search the current page",
   description:
-    "Search the whole page (not only the viewport) for text, including option lists, and return the matching snapshot lines with refs, the exact number of matching lines (for example, table rows with a given status) and of occurrences of the query in them. Plain text is case-insensitive; /regex/flags is a regular expression.",
+    "Search the whole page (not only the viewport) for text, including option lists, and return the matching snapshot lines with refs, the exact number of matching lines (for example, table rows with a given status) and of occurrences of the query in them. It matches page text and names, not role words or refs; ref limits it to one element. Plain text is case-insensitive; /regex/flags is a regular expression.",
   parameters: schema(
     {
       query: { type: "string", description: "Text or /regex/." },
+      ref: {
+        type: "string",
+        description: "Search only inside this element, by snapshot ref.",
+      },
       tabId: RUN_TAB_ID_PARAM,
     },
     ["query"],
@@ -108,12 +112,22 @@ export const findTool: ToolDefinition = {
     const query = trimmedString(input.query);
     if (!query) return fail("query is required.");
     const tab = await pageTab(run.tab, input.tabId);
+    const ref = trimmedString(input.ref);
     const { value, title, url } = await callPage<{
       matches: string[];
       matchingLines: number;
       occurrences: number;
-    }>(tab.id, TOOL_NAME.find, { query, limit: FIND_LIMIT }, signal);
-    const header = pageHeader({ ...tab, title, url });
+    }>(
+      tab.id,
+      TOOL_NAME.find,
+      {
+        query,
+        limit: FIND_LIMIT,
+        ...(ref ? { ref } : {}),
+      },
+      signal,
+    );
+    const header = `${pageHeader({ ...tab, title, url })}${ref ? `\nInside ${ref} only.` : ""}`;
     const { matchingLines, occurrences } = value;
     const details = {
       tabId: tab.id,
@@ -124,10 +138,7 @@ export const findTool: ToolDefinition = {
       occurrences,
     };
     if (!matchingLines)
-      return ok(
-        `${header}\nNo match for "${query}". Try other words, a shorter text, or snapshot.`,
-        details,
-      );
+      return ok(`${header}\nNo match for "${query}".`, details);
     const hidden = matchingLines - value.matches.length;
     const more = hidden
       ? `\n[${countOf(hidden, "more matching line")}; narrow the query.]`

@@ -16,6 +16,7 @@ const EDIT_OPS = [
   "removeAttribute",
   "style",
   "css",
+  "revert",
 ];
 
 type Edit = Record<string, unknown> & { op: string };
@@ -27,7 +28,7 @@ export const editPageTool: ToolDefinition = {
   compactArgs: true,
   summary: "Change page content and style",
   description:
-    "Edit the page in place by snapshot ref, in one batch: setText (text; keep links by writing them as [label](e12) like the snapshot), insert (text or plain html at position before/after/prepend/append; tag optional; returns the new ref; no script, frames, SVG or event handlers), remove, setAttribute / removeAttribute (name, value), style (inline CSS in value), css (stylesheet text in value, no ref). For translation, replace each block's text with setText. Stops at the first failing edit.",
+    "Edit the page in place by snapshot ref, in one batch: setText (text; keep links by writing them as [label](e12) like the snapshot), insert (text or plain html at position before/after/prepend/append; tag optional; returns the new ref; no script, frames, SVG or event handlers), remove, setAttribute / removeAttribute (name, value), style (inline CSS in value), css (stylesheet text in value, no ref), revert (no ref; undoes every earlier edit on this page). For translation, replace each block's text with setText. Unsafe markup in html (script, event handlers) is removed and named in the result. Stops at the first failing edit.",
   parameters: schema(
     {
       tabId: RUN_TAB_ID_PARAM,
@@ -70,6 +71,8 @@ export const editPageTool: ToolDefinition = {
     const tab = await pageTab(run.tab, input.tabId);
     let applied = 0;
     const inserted: string[] = [];
+    const removed: string[] = [];
+    let reverted = 0;
     let error = "";
     for (let start = 0; start < edits.length && !error;) {
       const edit = edits[start];
@@ -80,6 +83,7 @@ export const editPageTool: ToolDefinition = {
             target: { tabId: tab.id },
             css,
           });
+          await callPage(tab.id, "noteCss", { css }, signal);
           applied++;
         } catch (cause) {
           error = `Edit ${start + 1} (css) failed: ${errorMessage(cause)}`;
@@ -92,10 +96,20 @@ export const editPageTool: ToolDefinition = {
       const { value } = await callPage<{
         applied: number;
         inserted: string[];
+        removed: string[];
+        reverted: number;
+        revertedCss: string[];
         error?: string;
       }>(tab.id, "edits", { ops: edits.slice(start, end) }, signal);
+      for (const css of value.revertedCss)
+        await getBrowserApi().scripting.removeCSS({
+          target: { tabId: tab.id },
+          css,
+        });
       applied += value.applied;
       inserted.push(...value.inserted);
+      removed.push(...value.removed);
+      reverted += value.reverted;
       if (value.error)
         error = value.error.replace(
           /^Edit (\d+)/,
@@ -108,6 +122,9 @@ export const editPageTool: ToolDefinition = {
       `Applied ${applied} of ${edits.length} edits.`,
     ];
     if (inserted.length) lines.push(`Inserted: ${inserted.join(", ")}`);
+    if (reverted) lines.push(`Undid ${reverted} earlier edits.`);
+    if (removed.length)
+      lines.push(`Removed from the inserted HTML: ${removed.join(", ")}.`);
     if (error) lines.push(`${error} Later edits were not applied.`);
     return {
       text: lines.join("\n"),
