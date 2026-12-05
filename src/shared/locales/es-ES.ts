@@ -508,13 +508,14 @@ export const esES: LocaleMessages = {
       "Esfuerzo de razonamiento (reasoning_effort)",
     thinkingSwitchNone: "No enviar nada",
     models: "Modelos",
-    modelHint: "Obtén los modelos y luego selecciona uno para añadirlo",
+    modelHint:
+      "Elige un modelo para añadirlo. «Obtener modelos» carga además la lista del propio servidor.",
     fetchModels: "Obtener modelos",
     fetchingModels: "Obteniendo modelos",
-    searchFetchedModels: "Buscar modelos obtenidos…",
-    selectFetchedModel: "Seleccionar modelo obtenido",
-    noFetchedModelsMatch: "Ningún modelo obtenido coincide",
-    allFetchedModelsAdded: "Ya se han añadido todos los modelos obtenidos",
+    searchModels: "Buscar modelos…",
+    selectModelToAdd: "Seleccionar un modelo",
+    noModelsMatch: "Ningún modelo coincide",
+    allModelsAdded: "Ya se han añadido todos los modelos",
     addSelected: "Añadir seleccionado",
     addCustomModelName: "Añadir nombre de modelo personalizado",
     addCustom: "Añadir personalizado",
@@ -620,8 +621,8 @@ export const esES: LocaleMessages = {
     workingBudget: "Contexto de trabajo",
     workingBudgetDescription:
       "Cuánto mantiene a la vista el agente mientras trabaja, en miles de tokens. Cerca del límite, la salida antigua de las herramientas se aparta y el chat se resume. Nunca supera la ventana de contexto del modelo.",
-    helperModelDescription:
-      "Se usa para tareas en segundo plano, como resúmenes. De forma predeterminada, el modelo del chat.",
+    fastModelDescription:
+      "Se usa para tareas rápidas: acciones de la barra inteligente, páginas largas y resúmenes de chats largos. De forma predeterminada, el modelo del chat.",
     modelSameAsChat: "Igual que el modelo del chat",
     debugDescription:
       "Herramientas para desarrolladores para restablecer los datos de OpenBrowserAgent.",

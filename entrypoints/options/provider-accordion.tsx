@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { catalogProvider } from "../../src/shared/provider-catalog";
+import {
+  catalogModelChoices,
+  mergeModelChoices,
+} from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { Cpu, Loader2, Plus, Server, Trash2 } from "lucide-react";
 import { formatCount, getMessages } from "../../src/shared/i18n";
@@ -27,7 +31,7 @@ import {
   providerTypeLabel,
 } from "../../src/ui/provider-display";
 import { ProviderConnectionFields } from "./provider-connection-fields";
-import { FetchedModelPicker, ModelList } from "./provider-controls";
+import { ModelPicker, ModelList } from "./provider-controls";
 import { modelWithProviderLabel, renameProviderDraft } from "./provider-drafts";
 import {
   listProviderModels,
@@ -51,15 +55,11 @@ export function ProviderAccordion({
   onModelAdded: (model: ModelConfig) => void;
 }) {
   const language = useUiLanguage();
-  const { draft, setDraft, keyUnsaved } = useProviderDraft(
-    providerId,
-    value,
-    onChange,
-  );
+  const { draft, setDraft } = useProviderDraft(providerId, value, onChange);
   const [modelName, setModelName] = useState("");
-  const [fetchedModelSearch, setFetchedModelSearch] = useState("");
+  const [modelSearch, setModelSearch] = useState("");
   const [fetchedModels, setFetchedModels] = useState<ModelConfig[]>([]);
-  const [selectedFetchedModelId, setSelectedFetchedModelId] = useState("");
+  const [selectedChoiceId, setSelectedChoiceId] = useState("");
   const [customModelOpen, setCustomModelOpen] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [testingModelId, setTestingModelId] = useState("");
@@ -73,12 +73,16 @@ export function ProviderAccordion({
   const provider = draft.type || "openai";
   const t = getMessages(language);
   const canAddManualModel = providerManualModels(draft);
-  const selectableFetchedModels = fetchedModels
+  const choices = mergeModelChoices(
+    catalogModelChoices(providerId, draft),
+    fetchedModels,
+  );
+  const selectableChoices = choices
     .filter((model) => !models.some((candidate) => candidate.id === model.id))
     .filter((model) =>
       `${model.name} ${model.displayName || ""}`
         .toLowerCase()
-        .includes(fetchedModelSearch.toLowerCase()),
+        .includes(modelSearch.toLowerCase()),
     );
 
   function addModel() {
@@ -104,11 +108,12 @@ export function ProviderAccordion({
     try {
       const fetched = await listProviderModels(providerId, draft);
       setFetchedModels(fetched);
-      setFetchedModelSearch("");
-      const firstAvailable = fetched.find(
-        (model) => !models.some((candidate) => candidate.id === model.id),
-      );
-      setSelectedFetchedModelId(firstAvailable?.id || "");
+      setModelSearch("");
+      const firstAvailable = mergeModelChoices(
+        catalogModelChoices(providerId, draft),
+        fetched,
+      ).find((model) => !models.some((candidate) => candidate.id === model.id));
+      setSelectedChoiceId(firstAvailable?.id || "");
     } catch (error) {
       setError(errorWithDetail(t.options.fetchModelsError, error, t));
     } finally {
@@ -116,20 +121,20 @@ export function ProviderAccordion({
     }
   }
 
-  function addFetchedModel() {
-    const model = fetchedModels.find(
-      (candidate) => candidate.id === selectedFetchedModelId,
+  function addChosenModel() {
+    const model = choices.find(
+      (candidate) => candidate.id === selectedChoiceId,
     );
     if (!model || models.some((candidate) => candidate.id === model.id)) return;
     const added = modelWithProviderLabel(model, draft);
     const nextModels = [...models, added];
     setDraft({ ...draft, models: nextModels });
     onModelAdded(added);
-    const next = fetchedModels.find(
+    const next = choices.find(
       (candidate) =>
         !nextModels.some((existing) => existing.id === candidate.id),
     );
-    setSelectedFetchedModelId(next?.id || "");
+    setSelectedChoiceId(next?.id || "");
   }
 
   async function testModel(model: ModelConfig) {
@@ -196,9 +201,7 @@ export function ProviderAccordion({
             <ProviderConnectionFields
               t={t}
               providerId={providerId}
-              saved={value}
               draft={draft}
-              keyUnsaved={keyUnsaved}
               onDraftChange={setDraft}
             />
           </div>
@@ -217,15 +220,15 @@ export function ProviderAccordion({
                 {fetching ? <Loader2 size={15} className="spin" /> : null}
                 {fetching ? t.options.fetchingModels : t.options.fetchModels}
               </Button>
-              {fetchedModels.length > 0 && (
-                <FetchedModelPicker
+              {choices.length > 0 && (
+                <ModelPicker
                   t={t}
-                  search={fetchedModelSearch}
-                  selectedId={selectedFetchedModelId}
-                  models={selectableFetchedModels}
-                  onSearch={setFetchedModelSearch}
-                  onSelect={setSelectedFetchedModelId}
-                  onAdd={addFetchedModel}
+                  search={modelSearch}
+                  selectedId={selectedChoiceId}
+                  models={selectableChoices}
+                  onSearch={setModelSearch}
+                  onSelect={setSelectedChoiceId}
+                  onAdd={addChosenModel}
                 />
               )}
               {canAddManualModel && (

@@ -30,8 +30,7 @@ export const settingsZhTW: SettingsMessages = {
   models: "模型",
   modelsDescription: "每項功能使用的模型。除非另行選擇，否則都使用對話模型。",
   modelChat: "對話",
-  modelHelper: "輔助",
-  modelSmartBar: "智慧工具列",
+  modelFast: "快速模型",
   modelTranslation: "翻譯",
   modelTranslationUnavailable:
     "網頁翻譯目前使用 {engine}，而非 AI 模型。請在「網頁翻譯」設定中變更翻譯引擎。",

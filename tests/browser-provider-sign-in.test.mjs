@@ -293,26 +293,16 @@ test(
         async () =>
           (await cardField('input[type="password"]')) === "sk-or-stub",
       );
-      assert.equal(
-        (await stored(options, STORAGE_KEYS.provider)).openrouter.apiKey || "",
-        "",
-        "the key waits for permission to send content before it is kept",
-      );
-      await options.call(() =>
-        [...document.querySelectorAll(".ui-accordion-item")]
-          .find((item) =>
-            item
-              .querySelector(":scope > .ui-accordion-header")
-              ?.textContent.includes("OpenRouter"),
-          )
-          .querySelector(".ui-checkbox input")
-          .click(),
-      );
       const keyed = await poll(async () => {
         const all = await stored(options, STORAGE_KEYS.provider);
         return all?.openrouter?.apiKey === "sk-or-stub" ? all : undefined;
       });
       assert.equal(keyed.openrouter.signIn, undefined);
+      assert.equal(
+        keyed.openrouter.consent?.host,
+        "openrouter.ai",
+        "signing in is the agreement the line beside the key discloses",
+      );
       assert.deepEqual(
         await stored(options, STORAGE_KEYS.providerCredentials),
         {},

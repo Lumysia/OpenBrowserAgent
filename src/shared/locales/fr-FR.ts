@@ -498,13 +498,14 @@ export const frFR: LocaleMessages = {
     thinkingSwitchReasoningEffort: "Effort de raisonnement (reasoning_effort)",
     thinkingSwitchNone: "Ne rien envoyer",
     models: "Modèles",
-    modelHint: "Récupérez les modèles, puis sélectionnez-en un à ajouter",
+    modelHint:
+      "Choisissez un modèle à ajouter. « Récupérer les modèles » charge aussi la liste du serveur.",
     fetchModels: "Récupérer les modèles",
     fetchingModels: "Récupération des modèles",
-    searchFetchedModels: "Rechercher parmi les modèles récupérés…",
-    selectFetchedModel: "Sélectionner un modèle récupéré",
-    noFetchedModelsMatch: "Aucun modèle correspondant",
-    allFetchedModelsAdded: "Tous les modèles récupérés sont déjà ajoutés",
+    searchModels: "Rechercher un modèle…",
+    selectModelToAdd: "Sélectionner un modèle",
+    noModelsMatch: "Aucun modèle correspondant",
+    allModelsAdded: "Tous les modèles sont déjà ajoutés",
     addSelected: "Ajouter la sélection",
     addCustomModelName: "Ajouter un nom de modèle personnalisé",
     addCustom: "Ajouter un modèle personnalisé",
@@ -615,8 +616,8 @@ export const frFR: LocaleMessages = {
     workingBudget: "Contexte de travail",
     workingBudgetDescription:
       "La quantité que l’agent garde sous les yeux pendant qu’il travaille, en milliers de tokens. Près de la limite, les anciens résultats d’outils sont mis de côté et la conversation est résumée. La fenêtre de contexte du modèle reste la limite haute.",
-    helperModelDescription:
-      "Sert aux tâches en arrière-plan comme les résumés. Par défaut, le modèle de la discussion.",
+    fastModelDescription:
+      "Sert aux tâches rapides : actions de la barre intelligente, pages longues et résumé des longues discussions. Par défaut, le modèle de la discussion.",
     modelSameAsChat: "Identique au modèle de la discussion",
     debugDescription:
       "Outils développeur pour réinitialiser les données d’OpenBrowserAgent.",

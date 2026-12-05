@@ -67,7 +67,5 @@ export const smartBarFrFR: SmartBarLocaleMessages = {
   editActionsDescription:
     "Affichées lorsque vous sélectionnez du texte dans un champ. Le résultat peut remplacer la sélection.",
   pinnedDescription:
-    "Les compétences épinglées s’exécutent sur le texte sélectionné avec le modèle de la barre intelligente et affichent le résultat dans une carte.",
-  modelDescription:
-    "Modèle pour Expliquer, Traduire et les actions d’écriture.",
+    "Les compétences épinglées s’exécutent sur le texte sélectionné avec le modèle rapide et affichent le résultat dans une carte.",
 };

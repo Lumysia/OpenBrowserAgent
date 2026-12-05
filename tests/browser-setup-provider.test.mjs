@@ -100,9 +100,6 @@ test(
 
       await pickType(setup);
       await typeText(setup, "sk-setup", 'input[type="password"]');
-      await setup.call(() =>
-        document.querySelector(".ui-checkbox input").click(),
-      );
       await poll(
         async () => (await storedProviders(setup))[TYPE]?.apiKey === "sk-setup",
       );

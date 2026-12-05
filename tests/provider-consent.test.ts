@@ -16,6 +16,7 @@ import {
   providerConsentHost,
   providerHasConsent,
   providerNeedsConsent,
+  withConsentFromEdit,
   withProviderConsent,
 } from "../src/shared/provider-consent";
 import { storage } from "../src/shared/storage";
@@ -251,4 +252,75 @@ test("consent hosts stay the ones earlier versions stored", () => {
   ];
   for (const [provider, host] of cases)
     assert.equal(providerConsentHost(provider), host, JSON.stringify(provider));
+});
+
+test("typing a key for a remote host, or changing the host with a key set, agrees to what the line beside it says", () => {
+  const empty = at("https://ai.example.com/v1");
+  const keyed = withConsentFromEdit(empty, { ...empty, apiKey: "sk" }, 5);
+  assert.deepEqual(keyed.consent, { host: "ai.example.com", grantedAt: 5 });
+  const moved = withConsentFromEdit(
+    keyed,
+    { ...keyed, baseUrl: "https://other.example.org/v1" },
+    9,
+  );
+  assert.deepEqual(moved.consent, { host: "other.example.org", grantedAt: 9 });
+});
+
+test("an edit that changes neither the key nor the host leaves consent as it was", () => {
+  const keyed = { ...at("https://ai.example.com/v1"), apiKey: "sk" };
+  assert.equal(
+    withConsentFromEdit(keyed, { ...keyed, label: "Work" }).consent,
+    undefined,
+  );
+  const withdrawn = withProviderConsent(keyed, false);
+  assert.equal(
+    withConsentFromEdit(withdrawn, { ...withdrawn, label: "Work" }).consent,
+    undefined,
+  );
+});
+
+test("nothing is agreed to before there is a key or a sign-in, or for a local endpoint", () => {
+  const empty = at("https://ai.example.com/v1");
+  assert.equal(
+    withConsentFromEdit(empty, { ...empty, label: "x" }).consent,
+    undefined,
+  );
+  assert.equal(
+    withConsentFromEdit(empty, { ...empty, apiKey: "" }).consent,
+    undefined,
+  );
+  const local = at("http://localhost:11434/v1");
+  assert.equal(
+    withConsentFromEdit(local, { ...local, apiKey: "sk" }).consent,
+    undefined,
+  );
+  const signedIn = withConsentFromEdit(empty, {
+    ...empty,
+    signIn: "openrouter",
+  });
+  assert.equal(signedIn.consent?.host, "ai.example.com");
+});
+
+test("a provider that needs no key agrees when its remote host is typed", () => {
+  const ollama = at("http://localhost:11434", "ollama");
+  const remote = withConsentFromEdit(ollama, {
+    ...ollama,
+    baseUrl: "https://ollama.example.com",
+  });
+  assert.equal(remote.consent?.host, "ollama.example.com");
+});
+
+test("a withdrawal, a sign-out and a provider that arrived without permission are not undone by an edit that only moves the host or drops the sign-in", () => {
+  const keyed = { ...at("https://ai.example.com/v1"), apiKey: "sk" };
+  const withdrawn = withProviderConsent(keyed, false);
+  const moved = { ...withdrawn, baseUrl: "https://other.example.org/v1" };
+  assert.equal(withConsentFromEdit(withdrawn, moved).consent, undefined);
+  const signedIn = { ...keyed, signIn: "openrouter" as const };
+  const out = withProviderConsent(signedIn, false);
+  assert.equal(
+    withConsentFromEdit(out, { ...out, signIn: undefined }).consent,
+    undefined,
+  );
+  const typed = withConsentFromEdit(withdrawn, { ...withdrawn, apiKey: "sk2" });
+  assert.equal(typed.consent?.host, "ai.example.com");
 });

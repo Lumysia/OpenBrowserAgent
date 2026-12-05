@@ -52,95 +52,140 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       id,
     );
   try {
-    await t.test("settings: the key waits for the checkbox", async () => {
-      await setProviders({ remote: remote() });
-      await options.send("Page.navigate", {
-        url: extensionUrl("options.html#/providers"),
+    const consentLine = () =>
+      options.call(() => {
+        const line = document.querySelector(".provider-consent-status");
+        return line
+          ? {
+              text: line.querySelector(".provider-consent-summary").textContent,
+              buttons: [...line.querySelectorAll("button")].map(
+                (button) => button.textContent,
+              ),
+            }
+          : undefined;
       });
-      await poll(() =>
-        options.call(
-          () =>
-            !!document.querySelector(
-              ".ui-accordion-trigger:has(.provider-summary)",
-            ),
-        ),
-      );
-      assert.ok(
-        await options.call(
-          (text) =>
-            document
-              .querySelector(".ui-accordion-trigger:has(.provider-summary)")
-              .textContent.includes(text),
-          TEXT.needsPermission,
-        ),
-      );
-      await options.call(() =>
-        document
-          .querySelector(".ui-accordion-trigger:has(.provider-summary)")
-          .click(),
-      );
-      const agreement = TEXT.agreement.replace("{host}", host);
-      assert.equal(
-        await poll(() =>
-          options.call(
-            () => document.querySelector(".ui-checkbox")?.textContent,
-          ),
-        ),
-        agreement,
-      );
-      await typeText(options, "sk-remote", 'input[type="password"]');
-      await poll(() =>
-        options.call(
-          (text) => document.body.textContent.includes(text),
-          TEXT.requiredToSave,
-        ),
-      );
-      await typeText(
-        options,
-        " edited",
-        `input[placeholder="${displayEnUS.providerTypes.openai}"]`,
-      );
-      await poll(async () =>
-        (await storedProvider("remote"))?.label?.endsWith(" edited"),
-      );
-      assert.equal(
-        await unchangedFor(async () => (await storedProvider("remote")).apiKey),
-        undefined,
-      );
-      await options.call(() =>
-        document.querySelector(".ui-checkbox input").click(),
-      );
-      await poll(
-        async () => (await storedProvider("remote"))?.apiKey === "sk-remote",
-      );
-      const saved = await poll(
-        async () => (await storedProvider("remote"))?.consent,
-      );
-      assert.equal(saved.host, host);
-      await poll(() =>
-        options.call(
-          (text) =>
-            document
-              .querySelector(".provider-consent-status")
-              ?.textContent.includes(text),
-          TEXT.allowed,
-        ),
-      );
-    });
-
-    await t.test("settings: withdrawing asks again", async () => {
-      await options.call(
+    const press = (label) =>
+      options.call(
         (label) =>
           [...document.querySelectorAll(".provider-consent-status button")]
             .find((button) => button.textContent === label)
             .click(),
-        TEXT.withdraw,
+        label,
       );
-      await poll(async () => !(await storedProvider("remote")).consent);
-      await poll(() =>
-        options.call(() => !!document.querySelector(".ui-checkbox input")),
-      );
-    });
+
+    await t.test(
+      "settings: a line says where chats go, and typing the key agrees to it",
+      async () => {
+        await setProviders({ remote: remote() });
+        await options.send("Page.navigate", {
+          url: extensionUrl("options.html#/providers"),
+        });
+        await poll(() =>
+          options.call(
+            () =>
+              !!document.querySelector(
+                ".ui-accordion-trigger:has(.provider-summary)",
+              ),
+          ),
+        );
+        assert.ok(
+          await options.call(
+            (text) =>
+              document
+                .querySelector(".ui-accordion-trigger:has(.provider-summary)")
+                .textContent.includes(text),
+            TEXT.needsPermission,
+          ),
+        );
+        await options.call(() =>
+          document
+            .querySelector(".ui-accordion-trigger:has(.provider-summary)")
+            .click(),
+        );
+        const line = await poll(consentLine);
+        assert.equal(line.text, TEXT.disclosure.replace("{host}", host));
+        assert.deepEqual(line.buttons, []);
+        assert.equal(
+          await options.call(() => !!document.querySelector(".ui-checkbox")),
+          false,
+        );
+        await typeText(options, "sk-remote", 'input[type="password"]');
+        await poll(
+          async () => (await storedProvider("remote"))?.apiKey === "sk-remote",
+        );
+        const saved = await poll(
+          async () => (await storedProvider("remote"))?.consent,
+        );
+        assert.equal(saved.host, host);
+        await poll(async () =>
+          (await consentLine())?.buttons.includes(TEXT.withdraw),
+        );
+      },
+    );
+
+    await t.test(
+      "settings: withdrawing asks again, and Agree allows it again",
+      async () => {
+        await press(TEXT.withdraw);
+        await poll(async () => !(await storedProvider("remote")).consent);
+        assert.equal(
+          (await storedProvider("remote")).apiKey,
+          "sk-remote",
+          "the key stays",
+        );
+        await poll(async () =>
+          (await consentLine())?.buttons.includes(TEXT.allow),
+        );
+        await press(TEXT.allow);
+        const again = await poll(
+          async () => (await storedProvider("remote"))?.consent,
+        );
+        assert.equal(again.host, host);
+        await press(TEXT.withdraw);
+        await poll(async () => !(await storedProvider("remote")).consent);
+      },
+    );
+
+    await t.test(
+      "settings: a provider that arrived with a key and no permission waits for Agree, even when it changes under the open form",
+      async () => {
+        await setProviders({ remote: remote({ apiKey: "sk-synced" }) });
+        await options.send("Page.navigate", {
+          url: extensionUrl("options.html#/providers"),
+        });
+        await poll(() =>
+          options.call(() => {
+            const trigger = document.querySelector(".ui-accordion-trigger");
+            if (!trigger) return false;
+            if (trigger.closest("[data-state=open]")) return true;
+            trigger.click();
+            return false;
+          }),
+        );
+        await poll(async () =>
+          (await consentLine())?.buttons.includes(TEXT.allow),
+        );
+        await options.call(async () => {
+          const { provider } = await chrome.storage.local.get("provider");
+          await chrome.storage.local.set({
+            provider: {
+              ...provider,
+              remote: { ...provider.remote, apiKey: "sk-synced-2" },
+            },
+          });
+        });
+        await poll(
+          async () => (await storedProvider("remote")).apiKey === "sk-synced-2",
+        );
+        assert.equal(
+          await unchangedFor(
+            async () => (await storedProvider("remote")).consent,
+          ),
+          undefined,
+        );
+        assert.deepEqual((await consentLine()).buttons, [TEXT.allow]);
+      },
+    );
 
     const panel = await browser.open(extensionUrl("sidepanel.html"));
     const promptShown = () =>

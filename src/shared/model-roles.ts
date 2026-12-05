@@ -10,11 +10,19 @@ import { normalizeSmartBarSettings } from "./smart-bar";
 import type { Preferences, ProviderState } from "./types";
 
 export type ModelRole = {
-  id: "chat" | "helper" | "smartBar" | "translation" | "images";
+  id: "chat" | "fast" | "translation" | "images";
   models: ProviderModels;
   get: (preferences: Preferences) => string | undefined;
   set: (preferences: Preferences, modelId: string | undefined) => Preferences;
 };
+
+export function fastModelId(preferences: Preferences) {
+  return (
+    preferences.helperModelId ||
+    normalizeSmartBarSettings(preferences.smartBar).modelId ||
+    undefined
+  );
+}
 
 export const MODEL_ROLES: readonly ModelRole[] = [
   {
@@ -27,20 +35,17 @@ export const MODEL_ROLES: readonly ModelRole[] = [
     }),
   },
   {
-    id: "helper",
+    id: "fast",
     models: chatModels,
-    get: (preferences) => preferences.helperModelId || undefined,
-    set: (preferences, helperModelId) => ({ ...preferences, helperModelId }),
-  },
-  {
-    id: "smartBar",
-    models: chatModels,
-    get: (preferences) =>
-      normalizeSmartBarSettings(preferences.smartBar).modelId || undefined,
-    set: (preferences, modelId = "") => ({
-      ...preferences,
-      smartBar: { ...normalizeSmartBarSettings(preferences.smartBar), modelId },
-    }),
+    get: fastModelId,
+    set: (preferences, helperModelId) => {
+      const smartBar = normalizeSmartBarSettings(preferences.smartBar);
+      return {
+        ...preferences,
+        helperModelId,
+        ...(smartBar.modelId ? { smartBar: { ...smartBar, modelId: "" } } : {}),
+      };
+    },
   },
   {
     id: "translation",

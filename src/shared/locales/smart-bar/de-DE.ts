@@ -69,6 +69,5 @@ export const smartBarDeDE: SmartBarLocaleMessages = {
   editActionsDescription:
     "Werden angezeigt, wenn Sie Text in einem Eingabefeld markieren. Das Ergebnis kann die Auswahl ersetzen.",
   pinnedDescription:
-    "Angeheftete Skills laufen mit dem Modell der Smart Bar auf dem ausgewählten Text; das Ergebnis erscheint in einer Karte.",
-  modelDescription: "Modell für Erklären, Übersetzen und die Schreibaktionen.",
+    "Angeheftete Skills laufen mit dem schnellen Modell auf dem ausgewählten Text; das Ergebnis erscheint in einer Karte.",
 };

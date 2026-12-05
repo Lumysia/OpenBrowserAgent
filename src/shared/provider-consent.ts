@@ -2,6 +2,7 @@ import { normalizeProviderConfig } from "./provider-instances";
 import { storage } from "./storage";
 import type { ProviderConfig } from "./types";
 import { providerEndpoint } from "./provider-urls";
+import { providerType } from "./providers";
 import { ProviderConsentError } from "./user-errors";
 
 function endpointUrl(provider: ProviderConfig) {
@@ -56,6 +57,30 @@ export function withProviderConsent(
         consent: { host: providerConsentHost(provider), grantedAt: now },
       }
     : rest;
+}
+
+export function providerHasCredential(provider: ProviderConfig) {
+  return (
+    !!provider.apiKey ||
+    !!provider.signIn ||
+    providerType(provider.type || "openai").keyless
+  );
+}
+
+export function withConsentFromEdit(
+  previous: ProviderConfig,
+  next: ProviderConfig,
+  now = Date.now(),
+): ProviderConfig {
+  if (!providerNeedsConsent(next) || !providerHasCredential(next)) return next;
+  const typedKey = !!next.apiKey && next.apiKey !== (previous.apiKey || "");
+  const signedIn = !!next.signIn && next.signIn !== previous.signIn;
+  const moved =
+    providerConsentHost(next) !== providerConsentHost(previous) &&
+    providerHasConsent(previous);
+  return typedKey || signedIn || moved
+    ? withProviderConsent(next, true, now)
+    : next;
 }
 
 export async function grantProviderConsent(providerId: string, host: string) {

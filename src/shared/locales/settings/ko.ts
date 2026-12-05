@@ -33,8 +33,7 @@ export const settingsKo: SettingsMessages = {
   modelsDescription:
     "각 기능이 사용하는 모델입니다. 다른 모델을 고르지 않으면 채팅 모델을 사용합니다.",
   modelChat: "채팅",
-  modelHelper: "보조",
-  modelSmartBar: "스마트 바",
+  modelFast: "빠른 모델",
   modelTranslation: "번역",
   modelTranslationUnavailable:
     "현재 페이지 번역 엔진: {engine}. AI 모델은 사용하지 않습니다. 번역 엔진은 페이지 번역 설정에서 변경할 수 있습니다.",

@@ -31,8 +31,7 @@ export const settingsEnUS = {
   modelsDescription:
     "Which model each feature uses. Each one uses the chat model unless you pick another.",
   modelChat: "Chat",
-  modelHelper: "Helper",
-  modelSmartBar: "Smart bar",
+  modelFast: "Fast model",
   modelTranslation: "Translation",
   modelTranslationUnavailable:
     "Page translation uses {engine}, not an AI model. Change the engine in Page translation settings.",

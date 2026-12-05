@@ -6,12 +6,11 @@ export const providerConsentDeDE: ProviderConsentLocaleMessages = {
   promptTitle: "Senden Ihrer Inhalte erlauben?",
   allow: "Zustimmen",
   decline: "Nicht jetzt",
-  allowed: "Darf Ihre Inhalte empfangen",
+  disclosure:
+    "Chats senden Ihre Nachrichten, den Seitentext, Screenshots und Dateien an {host}.",
   withdraw: "Erlaubnis widerrufen",
   needsPermission: "Erlaubnis nötig",
   localEndpoint: "Lokaler Endpunkt ({host}) – keine Erlaubnis nötig.",
-  requiredToSave:
-    "Setzen Sie oben das Häkchen, um den API-Schlüssel zu speichern.",
   required:
     "{host} darf Ihre Inhalte noch nicht empfangen. Stimmen Sie beim Senden einer Nachricht in der Seitenleiste zu oder unter „Einstellungen“ → „KI-Anbieter“.",
 };

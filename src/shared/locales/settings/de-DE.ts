@@ -33,8 +33,7 @@ export const settingsDeDE: SettingsMessages = {
   modelsDescription:
     "Welches Modell jede Funktion nutzt. Ohne andere Auswahl nutzt jede das Chatmodell.",
   modelChat: "Chat",
-  modelHelper: "Hilfsmodell",
-  modelSmartBar: "Smart Bar",
+  modelFast: "Schnelles Modell",
   modelTranslation: "Übersetzung",
   modelTranslationUnavailable:
     "Die Seitenübersetzung verwendet {engine}, kein KI-Modell. Den Übersetzungsdienst ändern Sie in den Einstellungen unter „Seitenübersetzung“.",

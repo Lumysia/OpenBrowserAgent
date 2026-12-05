@@ -4,11 +4,11 @@ export const providerConsentEnUS = {
   promptTitle: "Allow sending your content?",
   allow: "Agree",
   decline: "Not now",
-  allowed: "Allowed to receive your content",
+  disclosure:
+    "Chats send your messages, page text, screenshots and files to {host}.",
   withdraw: "Withdraw permission",
   needsPermission: "Needs permission",
   localEndpoint: "Local endpoint ({host}) — no permission needed.",
-  requiredToSave: "Tick the box above to save the API key.",
   required:
     "{host} isn’t allowed to receive your content yet. Agree when you send a message in the side panel, or in Settings → AI providers.",
 };

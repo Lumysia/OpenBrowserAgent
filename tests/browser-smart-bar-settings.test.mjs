@@ -379,8 +379,7 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
             );
         assert.deepEqual(await pickers(OPTIONS_ROUTE.providers), [
           "Chat",
-          "Helper",
-          "Smart bar",
+          "Fast model",
           "Translation",
           "Images",
         ]);

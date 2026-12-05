@@ -1,4 +1,8 @@
 import { useState } from "react";
+import {
+  catalogModelChoices,
+  mergeModelChoices,
+} from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { ChevronDown, Loader2, PlugZap } from "lucide-react";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
@@ -115,11 +119,7 @@ function SetupProviderForm({
 }) {
   const t = useMessages();
   const s = t.setup;
-  const { draft, setDraft, keyUnsaved } = useProviderDraft(
-    providerId,
-    value,
-    onChange,
-  );
+  const { draft, setDraft } = useProviderDraft(providerId, value, onChange);
   const [typedModel, setTypedModel] = useState("");
   function chooseModel(model: ModelConfig) {
     const added = modelWithProviderLabel(model, draft);
@@ -131,6 +131,10 @@ function SetupProviderForm({
   const { result } = test;
   const testing = result.state === "testing";
   const model = draft.models?.[0];
+  const choices = mergeModelChoices(
+    catalogModelChoices(providerId, draft),
+    test.listed,
+  );
   const canType =
     providerManualModels(draft) &&
     (result.state === "noModels" ||
@@ -141,28 +145,26 @@ function SetupProviderForm({
       <ProviderConnectionFields
         t={t}
         providerId={providerId}
-        saved={value}
         draft={draft}
-        keyUnsaved={keyUnsaved}
         onDraftChange={setDraft}
       />
-      {test.listed.length > 0 && (
+      {choices.length > 0 && (
         <Label>
           {s.model}
           <Select
             value={model?.id ?? ""}
             onValueChange={(id) => {
-              const picked = test.listed.find((item) => item.id === id);
+              const picked = choices.find((item) => item.id === id);
               if (!picked) return;
               chooseModel(picked);
               test.reset();
             }}
           >
             <SelectTrigger aria-label={s.model}>
-              <SelectValue />
+              <SelectValue placeholder={t.options.selectModelToAdd} />
             </SelectTrigger>
             <SelectContent>
-              {test.listed.map((item) => (
+              {choices.map((item) => (
                 <SelectItem key={item.id} value={item.id}>
                   {modelNameDisplay(item, t)}
                 </SelectItem>

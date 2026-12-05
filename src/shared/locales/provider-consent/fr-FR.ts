@@ -6,12 +6,12 @@ export const providerConsentFrFR: ProviderConsentLocaleMessages = {
   promptTitle: "Autoriser l’envoi de votre contenu ?",
   allow: "Accepter",
   decline: "Pas maintenant",
-  allowed: "Autorisé à recevoir votre contenu",
+  disclosure:
+    "Les discussions envoient vos messages, le texte des pages, captures d’écran et fichiers à {host}.",
   withdraw: "Retirer l’autorisation",
   needsPermission: "Autorisation requise",
   localEndpoint:
     "Point de terminaison local ({host}) – aucune autorisation requise.",
-  requiredToSave: "Cochez la case ci-dessus pour enregistrer la clé API.",
   required:
     "{host} n’est pas encore autorisé à recevoir votre contenu. Acceptez lors de l’envoi d’un message dans le panneau latéral, ou dans « Paramètres » → « Fournisseurs d’IA ».",
 };

@@ -33,8 +33,7 @@ export const settingsJaJP: SettingsMessages = {
   modelsDescription:
     "各機能が使うモデルです。別のモデルを選ばない限り、チャットのモデルを使います。",
   modelChat: "チャット",
-  modelHelper: "補助",
-  modelSmartBar: "スマートバー",
+  modelFast: "高速モデル",
   modelTranslation: "翻訳",
   modelTranslationUnavailable:
     "ページ翻訳は AI モデルではなく {engine} を使っています。翻訳エンジンは「ページ翻訳」の設定で変更できます。",

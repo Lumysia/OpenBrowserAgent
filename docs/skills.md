@@ -32,7 +32,7 @@ Built-in skills update with the extension. The last four are Manual: they run wh
 
 A skill can be pinned to where you use it, in Settings → Smart bar, Right-click menu and Skills:
 
-- **Smart bar.** A pinned skill is a button next to selected text, in the list for page text or the one for text fields. It runs on the selection with the smart bar's model and shows the result in a card, with Replace and Insert below in a text field. Explain is pinned for page text, and Improve writing and Fix spelling & grammar for text fields.
+- **Smart bar.** A pinned skill is a button next to selected text, in the list for page text or the one for text fields. It runs on the selection with the fast model and shows the result in a card, with Replace and Insert below in a text field. Explain is pinned for page text, and Improve writing and Fix spelling & grammar for text fields.
 - **Right-click menu.** A pinned skill runs in the side panel on the page, the selected text or, for Summarize, a link. Summarize is pinned by default.
 - **New chat.** Pinned skills appear as buttons in an empty chat and run on the page you are viewing. Summarize is pinned by default.
 

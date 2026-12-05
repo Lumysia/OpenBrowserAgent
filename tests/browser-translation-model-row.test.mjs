@@ -100,7 +100,7 @@ test(
       await options.call(() => document.activeElement?.blur());
       await options.call(
         (selector) => document.querySelector(selector).focus(),
-        `.models-table [aria-label="${t.settings.modelSmartBar}"]`,
+        `.models-table [aria-label="${t.settings.modelFast}"]`,
       );
       await pressKey(options, "Tab");
       assert.equal(

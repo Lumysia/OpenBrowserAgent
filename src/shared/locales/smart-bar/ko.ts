@@ -66,6 +66,5 @@ export const smartBarKo: SmartBarLocaleMessages = {
   editActionsDescription:
     "입력란에서 텍스트를 선택하면 표시됩니다. 결과로 선택한 텍스트를 바꿀 수 있습니다.",
   pinnedDescription:
-    "고정한 스킬은 선택한 텍스트에 대해 스마트 바의 모델로 실행되고 결과가 카드에 표시됩니다.",
-  modelDescription: "설명, 번역 및 글쓰기 작업에 사용할 모델입니다.",
+    "고정한 스킬은 선택한 텍스트에 대해 빠른 모델로 실행되고 결과가 카드에 표시됩니다.",
 };

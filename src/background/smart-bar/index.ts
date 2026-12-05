@@ -58,6 +58,7 @@ import {
   normalizeTheme,
 } from "../../shared/theme/themes";
 import { resolveModel } from "../model-resolver";
+import { fastModelId } from "../../shared/model-roles";
 import { QUICK_TASK_PRIORITY, requestQuickText } from "../quick-tasks";
 import { handOffToSidePanel } from "../side-panel-handoff";
 import { smartBarPrompt, type SmartBarPromptLanguages } from "./prompts";
@@ -383,9 +384,8 @@ async function runAction(
     storage.agents.get(),
     storage.language.get(),
   ]);
-  const settings = normalizeSmartBarSettings(preferences.smartBar);
   const agent = resolveAgent(agents, preferences.selectedAgentId);
-  const model = await resolveModel(settings.modelId, agent.modelId);
+  const model = await resolveModel(fastModelId(preferences), agent.modelId);
   let answering = false;
   let thinking = false;
   await requestQuickText(

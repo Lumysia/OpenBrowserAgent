@@ -6,11 +6,11 @@ export const providerConsentEsES: ProviderConsentLocaleMessages = {
   promptTitle: "¿Permitir el envío de tu contenido?",
   allow: "Aceptar",
   decline: "Ahora no",
-  allowed: "Puede recibir tu contenido",
+  disclosure:
+    "Los chats envían tus mensajes, el texto de las páginas, capturas de pantalla y archivos a {host}.",
   withdraw: "Retirar el permiso",
   needsPermission: "Necesita permiso",
   localEndpoint: "Endpoint local ({host}) – no necesita permiso.",
-  requiredToSave: "Marca la casilla de arriba para guardar la clave API.",
   required:
     "{host} aún no tiene permiso para recibir tu contenido. Acepta al enviar un mensaje en el panel lateral o en «Configuración» → «Proveedores de IA».",
 };
