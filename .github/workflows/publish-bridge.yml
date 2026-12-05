@@ -1,0 +1,25 @@
+name: Publish local execution bridge
+
+on:
+  push:
+    tags: ["local-execution-bridge-v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/local-execution-bridge
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check the tag matches the package version
+        run: test "${GITHUB_REF_NAME#local-execution-bridge-v}" = "$(node -p 'require("./package.json").version')"
+      - run: npm publish --provenance --access public
