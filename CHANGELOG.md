@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.5 - 2026-12-05
+
 - Adding an AI provider is quicker: a provider from the catalog lists its models in the picker right away, with no fetch first, and "Fetch models" adds whatever the server lists on top. In setup the model list shows before you test the connection, so the first model you get is the one you chose.
 
 - The required consent checkbox is now one line beside the API key saying where chats go ("Chats send your messages, page text, screenshots and files to api.example.com"). Typing the key, signing in, or changing the base URL to another host agrees to what it says, and the key is kept at once. The line has Withdraw permission, or Agree if a provider arrived through sync or import without permission, and the side panel and smart bar still ask before the first message to such a provider.
