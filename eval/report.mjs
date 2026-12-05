@@ -68,11 +68,11 @@ export function renderReport(report, baseline) {
     "",
     "Live tasks hit real websites and are unstable; compare them with care. Informational tasks (info) are not counted. Agent: the agent's own requests; helper: tool-less helper-model requests (extract, compaction, summaries).",
     "",
-    "| Task | OK | Calls (agent+helper) | Agent input | Agent cached | Helper input | Output | Largest agent req | Wall | Tools |",
-    "|---|---|---|---|---|---|---|---|---|---|",
+    "| Task | OK | Calls (agent+helper) | Agent input | Agent cached | Helper input | Output | Largest agent req | Wall | Links+cites | Tools |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
     ...report.tasks.map(
       (task) =>
-        `| ${task.id}${task.live ? " (live)" : ""} | ${okLabel(task)} | ${task.agentCalls ?? "-"}+${task.helperCalls ?? 0} | ${k(task.agentInputTokens)} | ${percent(task.agentCachedInputTokens, task.agentInputTokens)} | ${k(task.helperInputTokens)} | ${k(task.outputTokens)} | ${k(task.largestRequest?.inputTokens)} | ${Math.round((task.wallMs || 0) / 1000)}s | ${tools(task.toolCalls)} |`,
+        `| ${task.id}${task.live ? " (live)" : ""} | ${okLabel(task)} | ${task.agentCalls ?? "-"}+${task.helperCalls ?? 0} | ${k(task.agentInputTokens)} | ${percent(task.agentCachedInputTokens, task.agentInputTokens)} | ${k(task.helperInputTokens)} | ${k(task.outputTokens)} | ${k(task.largestRequest?.inputTokens)} | ${Math.round((task.wallMs || 0) / 1000)}s | ${task.answerSources?.links ?? "-"}+${task.answerSources?.cites ?? "-"} | ${tools(task.toolCalls)} |`,
     ),
     "",
     "| Group | Passed | Calls (agent+helper) | Input (all) | Agent input | Agent cached | Helper input | Output | Largest agent req | Largest helper req | Wall |",

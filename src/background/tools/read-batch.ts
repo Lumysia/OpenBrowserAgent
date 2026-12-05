@@ -1,6 +1,5 @@
 import { trimmedString } from "../../shared/values";
 import { errorMessage } from "../../shared/error-message";
-import { CONTEXT_POLICY, tokenChars } from "../context/policy";
 import { loadSource } from "./read-sources";
 import { sliceRange, textSlice, type Loaded } from "./read-text";
 import { parseSource } from "./source-handles";
@@ -93,7 +92,7 @@ export async function readBatch(
     ...(search ? { search } : {}),
   };
   const isError = failed === values.length;
-  const max = tokenChars(CONTEXT_POLICY.readMaxTokens);
+  const max = run.limits.outputCapChars;
   const { offset, end } = sliceRange(whole, input, max);
   if (offset === 0 && end === whole.length)
     return { text: `[${title}]\n${whole}`, details, sources, isError };

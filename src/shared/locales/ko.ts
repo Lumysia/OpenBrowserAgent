@@ -533,6 +533,9 @@ export const ko: LocaleMessages = {
     maxToolSteps: "최대 도구 단계",
     maxToolStepsDescription:
       "에이전트가 실행할 수 있는 도구 단계 수를 설정합니다. 0으로 설정하면 도구 호출을 사용하지 않습니다.",
+    workingBudget: "작업 컨텍스트",
+    workingBudgetDescription:
+      "에이전트가 작업하는 동안 유지하는 양을 천 토큰 단위로 설정합니다. 한도에 가까워지면 오래된 도구 출력을 따로 보관하고 채팅을 요약합니다. 모델 자체의 컨텍스트 창을 넘지 않습니다.",
     helperModelDescription:
       "요약 같은 백그라운드 작업에 사용합니다. 기본값은 해당 채팅의 모델입니다.",
     modelSameAsChat: "채팅 모델과 동일",

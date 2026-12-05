@@ -18,7 +18,6 @@ import {
 } from "./act-steps";
 import { dialogLines, endDialogs, watchDialogs } from "./act-dialogs";
 import { beginChanges, pageChanges, type PageChanges } from "./act-changes";
-import { CONTEXT_POLICY, tokenChars } from "../context/policy";
 import {
   inertLine,
   pageOutcomeLines,
@@ -305,7 +304,9 @@ export const actTool: ToolDefinition = {
       ...notes,
     );
     if (input.snapshot === true)
-      lines.push(await viewportSnapshot(tab.id, signal));
+      lines.push(
+        await viewportSnapshot(tab.id, run.limits.outputCapChars, signal),
+      );
     return {
       text: lines.join("\n"),
       details: {
@@ -320,8 +321,11 @@ export const actTool: ToolDefinition = {
   },
 };
 
-async function viewportSnapshot(tabId: number, signal?: AbortSignal) {
-  const maxChars = tokenChars(CONTEXT_POLICY.actSnapshotTokens);
+async function viewportSnapshot(
+  tabId: number,
+  maxChars: number,
+  signal?: AbortSignal,
+) {
   try {
     const value = await snapshotPage(
       tabId,
@@ -330,7 +334,6 @@ async function viewportSnapshot(tabId: number, signal?: AbortSignal) {
         urls: false,
         capChars: maxChars,
         maxChars,
-        itemCap: CONTEXT_POLICY.actSnapshotItems,
       },
       signal,
     );

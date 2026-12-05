@@ -598,6 +598,9 @@ export const ptBR: LocaleMessages = {
     maxToolSteps: "Máximo de etapas de ferramentas",
     maxToolStepsDescription:
       "Define quantas etapas de ferramentas o agente pode executar. Use 0 para desativar as chamadas de ferramentas.",
+    workingBudget: "Contexto de trabalho",
+    workingBudgetDescription:
+      "Quanto o agente mantém à vista enquanto trabalha, em milhares de tokens. Perto do limite, a saída antiga das ferramentas é separada e o chat é resumido. Nunca passa da janela de contexto do modelo.",
     helperModelDescription:
       "Usado em tarefas em segundo plano, como resumos. Por padrão, o modelo da conversa.",
     modelSameAsChat: "Igual ao modelo da conversa",

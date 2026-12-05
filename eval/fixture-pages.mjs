@@ -29,7 +29,7 @@ const WORDS =
     " ",
   );
 
-function filler(next, sentences) {
+export function filler(next, sentences) {
   return Array.from({ length: sentences }, () => {
     const words = Array.from({ length: 9 + Math.floor(next() * 8) }, () =>
       pick(next, WORDS),

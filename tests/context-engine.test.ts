@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { JsonObject } from "@earendil-works/pi-ai";
 import { createContextEngine } from "../src/background/context/engine";
+import { contextLimits } from "../src/background/context/policy";
 import { assistantMessage, piModel } from "../src/background/pi-provider";
 import { textSlice } from "../src/background/tools/read-text";
 import { memoryArtifacts } from "./pi-runtime-helpers";
@@ -20,7 +21,7 @@ function run(contextWindow = 20_000) {
   const engine = createContextEngine({
     chatId: "chat",
     store,
-    contextWindow,
+    limits: contextLimits(contextWindow),
     compactArgs: (name) => name === "editPage",
     async summarize(_system, prompt) {
       summaries.push(prompt);
@@ -82,7 +83,7 @@ function run(contextWindow = 20_000) {
   }
   const read = async (handle: string | undefined, offset = 0) => {
     const artifact = await store.get("chat", String(handle));
-    return textSlice(String(handle), artifact?.text || "", { offset });
+    return textSlice(String(handle), artifact?.text || "", { offset }, 17_500);
   };
   return { engine, messages, turn, summaries, read };
 }
@@ -125,6 +126,116 @@ test("the newest results are never masked and masked results stay retrievable", 
   const handle = handleIn(resultText(masked[0]));
   const stored = await read(handle);
   assert.ok(stored.endsWith(page(0).slice(0, 17_000)));
+});
+
+async function replayedRun() {
+  const { engine, messages, turn } = run();
+  for (const id of ["call-old-1", "call-old-2"]) {
+    const text = `Tab 7: Messenger ${id}\n${page(9, 8_000)}`;
+    engine.restoreToolOutput({
+      toolCallId: id,
+      toolName: "snapshot",
+      input: { tabId: 7 },
+      text,
+    });
+    messages.push(
+      {
+        ...assistantMessage(model),
+        content: [
+          { type: "toolCall", id, name: "snapshot", arguments: { tabId: 7 } },
+        ],
+      },
+      {
+        role: "toolResult",
+        toolCallId: id,
+        toolName: "snapshot",
+        content: [{ type: "text", text }],
+        isError: false,
+        timestamp: 0,
+      },
+    );
+  }
+  for (let index = 0; index < 6; index++) await turn(page(index));
+  const view = await engine.transform(messages);
+  return view
+    .filter((message) => message.role === "toolResult")
+    .map(resultText)
+    .filter((text) => text.startsWith("[Older output masked"));
+}
+
+test("outputs replayed from earlier turns are masked like this run's, with the first line as a gist", async () => {
+  const masked = await replayedRun();
+  assert.ok(masked.length >= 2);
+  assert.match(masked[0], /Tab 7: Messenger call-old-1/);
+  assert.match(masked[0], /the full output is "art-[0-9a-f]{8}"/);
+});
+
+test("a replayed output is masked to the same stub in every run, so the request prefix holds between turns", async () => {
+  assert.deepEqual(await replayedRun(), await replayedRun());
+});
+
+test("an output is masked to the same stub live and when a later run replays it", async () => {
+  const cases = [
+    { name: "plain", text: page(1, 9_000), shown: undefined, note: "" },
+    {
+      name: "with a step note",
+      text: page(2, 9_000),
+      shown: undefined,
+      note: "\n\n[3 tool steps left]",
+    },
+    { name: "truncated", text: page(3, 60_000), shown: undefined, note: "" },
+  ];
+  const stubs = async (replay: boolean) => {
+    const { engine, messages, turn } = run();
+    const kept: string[] = [];
+    for (const [index, item] of cases.entries()) {
+      const id = `call-case-${index}`;
+      const input = { tabId: 7, case: item.name };
+      const shown = await (replay ? run().engine : engine).acceptToolOutput({
+        toolCallId: id,
+        toolName: "snapshot",
+        input,
+        text: item.text,
+        repeatable: false,
+      });
+      const text = `${shown.text}${item.note}`;
+      if (replay)
+        engine.restoreToolOutput({
+          toolCallId: id,
+          toolName: "snapshot",
+          input,
+          text,
+          artifact: shown.artifact,
+        });
+      messages.push(
+        {
+          ...assistantMessage(model),
+          content: [
+            { type: "toolCall", id, name: "snapshot", arguments: input },
+          ],
+        },
+        {
+          role: "toolResult",
+          toolCallId: id,
+          toolName: "snapshot",
+          content: [{ type: "text", text }],
+          isError: false,
+          timestamp: 0,
+        },
+      );
+      kept.push(id);
+    }
+    for (let index = 0; index < 6; index++) await turn(page(index));
+    return (await engine.transform(messages))
+      .filter(
+        (message) =>
+          message.role === "toolResult" && kept.includes(message.toolCallId),
+      )
+      .map(resultText);
+  };
+  const live = await stubs(false);
+  assert.ok(live.every((text) => text.startsWith("[Older output masked")));
+  assert.deepEqual(await stubs(true), live);
 });
 
 test("the request prefix stays byte-identical between turns", async () => {
@@ -194,13 +305,25 @@ const imageCount = (view: AgentMessage[]) =>
       : [],
   ).length;
 
-test("only the newest screenshot stays; older ones become a note", async () => {
+test("screenshots stay until a masking batch, which keeps the newest three and replaces the rest with a note", async () => {
   const { engine, messages, turn } = run();
-  await turn("first", {}, "", "screenshot", true);
-  await turn("second", {}, "", "screenshot", true);
-  const view = await engine.transform(messages);
-  assert.equal(imageCount(view), 1);
-  assert.match(JSON.stringify(view), /earlier image was removed/);
+  for (let shot = 1; shot <= 4; shot++)
+    await turn(`shot ${shot}`, {}, "", "screenshot", true);
+  const early = await engine.transform(messages);
+  assert.equal(imageCount(early), 4);
+  assert.doesNotMatch(JSON.stringify(early), /earlier image was removed/);
+  for (let shot = 5; shot <= 12; shot++)
+    await turn(`shot ${shot}`, {}, "", "screenshot", true);
+  const batched = await engine.transform(messages);
+  assert.equal(imageCount(batched), 3);
+  assert.match(JSON.stringify(batched), /earlier image was removed/);
+  await turn("shot 13", {}, "", "screenshot", true);
+  const next = await engine.transform(messages);
+  assert.equal(imageCount(next), 4);
+  assert.deepEqual(
+    next.slice(0, batched.length).map((message) => JSON.stringify(message)),
+    batched.map((message) => JSON.stringify(message)),
+  );
 });
 
 test("every screenshot of the latest parallel batch reaches the model", async () => {
@@ -227,7 +350,38 @@ test("every screenshot of the latest parallel batch reaches the model", async ()
       isError: false,
       timestamp: 0,
     });
-  assert.equal(imageCount(await engine.transform(messages)), 2);
+  assert.equal(imageCount(await engine.transform(messages)), 3);
+});
+
+test("a batch of five screenshots all reach the model, even with older ones to drop", async () => {
+  const { engine, messages, turn } = run();
+  for (let shot = 1; shot <= 8; shot++)
+    await turn(`shot ${shot}`, {}, "", "screenshot", true);
+  messages.push({
+    ...assistantMessage(model),
+    content: [1, 2, 3, 4, 5].map((tabId) => ({
+      type: "toolCall" as const,
+      id: `wide-${tabId}`,
+      name: "screenshot",
+      arguments: { tabId },
+    })),
+  });
+  for (const tabId of [1, 2, 3, 4, 5])
+    messages.push({
+      role: "toolResult",
+      toolCallId: `wide-${tabId}`,
+      toolName: "screenshot",
+      content: [
+        { type: "text", text: `Tab ${tabId}` },
+        { type: "image", data: "AA==", mimeType: "image/png" },
+      ],
+      isError: false,
+      timestamp: 0,
+    });
+  const view = await engine.transform(messages);
+  const latest = view.slice(-5);
+  assert.equal(imageCount(latest), 5);
+  assert.equal(imageCount(view), 5);
 });
 
 test("old editPage arguments shrink with the masking batch, newer ones stay", async () => {
@@ -258,7 +412,7 @@ test("compaction summarizes the whole span, task first, within the helper's wind
   const engine = createContextEngine({
     chatId: "chat",
     store: memoryArtifacts(),
-    contextWindow: 32_000,
+    limits: contextLimits(32_000),
     summarizerWindow: 16_000,
     async summarize(_system, prompt) {
       if (fail) {

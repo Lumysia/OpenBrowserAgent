@@ -607,6 +607,9 @@ export const esES: LocaleMessages = {
     maxToolSteps: "Máximo de pasos con herramientas",
     maxToolStepsDescription:
       "Define cuántos pasos de herramientas puede ejecutar el agente. Usa 0 para desactivar las llamadas a herramientas.",
+    workingBudget: "Contexto de trabajo",
+    workingBudgetDescription:
+      "Cuánto mantiene a la vista el agente mientras trabaja, en miles de tokens. Cerca del límite, la salida antigua de las herramientas se aparta y el chat se resume. Nunca supera la ventana de contexto del modelo.",
     helperModelDescription:
       "Se usa para tareas en segundo plano, como resúmenes. De forma predeterminada, el modelo del chat.",
     modelSameAsChat: "Igual que el modelo del chat",

@@ -20,7 +20,6 @@ import {
   type ToolResult,
 } from "./types";
 
-const OUTPUT_SHOWN = 4_000;
 const minutes = (ms: number) => ms / 60_000;
 
 export const localCommandTool: ToolDefinition = {
@@ -50,7 +49,7 @@ export const localCommandTool: ToolDefinition = {
       description: `run and start: the command is stopped after this long. Defaults to the bridge's timeout (${minutes(LOCAL_EXECUTION_BRIDGE_LIMITS.defaultTimeoutMs)} minutes unless the user changed it), at most ${minutes(LOCAL_EXECUTION_BRIDGE_LIMITS.maxTimeoutMs)} minutes.`,
     },
   }),
-  async execute(input, { signal }) {
+  async execute(input, { run, signal }) {
     const action = trimmedString(input.action) || "run";
     const taskId = trimmedString(input.taskId);
     if (action === "status" || action === "cancel") {
@@ -59,7 +58,11 @@ export const localCommandTool: ToolDefinition = {
         action === "status"
           ? localCommandStatus(taskId)
           : cancelLocalCommand(taskId);
-      const result = taskResult(record, Number(input.offset) || 0);
+      const result = taskResult(
+        record,
+        Number(input.offset) || 0,
+        run.limits.outputCapChars,
+      );
       return action === "cancel" && record.state === "canceled"
         ? { ...result, isError: false }
         : result;
@@ -76,11 +79,15 @@ export const localCommandTool: ToolDefinition = {
       action === "start"
         ? await startLocalCommand(request)
         : await runLocalCommand(request, signal);
-    return taskResult(record, 0);
+    return taskResult(record, 0, run.limits.outputCapChars);
   },
 };
 
-function taskResult(value: unknown, offset: number): ToolResult {
+function taskResult(
+  value: unknown,
+  offset: number,
+  shownChars: number,
+): ToolResult {
   const record = value as Record<string, unknown>;
   if (record.state === "missing" && !record.taskId)
     return fail(String(record.error || "The command could not start."));
@@ -91,7 +98,7 @@ function taskResult(value: unknown, offset: number): ToolResult {
   const unread = output.slice(
     Math.max(0, output.length - Math.max(0, received - offset)),
   );
-  const shown = unread.slice(-OUTPUT_SHOWN);
+  const shown = unread.slice(-shownChars);
   const lines = [
     `Task ${record.taskId}: ${record.state}${record.error ? ` (${record.error})` : ""}`,
     shown

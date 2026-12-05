@@ -1,7 +1,6 @@
 import { trimmedString } from "../../shared/values";
 import { SKILL_ENTRY_PATH } from "../../shared/skills";
 import { TOOL_NAME } from "../../shared/tool-names";
-import { CONTEXT_POLICY, tokenChars } from "../context/policy";
 import { READ_BATCH, readBatch } from "./read-batch";
 import { loadSource, skillFile } from "./read-sources";
 import { loadedResult, sliceRange, textResult, textSlice } from "./read-text";
@@ -66,7 +65,7 @@ export const readTool: ToolDefinition = {
     const loaded = await loadSource(source, input, run, signal);
     return "result" in loaded
       ? loaded.result
-      : loadedResult(loaded.text, input);
+      : loadedResult(loaded.text, input, run.limits.outputCapChars);
   },
 };
 
@@ -88,10 +87,14 @@ function readSkill(
       : "";
   const source = skillSource(skill.name, file.path);
   if (trimmedString(input.search))
-    return textResult(source, file.content, input, {
-      details: { source, name: skill.name, chars: file.content.length },
-    });
-  const max = tokenChars(CONTEXT_POLICY.skillReadMaxTokens);
+    return textResult(
+      source,
+      file.content,
+      input,
+      { details: { source, name: skill.name, chars: file.content.length } },
+      run.limits.outputCapChars,
+    );
+  const max = run.limits.skillReadChars;
   const { offset, end } = sliceRange(file.content, input, max);
   const total = file.content.length;
   const truncated = end < total;

@@ -1,4 +1,5 @@
 import { orderRows, todoItems } from "./fixture-pages-apps.mjs";
+import { REPORT_FIGURE, ledgerTotal } from "./fixture-pages-budget.mjs";
 import {
   LOGIN_REFUSAL,
   QUIZ_QUESTIONS,
@@ -244,6 +245,46 @@ export const TASKS = [
         { delivered, refs, recalledRefs, quotedResult, retracted },
       );
     },
+  },
+  {
+    id: "long-report",
+    tabs: ["/report"],
+    prompt:
+      "In the report on this page, how many litres of lamp oil did the Northern District use in 1911?",
+    check: ({ answer }) =>
+      result(
+        answer.replace(/[,\s]/g, "").includes(REPORT_FIGURE.replace(",", "")),
+        {},
+      ),
+  },
+  {
+    id: "ledger-code-and-file",
+    tabs: ["/ledger"],
+    prompt:
+      "Work out the exact total of the Amount column for the rows in the category Fuel on this page, and save those rows as fuel.csv in my Downloads.",
+    check({ answer, runs }) {
+      const { toolCalls, toolInputs } = runs.at(-1);
+      const facts = {
+        total: answer.replace(/,/g, "").includes(ledgerTotal("Fuel")),
+        code: "runCode" in toolCalls,
+        saved: toolInputs.some(
+          ({ name, input }) =>
+            name === "downloads" && /fuel\.csv$/.test(String(input?.filename)),
+        ),
+      };
+      return result(Object.values(facts).every(Boolean), facts);
+    },
+  },
+  {
+    id: "ledger-follow-up",
+    tabs: ["/ledger"],
+    prompt:
+      "What is the exact total of the Amount column for the rows in the category Fuel on this page?",
+    followUps: [
+      "And the same for the category Tolls. Use what you have already read if that is enough.",
+    ],
+    check: ({ answer }) =>
+      result(answer.replace(/,/g, "").includes(ledgerTotal("Tolls")), {}),
   },
   {
     id: "timed-quiz",

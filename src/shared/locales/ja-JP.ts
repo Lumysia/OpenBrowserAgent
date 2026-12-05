@@ -570,6 +570,9 @@ export const jaJP: LocaleMessages = {
     maxToolSteps: "最大ツールステップ数",
     maxToolStepsDescription:
       "エージェントが実行できるツールのステップ数を設定します。0 にするとツール呼び出しを無効にします。",
+    workingBudget: "作業コンテキスト",
+    workingBudgetDescription:
+      "エージェントが作業中に保持する量を、千トークン単位で設定します。上限に近づくと古いツール出力を退避し、チャットを要約します。モデル自身のコンテキストウィンドウを超えることはありません。",
     helperModelDescription:
       "要約などのバックグラウンド処理に使います。既定ではチャットのモデルを使います。",
     modelSameAsChat: "チャットのモデルと同じ",

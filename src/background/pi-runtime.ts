@@ -24,7 +24,8 @@ import {
   imageContent,
   noteCutReplies,
 } from "./context/history";
-import { CONTEXT_POLICY, tokenChars } from "./context/policy";
+import { CONTEXT_POLICY, contextLimits, tokenChars } from "./context/policy";
+import { clampWorkingBudget } from "../shared/config";
 import { createToolSet } from "./tools/registry";
 import { runTool } from "./tools/run-tool";
 import { toolBudget } from "./tool-budget";
@@ -41,6 +42,7 @@ export type RunSetup = Omit<
   | "askHelper"
   | "addUsage"
   | "helperInputChars"
+  | "limits"
   | "onEnd"
 >;
 
@@ -71,6 +73,11 @@ export async function runPiAgent(options: {
   const post = (message: AiStreamResponse) => postToSession(session, message);
   const events = createEventHandler(post, options.messageId);
   const resolved = piModel(model);
+  const limits = contextLimits(
+    resolved.contextWindow,
+    clampWorkingBudget(setup.preferences.workingBudgetTokens),
+  );
+  const helperWindow = piModel(helperModel).contextWindow;
   const stream = createProviderStream(
     model,
     setup.preferences.reasoningEffort,
@@ -112,9 +119,9 @@ export async function runPiAgent(options: {
     addUsage: events.addUsage,
     onEnd: (cleanup) => void endings.push(cleanup),
     helperInputChars: tokenChars(
-      (helperModel.contextLength || CONTEXT_POLICY.defaultContextWindow) *
-        CONTEXT_POLICY.helperInputRatio,
+      helperWindow * CONTEXT_POLICY.helperInputRatio,
     ),
+    limits,
     storeArtifact: (label, text) => context.storeText(label, text),
     readArtifact: async (handle) =>
       (await store.get(chatId, handle)) ||
@@ -126,8 +133,8 @@ export async function runPiAgent(options: {
   const context = createContextEngine({
     chatId,
     store,
-    contextWindow: model.contextLength,
-    summarizerWindow: helperModel.contextLength,
+    limits,
+    summarizerWindow: helperWindow,
     summarize: askHelper,
     compactArgs: (name) => !!toolSet.find(name)?.compactArgs,
     onCompacted: (summary) =>
@@ -199,7 +206,6 @@ export async function runPiAgent(options: {
               toolName: tool.name,
               input,
               text: outcome.text,
-              source: outcome.sources[0],
               bounded: !!tool.boundedOutput,
               repeatable:
                 !!tool.readOnly &&
@@ -275,6 +281,7 @@ export async function runPiAgent(options: {
         tools: agent.state.tools.length > 0,
         compactArgs: (name) => !!toolSet.find(name)?.compactArgs,
         skills: setup.skills,
+        restoreOutput: context.restoreToolOutput,
       }),
     );
     signal.throwIfAborted();

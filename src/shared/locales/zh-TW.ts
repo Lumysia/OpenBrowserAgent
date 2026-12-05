@@ -503,6 +503,9 @@ export const zhTW: LocaleMessages = {
     maxToolSteps: "最大工具步數",
     maxToolStepsDescription:
       "設定智慧體最多可執行多少步工具呼叫；填 0 表示停用工具呼叫。",
+    workingBudget: "工作上下文",
+    workingBudgetDescription:
+      "智慧體工作時同時保留的內容量，單位為千 Token。接近上限時，較早的工具輸出會被收起，對話會被摘要。不會超過模型本身的上下文視窗。",
     helperModelDescription: "用於摘要等背景工作。預設使用目前對話的模型。",
     modelSameAsChat: "與對話模型相同",
     debugDescription: "用於重設 OpenBrowserAgent 資料的開發工具。",

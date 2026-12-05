@@ -7,6 +7,7 @@ import {
 } from "../src/background/tools/text-search";
 import type { ToolContext } from "../src/background/tools/types";
 import { createSkillPackage } from "../src/shared/skills";
+import { testLimits } from "./test-limits";
 
 afterEach(() => mock.restoreAll());
 
@@ -66,6 +67,7 @@ const context = (run: Record<string, unknown>) =>
 
 test("read searches stored outputs, workspace files, attachments, skills and URLs", async () => {
   const run = {
+    limits: testLimits,
     agent: { toolGroups: ["pages", "browser"] },
     tab: { id: undefined },
     readArtifact: async (handle: string) =>

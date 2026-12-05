@@ -32,6 +32,7 @@ import {
   takeSlashSkill,
 } from "../entrypoints/sidepanel/skill-context";
 import { installChrome } from "./fake-chrome";
+import { testLimits } from "./test-limits";
 
 const creator = BUILTIN_SKILLS.find((skill) => skill.name === "skill-creator")!;
 let browser: ReturnType<typeof installChrome>;
@@ -48,7 +49,7 @@ async function catalog() {
 }
 
 function run(skills: Skill[]) {
-  return { run: { skills } } as unknown as ToolContext;
+  return { run: { skills, limits: testLimits } } as unknown as ToolContext;
 }
 
 test("a changed built-in reaches a profile that already exists", async () => {

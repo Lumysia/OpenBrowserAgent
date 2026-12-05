@@ -163,6 +163,7 @@ test("a cut reply goes back to the model with a note, never as a finished answer
     tools: true,
     compactArgs: () => false,
     skills: [],
+    restoreOutput: () => undefined,
   };
   for (const end of [
     { endedAt: 3, error: ERROR },

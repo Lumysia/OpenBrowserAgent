@@ -1,7 +1,6 @@
 import { clampInt, trimmedString } from "../../shared/values";
 import { bytesToBase64 } from "../../shared/binary";
 import { documentText } from "../file-text";
-import { CONTEXT_POLICY, tokenChars } from "../context/policy";
 import { searchText } from "./text-search";
 import { fail, type SourceInput, type ToolResult } from "./types";
 
@@ -19,7 +18,7 @@ export function textSlice(
   label: string,
   text: string,
   input: Record<string, unknown>,
-  max = tokenChars(CONTEXT_POLICY.readMaxTokens),
+  max: number,
 ) {
   const total = text.length;
   const { offset, end } = sliceRange(text, input, max);
@@ -45,8 +44,8 @@ export function textResult(
   label: string,
   text: string,
   input: Record<string, unknown>,
-  rest: Omit<ToolResult, "text"> = {},
-  max?: number,
+  rest: Omit<ToolResult, "text">,
+  max: number,
 ): ToolResult {
   const search = trimmedString(input.search);
   if (!search) return { ...rest, text: textSlice(label, text, input, max) };
@@ -62,11 +61,15 @@ export function textResult(
 export function loadedResult(
   loaded: LoadedText,
   input: Record<string, unknown>,
+  max: number,
 ): ToolResult {
-  const result = textResult(loaded.label, loaded.text, input, {
-    details: loaded.details,
-    sources: loaded.sources,
-  });
+  const result = textResult(
+    loaded.label,
+    loaded.text,
+    input,
+    { details: loaded.details, sources: loaded.sources },
+    max,
+  );
   if (result.isError || !loaded.note) return result;
   return { ...result, text: `${result.text}\n${loaded.note}` };
 }

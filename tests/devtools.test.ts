@@ -6,12 +6,13 @@ import { devtoolsTool, runScriptTool } from "../src/background/tools/devtools";
 import type { ToolContext } from "../src/background/tools/types";
 import { cdpFixture } from "./cdp-fixture";
 import { deferred } from "./tool-fixtures";
+import { testLimits } from "./test-limits";
 
 afterEach(() => mock.restoreAll());
 
 const context = (signal?: AbortSignal) =>
   ({
-    run: { tab: createRunTab("chat") },
+    run: { tab: createRunTab("chat"), limits: testLimits },
     toolCallId: "call",
     signal,
     progress() {},

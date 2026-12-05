@@ -10,13 +10,13 @@ import {
   renderTranscript,
   summaryMessage,
 } from "./compaction";
-import { CONTEXT_POLICY, tokenChars, windowShare } from "./policy";
+import { CONTEXT_POLICY, tokenChars, type ContextLimits } from "./policy";
 import { createToolOutputs } from "./tool-outputs";
 
 type ContextEngineOptions = {
   chatId: string;
   store: ArtifactStore;
-  contextWindow?: number;
+  limits: ContextLimits;
   summarizerWindow?: number;
   summarize: (
     system: string,
@@ -32,14 +32,14 @@ export const DROPPED_IMAGE =
   "[An earlier image was removed to save context; take a new screenshot if you need it.]";
 
 export function createContextEngine(options: ContextEngineOptions) {
-  const { chatId, store } = options;
-  const window = options.contextWindow || CONTEXT_POLICY.defaultContextWindow;
+  const { chatId, store, limits } = options;
   const transcriptChars = tokenChars(
-    Math.min(window, options.summarizerWindow || window) *
+    Math.min(limits.window, options.summarizerWindow || limits.window) *
       CONTEXT_POLICY.helperInputRatio,
   );
-  const outputs = createToolOutputs(chatId, store);
+  const outputs = createToolOutputs(chatId, store, limits);
   const masks = new Map<string, string>();
+  const droppedImages = new Set<string>();
   type ToolCallArguments = Extract<
     Extract<AgentMessage, { role: "assistant" }>["content"][number],
     { type: "toolCall" }
@@ -49,10 +49,7 @@ export function createContextEngine(options: ContextEngineOptions) {
   let retryCompactionAbove = 0;
 
   function view(messages: AgentMessage[]): AgentMessage[] {
-    const latestBatch = messages.findLastIndex(
-      (message) => message.role === "assistant",
-    );
-    const masked = messages.map((message, index): AgentMessage => {
+    const masked = messages.map((message): AgentMessage => {
       if (message.role === "assistant" && argMasks.size)
         return message.content.some(
           (part) => part.type === "toolCall" && argMasks.has(part.id),
@@ -71,7 +68,7 @@ export function createContextEngine(options: ContextEngineOptions) {
       if (stub)
         return { ...message, content: [{ type: "text" as const, text: stub }] };
       if (
-        index < latestBatch &&
+        droppedImages.has(message.toolCallId) &&
         message.content.some((part) => part.type === "image")
       )
         return {
@@ -98,14 +95,13 @@ export function createContextEngine(options: ContextEngineOptions) {
   }
 
   async function mask(messages: AgentMessage[]) {
-    const protect = windowShare(window, CONTEXT_POLICY.protectRecentToolTokens);
-    const batch = windowShare(window, CONTEXT_POLICY.maskBatchTokens);
     const latestBatch = messages.findLastIndex(
       (message) => message.role === "assistant",
     );
     const candidates: Extract<AgentMessage, { role: "toolResult" }>[] = [];
     const oldCalls = new Set<string>();
     const argCandidates: Array<{ id: string; args: ToolCallArguments }> = [];
+    const images: Array<{ id: string; tokens: number; latest: boolean }> = [];
     let recent = 0;
     let maskable = 0;
     for (let index = messages.length - 1; index >= 0; index--) {
@@ -126,8 +122,18 @@ export function createContextEngine(options: ContextEngineOptions) {
         }
       if (message.role !== "toolResult") continue;
       const tokens = estimateMessageTokens(message);
+      if (
+        !droppedImages.has(message.toolCallId) &&
+        !masks.has(message.toolCallId) &&
+        message.content.some((part) => part.type === "image")
+      )
+        images.push({
+          id: message.toolCallId,
+          tokens,
+          latest: index > latestBatch,
+        });
       recent += tokens;
-      if (index > latestBatch || recent <= protect) continue;
+      if (index > latestBatch || recent <= limits.protectRecentTokens) continue;
       if (index < (compaction?.covered || 0)) break;
       if (!outputs.has(message.toolCallId)) continue;
       oldCalls.add(message.toolCallId);
@@ -136,7 +142,18 @@ export function createContextEngine(options: ContextEngineOptions) {
       candidates.push(message);
       maskable += tokens;
     }
-    if (maskable < batch) return;
+    const keptOlder = Math.max(
+      0,
+      CONTEXT_POLICY.imagesKept - images.filter((image) => image.latest).length,
+    );
+    const droppable = images.filter((image) => !image.latest).slice(keptOlder);
+    const candidateIds = new Set(candidates.map((item) => item.toolCallId));
+    maskable += droppable.reduce(
+      (sum, { id, tokens }) => sum + (candidateIds.has(id) ? 0 : tokens),
+      0,
+    );
+    if (maskable < limits.maskBatchTokens) return;
+    for (const { id } of droppable) droppedImages.add(id);
     for (const { id, args } of argCandidates)
       argMasks.set(id, shrinkArguments(args) as ToolCallArguments);
     for (const message of candidates) {
@@ -144,7 +161,7 @@ export function createContextEngine(options: ContextEngineOptions) {
       if (!handle) continue;
       masks.set(
         message.toolCallId,
-        `[Older output masked to save context: ${outputs.label(message.toolCallId)}. ${contentChars(message)} characters; the full output is "${handle}" (use read).]`,
+        `[Older output masked to save context: ${outputs.describe(message.toolCallId)}. ${contentChars(message)} characters; the full output is "${handle}" (use read).]`,
       );
     }
   }
@@ -153,7 +170,7 @@ export function createContextEngine(options: ContextEngineOptions) {
     const start =
       compaction?.covered ??
       messages.findIndex((message) => message.role !== "system");
-    const keep = windowShare(window, CONTEXT_POLICY.keepRecentTokens);
+    const keep = limits.keepRecentTokens;
     const masked = view(messages);
     const offset = masked.length - messages.length;
     let cut = -1;
@@ -186,23 +203,20 @@ export function createContextEngine(options: ContextEngineOptions) {
 
   return {
     acceptToolOutput: outputs.accept,
+    restoreToolOutput: outputs.restore,
     storeText: outputs.store,
     async transform(messages: AgentMessage[], signal?: AbortSignal) {
       await mask(messages);
       let next = view(messages);
       const tokens = estimateTokens(next);
-      if (
-        tokens > window * CONTEXT_POLICY.compactAtRatio &&
-        tokens > retryCompactionAbove
-      ) {
+      if (tokens > limits.compactAtTokens && tokens > retryCompactionAbove) {
         try {
           await compact(messages, signal);
           next = view(messages);
         } catch (error) {
           if (signal?.aborted) throw error;
           options.onCompactionFailed?.(errorMessage(error));
-          retryCompactionAbove =
-            tokens + windowShare(window, CONTEXT_POLICY.keepRecentTokens);
+          retryCompactionAbove = tokens + limits.keepRecentTokens;
         }
       }
       return next;

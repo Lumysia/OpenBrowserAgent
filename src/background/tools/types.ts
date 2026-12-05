@@ -9,6 +9,7 @@ import type {
   Skill,
   UploadedAttachment,
 } from "../../shared/types";
+import type { ContextLimits } from "../context/policy";
 import type { RunTab } from "../run-tab";
 import type { UsageMetrics } from "../run-usage";
 import type { StreamSession } from "../stream-sessions";
@@ -60,6 +61,7 @@ export type RunContext = {
   onEnd(cleanup: () => unknown): void;
   addUsage(metrics: UsageMetrics): void;
   helperInputChars: number;
+  limits: ContextLimits;
   askHelper(
     system: string,
     prompt: string,

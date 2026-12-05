@@ -566,6 +566,9 @@ export const enUS = {
     maxToolSteps: "Max tool steps",
     maxToolStepsDescription:
       "Set how many tool steps the agent may run. Use 0 to disable tool calls.",
+    workingBudget: "Working context",
+    workingBudgetDescription:
+      "How much the agent keeps in view while it works, in thousands of tokens. As it fills up, older tool output is set aside and the chat is summarized near the limit. The model's own window is the upper bound.",
     helperModelDescription:
       "Used for background tasks such as summaries. Defaults to the chat's model.",
     modelSameAsChat: "Same as chat model",

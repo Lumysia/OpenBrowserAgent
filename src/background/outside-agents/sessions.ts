@@ -7,6 +7,8 @@ import { storage } from "../../shared/storage";
 import { CHAT_PART_STATE, type Chat } from "../../shared/types";
 import { recordOf, trimmedString } from "../../shared/values";
 import { recordChatRun } from "../chat-recorder";
+import { clampWorkingBudget } from "../../shared/config";
+import { contextLimits, CONTEXT_POLICY } from "../context/policy";
 import { createToolOutputs } from "../context/tool-outputs";
 import { createRunTab } from "../run-tab";
 import { toolPartEvent } from "../tool-part-event";
@@ -218,9 +220,13 @@ async function startChat(
     },
     assistantId,
   );
-  const outputs = createToolOutputs(chatId, indexedDbArtifacts);
-  const endings: Array<() => unknown> = [];
   const setup = await toolSetupFor(session.entry);
+  const limits = contextLimits(
+    CONTEXT_POLICY.defaultContextWindow,
+    clampWorkingBudget(setup.preferences.workingBudgetTokens),
+  );
+  const outputs = createToolOutputs(chatId, indexedDbArtifacts, limits);
+  const endings: Array<() => unknown> = [];
   const run: RunContext = {
     ...setup,
     chatId,
@@ -233,6 +239,7 @@ async function startChat(
     onEnd: (cleanup) => void endings.push(cleanup),
     addUsage: () => undefined,
     helperInputChars: 0,
+    limits,
     askHelper: () =>
       Promise.reject(new Error("This tool is not available to local agents.")),
   };

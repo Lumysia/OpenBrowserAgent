@@ -2,6 +2,10 @@ export const PRODUCT_NAME = "OpenBrowserAgent";
 
 export const DEFAULT_MAX_TOOL_STEPS = 50;
 
+export const DEFAULT_WORKING_BUDGET_TOKENS = 200_000;
+export const MIN_WORKING_BUDGET_TOKENS = 32_000;
+export const TOKENS_PER_THOUSAND = 1_000;
+
 export const AUTO_RETRY_IDLE_MS = 30_000;
 export const AUTO_RETRY_POLL_MS = 1_000;
 export const MS_PER_SECOND = 1_000;
@@ -155,6 +159,11 @@ export const PRIVACY_POLICY_TRANSLATION_URL = `${REPO_URL}/blob/main/PRIVACY.md#
 export function clampMaxToolSteps(value: number | undefined) {
   if (!Number.isFinite(value)) return DEFAULT_MAX_TOOL_STEPS;
   return Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.trunc(value || 0)));
+}
+
+export function clampWorkingBudget(value: number | undefined) {
+  if (!Number.isFinite(value)) return DEFAULT_WORKING_BUDGET_TOKENS;
+  return Math.max(MIN_WORKING_BUDGET_TOKENS, Math.trunc(value || 0));
 }
 
 export const BROWSER_SHORTCUTS_URL = "chrome://extensions/shortcuts";

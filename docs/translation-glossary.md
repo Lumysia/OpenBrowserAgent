@@ -33,6 +33,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | smart bar                         | 智能工具栏         | 智慧工具列         | スマートバー                   | 스마트 바              |
 | model                             | 模型               | 模型               | モデル                         | 모델                   |
 | helper model                      | 辅助模型           | 輔助模型           | 補助モデル                     | 보조 모델              |
+| working context                   | 工作上下文         | 工作上下文         | 作業コンテキスト               | 작업 컨텍스트          |
 | AI provider                       | AI 提供商          | AI 提供者          | AI プロバイダー                | AI 제공업체            |
 | API key                           | API Key            | API Key            | API キー                       | API 키                 |
 | base URL                          | Base URL           | Base URL           | ベース URL                     | Base URL               |
@@ -90,6 +91,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | smart bar                         | barre intelligente                | Smart Bar                   | barra inteligente                     | barra inteligente                |
 | model                             | modèle                            | Modell                      | modelo                                | modelo                           |
 | helper model                      | modèle auxiliaire                 | Hilfsmodell                 | modelo auxiliar                       | modelo auxiliar                  |
+| working context                   | contexte de travail               | Arbeitskontext              | contexto de trabajo                   | contexto de trabalho             |
 | AI provider                       | fournisseur d’IA                  | KI-Anbieter                 | proveedor de IA                       | provedor de IA                   |
 | API key                           | clé API                           | API-Schlüssel               | clave API                             | chave de API                     |
 | base URL                          | URL de base                       | Basis-URL                   | URL base                              | URL base                         |
