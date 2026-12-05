@@ -211,8 +211,7 @@ export async function runPiAgent(options: {
                 !outcome.isError &&
                 tool.name !== TOOL_NAME.read,
             });
-            const { artifact } = accepted;
-            const text = accepted.text;
+            const { artifact, text } = accepted;
             const image = outcome.image;
             postPart(
               outcome.isError
