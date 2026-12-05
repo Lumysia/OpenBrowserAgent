@@ -55,6 +55,7 @@ test(
         t.smartBar.settingsTitle,
         t.settings.rightClick,
         t.options.mcpServers,
+        t.localAgents.title,
         t.options.localExecutionBridges,
         t.settings.troubleshooting,
       ]);
