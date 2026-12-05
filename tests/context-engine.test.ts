@@ -178,10 +178,10 @@ test("an output is masked to the same stub live and when a later run replays it"
   const cases = [
     { name: "plain", text: page(1, 9_000), shown: undefined, note: "" },
     {
-      name: "with a step note",
+      name: "with a trailing note",
       text: page(2, 9_000),
       shown: undefined,
-      note: "\n\n[3 tool steps left]",
+      note: "\n\n[the page was cut]",
     },
     { name: "truncated", text: page(3, 60_000), shown: undefined, note: "" },
   ];

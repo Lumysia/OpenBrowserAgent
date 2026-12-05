@@ -126,7 +126,6 @@ async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
       skills: listed,
       workspace,
       bridges: tested,
-      maxToolSteps,
     }),
     maxToolSteps,
   };

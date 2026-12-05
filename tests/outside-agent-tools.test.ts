@@ -70,7 +70,6 @@ test("instructions reuse the agent's browser rules for the tools the local agent
     agent: DEFAULT_AGENT,
     skills: [],
     bridges: 0,
-    maxToolSteps: 0,
   });
   const irreversible = "Before an irreversible or public action";
   assert.ok(prompt.includes(irreversible));
