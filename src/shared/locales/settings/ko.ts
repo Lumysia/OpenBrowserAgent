@@ -42,4 +42,14 @@ export const settingsKo: SettingsMessages = {
   translateMenuItems: "오른쪽 클릭 메뉴 항목",
   translateMenuItemsDescription:
     "오른쪽 클릭 메뉴의 번역 항목입니다. 메뉴 자체는 오른쪽 클릭 메뉴에서 켜거나 끕니다.",
+  pinned: {
+    label: "고정한 스킬",
+    add: "스킬 고정",
+    remove: "{skill} 고정 해제",
+    none: "고정한 스킬이 없습니다.",
+    full: "여기에는 스킬을 최대 {max}개까지 고정할 수 있습니다.",
+  },
+  newChatSuggestions: "새 채팅 추천",
+  newChatSuggestionsDescription:
+    "고정한 스킬은 빈 채팅에 버튼으로 표시되며 보고 있는 페이지에서 실행됩니다.",
 };

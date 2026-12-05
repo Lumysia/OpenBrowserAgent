@@ -50,6 +50,26 @@ export const displayPtBR: DisplayMessages = {
       description:
         "Configura, testa, atualiza ou remove uma ponte de execução local para que os agentes possam executar comandos no seu computador.",
     },
+    explain: {
+      name: "Explicar",
+      description:
+        "Explica o texto selecionado para que um leigo o entenda. Fixada na barra inteligente por padrão.",
+    },
+    "improve-writing": {
+      name: "Melhorar a escrita",
+      description:
+        "Melhora a escrita do texto selecionado: mais claro e fluido, com o mesmo sentido. Fixada na barra inteligente para campos de texto.",
+    },
+    "fix-spelling": {
+      name: "Corrigir ortografia e gramática",
+      description:
+        "Corrige ortografia, gramática e pontuação do texto selecionado sem mudar mais nada. Fixada na barra inteligente para campos de texto.",
+    },
+    summarize: {
+      name: "Resumir",
+      description:
+        "Resume uma página, uma página do link ou o texto selecionado. Fixada no menu de contexto.",
+    },
   },
   errors: {
     noModel:

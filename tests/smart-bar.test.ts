@@ -18,6 +18,8 @@ import { placeSmartBar } from "../src/smart-bar/placement";
 import { speechChunks } from "../src/shared/speech-language";
 
 const languages = (tag: string) => ({ reply: tag, translate: tag });
+const explain = { name: "explain", body: "Explain the text." };
+const fixSpelling = { name: "fix-spelling", body: "Fix spelling." };
 
 test("the smart bar is off by default and stored settings are cleaned", () => {
   assert.equal(mergePreferences({}).smartBar?.enabled, false);
@@ -94,7 +96,7 @@ test("the page script is registered only where the bar may run", () => {
   assert.equal(patternsCover(blockMode, "a.docs.example.com"), false);
   assert.deepEqual(
     smartBarActions({ ...on, disabledEditActions: ["translate"] }, true),
-    ["improve", "fixGrammar", "ask"],
+    ["ask"],
   );
 });
 
@@ -142,8 +144,9 @@ test("long selections are refused, never cut", () => {
   assert.equal(smartBarTextTooLong(`${limit}TAIL`), true);
   assert.match(
     smartBarPrompt(
-      { action: "improve", text: `${limit}TAIL` },
+      { action: "skill:fix-spelling", text: `${limit}TAIL` },
       languages("en-US"),
+      fixSpelling,
     ).prompt,
     /TAIL\n<\/text>$/,
   );
@@ -166,7 +169,7 @@ test("text is read aloud in sentence-sized pieces, all of it", () => {
 test("context helps read the selection but is never the task", () => {
   const { prompt } = smartBarPrompt(
     {
-      action: "explain",
+      action: "skill:explain",
       text: "Top st",
       context: {
         before: "News ",
@@ -175,6 +178,7 @@ test("context helps read the selection but is never the task", () => {
       },
     },
     languages("en-US"),
+    explain,
   );
   assert.match(
     prompt,
@@ -184,28 +188,36 @@ test("context helps read the selection but is never the task", () => {
   assert.match(prompt, /read it as the whole word/);
   const fix = smartBarPrompt(
     {
-      action: "fixGrammar",
+      action: "skill:fix-spelling",
       text: "Top st",
+      editable: true,
       context: { before: "", after: "ories" },
     },
     languages("en-US"),
+    fixSpelling,
   ).prompt;
   assert.match(fix, /replaces exactly the selected text/);
   assert.doesNotMatch(fix, /read it as the whole word/);
   assert.doesNotMatch(
     smartBarPrompt(
-      { action: "explain", text: "x", context: { before: " ", after: "" } },
+      {
+        action: "skill:explain",
+        text: "x",
+        context: { before: " ", after: "" },
+      },
       languages("en-US"),
+      explain,
     ).prompt,
     /<context>/,
   );
   const long = smartBarPrompt(
     {
-      action: "explain",
+      action: "skill:explain",
       text: "x",
       context: { before: "b".repeat(5000), after: "a".repeat(5000) },
     },
     languages("en-US"),
+    explain,
   ).prompt;
   assert.ok(long.length < 2000);
 });

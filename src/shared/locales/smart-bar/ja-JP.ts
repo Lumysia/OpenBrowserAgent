@@ -4,12 +4,9 @@ export const smartBarJaJP: SmartBarLocaleMessages = {
   barLabel: "スマートバー",
   actions: {
     ask: "サイドパネルで質問",
-    explain: "説明",
     translate: "翻訳",
     search: "AI 検索",
     copy: "コピー",
-    improve: "文章を改善",
-    fixGrammar: "スペルと文法を修正",
   },
   copied: "コピーしました",
   closeMenu: "スマートバーのオプション",
@@ -70,5 +67,7 @@ export const smartBarJaJP: SmartBarLocaleMessages = {
   editActions: "編集中のテキスト用の操作",
   editActionsDescription:
     "テキスト入力欄でテキストを選択したときに表示されます。結果で選択範囲を置き換えられます。",
+  pinnedDescription:
+    "ピン留めしたスキルは、選択したテキストに対してスマートバーのモデルで実行され、結果がカードに表示されます。",
   modelDescription: "「説明」「翻訳」と文章作成の操作に使うモデル。",
 };

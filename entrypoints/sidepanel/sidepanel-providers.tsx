@@ -30,7 +30,11 @@ import type { SummariesUpdater } from "./use-chats";
 import type { CurrentChatStatus } from "./use-current-chat";
 import type { QueuedMessage } from "./use-queued-messages";
 
+export type ChatSuggestion = { name: string; title: string };
+
 type ChatState = {
+  suggestions: ChatSuggestion[];
+  runSuggestion: (name: string) => void;
   chats: ChatSummary[];
   activeChatId: string;
   currentChat?: Chat;

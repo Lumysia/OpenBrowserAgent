@@ -4,12 +4,9 @@ export const smartBarKo: SmartBarLocaleMessages = {
   barLabel: "스마트 바",
   actions: {
     ask: "사이드 패널에서 질문",
-    explain: "설명",
     translate: "번역",
     search: "AI 검색",
     copy: "복사",
-    improve: "글 다듬기",
-    fixGrammar: "맞춤법 및 문법 수정",
   },
   copied: "복사됨",
   closeMenu: "스마트 바 옵션",
@@ -68,5 +65,7 @@ export const smartBarKo: SmartBarLocaleMessages = {
   editActions: "편집 중인 텍스트 작업",
   editActionsDescription:
     "입력란에서 텍스트를 선택하면 표시됩니다. 결과로 선택한 텍스트를 바꿀 수 있습니다.",
+  pinnedDescription:
+    "고정한 스킬은 선택한 텍스트에 대해 스마트 바의 모델로 실행되고 결과가 카드에 표시됩니다.",
   modelDescription: "설명, 번역 및 글쓰기 작업에 사용할 모델입니다.",
 };

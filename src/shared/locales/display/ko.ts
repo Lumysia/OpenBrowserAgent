@@ -46,6 +46,26 @@ export const displayKo: DisplayMessages = {
       description:
         "로컬 실행 브리지를 설정, 테스트, 업데이트 또는 제거해서 에이전트가 이 컴퓨터에서 명령을 실행할 수 있게 해요.",
     },
+    explain: {
+      name: "설명",
+      description:
+        "선택한 텍스트를 전문가가 아니어도 이해할 수 있게 설명합니다. 기본으로 스마트 바에 고정되어 있습니다.",
+    },
+    "improve-writing": {
+      name: "글 다듬기",
+      description:
+        "선택한 텍스트를 뜻은 그대로 두고 더 명확하고 자연스럽게 다듬습니다. 입력란용으로 스마트 바에 고정되어 있습니다.",
+    },
+    "fix-spelling": {
+      name: "맞춤법 및 문법 수정",
+      description:
+        "선택한 텍스트의 맞춤법, 문법, 문장 부호만 고치고 다른 것은 바꾸지 않습니다. 입력란용으로 스마트 바에 고정되어 있습니다.",
+    },
+    summarize: {
+      name: "요약",
+      description:
+        "페이지, 링크된 페이지 또는 선택한 텍스트를 요약합니다. 오른쪽 클릭 메뉴에 고정되어 있습니다.",
+    },
   },
   errors: {
     noModel:

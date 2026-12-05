@@ -42,4 +42,14 @@ export const settingsJaJP: SettingsMessages = {
   translateMenuItems: "右クリックメニューの項目",
   translateMenuItemsDescription:
     "右クリックメニューの翻訳項目です。メニュー自体のオン・オフは「右クリックメニュー」で切り替えます。",
+  pinned: {
+    label: "ピン留めしたスキル",
+    add: "スキルをピン留め",
+    remove: "{skill} のピン留めを外す",
+    none: "ピン留めしたスキルはありません。",
+    full: "ここにピン留めできるスキルは最大 {max} 件です。",
+  },
+  newChatSuggestions: "新しいチャットの候補",
+  newChatSuggestionsDescription:
+    "ピン留めしたスキルは、空のチャットにボタンとして表示され、表示中のページに対して実行されます。",
 };

@@ -130,6 +130,8 @@ function ChatView({
             <ChatContentStatus
               status={chat.currentChatStatus}
               empty={!currentChat?.messages.length}
+              suggestions={chat.suggestions}
+              onSuggest={chat.runSuggestion}
               onRetry={chat.retryChat}
             />
             {currentChat?.messages.map((message) => (

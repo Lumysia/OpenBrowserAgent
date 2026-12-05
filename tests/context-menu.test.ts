@@ -6,6 +6,8 @@ import { pickSendInputs } from "../entrypoints/sidepanel/send-message-plan";
 import {
   CONTEXT_MENU_ID,
   contextMenuEntries,
+  contextMenuSkillId,
+  parseContextMenuSkillId,
   DEFAULT_CONTEXT_MENU_SETTINGS,
   normalizeContextMenuSettings,
 } from "../src/shared/context-menu";
@@ -16,8 +18,10 @@ import {
   type SidePanelHandoff,
 } from "../src/shared/side-panel-handoff";
 import {
-  isSidePanelRequest,
-  sidePanelRequest,
+  isSearchRequest,
+  isSkillRequest,
+  searchRequest,
+  skillRequest,
 } from "../src/shared/side-panel-requests";
 import {
   normalizeSmartBarSettings,
@@ -71,7 +75,6 @@ test("menu entries: one parent, children with their own contexts", () => {
       [CONTEXT_MENU_ID.parent, undefined, ["all"]],
       [CONTEXT_MENU_ID.ask, CONTEXT_MENU_ID.parent, notSelection],
       [CONTEXT_MENU_ID.askSelection, CONTEXT_MENU_ID.parent, ["selection"]],
-      [CONTEXT_MENU_ID.summarizePage, CONTEXT_MENU_ID.parent, notSelection],
       [
         CONTEXT_MENU_ID.translateSelection,
         CONTEXT_MENU_ID.parent,
@@ -81,7 +84,6 @@ test("menu entries: one parent, children with their own contexts", () => {
       [CONTEXT_MENU_ID.translateSubtitles, CONTEXT_MENU_ID.parent, ["video"]],
       [CONTEXT_MENU_ID.searchPage, CONTEXT_MENU_ID.parent, notSelection],
       [CONTEXT_MENU_ID.searchSelection, CONTEXT_MENU_ID.parent, ["selection"]],
-      [CONTEXT_MENU_ID.summarizeLink, CONTEXT_MENU_ID.parent, ["link"]],
       [CONTEXT_MENU_ID.copyMarkdown, CONTEXT_MENU_ID.parent, notSelection],
     ],
   );
@@ -109,7 +111,6 @@ test("menu entries: one parent, children with their own contexts", () => {
     [
       CONTEXT_MENU_ID.parent,
       CONTEXT_MENU_ID.ask,
-      CONTEXT_MENU_ID.summarizePage,
       CONTEXT_MENU_ID.translatePage,
       CONTEXT_MENU_ID.searchPage,
       CONTEXT_MENU_ID.copyMarkdown,
@@ -133,12 +134,10 @@ test("menu entries follow the settings; & is not an access key", () => {
   assert.deepEqual(
     ids([
       "ask",
-      "summarizePage",
       "translateSelection",
       "translatePage",
       "translateSubtitles",
       "searchWeb",
-      "summarizeLink",
       "copyMarkdown",
     ]),
     [],
@@ -151,10 +150,66 @@ test("menu entries follow the settings; & is not an access key", () => {
   assert.equal(copy?.title, "Copy && paste");
 });
 
-test("smart bar: AI search replaces Summarize, old settings still read", () => {
+test("pinned skills add their own entries after the built-in ones", () => {
+  const entries = contextMenuEntries(DEFAULT_CONTEXT_MENU_SETTINGS, TITLES, {
+    tabContext: true,
+    skills: [
+      {
+        name: "summarize",
+        titles: {
+          page: "Summarize this page",
+          selection: "Summarize the selected text",
+          link: "Summarize linked page",
+        },
+      },
+      { name: "reply-kindly", titles: { page: "Reply", selection: "Reply" } },
+    ],
+  });
+  const skills = entries.filter((entry) => parseContextMenuSkillId(entry.id));
+  assert.deepEqual(
+    skills.map((entry) => [entry.id, entry.title, entry.contexts]),
+    [
+      [
+        contextMenuSkillId("page", "summarize"),
+        "Summarize this page",
+        ["page", "frame", "link", "image", "video", "audio", "editable", "tab"],
+      ],
+      [
+        contextMenuSkillId("selection", "summarize"),
+        "Summarize the selected text",
+        ["selection"],
+      ],
+      [
+        contextMenuSkillId("link", "summarize"),
+        "Summarize linked page",
+        ["link"],
+      ],
+      [
+        contextMenuSkillId("page", "reply-kindly"),
+        "Reply",
+        ["page", "frame", "link", "image", "video", "audio", "editable", "tab"],
+      ],
+      [contextMenuSkillId("selection", "reply-kindly"), "Reply", ["selection"]],
+    ],
+  );
+  assert.deepEqual(parseContextMenuSkillId("oba-skill:link:summarize"), {
+    scope: "link",
+    name: "summarize",
+  });
+  assert.equal(parseContextMenuSkillId("oba-ask"), undefined);
+  assert.equal(parseContextMenuSkillId("oba-skill:page"), undefined);
+  assert.equal(
+    contextMenuEntries({ enabled: false, disabledItems: [] }, TITLES, {
+      tabContext: false,
+      skills: [{ name: "x", titles: { page: "X", selection: "X" } }],
+    }).length,
+    0,
+  );
+});
+
+test("smart bar: the built-in actions are Ask, Translate, AI search and Copy, old settings still read", () => {
   assert.deepEqual(SMART_BAR_PAGE_ACTIONS, [
     "ask",
-    "explain",
     "translate",
     "search",
     "copy",
@@ -191,52 +246,85 @@ test("handoffs in an unknown shape are dropped", () => {
     readSidePanelHandoff({ ...base, task: "continue", text: "x" }),
     undefined,
   );
+  assert.equal(readSidePanelHandoff({ ...base, task: "skill" }), undefined);
   assert.equal(
-    readSidePanelHandoff({ ...base, task: "summarizeLink" }),
+    readSidePanelHandoff({ ...base, task: "summarizePage" }),
     undefined,
   );
-  assert.deepEqual(readSidePanelHandoff({ ...base, task: "summarizePage" }), {
-    ...base,
-    task: "summarizePage",
-  });
+  assert.deepEqual(
+    readSidePanelHandoff({ ...base, task: "skill", skill: "summarize" }),
+    { ...base, task: "skill", skill: "summarize" },
+  );
 });
 
 test("requests: localized message, English instruction in the reply language", () => {
   const t = getMessages("zh-CN");
-  const request = (handoff: SidePanelHandoff, attached = true) => {
-    assert.ok(isSidePanelRequest(handoff));
-    return sidePanelRequest(handoff, t, "zh-CN", attached);
+  const search = (handoff: SidePanelHandoff, attached = true) => {
+    assert.ok(isSearchRequest(handoff));
+    return searchRequest(handoff, t, "zh-CN", attached);
   };
-  const summary = request({ ...base, task: "summarizePage" });
+  const skill = (
+    handoff: SidePanelHandoff,
+    name: string,
+    title: string,
+    attached = true,
+  ) => {
+    assert.ok(isSkillRequest(handoff));
+    return skillRequest(handoff, t, "zh-CN", attached, { name, title });
+  };
+  const summary = skill(
+    { ...base, task: "skill", skill: "summarize" },
+    "summarize",
+    "总结",
+  );
   assert.equal(summary.content, "总结此页面");
   assert.match(
     summary.instruction,
-    /^Summarize the page the user is viewing \(tab 7: "Release notes" at https:\/\/example\.com\/notes\)\./,
+    /^Use the "summarize" skill on the page the user is viewing \(tab 7: "Release notes" at https:\/\/example\.com\/notes\)\. Read the page first\./,
   );
   assert.match(summary.instruction, /Reply in Chinese \(China\)\.$/);
 
-  const page = request({ ...base, task: "searchWeb" });
+  const custom = skill(
+    { ...base, task: "skill", skill: "reply-kindly", text: "a\n\nb" },
+    "reply-kindly",
+    "Reply kindly",
+  );
+  assert.equal(custom.content, "Reply kindly");
+  assert.match(
+    custom.instruction,
+    /^Use the "reply-kindly" skill on the selected text in the message context/,
+  );
+
+  const page = search({ ...base, task: "searchWeb" });
   assert.equal(page.content, "联网搜索此页面的相关信息");
   assert.match(page.instruction, /^Search the web for information related to/);
   assert.match(page.instruction, /citing your sources/);
 
-  const selection = request({ ...base, task: "searchWeb", text: "a\n\nb" });
+  const selection = search({ ...base, task: "searchWeb", text: "a\n\nb" });
   assert.equal(selection.content, "联网搜索所选文本的相关信息");
   assert.match(
     selection.instruction,
     /^Search the web about the selected text in the message context/,
   );
 
-  const link = request(
-    { ...base, task: "summarizeLink", linkUrl: "https://example.com/full" },
+  const link = skill(
+    {
+      ...base,
+      task: "skill",
+      skill: "summarize",
+      linkUrl: "https://example.com/full",
+    },
+    "summarize",
+    "总结",
     false,
   );
   assert.equal(link.content, "总结链接页面\n\nhttps://example.com/full");
   assert.match(
     link.instruction,
-    /^Summarize the linked page at https:\/\/example\.com\/full, a link the user found on the page the user is viewing \("Release notes" at https:\/\/example\.com\/notes; the extension cannot read this tab/,
+    /^Use the "summarize" skill on the linked page at https:\/\/example\.com\/full, a link the user found on the page the user is viewing \("Release notes" at https:\/\/example\.com\/notes; the extension cannot read this tab/,
   );
-  assert.equal(isSidePanelRequest({ ...base, task: "ask" }), false);
+  assert.equal(isSearchRequest({ ...base, task: "ask" }), false);
+  assert.equal(isSkillRequest({ ...base, task: "ask" }), false);
 });
 
 test("a request's instruction reaches the agent with its message only", () => {

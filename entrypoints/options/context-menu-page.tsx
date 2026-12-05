@@ -1,11 +1,16 @@
-import { ListChecks, MousePointerClick } from "lucide-react";
+import { ListChecks, MousePointerClick, Pin } from "lucide-react";
 import {
   CONTEXT_MENU_ITEM,
-  CONTEXT_MENU_ITEMS,
+  CONTEXT_MENU_TOGGLE_ITEMS,
   normalizeContextMenuSettings,
-  type ContextMenuItem,
+  type ContextMenuToggleItem,
   type ContextMenuSettings,
 } from "../../src/shared/context-menu";
+import {
+  effectivePins,
+  PIN_SURFACE,
+  withPins,
+} from "../../src/shared/pinned-skills";
 import { storage } from "../../src/shared/storage";
 import {
   SettingSwitchCard,
@@ -15,14 +20,15 @@ import {
 } from "../../src/ui/components";
 import { useStoredState } from "../../src/ui/useStoredState";
 import { useMessages } from "../../src/ui/messages";
+import { PinnedSkillsEditor } from "./pinned-skills-editor";
 
-export const TRANSLATE_MENU_ITEMS: ContextMenuItem[] = [
+export const TRANSLATE_MENU_ITEMS: ContextMenuToggleItem[] = [
   CONTEXT_MENU_ITEM.translatePage,
   CONTEXT_MENU_ITEM.translateSubtitles,
 ];
-const OTHER_MENU_ITEMS = CONTEXT_MENU_ITEMS.filter(
-  (item) => !TRANSLATE_MENU_ITEMS.includes(item),
-);
+const OTHER_MENU_ITEMS: ContextMenuToggleItem[] = [
+  ...CONTEXT_MENU_TOGGLE_ITEMS,
+];
 
 function useContextMenuSettings() {
   const [preferences, setPreferences] = useStoredState(storage.preferences);
@@ -64,7 +70,31 @@ export function ContextMenuPage() {
         title={s.itemsTitle}
         description={s.itemsDescription}
       />
+      <ContextMenuSkillsSection />
     </div>
+  );
+}
+
+function ContextMenuSkillsSection() {
+  const t = useMessages();
+  const [preferences, setPreferences] = useStoredState(storage.preferences);
+  if (!preferences) return null;
+  return (
+    <SettingsSection
+      icon={<Pin />}
+      title={t.settings.pinned.label}
+      description={t.contextMenu.pinnedDescription}
+    >
+      <PinnedSkillsEditor
+        hideLabel
+        names={effectivePins(preferences)[PIN_SURFACE.contextMenu]}
+        onChange={(names) =>
+          setPreferences((previous) =>
+            withPins(previous, PIN_SURFACE.contextMenu, names),
+          )
+        }
+      />
+    </SettingsSection>
   );
 }
 
@@ -73,7 +103,7 @@ export function ContextMenuItemsSection({
   title,
   description,
 }: {
-  items: ContextMenuItem[];
+  items: ContextMenuToggleItem[];
   title: string;
   description: string;
 }) {

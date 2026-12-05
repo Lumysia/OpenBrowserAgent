@@ -8,11 +8,18 @@ import {
   type SidePanelHandoff,
 } from "../../src/shared/side-panel-handoff";
 import {
-  isSidePanelRequest,
-  sidePanelRequest,
+  isSearchRequest,
+  isSkillRequest,
+  searchRequest,
+  skillRequest,
 } from "../../src/shared/side-panel-requests";
 import { getBrowserApi } from "../../src/shared/browser-api";
-import type { AttachmentTab, Chat, SelectedText } from "../../src/shared/types";
+import type {
+  AttachmentTab,
+  Chat,
+  PickedSkill,
+  SelectedText,
+} from "../../src/shared/types";
 import { handoffSelectedText } from "./selected-text";
 import { continuedChat } from "./side-panel-handoff";
 import { toAttachmentTab } from "./sidepanel-context";
@@ -23,13 +30,17 @@ type HandoffSend = {
   instruction: string;
   tabs: AttachmentTab[];
   selectedTexts: SelectedText[];
+  skills?: PickedSkill[];
 };
+
+export type HandoffSkill = { skill: PickedSkill; title: string };
 
 export function useSidePanelHandoff({
   ready,
   openChat,
   showTasks,
   checkSkill,
+  findSkill,
   importChat,
   createChat,
   attachTab,
@@ -43,6 +54,7 @@ export function useSidePanelHandoff({
   openChat: (chatId: string) => void;
   showTasks: () => void;
   checkSkill: (skillId: string) => void;
+  findSkill: (name: string) => HandoffSkill | undefined;
   importChat: (chat: Chat) => void;
   createChat: () => Chat;
   attachTab: (tab: AttachmentTab) => void;
@@ -118,16 +130,35 @@ export function useSidePanelHandoff({
         focusComposer();
         return;
       }
-      if (!isSidePanelRequest(handoff)) return;
-      const tabs =
-        tab && handoff.task !== SIDE_PANEL_TASK.summarizeLink ? [tab] : [];
-      const request = sidePanelRequest(handoff, t, language, !!tabs.length);
-      setPending({
-        chatId: createChat().id,
-        ...request,
+      const fresh = (
+        request: { content: string; instruction: string },
+        tabs: AttachmentTab[],
+        skills?: PickedSkill[],
+      ) =>
+        setPending({
+          chatId: createChat().id,
+          ...request,
+          tabs,
+          selectedTexts: selection ? [selection] : [],
+          ...(skills ? { skills } : {}),
+        });
+      if (isSearchRequest(handoff))
+        return fresh(
+          searchRequest(handoff, t, language, !!tab),
+          tab ? [tab] : [],
+        );
+      if (!isSkillRequest(handoff)) return;
+      const found = findSkill(handoff.skill);
+      if (!found) return;
+      const tabs = tab && !handoff.linkUrl ? [tab] : [];
+      fresh(
+        skillRequest(handoff, t, language, !!tabs.length, {
+          name: found.skill.name,
+          title: found.title,
+        }),
         tabs,
-        selectedTexts: selection ? [selection] : [],
-      });
+        [found.skill],
+      );
     });
   }, [
     attachSelectedText,
@@ -135,6 +166,7 @@ export function useSidePanelHandoff({
     checkSkill,
     composerRef,
     createChat,
+    findSkill,
     handoff,
     importChat,
     language,

@@ -42,4 +42,14 @@ export const settingsPtBR: SettingsMessages = {
   translateMenuItems: "Itens do menu de contexto",
   translateMenuItemsDescription:
     "Os itens de tradução do menu de contexto. O menu em si é ativado ou desativado em Menu de contexto.",
+  pinned: {
+    label: "Habilidades fixadas",
+    add: "Fixar uma habilidade",
+    remove: "Desafixar {skill}",
+    none: "Nenhuma habilidade fixada.",
+    full: "Aqui é possível fixar no máximo {max} habilidades.",
+  },
+  newChatSuggestions: "Sugestões em um chat novo",
+  newChatSuggestionsDescription:
+    "As habilidades fixadas aparecem como botões em um chat vazio e rodam na página que você está vendo.",
 };

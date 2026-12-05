@@ -50,6 +50,26 @@ export const displayEsES: DisplayMessages = {
       description:
         "Configura, prueba, actualiza o elimina un puente de ejecución local para que los agentes puedan ejecutar comandos en tu ordenador.",
     },
+    explain: {
+      name: "Explicar",
+      description:
+        "Explica el texto seleccionado para que lo entienda quien no es experto. Fijada en la barra inteligente por defecto.",
+    },
+    "improve-writing": {
+      name: "Mejorar redacción",
+      description:
+        "Mejora la redacción del texto seleccionado: más claro y fluido, con el mismo significado. Fijada en la barra inteligente para campos de texto.",
+    },
+    "fix-spelling": {
+      name: "Corregir ortografía y gramática",
+      description:
+        "Corrige la ortografía, la gramática y la puntuación del texto seleccionado sin cambiar nada más. Fijada en la barra inteligente para campos de texto.",
+    },
+    summarize: {
+      name: "Resumir",
+      description:
+        "Resume una página, una página enlazada o el texto seleccionado. Fijada en el menú contextual.",
+    },
   },
   errors: {
     noModel:

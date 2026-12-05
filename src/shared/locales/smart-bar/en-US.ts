@@ -2,12 +2,9 @@ export const smartBarEnUS = {
   barLabel: "Smart bar",
   actions: {
     ask: "Ask in side panel",
-    explain: "Explain",
     translate: "Translate",
     search: "AI search",
     copy: "Copy",
-    improve: "Improve writing",
-    fixGrammar: "Fix spelling & grammar",
   },
   copied: "Copied",
   closeMenu: "Smart bar options",
@@ -66,6 +63,8 @@ export const smartBarEnUS = {
   editActions: "Actions for text you are editing",
   editActionsDescription:
     "Shown when you select text in a text field. Results can replace the selection.",
+  pinnedDescription:
+    "Pinned skills run on the selected text with the smart bar's model and show the result in a card.",
   modelDescription: "Model for Explain, Translate and the writing actions.",
 };
 

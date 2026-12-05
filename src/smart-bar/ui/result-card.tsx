@@ -26,7 +26,8 @@ import {
 import { speak } from "../speech";
 import { copyText, writeIntoSelection, type WriteMode } from "../writeback";
 import { SmartBarDictionaryCard } from "./dictionary-card";
-import { openInSidePanel, SMART_BAR_ICONS } from "./page-actions";
+import { generateTitle } from "./action-titles";
+import { generateIcon, openInSidePanel } from "./page-actions";
 import { readResultPieces, readSourcePieces } from "./read-aloud";
 import { smartBarOutput } from "./result-output";
 import type { SmartBarResult, SmartBarStore } from "./store";
@@ -56,7 +57,8 @@ export function SmartBarResultCard({
     [result, t.dictionary],
   );
   const ready = result.status === "done" && !!output.copy;
-  const Icon = SMART_BAR_ICONS[result.action];
+  const Icon = generateIcon(result.action);
+  const title = generateTitle(result.action, config);
   const [reading, setReading] = useState<"source" | "result">();
   const [noVoice, setNoVoice] = useState<string[]>();
   const stopReading = useRef<() => void>(undefined);
@@ -129,11 +131,11 @@ export function SmartBarResultCard({
     <div
       className="smart-bar-result page-surface"
       role="region"
-      aria-label={t.actions[result.action]}
+      aria-label={title}
     >
       <div className="smart-bar-result-header">
         <span className="smart-bar-result-title">
-          <Icon size={ICON_SIZE.control} /> {t.actions[result.action]}
+          <Icon size={ICON_SIZE.control} /> {title}
         </span>
         <IconTooltip label={t.close} side="top">
           <Button
@@ -254,7 +256,7 @@ export function SmartBarResultCard({
                   ? {
                       task: SIDE_PANEL_TASK.continue,
                       text: snapshot.text,
-                      result: { action: result.action, text: output.copy },
+                      result: { label: title, text: output.copy },
                     }
                   : { task: SIDE_PANEL_TASK.ask, text: snapshot.text },
               );

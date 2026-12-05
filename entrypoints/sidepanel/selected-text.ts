@@ -12,7 +12,8 @@ export function handoffSelectedText(
 ): SelectedText | undefined {
   const text =
     handoff.task === SIDE_PANEL_TASK.ask ||
-    handoff.task === SIDE_PANEL_TASK.searchWeb
+    handoff.task === SIDE_PANEL_TASK.searchWeb ||
+    handoff.task === SIDE_PANEL_TASK.skill
       ? handoff.text?.trim()
       : "";
   if (!text) return undefined;

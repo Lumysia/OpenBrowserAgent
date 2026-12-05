@@ -16,6 +16,18 @@ export type ContextMenuItem =
 
 export const CONTEXT_MENU_ITEMS = Object.values(CONTEXT_MENU_ITEM);
 
+export type ContextMenuToggleItem =
+  | (typeof CONTEXT_MENU_TOGGLE_ITEMS)[number]
+  | typeof CONTEXT_MENU_ITEM.translatePage
+  | typeof CONTEXT_MENU_ITEM.translateSubtitles;
+
+export const CONTEXT_MENU_TOGGLE_ITEMS = [
+  CONTEXT_MENU_ITEM.ask,
+  CONTEXT_MENU_ITEM.translateSelection,
+  CONTEXT_MENU_ITEM.searchWeb,
+  CONTEXT_MENU_ITEM.copyMarkdown,
+] as const satisfies readonly ContextMenuItem[];
+
 export type ContextMenuSettings = {
   enabled: boolean;
   disabledItems: ContextMenuItem[];
@@ -45,11 +57,41 @@ export const CONTEXT_MENU_ID = {
   translateSubtitles: "oba-translate-subtitles",
   searchPage: "oba-search-page",
   searchSelection: "oba-search-selection",
-  summarizeLink: "oba-summarize-link",
   copyMarkdown: "oba-copy-markdown",
 } as const;
 
-type ContextMenuId = (typeof CONTEXT_MENU_ID)[keyof typeof CONTEXT_MENU_ID];
+export const CONTEXT_MENU_SKILL_PREFIX = "oba-skill:";
+
+export const CONTEXT_MENU_SKILL_SCOPE = {
+  page: "page",
+  selection: "selection",
+  link: "link",
+} as const;
+
+export type ContextMenuSkillScope =
+  (typeof CONTEXT_MENU_SKILL_SCOPE)[keyof typeof CONTEXT_MENU_SKILL_SCOPE];
+
+export const contextMenuSkillId = (
+  scope: ContextMenuSkillScope,
+  name: string,
+) => `${CONTEXT_MENU_SKILL_PREFIX}${scope}:${name}`;
+
+export function parseContextMenuSkillId(id: unknown) {
+  const match =
+    typeof id === "string" &&
+    id.startsWith(CONTEXT_MENU_SKILL_PREFIX) &&
+    id
+      .slice(CONTEXT_MENU_SKILL_PREFIX.length)
+      .match(/^(page|selection|link):(.+)$/);
+  return match
+    ? { scope: match[1] as ContextMenuSkillScope, name: match[2] }
+    : undefined;
+}
+
+export type ContextMenuSkill = {
+  name: string;
+  titles: { page: string; selection: string; link?: string };
+};
 
 type ContextMenuTitles = {
   parent: string;
@@ -61,7 +103,6 @@ type ContextMenuTitles = {
   translateSubtitles: string;
   searchPage: string;
   searchSelection: string;
-  summarizeLink: string;
   copyMarkdown: string;
 };
 
@@ -86,13 +127,16 @@ const NOT_SELECTION = [
 export function contextMenuEntries(
   settings: ContextMenuSettings,
   titles: ContextMenuTitles,
-  { tabContext }: { tabContext: boolean },
+  {
+    tabContext,
+    skills = [],
+  }: { tabContext: boolean; skills?: ContextMenuSkill[] },
 ): ContextMenuEntry[] {
   if (!settings.enabled) return [];
   const on = (item: ContextMenuItem) => !settings.disabledItems.includes(item);
   const tab = tabContext ? ["tab"] : [];
   const parentId = CONTEXT_MENU_ID.parent;
-  const child = (id: ContextMenuId, title: string, contexts: string[]) => ({
+  const child = (id: string, title: string, contexts: string[]) => ({
     id,
     parentId,
     title: menuTitle(title),
@@ -104,14 +148,6 @@ export function contextMenuEntries(
           child(CONTEXT_MENU_ID.ask, titles.ask, [...NOT_SELECTION, ...tab]),
           child(CONTEXT_MENU_ID.askSelection, titles.askSelection, [
             "selection",
-          ]),
-        ]
-      : []),
-    ...(on(CONTEXT_MENU_ITEM.summarizePage)
-      ? [
-          child(CONTEXT_MENU_ID.summarizePage, titles.summarizePage, [
-            ...NOT_SELECTION,
-            ...tab,
           ]),
         ]
       : []),
@@ -148,9 +184,6 @@ export function contextMenuEntries(
           ]),
         ]
       : []),
-    ...(on(CONTEXT_MENU_ITEM.summarizeLink)
-      ? [child(CONTEXT_MENU_ID.summarizeLink, titles.summarizeLink, ["link"])]
-      : []),
     ...(on(CONTEXT_MENU_ITEM.copyMarkdown)
       ? [
           child(CONTEXT_MENU_ID.copyMarkdown, titles.copyMarkdown, [
@@ -159,6 +192,27 @@ export function contextMenuEntries(
           ]),
         ]
       : []),
+    ...skills.flatMap((skill) => [
+      child(
+        contextMenuSkillId(CONTEXT_MENU_SKILL_SCOPE.page, skill.name),
+        skill.titles.page,
+        [...NOT_SELECTION, ...tab],
+      ),
+      child(
+        contextMenuSkillId(CONTEXT_MENU_SKILL_SCOPE.selection, skill.name),
+        skill.titles.selection,
+        ["selection"],
+      ),
+      ...(skill.titles.link
+        ? [
+            child(
+              contextMenuSkillId(CONTEXT_MENU_SKILL_SCOPE.link, skill.name),
+              skill.titles.link,
+              ["link"],
+            ),
+          ]
+        : []),
+    ]),
   ];
   if (!children.length) return [];
   return [

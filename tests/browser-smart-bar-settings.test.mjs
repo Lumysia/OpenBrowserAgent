@@ -16,7 +16,7 @@ import {
   selectText,
   startSmartBar,
 } from "./smart-bar-page.mjs";
-import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
+import { BROWSER_TEST_TIMEOUT, setPreferences } from "./browser-harness.mjs";
 import { PAGE_SCRIPT } from "../src/shared/page-scripts.ts";
 
 const PAGE = `<!doctype html><title>Smart bar</title>
@@ -97,11 +97,20 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
 
     await t.test("no bar where every action is turned off", async () => {
       await updateSmartBar({
-        disabledPageActions: ["ask", "explain", "translate", "search", "copy"],
+        disabledPageActions: ["ask", "translate", "search", "copy"],
+      });
+      await setPreferences(options, {
+        pinnedSkills: {
+          smartBar: [],
+          smartBarEdit: ["improve-writing", "fix-spelling"],
+          contextMenu: [],
+          suggestions: [],
+        },
       });
       assert.equal(await barAfterSelection(session, page, "#text"), "none");
       await selectText(page, "#area");
       await poll(async () => (await barState(page)) === "toolbar");
+      await setPreferences(options, { pinnedSkills: null });
       await updateSmartBar({ disabledPageActions: [] });
     });
 

@@ -2,6 +2,16 @@ import { useTeach } from "./teach/use-teach";
 import { useEffect, useRef, useState } from "react";
 import { resolveAgent } from "../../src/shared/agents";
 import { availableSkills } from "../../src/shared/skill-catalog";
+import {
+  effectivePins,
+  PIN_SURFACE,
+  resolvePinnedSkills,
+} from "../../src/shared/pinned-skills";
+import { getActiveTab } from "../../src/shared/browser";
+import { SIDE_PANEL_TASK } from "../../src/shared/side-panel-handoff";
+import { skillRequest } from "../../src/shared/side-panel-requests";
+import { toAttachmentTab } from "./sidepanel-context";
+import { toPickedSkill } from "../../src/shared/skills";
 import { storage } from "../../src/shared/storage";
 import type { PickedSkill, UploadedAttachment } from "../../src/shared/types";
 import {
@@ -217,6 +227,11 @@ function SidepanelRoot() {
     skills,
   });
 
+  const findPinnedSkill = (name: string) => {
+    const [found] = resolvePinnedSkills([name], skillEntries || [], t);
+    return found && { skill: toPickedSkill(found.skill), title: found.title };
+  };
+
   const navigation = useNavigationState();
   useSidePanelHandoff({
     ready: !!chats,
@@ -229,6 +244,7 @@ function SidepanelRoot() {
       navigation.showChat();
       void teach.startCheck(skillId);
     },
+    findSkill: findPinnedSkill,
     importChat,
     createChat,
     attachTab: pageContext.attachTab,
@@ -238,6 +254,43 @@ function SidepanelRoot() {
     send: ({ content, ...request }) => send(content, undefined, { request }),
     composerRef,
   });
+
+  const chatSuggestions = preferences
+    ? resolvePinnedSkills(
+        effectivePins(preferences)[PIN_SURFACE.suggestions],
+        skillEntries || [],
+        t,
+      ).map(({ name, title }) => ({ name, title }))
+    : [];
+  const runSuggestion = (name: string) => {
+    const found = findPinnedSkill(name);
+    if (!found) return;
+    void getActiveTab().then((active) => {
+      const tab = active ? toAttachmentTab(active) : null;
+      const request = skillRequest(
+        {
+          task: SIDE_PANEL_TASK.skill,
+          skill: name,
+          id: "",
+          createdAt: Date.now(),
+          ...(tab
+            ? { tabId: tab.id, pageTitle: tab.title, pageUrl: tab.url }
+            : {}),
+        },
+        t,
+        language ?? "",
+        !!tab,
+        { name, title: found.title },
+      );
+      send(request.content, undefined, {
+        request: {
+          instruction: request.instruction,
+          tabs: tab ? [tab] : [],
+          skills: [found.skill],
+        },
+      });
+    });
+  };
 
   useActiveChatCleanup(activeChatId, () => {
     attachments.clearUploadedAttachments();
@@ -262,6 +315,8 @@ function SidepanelRoot() {
   return (
     <SidepanelProviders
       chat={{
+        suggestions: chatSuggestions,
+        runSuggestion,
         chats: chats || [],
         activeChatId,
         currentChat,

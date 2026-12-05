@@ -43,6 +43,24 @@ export const displayZhTW: DisplayMessages = {
       description:
         "設定、測試、更新或移除本機執行橋，讓智慧體可以在你的電腦上執行指令。",
     },
+    explain: {
+      name: "解釋",
+      description: "解釋所選文字，讓非專業人士也能看懂。預設釘選在智慧工具列。",
+    },
+    "improve-writing": {
+      name: "改善寫法",
+      description:
+        "改善所選文字的寫法：更清楚流暢，意思不變。為文字欄位釘選在智慧工具列。",
+    },
+    "fix-spelling": {
+      name: "修正拼字與文法",
+      description:
+        "只修正所選文字的拼字、文法和標點，其他一概不改。為文字欄位釘選在智慧工具列。",
+    },
+    summarize: {
+      name: "摘要",
+      description: "摘要頁面、連結頁面或所選文字。釘選在右鍵選單。",
+    },
   },
   errors: {
     noModel: "尚未設定模型。請在「設定」→「AI 提供者」中新增提供者。",

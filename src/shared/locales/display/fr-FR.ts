@@ -50,6 +50,26 @@ export const displayFrFR: DisplayMessages = {
       description:
         "Configure, teste, met à jour ou supprime un pont d’exécution local pour que les agents puissent lancer des commandes sur votre ordinateur.",
     },
+    explain: {
+      name: "Expliquer",
+      description:
+        "Explique le texte sélectionné pour qu’un non-spécialiste le comprenne. Épinglée par défaut dans la barre intelligente.",
+    },
+    "improve-writing": {
+      name: "Améliorer le texte",
+      description:
+        "Améliore la rédaction du texte sélectionné : plus clair et plus fluide, avec le même sens. Épinglée dans la barre intelligente pour les champs de texte.",
+    },
+    "fix-spelling": {
+      name: "Corriger l’orthographe et la grammaire",
+      description:
+        "Corrige l’orthographe, la grammaire et la ponctuation du texte sélectionné sans rien changer d’autre. Épinglée dans la barre intelligente pour les champs de texte.",
+    },
+    summarize: {
+      name: "Résumer",
+      description:
+        "Résume une page, une page liée ou le texte sélectionné. Épinglée dans le menu contextuel.",
+    },
   },
   errors: {
     noModel:

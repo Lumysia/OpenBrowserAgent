@@ -95,7 +95,7 @@ test("smart bar editing", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         (await resultText(page)).includes("Streamed explanation finished."),
       );
       const explain = fixture.requests.find((request) =>
-        JSON.stringify(request.body).includes("Explain the text below"),
+        JSON.stringify(request.body).includes('<skill name=\\"explain\\">'),
       );
       assert.match(
         JSON.stringify(explain.body),

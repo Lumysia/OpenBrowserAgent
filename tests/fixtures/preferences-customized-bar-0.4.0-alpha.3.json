@@ -1,0 +1,19 @@
+{
+  "autoScroll": true,
+  "maxToolSteps": 50,
+  "selectedModelId": "model-1",
+  "smartBar": {
+    "enabled": true,
+    "trigger": "selection",
+    "siteMode": "blockList",
+    "blockedHosts": ["docs.example.com"],
+    "allowedHosts": [],
+    "disabledPageActions": ["explain", "copy"],
+    "disabledEditActions": ["fixGrammar"],
+    "modelId": ""
+  },
+  "contextMenu": {
+    "enabled": true,
+    "disabledItems": ["summarizePage", "summarizeLink", "copyMarkdown"]
+  }
+}

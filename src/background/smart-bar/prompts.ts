@@ -1,9 +1,7 @@
 import {
   isSmartBarTranslationFallback,
-  SMART_BAR_ACTION,
   SMART_BAR_TRANSLATION_FALLBACK_LANGUAGE,
   smartBarTranslationLanguage,
-  type SmartBarGenerateAction,
 } from "../../shared/smart-bar";
 import {
   SMART_BAR_RESULT_FORMAT,
@@ -20,9 +18,18 @@ const SYSTEM =
 
 export type SmartBarPromptLanguages = { reply: string; translate: string };
 
+export type SmartBarSkillText = { name: string; body: string };
+
 export function smartBarPrompt(
-  { action, text, context, sourceLanguage }: Omit<SmartBarRunRequest, "type">,
+  {
+    action,
+    text,
+    context,
+    sourceLanguage,
+    editable,
+  }: Omit<SmartBarRunRequest, "type">,
   languages: SmartBarPromptLanguages,
+  skill?: SmartBarSkillText,
 ) {
   const language = languageName(languages.reply);
   const target = translationTarget(languages.translate, sourceLanguage);
@@ -32,21 +39,18 @@ export function smartBarPrompt(
       system: DICTIONARY_SYSTEM,
       prompt: `${dictionaryInstructions(target)}${contextBlock(context, false)}\n\n<text>\n${text}\n</text>`,
     };
-  const instructions: Record<SmartBarGenerateAction, string> = {
-    [SMART_BAR_ACTION.explain]: `Explain the text below in ${language} so that a non-expert understands it. Be brief: one short paragraph, or a few short points.`,
-    [SMART_BAR_ACTION.translate]: `Translate the text below into ${target.language}.${
+  if (skill)
+    return {
+      system: SYSTEM,
+      prompt: `<skill name="${skill.name}">\n${skill.body}\n</skill>\n\nThe user's language is ${language}. Write explanations, summaries and answers in it; when the task is to edit, correct or rewrite the text, keep the text's own language.${contextBlock(context, !!editable)}\n\n<text>\n${text}\n</text>`,
+    };
+  return {
+    system: SYSTEM,
+    prompt: `Translate the text below into ${target.language}.${
       target.fallback
         ? ` If it is already in ${target.language}, translate it into ${target.fallback} instead.`
         : ""
-    } Keep the meaning, tone and line breaks. Return only the translation.`,
-    [SMART_BAR_ACTION.improve]:
-      "Improve the writing of the text below: make it clearer and more fluent and fix mistakes, keeping its meaning, language, tone, approximate length and line breaks. Return only the improved text.",
-    [SMART_BAR_ACTION.fixGrammar]:
-      "Fix spelling, grammar and punctuation in the text below. Change nothing else: keep the wording, language, tone and line breaks. Return only the corrected text.",
-  };
-  return {
-    system: SYSTEM,
-    prompt: `${instructions[action]}${contextBlock(context, EDIT_ACTIONS.has(action))}\n\n<text>\n${text}\n</text>`,
+    } Keep the meaning, tone and line breaks. Return only the translation.${contextBlock(context, false)}\n\n<text>\n${text}\n</text>`,
   };
 }
 
@@ -99,11 +103,6 @@ function dictionaryInstructions({ language, fallback }: TranslationTarget) {
     "Never invent pronunciations, meanings or examples: leave out any key you are not sure about. Values are plain strings, with no Markdown.",
   ].join("\n");
 }
-
-const EDIT_ACTIONS = new Set<SmartBarGenerateAction>([
-  SMART_BAR_ACTION.improve,
-  SMART_BAR_ACTION.fixGrammar,
-]);
 
 function contextBlock(
   context: SmartBarRunRequest["context"],

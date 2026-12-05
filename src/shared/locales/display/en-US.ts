@@ -49,6 +49,26 @@ export const displayEnUS = {
       description:
         "Sets up, tests, updates, or removes a local execution bridge so agents can run commands on your computer.",
     },
+    explain: {
+      name: "Explain",
+      description:
+        "Explains selected text so that a non-expert understands it. Pinned to the smart bar by default.",
+    },
+    "improve-writing": {
+      name: "Improve writing",
+      description:
+        "Improves the writing of selected text: clearer and more fluent, same meaning. Pinned to the smart bar for text fields.",
+    },
+    "fix-spelling": {
+      name: "Fix spelling & grammar",
+      description:
+        "Fixes spelling, grammar and punctuation in selected text and changes nothing else. Pinned to the smart bar for text fields.",
+    },
+    summarize: {
+      name: "Summarize",
+      description:
+        "Summarizes a page, a linked page or selected text. Pinned to the right-click menu.",
+    },
   },
   errors: {
     noModel: "No model is set up. Add a provider in Settings → AI providers.",

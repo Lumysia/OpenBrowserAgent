@@ -1,7 +1,7 @@
 import type { LocaleMessages } from "./locales/en-US";
 import type { Preferences } from "./types";
 import type { SidePanelHandoffRequest } from "./side-panel-handoff";
-import type { SmartBarAction, SmartBarGenerateAction } from "./smart-bar";
+import type { SmartBarGenerateAction, SmartBarItem } from "./smart-bar";
 
 export const SMART_BAR_MESSAGE = {
   prepare: "smart-bar:prepare",
@@ -44,7 +44,7 @@ export type SmartBarSettingsChangedMessage = {
 };
 
 export type SmartBarPageConfig = {
-  actions: SmartBarAction[];
+  items: SmartBarItem[];
   hideSite: string;
   messages: SmartBarMessages;
   providerConsent: LocaleMessages["providerConsent"];
@@ -61,6 +61,7 @@ export type SmartBarRunRequest = {
   text: string;
   context?: { before: string; after: string; pageTitle?: string };
   sourceLanguage?: string;
+  editable?: boolean;
 };
 
 export type SmartBarStreamEvent =

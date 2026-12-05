@@ -4,12 +4,9 @@ export const smartBarFrFR: SmartBarLocaleMessages = {
   barLabel: "Barre intelligente",
   actions: {
     ask: "Demander dans le panneau latéral",
-    explain: "Expliquer",
     translate: "Traduire",
     search: "Recherche IA",
     copy: "Copier",
-    improve: "Améliorer le texte",
-    fixGrammar: "Corriger l’orthographe et la grammaire",
   },
   copied: "Copié",
   closeMenu: "Options de la barre intelligente",
@@ -69,6 +66,8 @@ export const smartBarFrFR: SmartBarLocaleMessages = {
   editActions: "Actions pour le texte en cours de saisie",
   editActionsDescription:
     "Affichées lorsque vous sélectionnez du texte dans un champ. Le résultat peut remplacer la sélection.",
+  pinnedDescription:
+    "Les compétences épinglées s’exécutent sur le texte sélectionné avec le modèle de la barre intelligente et affichent le résultat dans une carte.",
   modelDescription:
     "Modèle pour Expliquer, Traduire et les actions d’écriture.",
 };

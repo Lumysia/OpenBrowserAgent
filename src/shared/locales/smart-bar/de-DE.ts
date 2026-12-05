@@ -4,12 +4,9 @@ export const smartBarDeDE: SmartBarLocaleMessages = {
   barLabel: "Smart Bar",
   actions: {
     ask: "In der Seitenleiste fragen",
-    explain: "Erklären",
     translate: "Übersetzen",
     search: "KI-Suche",
     copy: "Kopieren",
-    improve: "Text verbessern",
-    fixGrammar: "Rechtschreibung & Grammatik korrigieren",
   },
   copied: "Kopiert",
   closeMenu: "Smart-Bar-Optionen",
@@ -71,5 +68,7 @@ export const smartBarDeDE: SmartBarLocaleMessages = {
   editActions: "Aktionen für Text, den Sie bearbeiten",
   editActionsDescription:
     "Werden angezeigt, wenn Sie Text in einem Eingabefeld markieren. Das Ergebnis kann die Auswahl ersetzen.",
+  pinnedDescription:
+    "Angeheftete Skills laufen mit dem Modell der Smart Bar auf dem markierten Text; das Ergebnis erscheint in einer Karte.",
   modelDescription: "Modell für Erklären, Übersetzen und die Schreibaktionen.",
 };

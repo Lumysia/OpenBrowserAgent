@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONTEXT_MENU_ID } from "../src/shared/context-menu.ts";
+import {
+  CONTEXT_MENU_ID,
+  contextMenuSkillId,
+} from "../src/shared/context-menu.ts";
 import { submitComposer } from "./browser-composer.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { click as clickAt, hoverTooltip } from "./cdp-input.mjs";
@@ -102,9 +105,9 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
 
     await t.test("items, titles and contexts", async () => {
       await setMenu({ enabled: true, disabledItems: ["copyMarkdown"] });
-      await poll(async () => (await menuItems()).length === 10);
-      await setMenu({ enabled: true, disabledItems: [] });
       await poll(async () => (await menuItems()).length === 11);
+      await setMenu({ enabled: true, disabledItems: [] });
+      await poll(async () => (await menuItems()).length === 12);
       const items = await menuItems();
       assert.deepEqual(
         items.map(({ id, parentId, title, contexts, error }) => ({
@@ -118,14 +121,27 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
           [MENU.parent, undefined, "OpenBrowserAgent", ["all", "tab"]],
           [MENU.ask, "Ask about this page", NOT_SELECTION],
           [MENU.askSelection, 'Ask about "%s"', ["selection"]],
-          [MENU.summarizePage, "Summarize this page", NOT_SELECTION],
           [MENU.translateSelection, 'Translate "%s"', ["selection"]],
           [MENU.translatePage, "Translate this page", ["all", "tab"]],
           [MENU.translateSubtitles, "Translate subtitles", ["video"]],
           [MENU.searchPage, "Search the web about this page", NOT_SELECTION],
           [MENU.searchSelection, 'Search the web for "%s"', ["selection"]],
-          [MENU.summarizeLink, "Summarize linked page", ["link"]],
           [MENU.copyMarkdown, "Copy as Markdown", NOT_SELECTION],
+          [
+            contextMenuSkillId("page", "summarize"),
+            "Summarize this page",
+            NOT_SELECTION,
+          ],
+          [
+            contextMenuSkillId("selection", "summarize"),
+            "Summarize the selected text",
+            ["selection"],
+          ],
+          [
+            contextMenuSkillId("link", "summarize"),
+            "Summarize linked page",
+            ["link"],
+          ],
         ].map((entry) =>
           entry.length === 4
             ? {
@@ -163,7 +179,7 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await setMenu({ enabled: false, disabledItems: [] });
       await poll(async () => (await menuItems()).length === 0);
       await setMenu({ enabled: true, disabledItems: [] });
-      await poll(async () => (await menuItems()).length === 11);
+      await poll(async () => (await menuItems()).length === 12);
     });
 
     let panel;
@@ -233,8 +249,8 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
     const requests = [
       [
         "Summarize this page",
-        { menuItemId: MENU.summarizePage },
-        /Summarize the page the user is viewing \(tab \d+: \W+Menu page\W+ at/,
+        { menuItemId: contextMenuSkillId("page", "summarize") },
+        /Use the \\"summarize\\" skill on the page the user is viewing \(tab \d+: \W+Menu page\W+ at/,
       ],
       [
         "Search the web about this page",
@@ -248,8 +264,11 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       ],
       [
         "Summarize linked page",
-        { menuItemId: MENU.summarizeLink, linkUrl: url("/linked") },
-        /Summarize the linked page at http:\/\/127\.0\.0\.1:\d+\/linked/,
+        {
+          menuItemId: contextMenuSkillId("link", "summarize"),
+          linkUrl: url("/linked"),
+        },
+        /Use the \\"summarize\\" skill on the linked page at http:\/\/127\.0\.0\.1:\d+\/linked/,
       ],
     ];
     for (const [name, info, expected] of requests)

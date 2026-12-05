@@ -1,5 +1,7 @@
+import { BUILTIN_SKILL_NAME } from "../../shared/builtin-skill-names";
 import {
   SMART_BAR_ACTION,
+  smartBarSkillAction,
   smartBarTranslationLanguage,
   type SmartBarGenerateAction,
 } from "../../shared/smart-bar";
@@ -12,6 +14,11 @@ import {
   type SpeechPiece,
 } from "../../shared/speech-language";
 import type { SmartBarOutput } from "./result-output";
+
+const REPLY_LANGUAGE_ACTIONS: SmartBarGenerateAction[] = [
+  smartBarSkillAction(BUILTIN_SKILL_NAME.explain),
+  smartBarSkillAction(BUILTIN_SKILL_NAME.summarize),
+];
 
 export type ReadAloudInput = {
   action: SmartBarGenerateAction;
@@ -46,7 +53,7 @@ export async function readResultPieces(
     languages.page,
     languages.ui,
   ];
-  if (action === SMART_BAR_ACTION.explain)
+  if (REPLY_LANGUAGE_ACTIONS.includes(action))
     return speechPieces(
       [{ text: output.write, hints: hints(languages.reply) }],
       detect,

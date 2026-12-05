@@ -5,6 +5,7 @@ export const contextMenuPtBR: ContextMenuLocaleMessages = {
     ask: "Perguntar sobre esta página",
     askSelection: 'Perguntar sobre "%s"',
     summarizePage: "Resumir esta página",
+    summarizeSelection: "Resumir o texto selecionado",
     searchPage: "Pesquisar na web sobre esta página",
     searchSelection: 'Pesquisar "%s" na web',
     translateSelection: 'Traduzir "%s"',
@@ -25,13 +26,13 @@ export const contextMenuPtBR: ContextMenuLocaleMessages = {
   itemsTitle: "Itens do menu",
   itemsDescription:
     "As ações que abrem o painel lateral entregam a página ao seu agente. Copiar como Markdown não usa IA.",
+  pinnedDescription:
+    "As habilidades fixadas rodam no painel lateral sobre a página, o texto selecionado ou o link em que você clica com o botão direito.",
   itemLabels: {
     ask: "Perguntar sobre esta página ou o texto selecionado",
     translateSelection:
       "Traduzir o texto selecionado (com “Traduzir” da barra inteligente)",
-    summarizePage: "Resumir esta página",
     searchWeb: "Pesquisar na web sobre esta página ou o texto selecionado",
-    summarizeLink: "Resumir a página do link (em links)",
     copyMarkdown: "Copiar como Markdown",
   },
 };

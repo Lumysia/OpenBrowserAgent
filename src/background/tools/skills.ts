@@ -129,7 +129,12 @@ export const skillsTool: ToolDefinition = {
     if (customized) await storage.skills.update((skills) => [...skills, next]);
     if (customized)
       await storage.skillSettings.update((current) =>
-        inheritSkillSettings(current, entry.skill.id, customized.id),
+        inheritSkillSettings(
+          current,
+          entry.skill.id,
+          customized.id,
+          customized.name,
+        ),
       );
     const index = run.skills.findIndex(
       (skill) => normalizeSkillName(skill.name) === name,

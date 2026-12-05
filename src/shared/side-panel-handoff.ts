@@ -1,13 +1,11 @@
 import { getBrowserApi } from "./browser-api";
 import { STORAGE_KEYS } from "./storage-keys";
-import type { SmartBarGenerateAction } from "./smart-bar";
 
 export const SIDE_PANEL_TASK = {
   ask: "ask",
   continue: "continue",
-  summarizePage: "summarizePage",
   searchWeb: "searchWeb",
-  summarizeLink: "summarizeLink",
+  skill: "skill",
   openChat: "openChat",
   openTasks: "openTasks",
   checkSkill: "checkSkill",
@@ -21,11 +19,15 @@ export type SidePanelHandoffRequest =
   | {
       task: typeof SIDE_PANEL_TASK.continue;
       text: string;
-      result: { action: SmartBarGenerateAction; text: string };
+      result: { label: string; text: string };
     }
-  | { task: typeof SIDE_PANEL_TASK.summarizePage }
   | { task: typeof SIDE_PANEL_TASK.searchWeb; text?: string }
-  | { task: typeof SIDE_PANEL_TASK.summarizeLink; linkUrl: string }
+  | {
+      task: typeof SIDE_PANEL_TASK.skill;
+      skill: string;
+      text?: string;
+      linkUrl?: string;
+    }
   | { task: typeof SIDE_PANEL_TASK.openChat; chatId: string }
   | { task: typeof SIDE_PANEL_TASK.openTasks }
   | { task: typeof SIDE_PANEL_TASK.checkSkill; skillId: string };
@@ -72,8 +74,8 @@ export function readSidePanelHandoff(
   if (handoff.task === SIDE_PANEL_TASK.continue && !handoff.result)
     return undefined;
   if (
-    handoff.task === SIDE_PANEL_TASK.summarizeLink &&
-    typeof handoff.linkUrl !== "string"
+    handoff.task === SIDE_PANEL_TASK.skill &&
+    (typeof handoff.skill !== "string" || !handoff.skill)
   )
     return undefined;
   if (
