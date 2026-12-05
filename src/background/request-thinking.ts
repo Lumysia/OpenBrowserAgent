@@ -60,6 +60,8 @@ const CHAT_TEMPLATE_COMPAT = {
   chatTemplateKwargs: { enable_thinking: { $var: "thinking.enabled" } },
 } satisfies OpenAICompletionsCompat;
 
+const CHOSEN_EFFORT_COMPAT = { supportsReasoningEffort: true } as const;
+
 const EFFORT_NONE = {
   reasoning: true,
   thinkingLevelMap: { off: "none" },
@@ -172,7 +174,11 @@ export function requestThinking(
   const effort =
     reasoning && reasoning !== REASONING_DEFAULT ? reasoning : undefined;
   if (model.api === "openai-completions" && !effort) return undefined;
-  const base = known ? fromCatalog(model, known, !!effort) : model;
+  const base = known
+    ? fromCatalog(model, known, !!effort)
+    : effort && model.api === "openai-completions" && !config.catalog
+      ? withCompat(model, CHOSEN_EFFORT_COMPAT)
+      : model;
   if (effort)
     return {
       model: withDeclaredLevels(

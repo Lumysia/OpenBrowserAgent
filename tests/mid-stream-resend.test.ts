@@ -33,7 +33,7 @@ async function run(
     send: (content: FixtureReply) => void,
     drop: () => Promise<void>,
   ) => unknown,
-  { abortOnText = false } = {},
+  { abortOnText = false, abortAfterDrop = false } = {},
 ) {
   let streamed = Promise.withResolvers<void>();
   const handler: FixtureHandler = async (request, response, requests) => {
@@ -41,6 +41,7 @@ async function run(
     const drop = async () => {
       await streamed.promise;
       response.destroy();
+      if (abortAfterDrop) setTimeout(() => agent.abort(), 200);
     };
     await answer(
       requests.length,
@@ -195,6 +196,68 @@ test("a stopped reply is not requested again", async () => {
   assert.equal(requests.length, 1);
   assert.equal(replies.at(-1)?.stopReason, "aborted");
   assert.equal(reply.content, "Still writing");
+});
+
+test("a reply stopped while it waits to be requested again ends there", async () => {
+  const { requests, replies, reply } = await run(
+    "openai",
+    async (_attempt, send, drop) => {
+      send({ text: "Cut here", end: false });
+      await drop();
+    },
+    { abortAfterDrop: true },
+  );
+  assert.equal(requests.length, 1);
+  assert.equal(replies.at(-1)?.stopReason, "aborted");
+  assert.equal(reply.content, "Cut here");
+});
+
+test("a reply that drops after the image retry is requested again without the images", async () => {
+  const streamed = Promise.withResolvers<void>();
+  const fixture = await providerFixture(async (request, response, requests) => {
+    if (requests.length === 1) {
+      response.writeHead(200, { "Content-Type": "text/event-stream" });
+      response.end(
+        'data: {"error":{"message":"unsupported image_url","type":"upstream_error"}}\n\n',
+      );
+    } else if (requests.length === 2) {
+      reply(response, request.protocol, { text: "Cut", end: false });
+      await streamed.promise;
+      response.destroy();
+    } else reply(response, request.protocol, { text: "Fine." });
+  });
+  try {
+    const config = {
+      provider: "openai" as const,
+      apiKey: "fixture-key",
+      modelName: "fixture",
+      baseUrl: `${fixture.baseUrl}/v1`,
+    };
+    const agent = new Agent({
+      streamFn: createProviderStream(config),
+      initialState: { model: piModel(config) },
+    });
+    agent.subscribe((event) => {
+      if (event.type === "message_update") streamed.resolve();
+    });
+    await agent.prompt("Read this", [
+      { type: "image", mimeType: "image/png", data: "aGVsbG8=" },
+    ]);
+    assert.equal(fixture.requests.length, 3);
+    assert.equal(agent.state.errorMessage, undefined);
+    assert.doesNotMatch(JSON.stringify(fixture.requests[2].body), /image_url/);
+    assert.deepEqual(
+      textOf(
+        agent.state.messages.findLast(
+          (message): message is AssistantMessage =>
+            message.role === "assistant",
+        )!,
+      ),
+      ["Fine."],
+    );
+  } finally {
+    await fixture.close();
+  }
 });
 
 test("after the last resend fails, the turn ends with the error and only the latest attempt's text", async () => {

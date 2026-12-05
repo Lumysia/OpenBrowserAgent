@@ -1,8 +1,4 @@
-import type {
-  Api,
-  Model,
-  OpenAICompletionsCompat,
-} from "@earendil-works/pi-ai";
+import type { Api, Model } from "@earendil-works/pi-ai";
 import {
   catalogApiBaseUrl,
   catalogDefaultsTo,

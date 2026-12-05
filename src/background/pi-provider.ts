@@ -306,7 +306,19 @@ export function createProviderStream(
           started = true;
           reply.push(event);
         }
-        throw new Error("The reply ended without a final event");
+        return {
+          ending: {
+            type: "error",
+            reason: "error",
+            error: {
+              ...assistantMessage(model),
+              stopReason: "error",
+              errorMessage:
+                "The provider ended the reply without finishing it.",
+            },
+          },
+          dropped: false,
+        };
       };
       const images = hasImages(context.messages);
       const attempt = () => {

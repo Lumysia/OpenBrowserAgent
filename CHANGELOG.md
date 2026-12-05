@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- A reasoning effort you pick for an Ollama model with levels you declared is now sent to it, the same as for other OpenAI-compatible servers.
+
 ## 0.4.0-alpha.2 - 2026-12-05
 
 - **AI providers:** adding a provider now opens a searchable list of the providers in the Pi agent's catalog, about thirty (OpenAI, Anthropic, Google, Mistral, OpenRouter, DeepSeek, Groq, xAI, Together, Z.ai, MiniMax and more), with their addresses, models and thinking levels filled in, plus **Custom endpoint** for any OpenAI-, OpenAI Responses-, Anthropic- or Ollama-compatible server. Providers you already added keep their keys, models and addresses; DeepSeek, OpenRouter, Z.ai, MiniMax and Gemini now take their model details from the catalog, and AIHubMix and Vercel AI Gateway become plain custom endpoints with the same address. MiniMax's thinking switch no longer shows, because the catalog decides for the models it lists.

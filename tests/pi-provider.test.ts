@@ -108,7 +108,7 @@ for (const provider of [
           JSON.stringify(fixture.requests[1].body),
           /fixture-encrypted/,
         );
-      if (provider === "openai")
+      if (provider === "openai" || provider === "ollama")
         assert.equal(fixture.requests[0].body.reasoning_effort, "high");
       assert.equal(fixture.requests[0].body.temperature, undefined);
     } finally {
