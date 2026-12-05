@@ -40,7 +40,6 @@ export function SkillEditor({
   onSave,
   onDuplicate,
   onDelete,
-  onCheck,
 }: {
   skill: Skill;
   draft: Skill;
@@ -50,7 +49,6 @@ export function SkillEditor({
   onSave: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
-  onCheck?: () => void;
 }) {
   const t = useMessages();
   const filesNotSynced = useNotSyncedHere(SKILL_FILES);
@@ -130,11 +128,6 @@ export function SkillEditor({
           {saved ? <Check size={16} /> : null}
           {saved ? t.common.saved : t.common.save}
         </Button>
-        {onCheck && (
-          <Button variant="outline" onClick={onCheck}>
-            <ListChecks size={16} /> {t.teach.checkAgain}
-          </Button>
-        )}
         {!override && (
           <Button variant="outline" onClick={onDuplicate}>
             <Copy size={16} /> {t.options.duplicateSkill}

@@ -16,16 +16,3 @@ export function sessionOfTab(
     session.tabIds.includes(tabId),
   );
 }
-
-export type SkillCheckResult = {
-  skillId: string;
-  passed: boolean;
-  divergedAt?: number;
-  summary: string;
-  at: number;
-};
-
-export const skillChecks = sessionRecord<Record<string, SkillCheckResult>>(
-  STORAGE_KEYS.skillChecks,
-  () => ({}),
-);

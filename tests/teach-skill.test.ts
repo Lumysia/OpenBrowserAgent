@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SKILL_NAME_MAX_LENGTH } from "../src/shared/config";
-import {
-  resolveSkillCatalog,
-  setSkillInvokeMode,
-  skillInvokeMode,
-} from "../src/shared/skill-catalog";
+import { resolveSkillCatalog } from "../src/shared/skill-catalog";
 import {
   copySkill,
   getSkillBody,
@@ -16,16 +12,14 @@ import {
   parseSkillFrontmatter,
   replaceSkillEntryFile,
   validateSkill,
+  withSkillMetadata,
 } from "../src/shared/skills";
 import {
   buildRecordedSkill,
   DEMONSTRATION_PATH,
-  offersAutomaticUse,
+  guardSkillEdit,
   parseDraft,
-  RECORDED_SKILL_INVOKE,
-  recordedSkillInfo,
   recordedSkillName,
-  withRecordedStatus,
 } from "../src/shared/teach/skill-files";
 import { buildTranscript } from "../src/shared/teach/transcript";
 import type { TeachSession, TeachStep } from "../src/shared/teach/types";
@@ -168,7 +162,6 @@ test("a recorded skill is a SKILL.md plus a value-free demonstration file", () =
     source: "demonstration",
     origin: "https://hr.test",
     recordedAt: "2026-10-19T12:00:00.000Z",
-    status: "draft",
   });
   assert.match(getSkillBody(skill), /references\/demonstration\.json/);
   const demonstration = JSON.parse(skill.files[1].content);
@@ -198,50 +191,56 @@ test("a stored recorded skill reads back in the current reader", () => {
   });
   assert.equal(stored.files[1].kind, "text");
   assert.ok(validateSkill(stored).every((check) => check.ok));
-  assert.equal(recordedSkillInfo(stored)?.status, "draft");
   const [entry] = resolveSkillCatalog([stored], {}, []);
   assert.equal(entry.source, "user");
 });
 
-test("status moves from draft to verified only by marking it", () => {
+test("a recording is saved without a status and the agent may use it on its own", () => {
   const skill = buildRecordedSkill({
     session,
     draft: parseDraft(MODEL_REPLY),
     existingNames: [],
   });
-  assert.equal(recordedSkillInfo(skill)?.status, "draft");
-  const verified = withRecordedStatus(skill, "verified");
-  assert.equal(recordedSkillInfo(verified)?.status, "verified");
-  assert.equal(getSkillBody(verified), getSkillBody(skill));
-  const renamed = normalizeSkill({
-    ...verified,
-    files: replaceSkillEntryFile(verified, "new-name", "Changed", "Body"),
+  assert.equal(getSkillMetadata(skill).status, undefined);
+  const [entry] = resolveSkillCatalog([skill], {}, []);
+  assert.equal(entry.invoke, "auto");
+});
+
+test("a skill recorded before keeps its status line, which nothing reads or changes", () => {
+  const recorded = buildRecordedSkill({
+    session,
+    draft: parseDraft(MODEL_REPLY),
+    existingNames: [],
   });
-  assert.equal(recordedSkillInfo(renamed)?.status, "verified");
-  assert.equal(recordedSkillInfo(copySkill(verified))?.status, "verified");
+  const earlier = withSkillMetadata(recorded, { status: "verified" }, 1);
+  assert.equal(getSkillMetadata(earlier).status, "verified");
+  const edited = normalizeSkill({
+    ...earlier,
+    files: replaceSkillEntryFile(earlier, earlier.name, "Changed", "Body"),
+  });
+  const guarded = guardSkillEdit(earlier, edited);
+  assert.equal(getSkillMetadata(guarded).status, "verified");
+  assert.equal(getSkillMetadata(guarded).source, "demonstration");
+  assert.equal(getSkillBody(guarded), "Body");
+  assert.equal(copySkill(earlier).files[0].content.includes("verified"), true);
   const rewritten = keepSkillMetadata(
-    verified.files[0].content,
+    earlier.files[0].content,
     '---\nname: "x"\ndescription: "y"\n---\n\nNew body',
   );
   assert.match(rewritten, /status: "verified"/);
-  assert.equal(
-    recordedSkillInfo(normalizeSkill({ name: "plain", description: "d" })),
-    undefined,
-  );
+  const [entry] = resolveSkillCatalog([earlier], {}, []);
+  assert.equal(entry.invoke, "auto");
 });
 
-test("recorded skills start manual; automatic use is offered once verified", () => {
-  const skill = buildRecordedSkill({
+test("editing metadata cannot make a skill look recorded or hide that it was", () => {
+  const recorded = buildRecordedSkill({
     session,
     draft: parseDraft(MODEL_REPLY),
     existingNames: [],
   });
-  assert.equal(RECORDED_SKILL_INVOKE, "manual");
-  const settings = setSkillInvokeMode({}, skill.id, RECORDED_SKILL_INVOKE);
-  const invoke = skillInvokeMode(settings, skill.id);
-  assert.equal(invoke, "manual");
-  assert.equal(offersAutomaticUse(skill, invoke), false);
-  const verified = withRecordedStatus(skill, "verified");
-  assert.equal(offersAutomaticUse(verified, invoke), true);
-  assert.equal(offersAutomaticUse(verified, "auto"), false);
+  const forged = withSkillMetadata(recorded, { source: "other" }, 1);
+  assert.equal(
+    getSkillMetadata(guardSkillEdit(recorded, forged)).source,
+    "demonstration",
+  );
 });

@@ -10,7 +10,7 @@ export const TEACH_MESSAGE = {
   keepExample: "teach:keepExample",
   rewrite: "teach:rewrite",
   save: "teach:save",
-  openCheckTab: "teach:openCheckTab",
+  openTryTab: "teach:openTryTab",
   event: "teach:event",
   unrecorded: "teach:unrecorded",
   pageStop: "teach:pageStop",
@@ -40,7 +40,7 @@ export type TeachMessage =
   | ({ type: typeof TEACH_MESSAGE.keepExample; keep: boolean } & StepRef)
   | { type: typeof TEACH_MESSAGE.rewrite; tabId: number }
   | ({ type: typeof TEACH_MESSAGE.save } & TeachSave)
-  | { type: typeof TEACH_MESSAGE.openCheckTab; skillId: string }
+  | { type: typeof TEACH_MESSAGE.openTryTab; skillId: string }
   | { type: typeof TEACH_MESSAGE.event; event: TeachEvent }
   | { type: typeof TEACH_MESSAGE.unrecorded; kind: keyof TeachUnrecorded }
   | { type: typeof TEACH_MESSAGE.pageStop };

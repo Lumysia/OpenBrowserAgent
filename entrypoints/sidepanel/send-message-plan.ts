@@ -27,14 +27,14 @@ import {
 } from "./edit-message";
 import { selectedElementImageAttachments } from "./selected-element-attachment";
 import { generateLocalTitle } from "./sidepanel-context";
-import type { SkillCheckMetadata } from "../../src/shared/teach/check";
+import type { TryRunMetadata } from "../../src/shared/teach/try-run";
 
 export type SendRequest = {
   instruction: string;
   tabs: AttachmentTab[];
   selectedTexts?: SelectedText[];
   skills?: PickedSkill[];
-  skillCheck?: SkillCheckMetadata;
+  tryRun?: TryRunMetadata;
 };
 
 export function messageInstruction(message: ChatMessage | undefined) {
@@ -55,7 +55,7 @@ export function createSendMessagePlan({
   assistantModel,
   skills,
   instruction,
-  skillCheck,
+  tryRun,
 }: {
   chat: Chat;
   text: string;
@@ -69,7 +69,7 @@ export function createSendMessagePlan({
   assistantModel?: { provider: string; name: string };
   skills?: PickedSkill[];
   instruction?: string;
-  skillCheck?: SkillCheckMetadata;
+  tryRun?: TryRunMetadata;
 }) {
   const selectedSkills = skills?.filter(Boolean) || [];
   const visited = mergeChatSources(
@@ -102,7 +102,7 @@ export function createSendMessagePlan({
         : {}),
       ...(selectedSkills.length ? { skills: selectedSkills } : {}),
       ...(instruction ? { instruction } : {}),
-      ...(skillCheck ? { skillCheck } : {}),
+      ...(tryRun ? { tryRun } : {}),
     },
   };
   const assistantMessage: ChatMessage = {

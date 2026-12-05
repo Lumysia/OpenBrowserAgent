@@ -27,7 +27,6 @@ export const STORAGE_KEYS = {
   pageTranslateTabs: "page-translate-tabs",
   setupProgress: "setup-progress",
   teachSessions: "teach-sessions",
-  skillChecks: "skill-checks",
   syncBackends: "sync-backends",
   activeSyncBackendId: "active-sync-backend-id",
   syncDeviceId: "sync-device-id",

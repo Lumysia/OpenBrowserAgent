@@ -112,7 +112,6 @@ export type TeachSession = {
   draft?: TeachDraft;
   failure?: RuntimeFailure;
   endedBy?: TeachEndedBy;
-  redo?: { skillId: string; fromStep: number };
   typedKey?: string;
   typed?: string[];
   unrecorded?: TeachUnrecorded;
@@ -122,5 +121,4 @@ export type TeachStart = {
   tabId: number;
   purpose?: string;
   varies?: string;
-  redo?: TeachSession["redo"];
 };

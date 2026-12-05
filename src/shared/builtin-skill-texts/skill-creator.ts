@@ -18,7 +18,7 @@ A skill is a \`SKILL.md\` (frontmatter \`name\` and \`description\`, then instru
 
 ## Fix a recorded skill
 
-A skill recorded in teach mode has \`references/demonstration.json\` (the recorded steps, as hints) and \`metadata\` in its frontmatter. After a check run went differently, change the steps that failed with \`patch\` so they say what worked in the run; keep the frontmatter as it is.
+A skill recorded in teach mode has \`references/demonstration.json\` (the recorded steps, as hints) and \`metadata\` in its frontmatter. After a run of the skill went differently, change the steps that failed with \`patch\` so they say what worked in the run; keep the frontmatter as it is.
 
 ## New skill from a description
 

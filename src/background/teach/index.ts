@@ -25,7 +25,7 @@ import {
   whenRecordingStops,
 } from "./recorder";
 import type { ExampleReply } from "../../shared/teach/page-protocol";
-import { openCheckTab, redoSteps, saveRecording } from "./save";
+import { openTryTab, saveRecording } from "./save";
 import { writeDraft } from "./writer";
 
 const EXAMPLE_CHARS = 200;
@@ -116,11 +116,7 @@ async function stop(tabId: number) {
 function fromPanel(message: TeachMessage) {
   switch (message.type) {
     case TEACH_MESSAGE.start:
-      return (async () =>
-        startRecording(
-          message,
-          message.redo ? await redoSteps(message.redo) : [],
-        ))();
+      return startRecording(message);
     case TEACH_MESSAGE.stop:
       return stop(message.tabId);
     case TEACH_MESSAGE.discard:
@@ -137,8 +133,8 @@ function fromPanel(message: TeachMessage) {
       return write(message.tabId);
     case TEACH_MESSAGE.save:
       return saveRecording(message);
-    case TEACH_MESSAGE.openCheckTab:
-      return openCheckTab(message.skillId);
+    case TEACH_MESSAGE.openTryTab:
+      return openTryTab(message.skillId);
   }
   return undefined;
 }

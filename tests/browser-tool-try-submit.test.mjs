@@ -20,10 +20,10 @@ const PAGE = `<title>Forms</title>
   <input type="image" alt="Go" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="20" height="20">
 </form>`;
 
-const REFUSED = "this is a check run: ask the user first";
+const REFUSED = "this is a try-out of a recorded skill: ask the user first";
 
 test(
-  "a check run's act refuses steps that would submit a form, by structure",
+  "a try-out run's act refuses steps that would submit a form, by structure",
   { timeout: BROWSER_TEST_TIMEOUT * 2 },
   async () => {
     const fixture = await browserToolFixture((request, response) => {
@@ -81,7 +81,7 @@ test(
       const names = Object.keys(steps);
       const texts = await fixture.run(
         names.map((name) => act(steps[name])),
-        { metadata: { skillCheck: { skillId: "fixture-skill" } } },
+        { metadata: { tryRun: { skillId: "fixture-skill" } } },
       );
       const refused = Object.fromEntries(
         names.map((name, index) => [name, texts[index].includes(REFUSED)]),

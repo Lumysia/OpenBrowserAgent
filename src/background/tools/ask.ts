@@ -3,7 +3,7 @@ import { storage } from "../../shared/storage";
 import {
   confirmsSubmit,
   withConfirmSubmitOptions,
-} from "../../shared/teach/check";
+} from "../../shared/teach/try-run";
 import { TOOL_NAME } from "../../shared/tool-names";
 import type {
   QuestionToolAnswer,
@@ -53,7 +53,7 @@ export const askTool: ToolDefinition = {
             confirmSubmit: {
               type: "string",
               description:
-                "Check runs only: the ref act named when it refused a step that submits a form. The user then chooses between Submit and Don't submit (your options are replaced).",
+                "Try-out runs of a recorded skill only: the ref act named when it refused a step that submits a form. The user then chooses between Submit and Don't submit (your options are replaced).",
             },
           },
           ["question", "options"],
@@ -117,14 +117,14 @@ function confirmedSubmits(
   answers: QuestionToolAnswer[],
   t: Messages,
 ) {
-  if (!run.skillCheck) return [];
+  if (!run.tryRun) return [];
   return questions.flatMap((question, index) => {
     const answer =
       answers.find((item) => item.question === question.question) ||
       answers[index];
     if (!question.confirmSubmit || !answer) return [];
     if (!confirmsSubmit(answer.answers, t) || answer.customAnswer) return [];
-    run.skillCheck!.confirmedSubmits.add(question.confirmSubmit);
+    run.tryRun!.confirmedSubmits.add(question.confirmSubmit);
     return [question.confirmSubmit];
   });
 }

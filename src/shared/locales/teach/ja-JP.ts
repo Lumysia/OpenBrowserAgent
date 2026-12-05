@@ -88,33 +88,18 @@ export const teachJaJP: TeachLocaleMessages = {
     instructions: "エージェントが従う手順",
     stored:
       "スキルとしてステップ（どのページのどの要素か）と一緒に保存されます。入力した内容は保存されません。他のスキルと同じように同期されます。",
-    check: "保存して確認",
-    checkHint: "新しいタブでスキルを一度実行し、最後のステップの前に確認します",
-    draft: "スキップして下書きとして保存",
+    save: "保存",
+    tryNow: "保存して試す",
+    tryNowHint:
+      "スキルを保存し、新しいタブで一度実行して、最後のステップの前に確認します",
   },
-  check: {
-    message: "記録したスキル {name} を確認",
-    passed: "確認に成功しました：{name} は確認済みです。",
-    auto: "エージェントに自動で使わせる",
-    autoOn: "リクエストに合うとき、エージェントが {name} を使います。",
-    diverged: "ステップ {step} で動作が異なりました。",
-    divergedNoStep: "確認中に動作が異なりました。",
-    fix: "ステップを修正",
-    fixMessage: "この確認をもとに {name} のステップを修正",
-    recordAgain: "ここから記録し直す",
-    keepDraft: "下書きとして保存",
-    done: "完了",
+  tryNow: {
+    message: "記録したスキル {name} を試す",
     submit: "送信する",
     dontSubmit: "送信しない",
   },
-  status: {
-    recorded: "記録",
-    draft: "下書き",
-    verified: "確認済み",
-  },
   skillsHint:
     "スキルを記録するには、タスクを始めるページでサイドパネルを開き、「+」→「スキルを記録」を選びます。",
-  checkAgain: "もう一度確認",
   tool: {
     skillCheck: { running: "確認結果を報告中", done: "確認結果を報告しました" },
   },

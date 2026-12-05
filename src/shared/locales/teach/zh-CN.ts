@@ -85,33 +85,17 @@ export const teachZhCN: TeachLocaleMessages = {
     instructions: "智能体将遵循的说明",
     stored:
       "将保存为技能，包含其步骤：在哪个页面用了哪个控件。不会保存你输入的内容。它会像其他技能一样同步。",
-    check: "保存并检查",
-    checkHint: "在新标签页中运行一次技能，最后一步前会先问你",
-    draft: "跳过，保存为草稿",
+    save: "保存",
+    tryNow: "保存并试用",
+    tryNowHint: "保存技能，在新标签页中运行一次，最后一步前会先问你",
   },
-  check: {
-    message: "检查录制的技能 {name}",
-    passed: "检查通过：{name} 已验证。",
-    auto: "让智能体自动使用",
-    autoOn: "智能体现在会在请求合适时使用 {name}。",
-    diverged: "检查在第 {step} 步出现了不同。",
-    divergedNoStep: "检查过程出现了不同。",
-    fix: "修正步骤",
-    fixMessage: "根据这次检查修正 {name} 的步骤",
-    recordAgain: "从这里重新录制",
-    keepDraft: "保存为草稿",
-    done: "完成",
+  tryNow: {
+    message: "试用录制的技能 {name}",
     submit: "提交",
     dontSubmit: "不提交",
   },
-  status: {
-    recorded: "已录制",
-    draft: "草稿",
-    verified: "已验证",
-  },
   skillsHint:
     "要录制技能，请在任务开始的页面打开侧边栏，然后选择“+”→“录制技能”。",
-  checkAgain: "再次检查",
   tool: {
     skillCheck: { running: "正在报告检查结果", done: "报告了检查结果" },
   },

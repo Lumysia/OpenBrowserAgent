@@ -86,7 +86,7 @@ export const displayKo: DisplayMessages = {
     teachEmpty: "기록된 내용이 없습니다. 페이지에서 작업을 한 뒤 중지하세요.",
     teachNoInstructions: "모델이 지침을 작성하지 않았습니다. 다시 시도하세요.",
     teachGone: "이 기록은 더 이상 없습니다.",
-    teachCheckTab: "확인용 탭을 열 수 없습니다.",
+    teachTryTab: "스킬용 탭을 열 수 없습니다.",
     teachBusy: "다른 기록이 열려 있습니다. 먼저 저장하거나 삭제하세요.",
     teachTabBusy: "에이전트가 이 탭에서 작업 중입니다. 끝난 뒤 기록하세요.",
   },

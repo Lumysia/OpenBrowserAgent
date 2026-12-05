@@ -112,10 +112,7 @@ function armIdleCheck() {
   });
 }
 
-export async function startRecording(
-  start: TeachStart,
-  steps: TeachStep[] = [],
-) {
+export async function startRecording(start: TeachStart) {
   const api = getBrowserApi();
   const tab = await api.tabs.get(start.tabId);
   if (!isScriptableUrl(tab.url))
@@ -143,10 +140,9 @@ export async function startRecording(
     startUrl: urlPattern(tab.url),
     purpose: (start.purpose || "").trim().slice(0, TEACH_LIMITS.noteChars),
     varies: (start.varies || "").trim().slice(0, TEACH_LIMITS.noteChars),
-    steps,
+    steps: [],
     state: TEACH_STATE.recording,
     dropped: 0,
-    ...(start.redo ? { redo: start.redo } : {}),
     typedKey: newFingerprintKey(),
     typed: [],
   };

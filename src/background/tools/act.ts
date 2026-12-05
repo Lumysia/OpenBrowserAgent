@@ -25,7 +25,7 @@ import {
   type StepReport,
 } from "./act-report";
 import { areCdpAvailable } from "../../shared/runtime-capabilities";
-import { refuseUnconfirmedSubmit } from "./check-submit";
+import { refuseUnconfirmedSubmit } from "./try-submit";
 import { uploadStep, UPLOAD_SOURCES_HELP } from "./act-upload";
 import { pageHeader } from "./page";
 import { snapshotPage } from "../page-reading";

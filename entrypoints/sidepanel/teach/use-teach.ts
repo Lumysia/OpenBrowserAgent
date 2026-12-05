@@ -2,21 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getActiveTab, isScriptableUrl } from "../../../src/shared/browser";
 import { getBrowserApi } from "../../../src/shared/browser-api";
 import { focusTab } from "../../../src/shared/tab-navigation";
-import { setSkillInvokeMode } from "../../../src/shared/skill-catalog";
-import { storage } from "../../../src/shared/storage";
 import { STORAGE_KEYS } from "../../../src/shared/storage-keys";
 import { sessionRecord } from "../../../src/shared/session-record";
-import { skillCheckInstruction } from "../../../src/shared/teach/check";
 import {
   sendTeachMessage,
   TEACH_MESSAGE,
   type TeachSaved,
 } from "../../../src/shared/teach/messages";
-import {
-  skillChecks,
-  teachSessions,
-  type SkillCheckResult,
-} from "../../../src/shared/teach/records";
+import { teachSessions } from "../../../src/shared/teach/records";
+import { tryRunInstruction } from "../../../src/shared/teach/try-run";
 import type { TeachSession } from "../../../src/shared/teach/types";
 import { formatMessage } from "../../../src/shared/text";
 import { userErrorText } from "../../../src/shared/user-errors";
@@ -31,8 +25,6 @@ const runTabs = sessionRecord<Record<string, number>>(
   STORAGE_KEYS.runTabs,
   () => ({}),
 );
-
-const SKILL_CREATOR = "skill-creator";
 
 export type TeachStartTarget = {
   tabId: number;
@@ -58,20 +50,15 @@ export function useTeach({
   const t = useMessages();
   const language = useUiLanguage() ?? "";
   const [sessions, setSessions] = useState<Record<string, TeachSession>>({});
-  const [checks, setChecks] = useState<Record<string, SkillCheckResult>>({});
   const [starting, setStarting] = useState<TeachStartTarget>();
   const [pending, setPending] = useState<TeachSend & { chatId: string }>();
   const [error, setError] = useState("");
-  const [fixing, setFixing] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     void teachSessions.get().then(setSessions);
-    void skillChecks.get().then(setChecks);
     const stopSessions = teachSessions.watch(setSessions);
-    const stopChecks = skillChecks.watch(setChecks);
     return () => {
       stopSessions();
-      stopChecks();
     };
   }, []);
 
@@ -86,7 +73,6 @@ export function useTeach({
     () => Object.values(sessions).sort((a, b) => b.startedAt - a.startedAt)[0],
     [sessions],
   );
-  const check = currentChatId ? checks[currentChatId] : undefined;
 
   const run = useCallback(
     async (work: () => Promise<unknown>) => {
@@ -131,15 +117,15 @@ export function useTeach({
       setStarting(undefined);
     });
 
-  const startCheck = (skillId: string, checkedName?: string) =>
+  const tryNow = (skillId: string, savedName?: string) =>
     run(async () => {
       const name =
-        checkedName || skills.find((skill) => skill.id === skillId)?.name || "";
+        savedName || skills.find((skill) => skill.id === skillId)?.name || "";
       const opened = await sendTeachMessage<{
         tabId: number;
         title: string;
         url: string;
-      }>({ type: TEACH_MESSAGE.openCheckTab, skillId });
+      }>({ type: TEACH_MESSAGE.openTryTab, skillId });
       const tab = await getBrowserApi().tabs.get(opened.tabId);
       const attached = toAttachmentTab(tab);
       const picked = skills.find((skill) => skill.id === skillId) || {
@@ -149,22 +135,22 @@ export function useTeach({
       };
       setPending({
         chatId: createChat().id,
-        content: formatMessage(t.teach.check.message, { name }),
-        instruction: skillCheckInstruction({
+        content: formatMessage(t.teach.tryNow.message, { name }),
+        instruction: tryRunInstruction({
           name,
           tabId: opened.tabId,
           replyLanguage: language,
         }),
         tabs: attached ? [attached] : ([] as AttachmentTab[]),
         skills: [picked],
-        skillCheck: { skillId },
+        tryRun: { skillId },
       });
     });
 
   const save = (
     tabId: number,
     draft: { name: string; description: string; body: string },
-    check: boolean,
+    thenTry: boolean,
   ) =>
     run(async () => {
       const saved = await sendTeachMessage<TeachSaved>({
@@ -172,47 +158,7 @@ export function useTeach({
         tabId,
         ...draft,
       });
-      if (check) await startCheck(saved.skillId, saved.name);
-    });
-
-  const dismissCheck = (chatId: string) =>
-    run(() =>
-      skillChecks.update((current) => {
-        const next = { ...current };
-        delete next[chatId];
-        return next;
-      }),
-    );
-
-  const allowAutomatic = (skillId: string) =>
-    run(() =>
-      storage.skillSettings.update((current) =>
-        setSkillInvokeMode(current, skillId, "auto"),
-      ),
-    );
-
-  const fixSteps = (chatId: string, result: SkillCheckResult, name: string) => {
-    const creator = skills.find((skill) => skill.name === SKILL_CREATOR);
-    const skill = skills.find((item) => item.id === result.skillId);
-    setFixing((current) => ({ ...current, [chatId]: true }));
-    send({
-      content: formatMessage(t.teach.check.fixMessage, { name }),
-      instruction: `The check run of the recorded skill "${name}" above went differently${result.divergedAt ? ` at step ${result.divergedAt}` : ""}: ${result.summary} Fix the skill's steps from what worked in this run, as the skill-creator skill says for a recorded skill (skills tool, patch). Keep its frontmatter. Then tell the user briefly what changed and that it is still a draft until it is checked again.`,
-      tabs: [],
-      skills: [creator, skill].filter((item): item is PickedSkill => !!item),
-    });
-  };
-
-  const recordAgain = (chatId: string, result: SkillCheckResult) =>
-    run(async () => {
-      const tabId = (await runTabs.get())[chatId] ?? (await getActiveTab())?.id;
-      if (tabId === undefined) return;
-      await sendTeachMessage({
-        type: TEACH_MESSAGE.start,
-        tabId,
-        redo: { skillId: result.skillId, fromStep: result.divergedAt || 1 },
-      });
-      await dismissCheck(chatId);
+      if (thenTry) await tryNow(saved.skillId, saved.name);
     });
 
   const stop = (tabId: number) =>
@@ -247,9 +193,6 @@ export function useTeach({
     session,
     starting,
     error,
-    check:
-      check && currentChatId ? { chatId: currentChatId, ...check } : undefined,
-    fixing: currentChatId ? !!fixing[currentChatId] : false,
     openStart,
     cancelStart: () => setStarting(undefined),
     start,
@@ -259,11 +202,7 @@ export function useTeach({
     message,
     keepExample,
     save,
-    startCheck,
-    dismissCheck,
-    allowAutomatic,
-    fixSteps,
-    recordAgain,
+    tryNow,
   };
 }
 

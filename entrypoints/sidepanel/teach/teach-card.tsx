@@ -7,7 +7,6 @@ import { userErrorText } from "../../../src/shared/user-errors";
 import { Button, Feedback, Input, Label } from "../../../src/ui/components";
 import { useMessages } from "../../../src/ui/messages";
 import { useChat, useComposer } from "../sidepanel-providers";
-import { TeachCheckCard } from "./teach-check-card";
 import { TeachRecordingCard } from "./teach-recording-card";
 import { TeachSaveCard } from "./teach-save-card";
 import type { TeachController, TeachStartTarget } from "./use-teach";
@@ -16,7 +15,7 @@ export function TeachCard() {
   const { teach } = useComposer();
   const { streaming } = useChat();
   const t = useMessages();
-  const { session, starting, check } = teach;
+  const { session, starting } = teach;
   if (starting) return <TeachStartCard target={starting} teach={teach} />;
   if (
     session?.state === TEACH_STATE.recording ||
@@ -43,8 +42,6 @@ export function TeachCard() {
         teach={teach}
       />
     );
-  if (check && !streaming)
-    return <TeachCheckCard check={check} teach={teach} disabled={streaming} />;
   return null;
 }
 

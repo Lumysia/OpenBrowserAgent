@@ -89,7 +89,7 @@ export const displayDeDE: DisplayMessages = {
     teachNoInstructions:
       "Das Modell hat keine Anweisungen geschrieben. Versuchen Sie es erneut.",
     teachGone: "Diese Aufzeichnung gibt es nicht mehr.",
-    teachCheckTab: "Der Tab für die Prüfung konnte nicht geöffnet werden.",
+    teachTryTab: "Der Tab für den Skill konnte nicht geöffnet werden.",
     teachBusy:
       "Eine andere Aufzeichnung ist noch offen. Speichern oder verwerfen Sie sie zuerst.",
     teachTabBusy:

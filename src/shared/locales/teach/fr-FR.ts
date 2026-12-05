@@ -92,34 +92,18 @@ export const teachFrFR: TeachLocaleMessages = {
     instructions: "Instructions que l’agent suivra",
     stored:
       "Enregistrée comme compétence avec ses étapes : quel contrôle sur quelle page. Ce que vous avez tapé n’est pas conservé. Elle se synchronise comme vos autres compétences.",
-    check: "Enregistrer et vérifier",
-    checkHint:
-      "Exécute la compétence une fois dans un nouvel onglet et vous demande avant la dernière étape",
-    draft: "Passer, enregistrer comme brouillon",
+    save: "Enregistrer",
+    tryNow: "Enregistrer et essayer",
+    tryNowHint:
+      "Enregistre la compétence, l’exécute une fois dans un nouvel onglet et vous demande avant la dernière étape",
   },
-  check: {
-    message: "Vérifier la compétence enregistrée {name}",
-    passed: "Vérification réussie : {name} est vérifiée.",
-    auto: "Laisser l’agent l’utiliser automatiquement",
-    autoOn: "L’agent utilise désormais {name} quand une demande s’y prête.",
-    diverged: "La vérification a divergé à l’étape {step}.",
-    divergedNoStep: "La vérification a divergé.",
-    fix: "Corriger les étapes",
-    fixMessage: "Corriger les étapes de {name} d’après cette vérification",
-    recordAgain: "Réenregistrer à partir d’ici",
-    keepDraft: "Enregistrer comme brouillon",
-    done: "Terminé",
+  tryNow: {
+    message: "Essayer la compétence enregistrée {name}",
     submit: "Envoyer",
     dontSubmit: "Ne pas envoyer",
   },
-  status: {
-    recorded: "Enregistrée",
-    draft: "Brouillon",
-    verified: "Vérifiée",
-  },
   skillsHint:
     "Pour enregistrer une compétence, ouvrez le panneau latéral sur la page où la tâche commence et choisissez + → Enregistrer une compétence.",
-  checkAgain: "Vérifier à nouveau",
   tool: {
     skillCheck: {
       running: "Envoi du résultat de la vérification",

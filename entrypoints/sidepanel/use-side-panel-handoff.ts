@@ -39,7 +39,6 @@ export function useSidePanelHandoff({
   ready,
   openChat,
   showTasks,
-  checkSkill,
   findSkill,
   importChat,
   createChat,
@@ -53,7 +52,6 @@ export function useSidePanelHandoff({
   ready: boolean;
   openChat: (chatId: string) => void;
   showTasks: () => void;
-  checkSkill: (skillId: string) => void;
   findSkill: (name: string) => HandoffSkill | undefined;
   importChat: (chat: Chat) => void;
   createChat: () => Chat;
@@ -115,8 +113,6 @@ export function useSidePanelHandoff({
     if (handoff.task === SIDE_PANEL_TASK.openChat)
       return openChat(handoff.chatId);
     if (handoff.task === SIDE_PANEL_TASK.openTasks) return showTasks();
-    if (handoff.task === SIDE_PANEL_TASK.checkSkill)
-      return checkSkill(handoff.skillId);
     if (handoff.task === SIDE_PANEL_TASK.continue) {
       importChat(continuedChat(handoff, t));
       focusComposer();
@@ -168,7 +164,6 @@ export function useSidePanelHandoff({
   }, [
     attachSelectedText,
     attachTab,
-    checkSkill,
     composerRef,
     createChat,
     findSkill,

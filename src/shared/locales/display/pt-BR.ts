@@ -90,7 +90,7 @@ export const displayPtBR: DisplayMessages = {
     teachEmpty: "Nada foi gravado. Faça a tarefa na página e depois pare.",
     teachNoInstructions: "O modelo não escreveu instruções. Tente de novo.",
     teachGone: "Esta gravação não existe mais.",
-    teachCheckTab: "Não foi possível abrir a guia para a verificação.",
+    teachTryTab: "Não foi possível abrir a guia da habilidade.",
     teachBusy:
       "Outra gravação está aberta. Salve ou descarte essa gravação primeiro.",
     teachTabBusy:

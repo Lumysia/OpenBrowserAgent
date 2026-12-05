@@ -240,10 +240,6 @@ function SidepanelRoot() {
       navigation.showChat();
     },
     showTasks: () => navigation.showTasks(),
-    checkSkill: (skillId) => {
-      navigation.showChat();
-      void teach.startCheck(skillId);
-    },
     findSkill: findPinnedSkill,
     importChat,
     createChat,
