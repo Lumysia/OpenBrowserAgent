@@ -45,7 +45,7 @@ export const settingsDeDE: SettingsMessages = {
   pinned: {
     label: "Angeheftete Skills",
     add: "Skill anheften",
-    remove: "{skill} lösen",
+    remove: "{skill} nicht mehr anheften",
     none: "Keine Skills angeheftet.",
     full: "Hier lassen sich höchstens {max} Skills anheften.",
   },

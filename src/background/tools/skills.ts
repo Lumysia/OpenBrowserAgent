@@ -133,7 +133,7 @@ export const skillsTool: ToolDefinition = {
           current,
           entry.skill.id,
           customized.id,
-          customized.name,
+          entry.skill.name,
         ),
       );
     const index = run.skills.findIndex(

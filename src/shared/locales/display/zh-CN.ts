@@ -45,21 +45,21 @@ export const displayZhCN: DisplayMessages = {
     },
     explain: {
       name: "解释",
-      description: "解释所选文字，让非专业人士也能看懂。默认固定在智能工具栏。",
+      description: "解释所选文本，让非专业人士也能看懂。默认固定在智能工具栏。",
     },
     "improve-writing": {
       name: "改进写法",
       description:
-        "改进所选文字的写法：更清晰流畅，意思不变。为文本框固定在智能工具栏。",
+        "改进所选文本的写法：更清晰流畅，意思不变。为文本框固定在智能工具栏。",
     },
     "fix-spelling": {
       name: "修正拼写和语法",
       description:
-        "只修正所选文字的拼写、语法和标点，其他一概不改。为文本框固定在智能工具栏。",
+        "只修正所选文本的拼写、语法和标点，其他一概不改。为文本框固定在智能工具栏。",
     },
     summarize: {
       name: "总结",
-      description: "总结页面、链接页面或所选文字。固定在右键菜单。",
+      description: "总结页面、链接页面或所选文本。固定在右键菜单。",
     },
   },
   errors: {

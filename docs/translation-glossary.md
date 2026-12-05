@@ -226,10 +226,10 @@ A **pinned skill** is a skill the person has put where they use it: on the smart
 | pinned skill          | 已固定的技能    | 已釘選的技能    | ピン留めしたスキル        | 고정한 스킬      |
 | pin / unpin (a skill) | 固定 / 取消固定 | 釘選 / 取消釘選 | ピン留め / ピン留めを外す | 고정 / 고정 해제 |
 
-| English               | Français               | Deutsch            | Español          | Português         |
-| --------------------- | ---------------------- | ------------------ | ---------------- | ----------------- |
-| pinned skill          | compétence épinglée    | angehefteter Skill | habilidad fijada | habilidade fixada |
-| pin / unpin (a skill) | épingler / désépingler | anheften / lösen   | fijar / desfijar | fixar / desafixar |
+| English               | Français               | Deutsch                        | Español                | Português         |
+| --------------------- | ---------------------- | ------------------------------ | ---------------------- | ----------------- |
+| pinned skill          | compétence épinglée    | angehefteter Skill             | habilidad fijada       | habilidade fixada |
+| pin / unpin (a skill) | épingler / désépingler | anheften / nicht mehr anheften | fijar / dejar de fijar | fixar / desafixar |
 
 ## Toolbar menu
 

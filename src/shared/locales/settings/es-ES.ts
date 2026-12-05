@@ -45,7 +45,7 @@ export const settingsEsES: SettingsMessages = {
   pinned: {
     label: "Habilidades fijadas",
     add: "Fijar una habilidad",
-    remove: "Desfijar {skill}",
+    remove: "Dejar de fijar {skill}",
     none: "No hay habilidades fijadas.",
     full: "Aquí se pueden fijar como máximo {max} habilidades.",
   },

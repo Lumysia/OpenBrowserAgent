@@ -45,7 +45,7 @@ export function PinnedSkillsEditor({
   const choices = availableSkills(entries).filter(
     (skill) => !pinnedNames.has(normalizeSkillName(skill.name)),
   );
-  const full = names.length >= PINNED_SKILLS_MAX_PER_SURFACE;
+  const full = pinned.length >= PINNED_SKILLS_MAX_PER_SURFACE;
   return (
     <div className="settings-host-list">
       <Label htmlFor={id} className={hideLabel ? "visually-hidden" : undefined}>
@@ -83,7 +83,7 @@ export function PinnedSkillsEditor({
       ) : (
         <Select
           value=""
-          onValueChange={(name) => onChange(pinSkill(names, name))}
+          onValueChange={(name) => onChange(pinSkill([...pinnedNames], name))}
         >
           <SelectTrigger id={id} disabled={!choices.length}>
             <SelectValue placeholder={s.add} />

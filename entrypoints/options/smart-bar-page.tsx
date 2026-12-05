@@ -81,6 +81,7 @@ export function SmartBarPage() {
         names={pins[surface]}
         onChange={(names) => setPins(surface, names)}
       />
+      <small className="muted">{s.pinnedDescription}</small>
     </div>
   );
 
@@ -126,7 +127,7 @@ export function SmartBarPage() {
       <SettingsSection
         icon={<ListChecks />}
         title={s.pageActions}
-        description={`${s.pageActionsDescription} ${s.pinnedDescription}`}
+        description={s.pageActionsDescription}
       >
         {actionToggles(
           SMART_BAR_PAGE_ACTIONS,

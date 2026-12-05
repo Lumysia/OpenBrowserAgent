@@ -484,3 +484,10 @@
   gap: 8px;
   margin-top: 12px;
 }
+
+.chat-suggestions button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

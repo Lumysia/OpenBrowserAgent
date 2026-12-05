@@ -64,6 +64,6 @@ export const smartBarZhCN: SmartBarLocaleMessages = {
   editActions: "正在编辑的文本的操作",
   editActionsDescription: "在文本框中选中文本时显示。结果可以替换所选内容。",
   pinnedDescription:
-    "固定的技能用智能工具栏的模型处理所选文字，并在卡片中显示结果。",
+    "固定的技能用智能工具栏的模型处理所选文本，并在卡片中显示结果。",
   modelDescription: "用于解释、翻译、改进写法和修正拼写语法的模型。",
 };

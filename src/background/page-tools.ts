@@ -41,6 +41,8 @@ export function setupPageTools() {
   });
   storage.preferences.watch(() => pageToolsChanged());
   storage.language.watch(() => pageToolsChanged());
+  storage.skills.watch(() => pageToolsChanged());
+  storage.skillSettings.watch(() => pageToolsChanged());
 }
 
 export function handlePageToolsMessage(

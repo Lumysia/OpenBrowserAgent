@@ -51,7 +51,6 @@ export const CONTEXT_MENU_ID = {
   parent: "oba-menu",
   ask: "oba-ask",
   askSelection: "oba-ask-selection",
-  summarizePage: "oba-summarize-page",
   translateSelection: "oba-translate-selection",
   translatePage: "oba-translate-page",
   translateSubtitles: "oba-translate-subtitles",
@@ -97,7 +96,6 @@ type ContextMenuTitles = {
   parent: string;
   ask: string;
   askSelection: string;
-  summarizePage: string;
   translateSelection: string;
   translatePage: string;
   translateSubtitles: string;

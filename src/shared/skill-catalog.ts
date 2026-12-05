@@ -7,8 +7,9 @@ import type { Skill, SkillInvokeMode, SkillSettings } from "./types";
 export const SKILL_INVOKE_MODES: SkillInvokeMode[] = ["auto", "manual", "off"];
 const DEFAULT_SKILL_INVOKE_MODE: SkillInvokeMode = "auto";
 
-export function defaultSkillInvokeMode(name: string): SkillInvokeMode {
-  return MANUAL_BUILTIN_SKILLS.includes(normalizeSkillName(name))
+export function defaultSkillInvokeMode(builtinName?: string): SkillInvokeMode {
+  return builtinName !== undefined &&
+    MANUAL_BUILTIN_SKILLS.includes(normalizeSkillName(builtinName))
     ? "manual"
     : DEFAULT_SKILL_INVOKE_MODE;
 }
@@ -35,7 +36,11 @@ export function resolveSkillCatalog(
   const entry = (skill: Skill, source: SkillSource): SkillEntry => ({
     skill,
     source,
-    invoke: skillInvokeMode(settings, skill.id, skill.name),
+    invoke: skillInvokeMode(
+      settings,
+      skill.id,
+      source === "builtin" ? skill.name : undefined,
+    ),
   });
   return [
     ...builtins.map((builtin) => {
@@ -51,9 +56,9 @@ export function resolveSkillCatalog(
 export function skillInvokeMode(
   settings: SkillSettings,
   id: string,
-  name = "",
+  builtinName?: string,
 ): SkillInvokeMode {
-  return settings[id]?.invoke || defaultSkillInvokeMode(name);
+  return settings[id]?.invoke || defaultSkillInvokeMode(builtinName);
 }
 
 export function normalizeSkillSettings(value: unknown): SkillSettings {
@@ -72,10 +77,10 @@ export function setSkillInvokeMode(
   settings: SkillSettings,
   id: string,
   invoke: SkillInvokeMode,
-  name = "",
+  builtinName?: string,
 ): SkillSettings {
   const next = { ...settings };
-  if (invoke === defaultSkillInvokeMode(name)) delete next[id];
+  if (invoke === defaultSkillInvokeMode(builtinName)) delete next[id];
   else next[id] = { invoke };
   return next;
 }
@@ -108,13 +113,12 @@ export function inheritSkillSettings(
   settings: SkillSettings,
   fromId: string,
   toId: string,
-  name = "",
+  builtinName?: string,
 ) {
   return setSkillInvokeMode(
     settings,
     toId,
-    skillInvokeMode(settings, fromId, name),
-    name,
+    skillInvokeMode(settings, fromId, builtinName),
   );
 }
 

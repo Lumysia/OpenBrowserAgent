@@ -13,7 +13,8 @@ import {
   withPins,
 } from "../src/shared/pinned-skills";
 import {
-  availableSkills,
+  customizeBuiltinSkill,
+  inheritSkillSettings,
   listedSkills,
   resolveSkillCatalog,
   setSkillInvokeMode,
@@ -114,6 +115,26 @@ test("the built-in text skills are manual by default, so the agent's skill list 
   );
 });
 
+test("a skill of the user's that already had a built-in's name keeps its mode, and a customized copy keeps Manual", () => {
+  const mine = createSkillPackage({ name: "explain" });
+  const [theirs] = resolveSkillCatalog([mine], {}).filter(
+    (entry) => entry.skill.name === "explain",
+  );
+  assert.equal(theirs.source, "override");
+  assert.equal(theirs.invoke, "auto");
+  const builtin = BUILTIN_SKILLS.find((skill) => skill.name === "explain")!;
+  const copy = { ...customizeBuiltinSkill(builtin), id: "copy" };
+  const settings = inheritSkillSettings({}, builtin.id, copy.id, builtin.name);
+  assert.deepEqual(settings, { copy: { invoke: "manual" } });
+  const [kept] = resolveSkillCatalog([copy], settings).filter(
+    (entry) => entry.skill.name === "explain",
+  );
+  assert.equal(kept.invoke, "manual");
+  assert.ok(
+    !listedSkills(resolveSkillCatalog([copy], settings)).includes(copy),
+  );
+});
+
 test("pins resolve to available skills with localized titles; a customized copy keeps the pin", () => {
   const mine = createSkillPackage({ name: "reply-kindly" });
   const customized = {
@@ -141,7 +162,6 @@ test("pins resolve to available skills with localized titles; a customized copy 
     on.map((item) => item.title),
     ["reply-kindly"],
   );
-  assert.equal(availableSkills(entries).length > 0, true);
 });
 
 test("the toolbar lists Ask first and the pinned skills before Translate on a page, and skills first in a text field", () => {

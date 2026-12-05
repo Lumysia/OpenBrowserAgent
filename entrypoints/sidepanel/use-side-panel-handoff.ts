@@ -149,7 +149,12 @@ export function useSidePanelHandoff({
         );
       if (!isSkillRequest(handoff)) return;
       const found = findSkill(handoff.skill);
-      if (!found) return;
+      if (!found) {
+        if (tab) attachTab(tab);
+        if (selection) attachSelectedText(selection);
+        focusComposer();
+        return;
+      }
       const tabs = tab && !handoff.linkUrl ? [tab] : [];
       fresh(
         skillRequest(handoff, t, language, !!tabs.length, {

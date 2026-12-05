@@ -10,6 +10,7 @@ import { grantProviderConsent } from "../../shared/provider-consent";
 import { ProviderConsentError, userErrorText } from "../../shared/user-errors";
 import {
   hideSmartBarOnHost,
+  isGenerateAction,
   isSmartBarAllowedOnHost,
   normalizeSmartBarSettings,
   SMART_BAR_TRIGGER,
@@ -28,7 +29,10 @@ import {
 } from "../../shared/pinned-skills";
 import { resolveSkillCatalog } from "../../shared/skill-catalog";
 import { getSkillBody } from "../../shared/skills";
-import { SMART_BAR_SKILL_MAX_CHARS } from "../../shared/config";
+import {
+  SMART_BAR_LABEL_MAX_CHARS,
+  SMART_BAR_SKILL_MAX_CHARS,
+} from "../../shared/config";
 import {
   SMART_BAR_COMMAND,
   SMART_BAR_MESSAGE,
@@ -320,7 +324,19 @@ function sidePanelRequest(
     case SIDE_PANEL_TASK.searchWeb:
       return { task: request.task, text };
     case SIDE_PANEL_TASK.continue:
-      return request.result ? { ...request, text } : undefined;
+      return request.result
+        ? {
+            ...request,
+            text,
+            result: {
+              label: String(request.result.label ?? "").slice(
+                0,
+                SMART_BAR_LABEL_MAX_CHARS,
+              ),
+              text: String(request.result.text ?? ""),
+            },
+          }
+        : undefined;
     default:
       return undefined;
   }
@@ -358,6 +374,8 @@ async function runAction(
   signal: AbortSignal,
   post: (event: SmartBarStreamEvent) => void,
 ) {
+  if (!isGenerateAction(String(request.action)))
+    throw new Error("Unknown smart bar action");
   if (smartBarTextTooLong(request.text))
     throw new Error("Smart bar text too long");
   const [preferences, agents, language] = await Promise.all([

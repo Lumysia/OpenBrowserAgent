@@ -234,7 +234,7 @@ function SidepanelRoot() {
 
   const navigation = useNavigationState();
   useSidePanelHandoff({
-    ready: !!chats,
+    ready: !!chats && !!skillEntries,
     openChat: (chatId) => {
       selectChat(chatId);
       navigation.showChat();

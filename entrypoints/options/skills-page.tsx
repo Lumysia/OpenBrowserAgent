@@ -136,7 +136,7 @@ export function SkillsPage() {
     const skill = customizeBuiltinSkill(builtin);
     addSkill(skill);
     setSettings((settings) =>
-      inheritSkillSettings(settings, builtin.id, skill.id, skill.name),
+      inheritSkillSettings(settings, builtin.id, skill.id, builtin.name),
     );
   }
 
@@ -240,7 +240,12 @@ export function SkillsPage() {
               draft={draftFor(skill)}
               onInvoke={(mode) =>
                 setSettings((settings) =>
-                  setSkillInvokeMode(settings, skill.id, mode, skill.name),
+                  setSkillInvokeMode(
+                    settings,
+                    skill.id,
+                    mode,
+                    source === "builtin" ? skill.name : undefined,
+                  ),
                 )
               }
             >

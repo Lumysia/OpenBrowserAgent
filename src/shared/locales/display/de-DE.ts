@@ -50,22 +50,22 @@ export const displayDeDE: DisplayMessages = {
     explain: {
       name: "Erklären",
       description:
-        "Erklärt markierten Text so, dass auch Laien ihn verstehen. Standardmäßig an die Smart Bar angeheftet.",
+        "Erklärt ausgewählten Text so, dass auch Laien ihn verstehen. Standardmäßig an die Smart Bar angeheftet.",
     },
     "improve-writing": {
       name: "Text verbessern",
       description:
-        "Verbessert markierten Text: klarer und flüssiger, mit gleicher Bedeutung. Für Textfelder an die Smart Bar angeheftet.",
+        "Verbessert ausgewählten Text: klarer und flüssiger, mit gleicher Bedeutung. Für Textfelder an die Smart Bar angeheftet.",
     },
     "fix-spelling": {
       name: "Rechtschreibung & Grammatik korrigieren",
       description:
-        "Korrigiert Rechtschreibung, Grammatik und Zeichensetzung im markierten Text und ändert sonst nichts. Für Textfelder an die Smart Bar angeheftet.",
+        "Korrigiert Rechtschreibung, Grammatik und Zeichensetzung im ausgewählten Text und ändert sonst nichts. Für Textfelder an die Smart Bar angeheftet.",
     },
     summarize: {
       name: "Zusammenfassen",
       description:
-        "Fasst eine Seite, eine verlinkte Seite oder markierten Text zusammen. An das Kontextmenü angeheftet.",
+        "Fasst eine Seite, eine verlinkte Seite oder ausgewählten Text zusammen. An das Kontextmenü angeheftet.",
     },
   },
   errors: {
