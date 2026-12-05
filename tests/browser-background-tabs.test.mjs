@@ -75,7 +75,6 @@ test(
               ],
             },
           }),
-          { name: "toolSearch", args: { names: ["runScript"] } },
           {
             name: "runScript",
             args: {
@@ -88,7 +87,7 @@ test(
           { name: "find", args: { query: "Later" } },
         ];
         if (index === calls.length) {
-          openedTab = Number(toolTextAt(body, 6).match(/tab (\d+)/)[1]);
+          openedTab = Number(toolTextAt(body, 5).match(/tab (\d+)/)[1]);
           return {
             calls: [
               {
@@ -139,8 +138,7 @@ test(
       );
       await poll(() => page.call(() => toolRun.done), 90000);
       const texts = fixture.toolTexts();
-      const [, acted, , script, snapshot, shot, opened, found, , closed] =
-        texts;
+      const [, acted, script, snapshot, shot, opened, found, , closed] = texts;
 
       assert.match(acted, new RegExp(`^Tab ${agentTab}: Agent page`));
       assert.doesNotMatch(acted, /failed/);

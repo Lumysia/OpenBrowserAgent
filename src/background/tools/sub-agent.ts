@@ -14,7 +14,6 @@ export const subAgentTool: ToolDefinition = {
   name: TOOL_NAME.subAgent,
   effects: "read",
   group: "subAgents",
-  onDemand: true,
   parallel: true,
   available: (run) => run.depth === 0,
   summary: "Delegate a self-contained task to a sub-agent",

@@ -67,7 +67,7 @@ Tasks run an agent later, on a schedule, or when a watched page changes, while t
 
 ## Code sandbox
 
-The on-demand `runCode` tool lets the agent run JavaScript it writes, for exact calculations, parsing CSV or JSON and reshaping data. The code runs on the user's device and never in the extension's own JavaScript engine:
+The `runCode` tool lets the agent run JavaScript it writes, for exact calculations, parsing CSV or JSON and reshaping data. The code runs on the user's device and never in the extension's own JavaScript engine:
 
 - **Interpreter.** QuickJS-ng compiled to WebAssembly (`quickjs-emscripten-core` with the `@jitl/quickjs-ng-wasmfile-release-sync` variant, MIT). The `.wasm` file ships in the package (`code-sandbox/quickjs.wasm`) and is never fetched from a server; nothing uses `eval` or `new Function`. The code sees only what the tool defines: captured `console` output, `input` (a JSON value the agent passes), `readFile` for the workspace files the call lists, `writeFile`, and `structuredClone` (written in the sandbox's own JavaScript, so it reaches nothing outside). QuickJS has no `Intl`, so the sandbox's `Intl` (and the locales and options of `toLocaleString`, `localeCompare` and `toLocale{Upper,Lower}Case`) calls the browser's own `Intl` with the call's arguments as JSON and returns the JSON result; it only formats, compares and segments the values it is given and reads nothing else. There is no `fetch`, DOM, timers, `chrome`/`browser` APIs or module loading.
 - **Worker.** Each call starts a new Worker that is terminated when the call ends, so nothing carries over between calls.

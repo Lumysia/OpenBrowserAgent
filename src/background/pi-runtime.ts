@@ -292,10 +292,11 @@ export async function runPiAgent(options: {
 function loadedTools(messages: ChatMessage[]) {
   return messages.flatMap((message) =>
     (message.parts || []).flatMap((part) => {
+      if (!part.toolName) return [];
       const loaded = (part.output as { loaded?: unknown } | undefined)?.loaded;
       return part.toolName === TOOL_NAME.toolSearch && Array.isArray(loaded)
         ? loaded.map(String)
-        : [];
+        : [part.toolName];
     }),
   );
 }

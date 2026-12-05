@@ -7,6 +7,7 @@ import { DEFAULT_PREFERENCES } from "../src/shared/default-preferences";
 import type { AiStreamResponse } from "../src/shared/types";
 import * as sessions from "../src/background/stream-sessions";
 import { installPiRuntimeBrowser, setupPiRuntime } from "./pi-runtime-helpers";
+import { NOTES_TOOL, notesServer } from "./mcp-tools-fixture";
 import { providerFixture, reply, toolResults } from "./provider-fixtures";
 
 installPiRuntimeBrowser();
@@ -95,7 +96,7 @@ test("Pi executes real extension tools, bounds tool turns, and keeps usage", asy
   }
 });
 
-test("toolSearch appends on-demand tools for Pi's next turn", async () => {
+test("toolSearch appends deferred MCP tools for Pi's next turn", async () => {
   mock.method(storage.mcpServers, "get", async () => []);
   const fixture = await providerFixture((request, response, requests) =>
     reply(
@@ -107,7 +108,7 @@ test("toolSearch appends on-demand tools for Pi's next turn", async () => {
               {
                 id: "load",
                 name: "toolSearch",
-                args: { names: ["mcpServers"] },
+                args: { names: [NOTES_TOOL(1)] },
               },
             ],
           }
@@ -125,23 +126,18 @@ test("toolSearch appends on-demand tools for Pi's next turn", async () => {
     ),
   );
   const run = setup(fixture.baseUrl, 3);
+  run.options.setup.mcpServers = [notesServer()];
   try {
     await runPiAgent(run.options);
-    assert.equal(
-      fixture.requests[0].body.tools.some(
-        (tool: OpenAiTool) => tool.function.name === "mcpServers",
-      ),
-      false,
-    );
-    assert.equal(
-      fixture.requests[1].body.tools.some(
-        (tool: OpenAiTool) => tool.function.name === "mcpServers",
-      ),
-      true,
-    );
+    const declared = (index: number) =>
+      fixture.requests[index].body.tools.some(
+        (tool: OpenAiTool) => tool.function.name === NOTES_TOOL(1),
+      );
+    assert.equal(declared(0), false);
+    assert.equal(declared(1), true);
     assert.match(JSON.stringify(toolResults(fixture.requests[2])), /servers/);
     assert.equal(
-      run.session.agent.state.tools.some((tool) => tool.name === "mcpServers"),
+      run.session.agent.state.tools.some((tool) => tool.name === NOTES_TOOL(1)),
       true,
     );
   } finally {

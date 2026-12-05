@@ -8,7 +8,7 @@ A local execution bridge is a small Native Messaging host on the user's computer
 
 ## When the user wants something run and no bridge works
 
-1. \`localBridges\` list (load it with \`toolSearch\`). If a tested bridge exists, use \`localCommand\` and stop here.
+1. \`localBridges\` list. If a tested bridge exists, use \`localCommand\` and stop here.
 2. Explain in one sentence that a one-time setup is needed, then collect what the installer needs, with \`ask\` and only for what you don't know:
    - the browser: chrome, edge, brave, vivaldi, chromium or firefox;
    - the extension ID, shown on the browser's extensions page (chrome://extensions with developer mode on) for OpenBrowserAgent.

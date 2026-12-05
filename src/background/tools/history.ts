@@ -6,7 +6,6 @@ export const chatHistoryTool: ToolDefinition = {
   name: TOOL_NAME.chatHistory,
   effects: { byAction: { search: "read", read: "read", delete: "act" } },
   group: "history",
-  onDemand: true,
   summary: "Search, read or delete saved chats",
   description:
     "Use the user's saved chats: search (query), read (chatId; offset/limit in messages), delete (chatId).",

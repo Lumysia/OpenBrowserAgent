@@ -8,7 +8,6 @@ export const generateImageTool: ToolDefinition = {
   name: TOOL_NAME.generateImage,
   effects: "act",
   group: "images",
-  onDemand: true,
   available: (run) => !!chooseImageModel(run.providers, run.preferences),
   summary: "Create or edit an image",
   description:

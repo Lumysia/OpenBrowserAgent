@@ -75,25 +75,39 @@ test(
     try {
       const tabId = await open("/page");
 
-      await t.test("only the core tools are declared", async () => {
-        await fixture.run([]);
-        const names = fixture.requests[0].tools
-          .map((tool) => tool.function.name)
-          .sort();
-        assert.deepEqual(names, [
-          "act",
-          "ask",
-          "editPage",
-          "extract",
-          "find",
-          "read",
-          "screenshot",
-          "snapshot",
-          "tabs",
-          "toolSearch",
-          "webSearch",
-        ]);
-      });
+      await t.test(
+        "every tool the agent's groups allow is declared",
+        async () => {
+          await fixture.run([]);
+          const names = fixture.requests[0].tools
+            .map((tool) => tool.function.name)
+            .sort();
+          assert.deepEqual(names, [
+            "act",
+            "ask",
+            "chatHistory",
+            "devtools",
+            "downloads",
+            "editPage",
+            "extract",
+            "find",
+            "generateImage",
+            "localBridges",
+            "localCommand",
+            "mcpServers",
+            "read",
+            "runCode",
+            "runScript",
+            "screenshot",
+            "skills",
+            "snapshot",
+            "subAgent",
+            "tabs",
+            "tasks",
+            "webSearch",
+          ]);
+        },
+      );
 
       await t.test(
         "refs stay stable and a stale ref fails clearly",
@@ -488,27 +502,6 @@ test(
           );
         },
       );
-
-      await t.test(
-        "on-demand tools are appended by toolSearch without schemas in the result",
-        async () => {
-          const [loaded] = await fixture.run([
-            { name: "toolSearch", args: { names: ["runScript"] } },
-          ]);
-          assert.equal(
-            loaded,
-            "Newly loaded: runScript. Call tools directly by these exact names.",
-          );
-          const before = fixture.requests[0].tools.map(
-            (tool) => tool.function.name,
-          );
-          const after = fixture.requests[1].tools.map(
-            (tool) => tool.function.name,
-          );
-          assert.deepEqual(after.slice(0, before.length), before);
-          assert.deepEqual(after.slice(before.length), ["runScript"]);
-        },
-      );
     } finally {
       await fixture.close();
     }
@@ -533,12 +526,6 @@ test(
         if (!results.length)
           return {
             calls: [
-              { id: "load", name: "toolSearch", args: { names: ["subAgent"] } },
-            ],
-          };
-        if (results.length === 1)
-          return {
-            calls: [
               {
                 id: "child",
                 name: "subAgent",
@@ -548,7 +535,7 @@ test(
           };
         return { text: "Parent done." };
       });
-      const [, result] = fixture.toolTexts();
+      const [result] = fixture.toolTexts();
       assert.match(
         result,
         /Sub-agent "Count the moons of Mars\." \(Fixture\) finished\.\nMars has 2 moons\./,

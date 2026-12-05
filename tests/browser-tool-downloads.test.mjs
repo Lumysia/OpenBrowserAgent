@@ -130,10 +130,6 @@ function serve(state) {
   };
 }
 
-const LOAD = {
-  name: "toolSearch",
-  args: { names: ["downloads", "workspace"] },
-};
 const TITLE_REQUEST = "Create concise chat titles";
 const path = (text) => text.match(/saved at (.+?)\.(?: From| To read|$)/m)?.[1];
 const id = (text) => Number(text.match(/#(\d+) /)?.[1]);
@@ -152,7 +148,7 @@ const stepper = (steps) => (body) => {
   const texts = toolTexts(body);
   const step = steps[texts.length];
   if (!step) return { text: "Fixture complete." };
-  const call = typeof step === "function" ? step(texts.slice(1)) : step;
+  const call = typeof step === "function" ? step(texts) : step;
   return {
     calls: [{ id: `tool-${texts.length}`, name: call.name, args: call.args }],
   };
@@ -182,8 +178,7 @@ test(
       behavior: "default",
     });
     const { page, baseUrl, open } = fixture;
-    const run = async (steps) =>
-      (await fixture.run(stepper([LOAD, ...steps]))).slice(1);
+    const run = (steps) => fixture.run(stepper(steps));
     try {
       await t.test(
         "a file behind the user's sign-in downloads with their cookies",
@@ -406,7 +401,6 @@ test(
           const [snapshot] = await run([{ name: "snapshot", args: { tabId } }]);
           fixture.script(
             stepper([
-              LOAD,
               downloads("save", { content: CSV, filename: "totals.csv" }),
               download({ url: `${baseUrl}/missing.zip` }),
               {

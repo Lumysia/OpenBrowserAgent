@@ -18,10 +18,9 @@ export const mcpServersTool: ToolDefinition = {
   name: TOOL_NAME.mcpServers,
   effects: "act",
   group: "mcpServers",
-  onDemand: true,
   summary: "Add, test and manage MCP servers",
   description:
-    "Manage Streamable HTTP MCP servers: list (servers with their tools' names and one-line descriptions; add tool, a tool's name, to see that tool's full input schema), add (name, url, headers, omitOrigin), update, test (discovers its tools), delete. Tools of tested, enabled servers become loadable with toolSearch in the next chat.",
+    "Manage Streamable HTTP MCP servers: list (servers with their tools' names and one-line descriptions; add tool, a tool's name, to see that tool's full input schema), add (name, url, headers, omitOrigin), update, test (discovers its tools), delete. Tools of tested, enabled servers are available in the next chat.",
   parameters: schema(
     {
       action: {
@@ -66,7 +65,7 @@ export function mcpToolDefinitions(
             name: mcpToolName(server, tool.name),
             group: "mcp",
             effects: tool.readOnlyHint ? "read" : "act",
-            onDemand: true,
+            deferrable: true,
             summary: `${server.name}: ${description.split("\n")[0].slice(0, 120)}`,
             description: `${description} (MCP server ${server.name})`,
             parameters: sanitizeMcpInputSchema(tool.inputSchema),
