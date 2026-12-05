@@ -1,4 +1,4 @@
-import { mcpResultSources } from "../../shared/mcp-sources";
+import { mcpResultView } from "../../shared/mcp-sources";
 import { isMcpServerTested } from "../../shared/mcp";
 import { TOOL_NAME } from "../../shared/tool-names";
 import type { McpServerConfig } from "../../shared/types";
@@ -11,6 +11,8 @@ import {
 } from "../mcp-tools";
 import { json, schema, type ToolDefinition } from "./types";
 
+const MCP_EMPTY_RESULT = "The tool returned no content.";
+
 export const mcpServersTool: ToolDefinition = {
   name: TOOL_NAME.mcpServers,
   effects: "act",
@@ -18,7 +20,7 @@ export const mcpServersTool: ToolDefinition = {
   onDemand: true,
   summary: "Add, test and manage MCP servers",
   description:
-    "Manage Streamable HTTP MCP servers: list, add (name, url, headers, omitOrigin), update, test (discovers its tools), delete. Tools of tested, enabled servers become loadable with toolSearch in the next chat.",
+    "Manage Streamable HTTP MCP servers: list (servers with their tools' names and one-line descriptions; add tool, a tool's name, to see that tool's full input schema), add (name, url, headers, omitOrigin), update, test (discovers its tools), delete. Tools of tested, enabled servers become loadable with toolSearch in the next chat.",
   parameters: schema(
     {
       action: {
@@ -26,6 +28,10 @@ export const mcpServersTool: ToolDefinition = {
         enum: MCP_SERVER_ACTIONS,
       },
       serverId: { type: "string" },
+      tool: {
+        type: "string",
+        description: "list: a tool's name, to see its full input schema.",
+      },
       name: { type: "string" },
       description: { type: "string" },
       url: { type: "string" },
@@ -70,7 +76,17 @@ export function mcpToolDefinitions(
                 input,
                 signal,
               )) as Record<string, unknown>;
-              return { ...json(output), sources: mcpResultSources(output) };
+              const view = mcpResultView(output);
+              const failed = output.success === false;
+              const error =
+                typeof output.error === "string" ? output.error : undefined;
+              const body = error ?? (view.text || MCP_EMPTY_RESULT);
+              return {
+                text: body,
+                details: output,
+                isError: failed,
+                sources: view.sources,
+              };
             },
           };
         }),

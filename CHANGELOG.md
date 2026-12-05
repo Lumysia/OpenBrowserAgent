@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Results from MCP tools are now shown to the agent as readable text instead of escaped JSON, and the pages they list become sources the agent can cite, whichever MCP server returned them. Listing MCP servers shows each tool's name and one line instead of every parameter schema; the agent can ask for one tool's full schema.
+
 - The tab group the agent opens for a chat now follows the chat's title when it changes, for example when the generated title arrives or you rename the chat, unless you renamed the group yourself. Titles that have to be shortened, for chats, tab groups and tasks, are now cut between words and show an ellipsis, instead of ending in the middle of a word.
 
 - Saving a page's images as a zip no longer opens a Save As dialog on pages with a long title. File names the agent saves are now kept short enough for the browser to accept them without asking where to save, and are cut between characters, not through one.
