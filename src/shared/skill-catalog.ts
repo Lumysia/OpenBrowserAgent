@@ -1,3 +1,4 @@
+import { MANUAL_BUILTIN_SKILLS } from "./builtin-skill-names";
 import { BUILTIN_SKILLS } from "./builtin-skills";
 import { SKILL_DESCRIPTION_MAX_CHARS, SKILL_LISTED_MAX } from "./config";
 import { copySkill, normalizeSkillName } from "./skills";
@@ -5,6 +6,13 @@ import type { Skill, SkillInvokeMode, SkillSettings } from "./types";
 
 export const SKILL_INVOKE_MODES: SkillInvokeMode[] = ["auto", "manual", "off"];
 const DEFAULT_SKILL_INVOKE_MODE: SkillInvokeMode = "auto";
+
+export function defaultSkillInvokeMode(builtinName?: string): SkillInvokeMode {
+  return builtinName !== undefined &&
+    MANUAL_BUILTIN_SKILLS.includes(normalizeSkillName(builtinName))
+    ? "manual"
+    : DEFAULT_SKILL_INVOKE_MODE;
+}
 
 type SkillSource = "builtin" | "override" | "user";
 
@@ -28,7 +36,11 @@ export function resolveSkillCatalog(
   const entry = (skill: Skill, source: SkillSource): SkillEntry => ({
     skill,
     source,
-    invoke: skillInvokeMode(settings, skill.id),
+    invoke: skillInvokeMode(
+      settings,
+      skill.id,
+      source === "builtin" ? skill.name : undefined,
+    ),
   });
   return [
     ...builtins.map((builtin) => {
@@ -44,8 +56,9 @@ export function resolveSkillCatalog(
 export function skillInvokeMode(
   settings: SkillSettings,
   id: string,
+  builtinName?: string,
 ): SkillInvokeMode {
-  return settings[id]?.invoke || DEFAULT_SKILL_INVOKE_MODE;
+  return settings[id]?.invoke || defaultSkillInvokeMode(builtinName);
 }
 
 export function normalizeSkillSettings(value: unknown): SkillSettings {
@@ -64,9 +77,10 @@ export function setSkillInvokeMode(
   settings: SkillSettings,
   id: string,
   invoke: SkillInvokeMode,
+  builtinName?: string,
 ): SkillSettings {
   const next = { ...settings };
-  if (invoke === DEFAULT_SKILL_INVOKE_MODE) delete next[id];
+  if (invoke === defaultSkillInvokeMode(builtinName)) delete next[id];
   else next[id] = { invoke };
   return next;
 }
@@ -99,8 +113,13 @@ export function inheritSkillSettings(
   settings: SkillSettings,
   fromId: string,
   toId: string,
+  builtinName?: string,
 ) {
-  return setSkillInvokeMode(settings, toId, skillInvokeMode(settings, fromId));
+  return setSkillInvokeMode(
+    settings,
+    toId,
+    skillInvokeMode(settings, fromId, builtinName),
+  );
 }
 
 export function forgetSkillSettings(settings: SkillSettings, id: string) {

@@ -42,4 +42,14 @@ export const settingsEsES: SettingsMessages = {
   translateMenuItems: "Entradas del menú contextual",
   translateMenuItemsDescription:
     "Las entradas de traducción del menú contextual. El menú se activa o desactiva en Menú contextual.",
+  pinned: {
+    label: "Habilidades fijadas",
+    add: "Fijar una habilidad",
+    remove: "Dejar de fijar {skill}",
+    none: "No hay habilidades fijadas.",
+    full: "Aquí se pueden fijar como máximo {max} habilidades.",
+  },
+  newChatSuggestions: "Sugerencias en un chat nuevo",
+  newChatSuggestionsDescription:
+    "Las habilidades fijadas aparecen como botones en un chat vacío y se ejecutan en la página que estás viendo.",
 };

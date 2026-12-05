@@ -39,4 +39,14 @@ export const settingsZhCN: SettingsMessages = {
   translateMenuItems: "右键菜单项",
   translateMenuItemsDescription:
     "右键菜单中的翻译项。右键菜单本身在“右键菜单”中开启或关闭。",
+  pinned: {
+    label: "已固定的技能",
+    add: "固定技能",
+    remove: "取消固定 {skill}",
+    none: "还没有固定的技能。",
+    full: "这里最多可固定 {max} 个技能。",
+  },
+  newChatSuggestions: "新对话中的建议",
+  newChatSuggestionsDescription:
+    "固定的技能会在空对话里显示为按钮，并在你正在浏览的页面上运行。",
 };

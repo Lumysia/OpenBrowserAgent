@@ -4,12 +4,9 @@ export const smartBarPtBR: SmartBarLocaleMessages = {
   barLabel: "Barra inteligente",
   actions: {
     ask: "Perguntar no painel lateral",
-    explain: "Explicar",
     translate: "Traduzir",
     search: "Pesquisa com IA",
     copy: "Copiar",
-    improve: "Melhorar a escrita",
-    fixGrammar: "Corrigir ortografia e gramática",
   },
   copied: "Copiado",
   closeMenu: "Opções da barra inteligente",
@@ -70,5 +67,7 @@ export const smartBarPtBR: SmartBarLocaleMessages = {
   editActions: "Ações para o texto que você está editando",
   editActionsDescription:
     "Aparecem ao selecionar texto em um campo de texto. O resultado pode substituir a seleção.",
+  pinnedDescription:
+    "As habilidades fixadas rodam sobre o texto selecionado com o modelo da barra inteligente e mostram o resultado em um cartão.",
   modelDescription: "Modelo para Explicar, Traduzir e as ações de escrita.",
 };

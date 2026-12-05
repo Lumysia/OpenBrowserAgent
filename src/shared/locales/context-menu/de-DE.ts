@@ -5,6 +5,7 @@ export const contextMenuDeDE: ContextMenuLocaleMessages = {
     ask: "Zu dieser Seite fragen",
     askSelection: "Zu „%s“ fragen",
     summarizePage: "Diese Seite zusammenfassen",
+    summarizeSelection: "Ausgewählten Text zusammenfassen",
     searchPage: "Im Web zu dieser Seite suchen",
     searchSelection: "Im Web nach „%s“ suchen",
     translateSelection: "„%s“ übersetzen",
@@ -25,13 +26,13 @@ export const contextMenuDeDE: ContextMenuLocaleMessages = {
   itemsTitle: "Menüeinträge",
   itemsDescription:
     "Aktionen, die die Seitenleiste öffnen, übergeben die Seite an Ihren Agent. „Als Markdown kopieren“ nutzt keine KI.",
+  pinnedDescription:
+    "Angeheftete Skills laufen in der Seitenleiste auf der Seite, dem ausgewählten Text oder dem Link, auf den Sie rechtsklicken.",
   itemLabels: {
     ask: "Zu dieser Seite oder zum ausgewählten Text fragen",
     translateSelection:
       "Ausgewählten Text übersetzen (mit „Übersetzen“ der Smart Bar)",
-    summarizePage: "Diese Seite zusammenfassen",
     searchWeb: "Im Web zu dieser Seite oder zum ausgewählten Text suchen",
-    summarizeLink: "Verlinkte Seite zusammenfassen (auf Links)",
     copyMarkdown: "Als Markdown kopieren",
   },
 };

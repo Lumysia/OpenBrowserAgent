@@ -9,9 +9,9 @@ import {
 import { QUICK_FEEDBACK_MS } from "../../shared/config";
 import { SIDE_PANEL_TASK } from "../../shared/side-panel-handoff";
 import {
-  isGenerateAction,
   SMART_BAR_ACTION,
-  type SmartBarAction,
+  smartBarSkillAction,
+  type SmartBarItem,
 } from "../../shared/smart-bar";
 import type { SmartBarPageConfig } from "../../shared/smart-bar-protocol";
 import {
@@ -23,9 +23,11 @@ import {
 } from "../../ui/components";
 import type { SelectionSnapshot } from "../selection";
 import { copyText } from "../writeback";
+import { itemTitle } from "./action-titles";
 import {
   hideOnThisSite,
   openInSidePanel,
+  skillIcon,
   SMART_BAR_ICONS,
   turnOffSmartBar,
 } from "./page-actions";
@@ -46,7 +48,7 @@ export function SmartBarToolbar({
   autoFocus: boolean;
 }) {
   const t = config.messages;
-  const { actions } = config;
+  const { items } = config;
   const [copied, setCopied] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
 
@@ -60,8 +62,11 @@ export function SmartBarToolbar({
     return () => clearTimeout(timer);
   }, [copied, store]);
 
-  const run = (action: SmartBarAction) => {
-    if (isGenerateAction(action)) return store.run(action);
+  const run = (item: SmartBarItem) => {
+    if ("skill" in item) return store.run(smartBarSkillAction(item.skill));
+    const { action } = item;
+    if (action === SMART_BAR_ACTION.translate)
+      return store.run(SMART_BAR_ACTION.translate);
     if (action === SMART_BAR_ACTION.ask || action === SMART_BAR_ACTION.search) {
       void openInSidePanel({
         task:
@@ -83,18 +88,24 @@ export function SmartBarToolbar({
       className="smart-bar-toolbar page-surface"
       onKeyDown={onTrusted(moveFocus)}
     >
-      {actions.map((action) => {
-        const done = copied && action === SMART_BAR_ACTION.copy;
-        const Icon = done ? Check : SMART_BAR_ICONS[action];
-        const label = done ? t.copied : t.actions[action];
+      {items.map((item) => {
+        const key = "skill" in item ? `skill:${item.skill}` : item.action;
+        const done =
+          copied && "action" in item && item.action === SMART_BAR_ACTION.copy;
+        const Icon = done
+          ? Check
+          : "skill" in item
+            ? skillIcon(item.skill)
+            : SMART_BAR_ICONS[item.action];
+        const label = done ? t.copied : itemTitle(item, config);
         return (
-          <IconTooltip key={action} label={label} side="top">
+          <IconTooltip key={key} label={label} side="top">
             <Button
               variant="ghost"
               size="icon"
               className="smart-bar-icon-button"
               aria-label={label}
-              onClick={onTrusted(() => run(action))}
+              onClick={onTrusted(() => run(item))}
             >
               <Icon size={ICON_SIZE.action} />
             </Button>

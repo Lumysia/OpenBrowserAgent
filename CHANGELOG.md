@@ -32,6 +32,8 @@ What changed in each release. The release workflow publishes the section for the
 
 - A new agent no longer shows its id as a badge or a description borrowed from the Browse agent, and the agent button in the composer shows only when there is more than one agent.
 
+- Skills can be pinned to where you use them. On the smart bar, Explain (on page text) and Improve writing and Fix spelling & grammar (in text fields) are now skills pinned by default, and any skill of yours can be pinned there too: it runs on the selected text with the smart bar's model and shows the result in the same card, with Replace and Insert in a text field. In the right-click menu, Summarize (the page, the selected text or a linked page) is a pinned skill and others can join it, running in the side panel. A new chat can show pinned skills as buttons (Summarize by default). Settings → Smart bar, Right-click menu and Skills each list what is pinned, with a picker to add more; the on/off switches for Ask, Translate, AI search and Copy stay. Your earlier choices carry over: Explain, Improve writing and Fix spelling & grammar that you had switched off stay unpinned, and so does Summarize if you had switched off both of its old menu items.
+
 - A reasoning effort you pick for an Ollama model with levels you declared is now sent to it, the same as for other OpenAI-compatible servers.
 
 ## 0.4.0-alpha.2 - 2026-12-05

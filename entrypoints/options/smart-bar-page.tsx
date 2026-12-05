@@ -6,11 +6,18 @@ import {
   SMART_BAR_SITE_MODE,
   SMART_BAR_TRIGGER,
   type SmartBarAction,
+  type SmartBarBuiltinAction,
   type SmartBarSettings,
   type SmartBarSiteMode,
   type SmartBarTrigger,
 } from "../../src/shared/smart-bar";
 import { storage } from "../../src/shared/storage";
+import {
+  effectivePins,
+  PIN_SURFACE,
+  withPins,
+  type PinSurface,
+} from "../../src/shared/pinned-skills";
 import {
   SettingSwitchCard,
   SettingToggleRow,
@@ -23,6 +30,7 @@ import { useStoredState } from "../../src/ui/useStoredState";
 import { SMART_BAR_COMMAND } from "../../src/shared/smart-bar-protocol";
 import { CommandShortcut } from "./command-shortcut";
 import { HostListEditor } from "./host-list-editor";
+import { PinnedSkillsEditor } from "./pinned-skills-editor";
 import { useMessages } from "../../src/ui/messages";
 
 export function SmartBarPage() {
@@ -43,26 +51,37 @@ export function SmartBarPage() {
     invalid: s.invalidSite,
     empty: s.noSites,
   };
+  const pins = effectivePins(preferences);
+  const setPins = (surface: PinSurface, names: string[]) =>
+    setPreferences((previous) => withPins(previous, surface, names));
   const actionToggles = (
-    actions: readonly SmartBarAction[],
+    actions: readonly SmartBarBuiltinAction[],
     disabled: SmartBarAction[],
     key: "disabledPageActions" | "disabledEditActions",
+    surface: PinSurface,
   ) => (
-    <div className="settings-toggle-list">
-      {actions.map((action) => (
-        <SettingToggleRow
-          key={action}
-          title={s.actions[action]}
-          value={!disabled.includes(action)}
-          onChange={(on) =>
-            update({
-              [key]: on
-                ? disabled.filter((item) => item !== action)
-                : [...disabled, action],
-            })
-          }
-        />
-      ))}
+    <div className="stack">
+      <div className="settings-toggle-list">
+        {actions.map((action) => (
+          <SettingToggleRow
+            key={action}
+            title={s.actions[action]}
+            value={!disabled.includes(action)}
+            onChange={(on) =>
+              update({
+                [key]: on
+                  ? disabled.filter((item) => item !== action)
+                  : [...disabled, action],
+              })
+            }
+          />
+        ))}
+      </div>
+      <PinnedSkillsEditor
+        names={pins[surface]}
+        onChange={(names) => setPins(surface, names)}
+      />
+      <small className="muted">{s.pinnedDescription}</small>
     </div>
   );
 
@@ -114,6 +133,7 @@ export function SmartBarPage() {
           SMART_BAR_PAGE_ACTIONS,
           settings.disabledPageActions,
           "disabledPageActions",
+          PIN_SURFACE.smartBar,
         )}
       </SettingsSection>
       <SettingsSection
@@ -125,6 +145,7 @@ export function SmartBarPage() {
           SMART_BAR_EDIT_ACTIONS,
           settings.disabledEditActions,
           "disabledEditActions",
+          PIN_SURFACE.smartBarEdit,
         )}
       </SettingsSection>
       <SettingsSection

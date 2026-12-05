@@ -43,7 +43,7 @@ test("smart bar dictionary", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
     pages: { "/page": PAGE },
     smartBar: { enabled: true },
     answer: async (prompt, write) => {
-      if (prompt.includes("Explain the text below"))
+      if (prompt.includes('<skill name=\\"explain\\">'))
         return write("A happy accident.");
       if (selected(prompt, "ephemeral")) return write("short-lived");
       if (selected(prompt, "serendipity")) {

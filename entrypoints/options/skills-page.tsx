@@ -15,6 +15,7 @@ import {
   Check,
   FileArchive,
   FileText,
+  Pin,
   Plus,
 } from "lucide-react";
 import { SKILL_LISTED_MAX } from "../../src/shared/config";
@@ -53,6 +54,14 @@ import { SKILL_FILES } from "../../src/shared/sync/collections";
 import { useSkillCatalog } from "../../src/ui/useSkillCatalog";
 import { useNotSyncedHere } from "../../src/ui/useSyncedHere";
 import { BuiltinSkillDetail, SkillEditor } from "./skill-editor";
+import { PinnedSkillsEditor } from "./pinned-skills-editor";
+import {
+  effectivePins,
+  PIN_SURFACE,
+  withPins,
+} from "../../src/shared/pinned-skills";
+import { storage } from "../../src/shared/storage";
+import { useStoredState } from "../../src/ui/useStoredState";
 import { importSkillZip } from "./skill-import";
 import { guardSkillEdit } from "../../src/shared/teach/skill-files";
 import { importErrorDetail } from "./import-errors";
@@ -64,6 +73,7 @@ const skillElementId = (skillId: string) => `skill-${skillId}`;
 
 export function SkillsPage() {
   const { entries, setSkills, setSettings } = useSkillCatalog();
+  const [preferences, setPreferences] = useStoredState(storage.preferences);
   const [selectedId, setSelectedId] = useState("");
   const [drafts, setDrafts] = useState<Record<string, Skill>>({});
   const [savedId, showSaved] = useTransient<string>();
@@ -126,7 +136,7 @@ export function SkillsPage() {
     const skill = customizeBuiltinSkill(builtin);
     addSkill(skill);
     setSettings((settings) =>
-      inheritSkillSettings(settings, builtin.id, skill.id),
+      inheritSkillSettings(settings, builtin.id, skill.id, builtin.name),
     );
   }
 
@@ -197,6 +207,23 @@ export function SkillsPage() {
           description={importError}
         />
       )}
+      {preferences && (
+        <SettingsSection
+          icon={<Pin />}
+          title={t.settings.newChatSuggestions}
+          description={t.settings.newChatSuggestionsDescription}
+        >
+          <PinnedSkillsEditor
+            hideLabel
+            names={effectivePins(preferences)[PIN_SURFACE.suggestions]}
+            onChange={(names) =>
+              setPreferences((previous) =>
+                withPins(previous, PIN_SURFACE.suggestions, names),
+              )
+            }
+          />
+        </SettingsSection>
+      )}
       <Accordion
         type="single"
         collapsible
@@ -213,7 +240,12 @@ export function SkillsPage() {
               draft={draftFor(skill)}
               onInvoke={(mode) =>
                 setSettings((settings) =>
-                  setSkillInvokeMode(settings, skill.id, mode),
+                  setSkillInvokeMode(
+                    settings,
+                    skill.id,
+                    mode,
+                    source === "builtin" ? skill.name : undefined,
+                  ),
                 )
               }
             >

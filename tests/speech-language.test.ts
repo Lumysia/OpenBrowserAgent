@@ -305,7 +305,7 @@ test("edits keep the source language as hint", async () => {
   assert.deepEqual(
     await readResultPieces(
       input({
-        action: "fixGrammar",
+        action: "skill:fix-spelling",
         source: "Ich habe ein Hund.",
         output: { write: "Ich habe einen Hund." },
         languages: {

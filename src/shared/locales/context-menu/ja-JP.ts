@@ -5,6 +5,7 @@ export const contextMenuJaJP: ContextMenuLocaleMessages = {
     ask: "このページについて質問",
     askSelection: "「%s」について質問",
     summarizePage: "このページを要約",
+    summarizeSelection: "選択したテキストを要約",
     searchPage: "このページの関連情報をウェブ検索",
     searchSelection: "「%s」をウェブ検索",
     translateSelection: "「%s」を翻訳",
@@ -25,12 +26,12 @@ export const contextMenuJaJP: ContextMenuLocaleMessages = {
   itemsTitle: "メニュー項目",
   itemsDescription:
     "サイドパネルを開く操作は、ページをエージェントに渡します。「Markdown としてコピー」は AI を使いません。",
+  pinnedDescription:
+    "ピン留めしたスキルは、右クリックしたページ、選択したテキスト、またはリンクに対して、サイドパネルで実行されます。",
   itemLabels: {
     ask: "このページまたは選択したテキストについて質問",
     translateSelection: "選択したテキストを翻訳（スマートバーの「翻訳」）",
-    summarizePage: "このページを要約",
     searchWeb: "このページまたは選択したテキストの関連情報をウェブ検索",
-    summarizeLink: "リンク先のページを要約（リンク上）",
     copyMarkdown: "Markdown としてコピー",
   },
 };

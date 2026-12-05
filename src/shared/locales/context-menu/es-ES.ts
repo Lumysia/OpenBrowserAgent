@@ -5,6 +5,7 @@ export const contextMenuEsES: ContextMenuLocaleMessages = {
     ask: "Preguntar sobre esta página",
     askSelection: "Preguntar sobre «%s»",
     summarizePage: "Resumir esta página",
+    summarizeSelection: "Resumir el texto seleccionado",
     searchPage: "Buscar en la web sobre esta página",
     searchSelection: "Buscar «%s» en la web",
     translateSelection: "Traducir «%s»",
@@ -25,13 +26,13 @@ export const contextMenuEsES: ContextMenuLocaleMessages = {
   itemsTitle: "Elementos del menú",
   itemsDescription:
     "Las acciones que abren el panel lateral pasan la página a tu agente. Copiar como Markdown no usa IA.",
+  pinnedDescription:
+    "Las habilidades fijadas se ejecutan en el panel lateral sobre la página, el texto seleccionado o el enlace en el que haces clic derecho.",
   itemLabels: {
     ask: "Preguntar sobre esta página o el texto seleccionado",
     translateSelection:
       "Traducir el texto seleccionado (con «Traducir» de la barra inteligente)",
-    summarizePage: "Resumir esta página",
     searchWeb: "Buscar en la web sobre esta página o el texto seleccionado",
-    summarizeLink: "Resumir la página enlazada (en enlaces)",
     copyMarkdown: "Copiar como Markdown",
   },
 };

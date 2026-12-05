@@ -21,8 +21,22 @@ A skill you pick is used for that message.
 | `openbrowseragent-help`        | Answers questions about using and setting up OpenBrowserAgent, based on this documentation.                |
 | `skill-creator`                | Creates or improves skills, including "save what we just did as a skill".                                  |
 | `local-execution-bridge-setup` | Walks you through setting up the local execution bridge so the agent can run commands on your computer.    |
+| `explain`                      | Explains selected text so that a non-expert understands it.                                                |
+| `improve-writing`              | Makes selected text clearer and more fluent without changing its meaning.                                  |
+| `fix-spelling`                 | Fixes spelling, grammar and punctuation in selected text and changes nothing else.                         |
+| `summarize`                    | Summarizes a page, a linked page or selected text.                                                         |
 
-Built-in skills update with the extension.
+Built-in skills update with the extension. The last four are Manual: they run when pinned or picked, and the agent does not list them on its own.
+
+## Pinning a skill
+
+A skill can be pinned to where you use it, in Settings → Smart bar, Right-click menu and Skills:
+
+- **Smart bar.** A pinned skill is a button next to selected text, in the list for page text or the one for text fields. It runs on the selection with the smart bar's model and shows the result in a card, with Replace and Insert below in a text field. Explain is pinned for page text, and Improve writing and Fix spelling & grammar for text fields.
+- **Right-click menu.** A pinned skill runs in the side panel on the page, the selected text or, for Summarize, a link. Summarize is pinned by default.
+- **New chat.** Pinned skills appear as buttons in an empty chat and run on the page you are viewing. Summarize is pinned by default.
+
+Each list holds up to six skills. A skill you turned Off is not shown there.
 
 ## Record a skill
 

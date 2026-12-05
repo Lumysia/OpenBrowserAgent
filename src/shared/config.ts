@@ -8,6 +8,9 @@ export const TOKENS_PER_THOUSAND = 1_000;
 export const MCP_DEFER_TOOL_COUNT = 20;
 export const MCP_DEFER_BUDGET_SHARE = 0.1;
 export const TAB_MENTION_TITLE_MAX_CHARS = 40;
+export const PINNED_SKILLS_MAX_PER_SURFACE = 6;
+export const SMART_BAR_SKILL_MAX_CHARS = 6_000;
+export const SMART_BAR_LABEL_MAX_CHARS = 80;
 export const APPROVAL_DETAIL_MAX_CHARS = 4_000;
 
 export const AUTO_RETRY_IDLE_MS = 30_000;

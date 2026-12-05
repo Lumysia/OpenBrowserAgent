@@ -42,4 +42,14 @@ export const settingsFrFR: SettingsMessages = {
   translateMenuItems: "Entrées du menu contextuel",
   translateMenuItemsDescription:
     "Les entrées de traduction du menu contextuel. Le menu lui-même s’active ou se désactive dans Menu contextuel.",
+  pinned: {
+    label: "Compétences épinglées",
+    add: "Épingler une compétence",
+    remove: "Désépingler {skill}",
+    none: "Aucune compétence épinglée.",
+    full: "Vous pouvez épingler au plus {max} compétences ici.",
+  },
+  newChatSuggestions: "Suggestions dans une nouvelle conversation",
+  newChatSuggestionsDescription:
+    "Les compétences épinglées s’affichent comme boutons dans une conversation vide et s’exécutent sur la page que vous consultez.",
 };

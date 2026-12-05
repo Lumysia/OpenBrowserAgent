@@ -39,4 +39,14 @@ export const settingsZhTW: SettingsMessages = {
   translateMenuItems: "右鍵選單項目",
   translateMenuItemsDescription:
     "右鍵選單中的翻譯項目。右鍵選單本身在「右鍵選單」中開啟或關閉。",
+  pinned: {
+    label: "已釘選的技能",
+    add: "釘選技能",
+    remove: "取消釘選 {skill}",
+    none: "尚未釘選技能。",
+    full: "這裡最多可釘選 {max} 個技能。",
+  },
+  newChatSuggestions: "新對話中的建議",
+  newChatSuggestionsDescription:
+    "釘選的技能會在空白對話中顯示為按鈕，並在你正在瀏覽的頁面上執行。",
 };

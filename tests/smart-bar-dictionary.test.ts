@@ -60,7 +60,7 @@ test("short selections: words and short phrases in any script", () => {
 
 test("only Translate on a short selection asks for a dictionary entry", () => {
   assert.equal(smartBarResultFormat("translate", "serendipity"), "dictionary");
-  assert.equal(smartBarResultFormat("explain", "serendipity"), "text");
+  assert.equal(smartBarResultFormat("skill:explain", "serendipity"), "text");
   assert.equal(
     smartBarResultFormat("translate", "The quick brown fox jumps."),
     "text",
@@ -84,9 +84,12 @@ test("only Translate on a short selection asks for a dictionary entry", () => {
   assert.match(sentence.prompt, /^Translate the text below into Chinese/);
   assert.doesNotMatch(sentence.system, /JSON/);
   assert.match(
-    smartBarPrompt({ action: "explain", text: "ran" }, languages("en-US"))
-      .prompt,
-    /^Explain the text below/,
+    smartBarPrompt(
+      { action: "skill:explain", text: "ran" },
+      languages("en-US"),
+      { name: "explain", body: "Explain the text." },
+    ).prompt,
+    /^<skill name="explain">\nExplain the text\.\n<\/skill>/,
   );
 });
 
@@ -274,7 +277,10 @@ test("Translate and the dictionary write in the shared Translate into language",
     /entry language is Japanese/,
   );
   assert.match(
-    smartBarPrompt({ action: "explain", text: "ran" }, languages).prompt,
-    /below in American English/,
+    smartBarPrompt({ action: "skill:explain", text: "ran" }, languages, {
+      name: "explain",
+      body: "Explain the text.",
+    }).prompt,
+    /The user's language is American English/,
   );
 });

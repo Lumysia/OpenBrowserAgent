@@ -20,6 +20,7 @@ import {
 } from "../../shared/smart-bar-protocol";
 import type { SmartBarUi } from "../bridge";
 import {
+  isEditableSnapshot,
   restoreSelection,
   selectionContext,
   type SelectionSnapshot,
@@ -135,6 +136,7 @@ export function createSmartBarStore(host: HTMLElement) {
       action,
       text: snapshot.text,
       context: selectionContext(snapshot),
+      editable: isEditableSnapshot(snapshot),
     });
   };
 

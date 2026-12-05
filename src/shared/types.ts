@@ -3,6 +3,7 @@ import type { UploadedAttachmentKind } from "./attachments";
 import type { AgentIconId } from "./agent-icon-registry";
 import type { ToolGroup } from "./agents";
 import type { ContextMenuSettings } from "./context-menu";
+import type { PinnedSkills } from "./pinned-skills";
 import type { PageTranslateSettings } from "./page-translate/settings";
 import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import type { ReasoningEffort } from "./reasoning";
@@ -56,6 +57,7 @@ export type Preferences = {
   reasoningEffort?: ReasoningEffort;
   helperModelId?: string;
   smartBar?: SmartBarSettings;
+  pinnedSkills?: PinnedSkills;
   contextMenu?: ContextMenuSettings;
   pageTranslate?: PageTranslateSettings;
   tasksPaused?: boolean;

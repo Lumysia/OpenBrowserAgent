@@ -40,5 +40,15 @@ export const settingsEnUS = {
   translateMenuItems: "Right-click menu items",
   translateMenuItemsDescription:
     "Translation entries in the right-click menu. The menu itself is turned on or off under Right-click menu.",
+  pinned: {
+    label: "Pinned skills",
+    add: "Pin a skill",
+    remove: "Unpin {skill}",
+    none: "No skills pinned.",
+    full: "Up to {max} skills can be pinned here.",
+  },
+  newChatSuggestions: "Suggestions in a new chat",
+  newChatSuggestionsDescription:
+    "Pinned skills appear as buttons in an empty chat and run on the page you are viewing.",
 };
 export type SettingsMessages = typeof settingsEnUS;

@@ -14,7 +14,7 @@ type ContinueHandoff = Extract<
 
 export function continuedChat(handoff: ContinueHandoff, t: Messages): Chat {
   const now = Date.now();
-  const action = t.smartBar.actions[handoff.result.action];
+  const action = handoff.result.label;
   const source = handoff.pageUrl
     ? `\n\n${handoff.pageTitle ? `${handoff.pageTitle} — ` : ""}${handoff.pageUrl}`
     : "";

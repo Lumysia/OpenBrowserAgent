@@ -4,12 +4,9 @@ export const smartBarZhTW: SmartBarLocaleMessages = {
   barLabel: "智慧工具列",
   actions: {
     ask: "在側邊欄提問",
-    explain: "解釋",
     translate: "翻譯",
     search: "AI 搜尋",
     copy: "複製",
-    improve: "改善寫法",
-    fixGrammar: "修正拼字與文法",
   },
   copied: "已複製",
   closeMenu: "智慧工具列選項",
@@ -66,5 +63,7 @@ export const smartBarZhTW: SmartBarLocaleMessages = {
   pageActionsDescription: "在頁面上選取文字時顯示。",
   editActions: "正在編輯的文字的操作",
   editActionsDescription: "在文字欄位中選取文字時顯示。結果可以取代所選內容。",
+  pinnedDescription:
+    "釘選的技能用智慧工具列的模型處理所選文字，並在卡片中顯示結果。",
   modelDescription: "用於解釋、翻譯、改善寫法和修正拼字文法的模型。",
 };

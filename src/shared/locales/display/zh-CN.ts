@@ -43,6 +43,24 @@ export const displayZhCN: DisplayMessages = {
       description:
         "设置、测试、更新或移除本地执行桥，让智能体可以在你的电脑上运行命令。",
     },
+    explain: {
+      name: "解释",
+      description: "解释所选文本，让非专业人士也能看懂。默认固定在智能工具栏。",
+    },
+    "improve-writing": {
+      name: "改进写法",
+      description:
+        "改进所选文本的写法：更清晰流畅，意思不变。为文本框固定在智能工具栏。",
+    },
+    "fix-spelling": {
+      name: "修正拼写和语法",
+      description:
+        "只修正所选文本的拼写、语法和标点，其他一概不改。为文本框固定在智能工具栏。",
+    },
+    summarize: {
+      name: "总结",
+      description: "总结页面、链接页面或所选文本。固定在右键菜单。",
+    },
   },
   errors: {
     noModel: "尚未配置模型。请在“设置”→“AI 提供商”中添加提供商。",

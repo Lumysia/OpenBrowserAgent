@@ -217,6 +217,20 @@ The context menu is the browser's right-click menu; OpenBrowserAgent adds a subm
 | Copy as Markdown      | Copier en Markdown    | Als Markdown kopieren | Copiar como Markdown | Copiar como Markdown |
 | selected text         | texte sélectionné     | ausgewählter Text     | texto seleccionado   | texto selecionado    |
 
+## Pinned skills
+
+A **pinned skill** is a skill the person has put where they use it: on the smart bar (next to selected text, or in a text field), in the right-click menu, or as a button in an empty chat. Built-in skills have a translated name and description (Explain, Improve writing, Fix spelling & grammar and Summarize); the smart bar's own buttons stay Ask, Translate, AI search and Copy.
+
+| English               | 简体中文        | 繁體中文        | 日本語                    | 한국어           |
+| --------------------- | --------------- | --------------- | ------------------------- | ---------------- |
+| pinned skill          | 已固定的技能    | 已釘選的技能    | ピン留めしたスキル        | 고정한 스킬      |
+| pin / unpin (a skill) | 固定 / 取消固定 | 釘選 / 取消釘選 | ピン留め / ピン留めを外す | 고정 / 고정 해제 |
+
+| English               | Français               | Deutsch                        | Español                | Português         |
+| --------------------- | ---------------------- | ------------------------------ | ---------------------- | ----------------- |
+| pinned skill          | compétence épinglée    | angehefteter Skill             | habilidad fijada       | habilidade fixada |
+| pin / unpin (a skill) | épingler / désépingler | anheften / nicht mehr anheften | fijar / dejar de fijar | fixar / desafixar |
+
 ## Toolbar menu
 
 The toolbar button opens a small menu with the active page's tools, "Translate into" and "Open side panel"; its keyboard command is "Open the menu". The tiles carry one or two words (Translate, Smart bar, Subtitles) and their tooltips the full action, using the same words as the right-click menu and Settings. Where the page isn't a web page (browser pages, the new tab page) the heading says so.

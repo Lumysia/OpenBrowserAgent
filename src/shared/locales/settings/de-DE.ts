@@ -42,4 +42,14 @@ export const settingsDeDE: SettingsMessages = {
   translateMenuItems: "Einträge im Kontextmenü",
   translateMenuItemsDescription:
     "Übersetzungseinträge im Kontextmenü. Das Menü selbst schalten Sie unter Kontextmenü ein oder aus.",
+  pinned: {
+    label: "Angeheftete Skills",
+    add: "Skill anheften",
+    remove: "{skill} nicht mehr anheften",
+    none: "Keine Skills angeheftet.",
+    full: "Hier lassen sich höchstens {max} Skills anheften.",
+  },
+  newChatSuggestions: "Vorschläge in einem neuen Chat",
+  newChatSuggestionsDescription:
+    "Angeheftete Skills erscheinen als Schaltflächen in einem leeren Chat und laufen auf der Seite, die Sie gerade ansehen.",
 };

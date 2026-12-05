@@ -5,6 +5,7 @@ export const contextMenuKo: ContextMenuLocaleMessages = {
     ask: "이 페이지에 대해 질문",
     askSelection: "'%s'에 대해 질문",
     summarizePage: "이 페이지 요약",
+    summarizeSelection: "선택한 텍스트 요약",
     searchPage: "이 페이지 관련 정보 웹 검색",
     searchSelection: '"%s" 웹 검색',
     translateSelection: "'%s' 번역",
@@ -25,12 +26,12 @@ export const contextMenuKo: ContextMenuLocaleMessages = {
   itemsTitle: "메뉴 항목",
   itemsDescription:
     "사이드 패널을 여는 작업은 페이지를 에이전트에 전달합니다. 'Markdown으로 복사'는 AI를 사용하지 않습니다.",
+  pinnedDescription:
+    "고정한 스킬은 오른쪽 클릭한 페이지, 선택한 텍스트 또는 링크에 대해 사이드 패널에서 실행됩니다.",
   itemLabels: {
     ask: "이 페이지 또는 선택한 텍스트에 대해 질문",
     translateSelection: "선택한 텍스트 번역(스마트 바의 '번역')",
-    summarizePage: "이 페이지 요약",
     searchWeb: "이 페이지 또는 선택한 텍스트 관련 정보 웹 검색",
-    summarizeLink: "링크된 페이지 요약(링크에서)",
     copyMarkdown: "Markdown으로 복사",
   },
 };

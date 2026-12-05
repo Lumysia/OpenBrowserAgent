@@ -1,7 +1,11 @@
+import { explain } from "./builtin-skill-texts/explain";
 import { fillForm } from "./builtin-skill-texts/fill-form";
+import { fixSpelling } from "./builtin-skill-texts/fix-spelling";
+import { improveWriting } from "./builtin-skill-texts/improve-writing";
 import { localExecutionBridgeSetup } from "./builtin-skill-texts/local-execution-bridge-setup";
 import { openBrowserAgentHelp } from "./builtin-skill-texts/openbrowseragent-help";
 import { skillCreator } from "./builtin-skill-texts/skill-creator";
+import { summarize } from "./builtin-skill-texts/summarize";
 import { tidyTabs } from "./builtin-skill-texts/tidy-tabs";
 import { createSkillFile, skillFileKind } from "./skills";
 import type { Skill } from "./types";
@@ -47,4 +51,8 @@ export const BUILTIN_SKILLS: Skill[] = [
   openBrowserAgentHelp,
   skillCreator,
   localExecutionBridgeSetup,
+  explain,
+  improveWriting,
+  fixSpelling,
+  summarize,
 ].map(builtinSkill);

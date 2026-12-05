@@ -40,18 +40,17 @@ export type SmartBarAction =
 
 export const SMART_BAR_PAGE_ACTIONS = [
   SMART_BAR_ACTION.ask,
-  SMART_BAR_ACTION.explain,
   SMART_BAR_ACTION.translate,
   SMART_BAR_ACTION.search,
   SMART_BAR_ACTION.copy,
 ] as const satisfies readonly SmartBarAction[];
 
 export const SMART_BAR_EDIT_ACTIONS = [
-  SMART_BAR_ACTION.improve,
-  SMART_BAR_ACTION.fixGrammar,
   SMART_BAR_ACTION.translate,
   SMART_BAR_ACTION.ask,
 ] as const satisfies readonly SmartBarAction[];
+
+export type SmartBarBuiltinAction = (typeof SMART_BAR_PAGE_ACTIONS)[number];
 
 export const SMART_BAR_TRANSLATION_FALLBACK_LANGUAGE = "en";
 
@@ -77,22 +76,33 @@ export function smartBarTextTooLong(text: string) {
   return text.length > SMART_BAR_MAX_TEXT_CHARS;
 }
 
-const IMMEDIATE_ACTIONS = [
-  SMART_BAR_ACTION.ask,
-  SMART_BAR_ACTION.search,
-  SMART_BAR_ACTION.copy,
-] as const;
+export const SMART_BAR_SKILL_PREFIX = "skill:";
 
-export type SmartBarGenerateAction = Exclude<
-  SmartBarAction,
-  (typeof IMMEDIATE_ACTIONS)[number]
->;
+export type SmartBarSkillAction = `skill:${string}`;
+
+export type SmartBarGenerateAction =
+  typeof SMART_BAR_ACTION.translate | SmartBarSkillAction;
+
+export const smartBarSkillAction = (name: string): SmartBarSkillAction =>
+  `${SMART_BAR_SKILL_PREFIX}${name}`;
+
+export function smartBarSkillName(action: string) {
+  return action.startsWith(SMART_BAR_SKILL_PREFIX)
+    ? action.slice(SMART_BAR_SKILL_PREFIX.length)
+    : undefined;
+}
 
 export function isGenerateAction(
-  action: SmartBarAction,
+  action: string,
 ): action is SmartBarGenerateAction {
-  return !(IMMEDIATE_ACTIONS as readonly SmartBarAction[]).includes(action);
+  return (
+    action === SMART_BAR_ACTION.translate ||
+    smartBarSkillName(action) !== undefined
+  );
 }
+
+export type SmartBarItem =
+  { action: SmartBarBuiltinAction } | { skill: string; title: string };
 
 export type SmartBarSettings = {
   enabled: boolean;
@@ -234,11 +244,38 @@ export function smartBarMatchPatterns(
 export function smartBarActions(
   settings: SmartBarSettings,
   editable: boolean,
-): SmartBarAction[] {
+): SmartBarBuiltinAction[] {
   const disabled = editable
     ? settings.disabledEditActions
     : settings.disabledPageActions;
   return (editable ? SMART_BAR_EDIT_ACTIONS : SMART_BAR_PAGE_ACTIONS).filter(
     (action) => !disabled.includes(action),
   );
+}
+
+export function smartBarItems(
+  settings: SmartBarSettings,
+  skills: { name: string; title: string }[],
+  editable: boolean,
+): SmartBarItem[] {
+  const shown = smartBarActions(settings, editable);
+  const action = (name: SmartBarBuiltinAction): SmartBarItem[] =>
+    shown.includes(name) ? [{ action: name }] : [];
+  const pinned: SmartBarItem[] = skills.map(({ name, title }) => ({
+    skill: name,
+    title,
+  }));
+  return editable
+    ? [
+        ...pinned,
+        ...action(SMART_BAR_ACTION.translate),
+        ...action(SMART_BAR_ACTION.ask),
+      ]
+    : [
+        ...action(SMART_BAR_ACTION.ask),
+        ...pinned,
+        ...action(SMART_BAR_ACTION.translate),
+        ...action(SMART_BAR_ACTION.search),
+        ...action(SMART_BAR_ACTION.copy),
+      ];
 }

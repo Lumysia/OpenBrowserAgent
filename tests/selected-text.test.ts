@@ -55,7 +55,7 @@ test("a handoff's selection, tied to its tab only when the tab goes along", () =
   assert.equal(handoffSelectedText(handoff, null)?.tabId, undefined);
   assert.equal(handoffSelectedText({ ...handoff, text: " " }, tab), undefined);
   assert.equal(
-    handoffSelectedText({ ...handoff, task: "summarizePage" }, tab),
+    handoffSelectedText({ ...handoff, task: "openTasks" }, tab),
     undefined,
   );
 });

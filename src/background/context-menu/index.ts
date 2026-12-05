@@ -1,10 +1,21 @@
 import { PRODUCT_NAME } from "../../shared/config";
 import {
   CONTEXT_MENU_ID,
+  CONTEXT_MENU_SKILL_SCOPE,
   contextMenuEntries,
   normalizeContextMenuSettings,
+  parseContextMenuSkillId,
   type ContextMenuEntry,
+  type ContextMenuSkill,
 } from "../../shared/context-menu";
+import { BUILTIN_SKILL_NAME } from "../../shared/builtin-skill-names";
+import {
+  effectivePins,
+  PIN_SURFACE,
+  resolvePinnedSkills,
+} from "../../shared/pinned-skills";
+import { resolveSkillCatalog } from "../../shared/skill-catalog";
+import type { Messages } from "../../shared/i18n";
 import { getMessages } from "../../shared/i18n";
 import { SIDE_PANEL_TASK } from "../../shared/side-panel-handoff";
 import { storage } from "../../shared/storage";
@@ -67,11 +78,14 @@ export function setupContextMenu() {
 }
 
 async function menuEntries(menus: Menus) {
-  const [preferences, language, state] = await Promise.all([
-    storage.preferences.get(),
-    storage.language.get(),
-    activeTab().then(tabPageTools),
-  ]);
+  const [preferences, language, state, skills, skillSettings] =
+    await Promise.all([
+      storage.preferences.get(),
+      storage.language.get(),
+      activeTab().then(tabPageTools),
+      storage.skills.get(),
+      storage.skillSettings.get(),
+    ]);
   const messages = getMessages(language);
   const t = messages.contextMenu.items;
   const name = getBrowserApi().i18n?.getMessage?.("extName");
@@ -88,8 +102,35 @@ async function menuEntries(menus: Menus) {
         : messages.pageTranslate.subtitles.menu,
       parent: name || PRODUCT_NAME,
     },
-    { tabContext: types.includes("tab") },
+    {
+      tabContext: types.includes("tab"),
+      skills: resolvePinnedSkills(
+        effectivePins(preferences)[PIN_SURFACE.contextMenu],
+        resolveSkillCatalog(skills, skillSettings),
+        messages,
+      ).map((skill) => menuSkill(skill, messages)),
+    },
   );
+}
+
+function menuSkill(
+  skill: { name: string; title: string },
+  messages: Messages,
+): ContextMenuSkill {
+  const items = messages.contextMenu.items;
+  return skill.name === BUILTIN_SKILL_NAME.summarize
+    ? {
+        name: skill.name,
+        titles: {
+          page: items.summarizePage,
+          selection: items.summarizeSelection,
+          link: items.summarizeLink,
+        },
+      }
+    : {
+        name: skill.name,
+        titles: { page: skill.title, selection: skill.title },
+      };
 }
 
 function sameStructure(a: ContextMenuEntry[], b: ContextMenuEntry[]) {
@@ -141,8 +182,6 @@ function handleClick(
         });
       case CONTEXT_MENU_ID.translateSelection:
         return translateSelection(tab, info.frameId ?? 0);
-      case CONTEXT_MENU_ID.summarizePage:
-        return handOffToSidePanel(tab, { task: SIDE_PANEL_TASK.summarizePage });
       case CONTEXT_MENU_ID.translatePage:
         return togglePageTranslation(tab);
       case CONTEXT_MENU_ID.translateSubtitles:
@@ -154,20 +193,33 @@ function handleClick(
           task: SIDE_PANEL_TASK.searchWeb,
           text: info.selectionText || "",
         });
-      case CONTEXT_MENU_ID.summarizeLink:
-        return info.linkUrl
-          ? handOffToSidePanel(tab, {
-              task: SIDE_PANEL_TASK.summarizeLink,
-              linkUrl: info.linkUrl,
-            })
-          : undefined;
       case CONTEXT_MENU_ID.copyMarkdown:
         return copyPageMarkdown(tab);
       default:
-        return undefined;
+        return handOffSkill(tab, info);
     }
   })();
   work?.catch((error) =>
     console.warn("Context menu action failed", info.menuItemId, error),
   );
+}
+
+function handOffSkill(
+  tab: chrome.tabs.Tab | undefined,
+  info: chrome.contextMenus.OnClickData,
+) {
+  const target = parseContextMenuSkillId(info.menuItemId);
+  if (!target) return undefined;
+  if (target.scope === CONTEXT_MENU_SKILL_SCOPE.link && !info.linkUrl)
+    return undefined;
+  return handOffToSidePanel(tab, {
+    task: SIDE_PANEL_TASK.skill,
+    skill: target.name,
+    ...(target.scope === CONTEXT_MENU_SKILL_SCOPE.selection
+      ? { text: info.selectionText || "" }
+      : {}),
+    ...(target.scope === CONTEXT_MENU_SKILL_SCOPE.link
+      ? { linkUrl: info.linkUrl }
+      : {}),
+  });
 }

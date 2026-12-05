@@ -47,6 +47,26 @@ export const displayDeDE: DisplayMessages = {
       description:
         "Richtet eine lokale Ausführungs-Bridge ein, testet, aktualisiert oder entfernt sie, damit Agenten Befehle auf Ihrem Computer ausführen können.",
     },
+    explain: {
+      name: "Erklären",
+      description:
+        "Erklärt ausgewählten Text so, dass auch Laien ihn verstehen. Standardmäßig an die Smart Bar angeheftet.",
+    },
+    "improve-writing": {
+      name: "Text verbessern",
+      description:
+        "Verbessert ausgewählten Text: klarer und flüssiger, mit gleicher Bedeutung. Für Textfelder an die Smart Bar angeheftet.",
+    },
+    "fix-spelling": {
+      name: "Rechtschreibung & Grammatik korrigieren",
+      description:
+        "Korrigiert Rechtschreibung, Grammatik und Zeichensetzung im ausgewählten Text und ändert sonst nichts. Für Textfelder an die Smart Bar angeheftet.",
+    },
+    summarize: {
+      name: "Zusammenfassen",
+      description:
+        "Fasst eine Seite, eine verlinkte Seite oder ausgewählten Text zusammen. An das Kontextmenü angeheftet.",
+    },
   },
   errors: {
     noModel:

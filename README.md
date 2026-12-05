@@ -44,13 +44,13 @@ You bring your own model, from a cloud provider with your own API key or running
 
 ### Act on selected text with the smart bar
 
-- Select text to explain, translate, search, copy or ask about it; in a text field, improve it or fix its grammar. Translating a single word shows a dictionary entry with the meaning it has on that page, and results can be read aloud.
+- Select text to translate, search, copy or ask about it, or run a pinned skill on it: Explain, and in a text field Improve writing and Fix spelling & grammar, are pinned by default, and any skill of yours can be pinned too. Translating a single word shows a dictionary entry with the meaning it has on that page, and results can be read aloud.
 - The smart bar is off until you turn it on (in setup or Settings). Show it on selection or only with a shortcut, and choose the sites it appears on.
 
 ### Start from the page
 
 - The toolbar button opens a small menu for the current site: translate the page, turn the smart bar on for the site, translate the video's subtitles, choose the "Translate into" language, or open the side panel. Ctrl+Shift+Y (Command+Shift+Y on macOS) opens the side panel directly.
-- The right-click menu can ask about or summarize the page, translate the page, a selection or a video's subtitles, search the web, summarize a linked page and copy the page as Markdown. Each item can be turned off.
+- The right-click menu can ask about the page, translate the page, a selection or a video's subtitles, search the web, copy the page as Markdown and run pinned skills on the page, the selected text or a link (Summarize is pinned by default). Each item can be turned off, and the skills you pin there are yours to choose. A new chat can show pinned skills as buttons.
 - A guided setup on install covers an AI provider, what to add to web pages and keyboard shortcuts, or connects sync if you already use OpenBrowserAgent on another device.
 
 ### Extend it with skills, MCP and local tools
