@@ -161,3 +161,63 @@ test("an MCP tool's result is shown as readable text with its sources, not as es
     globalThis.fetch = original;
   }
 });
+
+test("a failed MCP tool call on a site the browser has open points to read", async () => {
+  installChrome();
+  await storage.mcpServers.replace([server]);
+  const tabs: Array<{ url: string }> = [{ url: "https://www.shop.example/" }];
+  Object.assign(chrome, { tabs: { query: async () => tabs } });
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    const request = JSON.parse(String(init?.body ?? "{}"));
+    if (init?.method === "DELETE") return new Response(null, { status: 204 });
+    if (request.method === "initialize")
+      return Response.json({
+        jsonrpc: "2.0",
+        id: request.id,
+        result: {
+          protocolVersion: "2025-03-26",
+          capabilities: {},
+          serverInfo: { name: "x", version: "1" },
+        },
+      });
+    if (request.method === "tools/call")
+      return Response.json({
+        jsonrpc: "2.0",
+        id: request.id,
+        result: {
+          isError: true,
+          content: [{ type: "text", text: "fetch failed" }],
+        },
+      });
+    return new Response(null, { status: 202 });
+  }) as typeof fetch;
+  try {
+    const [definition] = mcpToolDefinitions([server]);
+    const call = (url: string) =>
+      definition.execute({ urls: [url] }, {
+        run: {},
+        toolCallId: "c",
+        progress() {},
+      } as never);
+    const failed = await call("https://item.shop.example/item.htm?id=1");
+    assert.equal(failed.isError, true);
+    assert.match(
+      failed.text,
+      /^fetch failed\nThe browser has item\.shop\.example open/,
+    );
+    assert.match(
+      failed.text,
+      /use read with its URL: it fetches with the browser's own cookies/,
+    );
+    const elsewhere = await call("https://other.example/page");
+    assert.equal(elsewhere.text, "fetch failed");
+    tabs.length = 0;
+    assert.equal(
+      (await call("https://item.shop.example/")).text,
+      "fetch failed",
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+});

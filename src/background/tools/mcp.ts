@@ -1,3 +1,4 @@
+import { sessionHint } from "../mcp-session-hint";
 import { mcpResultView } from "../../shared/mcp-sources";
 import { isMcpServerTested } from "../../shared/mcp";
 import { TOOL_NAME } from "../../shared/tool-names";
@@ -81,8 +82,9 @@ export function mcpToolDefinitions(
               const error =
                 typeof output.error === "string" ? output.error : undefined;
               const body = error ?? (view.text || MCP_EMPTY_RESULT);
+              const hint = failed ? await sessionHint(input, server.name) : "";
               return {
-                text: body,
+                text: hint ? `${body}\n${hint}` : body,
                 details: output,
                 isError: failed,
                 sources: view.sources,
