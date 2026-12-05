@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { requestText, type ProviderModel } from "../src/background/pi-provider";
+import {
+  piModel,
+  requestText,
+  type ProviderModel,
+} from "../src/background/pi-provider";
+import { requestThinking } from "../src/background/request-thinking";
 import type { ProviderId } from "../src/shared/providers";
 import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import type { ReasoningEffort } from "../src/shared/reasoning";
@@ -190,4 +195,28 @@ test("levels declared for a model are the only ones sent", async () => {
     [],
   );
   assert.equal(request.body.reasoning.effort, "xhigh");
+});
+
+test("a custom host gets the effort the user declared levels for, whatever its address", () => {
+  for (const baseUrl of [
+    "https://api.x.ai/v1",
+    "https://api.together.xyz/v1",
+    "http://localhost:11434/v1",
+  ]) {
+    const config: ProviderModel = {
+      provider: "openai",
+      apiKey: "",
+      baseUrl,
+      modelName: "custom",
+      thinkingLevels: DECLARED,
+    };
+    const thinking = requestThinking(config, piModel(config), "high");
+    assert.equal(thinking?.level, "high", baseUrl);
+    assert.deepEqual(
+      (thinking?.model.compat as { supportsReasoningEffort?: boolean })
+        .supportsReasoningEffort,
+      true,
+      baseUrl,
+    );
+  }
 });

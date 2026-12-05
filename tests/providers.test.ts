@@ -13,7 +13,6 @@ import {
   providerType,
 } from "../src/shared/providers";
 import { providerBaseUrlPlacement as configBaseUrlPlacement } from "../src/shared/provider-traits";
-import { reasoningRequestParams } from "../src/shared/reasoning";
 
 test("each provider type is described once, with a label and an API", () => {
   for (const type of PROVIDER_TYPES) {
@@ -56,13 +55,7 @@ test("API URLs come from the stored base URL, the type's default and its API pat
   );
 });
 
-test("the reasoning field and quick task concurrency are properties of the type", () => {
-  assert.deepEqual(reasoningRequestParams("openai", "low"), {
-    reasoning_effort: "low",
-  });
-  assert.deepEqual(reasoningRequestParams("openai", undefined), {});
-  assert.deepEqual(reasoningRequestParams("ollama", "high"), {});
-  assert.deepEqual(reasoningRequestParams("anthropic", "high"), {});
+test("quick task concurrency is a property of the type", () => {
   const cloud = "https://api.example.com/v1";
   assert.equal(
     quickTaskConcurrency({ provider: "ollama", baseUrl: cloud }),

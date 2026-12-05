@@ -1,6 +1,5 @@
 import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import { THINKING_LEVELS } from "@earendil-works/pi-ai/providers/model-schema";
-import { providerType, type ProviderId } from "./providers";
 
 export const REASONING_DEFAULT = "default";
 
@@ -18,13 +17,4 @@ export function readThinkingLevels(value: unknown): ThinkingLevel[] {
   return Array.isArray(value)
     ? THINKING_LEVELS.filter((level) => value.includes(level))
     : [];
-}
-
-export function reasoningRequestParams(
-  provider: ProviderId,
-  effort: ThinkingLevel | undefined,
-): Record<string, unknown> {
-  return effort && providerType(provider).sendsReasoningEffort
-    ? { reasoning_effort: effort }
-    : {};
 }

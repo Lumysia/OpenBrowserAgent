@@ -18,7 +18,7 @@ import {
 } from "../shared/thinking-switch";
 import { providerType, type ProviderId } from "../shared/providers";
 import { recordOf } from "../shared/values";
-import { knownModel, thinkingFormat } from "./model-catalog";
+import { knownModel } from "./model-catalog";
 import { withDeclaredLevels } from "./thinking-levels";
 
 type RequestModel = {
@@ -38,8 +38,6 @@ type VisibleThinking = {
   options: { thinking?: { enabled: true } };
   summary: boolean;
 };
-
-type ThinkingFormat = ReturnType<typeof thinkingFormat>;
 
 const THINKING_COMPAT_KEYS = [
   "thinkingFormat",
@@ -61,6 +59,8 @@ const CHAT_TEMPLATE_COMPAT = {
   thinkingFormat: "chat-template",
   chatTemplateKwargs: { enable_thinking: { $var: "thinking.enabled" } },
 } satisfies OpenAICompletionsCompat;
+
+const CHOSEN_EFFORT_COMPAT = { supportsReasoningEffort: true } as const;
 
 const EFFORT_NONE = {
   reasoning: true,
@@ -84,7 +84,6 @@ function withCompat(model: Model<Api>, compat: object): Model<Api> {
 function fromCatalog(
   model: Model<Api>,
   known: Model<Api>,
-  format: ThinkingFormat,
   levels: boolean,
 ): Model<Api> {
   const knownCompat = (known.compat || {}) as Record<string, unknown>;
@@ -96,7 +95,6 @@ function fromCatalog(
           ),
         )
       : {};
-  if (model.api === "openai-completions") compat.thinkingFormat = format;
   return withCompat(
     {
       ...model,
@@ -136,9 +134,8 @@ function quickThinking(
 ): RequestThinking | undefined {
   const known = knownModel(config);
   const type = providerType(config.provider);
-  const format = thinkingFormat(config);
   if (model.api !== "openai-completions")
-    return known ? lowest(fromCatalog(model, known, format, true)) : undefined;
+    return known ? lowest(fromCatalog(model, known, true)) : undefined;
   switch (config.thinkingSwitch || THINKING_SWITCH.auto) {
     case THINKING_SWITCH.none:
       return undefined;
@@ -146,10 +143,10 @@ function quickThinking(
       return chatTemplate(model);
     case THINKING_SWITCH.reasoningEffort:
       return known
-        ? lowest(fromCatalog(model, known, "openai", true))
+        ? lowest(fromCatalog(model, known, true))
         : effortNone(model);
     default:
-      if (known) return lowest(fromCatalog(model, known, format, true));
+      if (known) return lowest(fromCatalog(model, known, true));
       if (type.quickReasoningEffort) return effortNone(model);
       if (isLocalEndpoint(config.baseUrl)) return chatTemplate(model);
       return undefined;
@@ -174,12 +171,14 @@ export function requestThinking(
 ): RequestThinking | undefined {
   if (reasoning === QUICK_TASK_REASONING) return quickThinking(config, model);
   const known = knownModel(config);
-  const format = thinkingFormat(config);
   const effort =
     reasoning && reasoning !== REASONING_DEFAULT ? reasoning : undefined;
-  if (model.api === "openai-completions" && !(config.catalog && effort))
-    return undefined;
-  const base = known ? fromCatalog(model, known, format, !!effort) : model;
+  if (model.api === "openai-completions" && !effort) return undefined;
+  const base = known
+    ? fromCatalog(model, known, !!effort)
+    : effort && model.api === "openai-completions" && !config.catalog
+      ? withCompat(model, CHOSEN_EFFORT_COMPAT)
+      : model;
   if (effort)
     return {
       model: withDeclaredLevels(

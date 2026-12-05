@@ -5,6 +5,7 @@ import type {
   Message,
   AssistantMessage,
   AssistantMessageEvent,
+  ProviderResponse,
   ThinkingLevel,
 } from "@earendil-works/pi-ai";
 import * as chatApi from "@earendil-works/pi-ai/api/openai-completions";
@@ -13,13 +14,13 @@ import * as anthropicApi from "@earendil-works/pi-ai/api/anthropic-messages";
 import * as googleApi from "@earendil-works/pi-ai/api/google-generative-ai";
 import type { Usage } from "@earendil-works/pi-ai";
 import { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
+import { retryDelayMs } from "@earendil-works/pi-ai/utils/retry";
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import {
   QUICK_TASK_REASONING,
-  isThinkingLevel,
-  reasoningRequestParams,
   type RequestReasoning,
 } from "../shared/reasoning";
+import { delay } from "../shared/cancellation";
 import { errorMessage } from "../shared/error-message";
 import { providerAuthHeader } from "../shared/providers";
 import { providerApiUrl } from "../shared/provider-urls";
@@ -53,14 +54,13 @@ import {
   rejectsField,
   requestRejection,
 } from "./request-rejection";
-import { responseRecorder } from "./response-recorder";
+import { dropWatch } from "./drop-watch";
 import {
-  MID_STREAM_RESENDS,
+  REPLY_RETRY,
+  type EndedReply,
   replacesEarlierAttempt,
   replyEvents,
-  resendDelayMs,
 } from "./reply-attempts";
-import { delay } from "../shared/cancellation";
 
 export type ProviderModel = {
   provider: ProviderId;
@@ -184,7 +184,6 @@ export function createProviderStream(
   return (requested, context, options) => {
     const output = new AssistantMessageEventStream();
     const reply = replyEvents(output);
-    let resends = 0;
     let model = requested;
     const reasoning = chatReasoning(configuration, requested, stored);
     const start = async () => {
@@ -201,14 +200,15 @@ export function createProviderStream(
       const run = async (
         messages: Message[],
         canRetry: boolean,
-      ): Promise<void> => {
+      ): Promise<EndedReply> => {
         const plain = refuses.has(thinkingRefusal);
         const thinking = plain
           ? undefined
           : requestThinking(configuration, model, reasoning);
         let thinkingFields: string[] = [];
+        let status: number | undefined;
         const apiKey = await requestKey(configuration);
-        const responses = responseRecorder(
+        const drops = dropWatch(
           model.api === "anthropic-messages" && !configuration.catalog
             ? anthropicFetch(configuration)
             : undefined,
@@ -221,13 +221,13 @@ export function createProviderStream(
             ? undefined
             : { [providerAuthHeader(configuration.provider)]: null },
           maxRetries: PROVIDER_RETRIES,
-          fetch:
-            model.api === "google-generative-ai" ? undefined : responses.fetch,
+          fetch: model.api === "google-generative-ai" ? undefined : drops.fetch,
+          onResponse: (response: ProviderResponse) => {
+            status = response.status;
+          },
           onPayload: (payload: unknown) => {
             if (plain) return payload;
-            const sent = thinking
-              ? withVisibleThinking(payload, thinking.visible)
-              : withEffort(payload, configuration.provider, reasoning);
+            const sent = withVisibleThinking(payload, thinking?.visible);
             thinkingFields = thinkingFieldNames(model.api, sent);
             return sent;
           },
@@ -257,23 +257,12 @@ export function createProviderStream(
             pendingStart = event;
             continue;
           }
-          if (
-            event.type === "error" &&
-            event.reason === "error" &&
-            responses.droppedMidStream() &&
-            resends < MID_STREAM_RESENDS
-          ) {
-            resends++;
-            await delay(resendDelayMs(resends), options?.signal);
-            reply.resend();
-            return run(messages, canRetry);
-          }
           const rejection =
             event.type === "error" && !started && event.reason !== "aborted"
               ? requestRejection(
                   model.api,
                   event.error.errorMessage || "",
-                  responses.status(),
+                  status,
                 )
               : undefined;
           if (
@@ -306,17 +295,47 @@ export function createProviderStream(
             reply.push(pendingStart);
             pendingStart = undefined;
           }
-          if (event.type !== "error") started = true;
+          if (event.type === "done" || event.type === "error")
+            return {
+              ending: event,
+              dropped:
+                event.type === "error" &&
+                event.reason === "error" &&
+                drops.dropped(),
+            };
+          started = true;
           reply.push(event);
         }
-        output.end();
+        return {
+          ending: {
+            type: "error",
+            reason: "error",
+            error: {
+              ...assistantMessage(model),
+              stopReason: "error",
+              errorMessage:
+                "The provider ended the reply without finishing it.",
+            },
+          },
+          dropped: false,
+        };
       };
       const images = hasImages(context.messages);
-      if (images && refuses.has(MODEL_REFUSAL.images)) {
+      const attempt = () => {
+        if (!images || !refuses.has(MODEL_REFUSAL.images))
+          return run(context.messages, images);
         noticeImagesLeftOut();
         return run(withoutImages(context.messages), false);
+      };
+      let ended = await attempt();
+      for (let resend = 1; resend <= REPLY_RETRY.maxRetries; resend++) {
+        if (!ended.dropped) break;
+        await delay(retryDelayMs(REPLY_RETRY, resend), options?.signal);
+        reply.resend();
+        ended = await attempt();
       }
-      return run(context.messages, images);
+      reply.push(ended.ending);
+      output.end();
     };
     void start().catch((error) => {
       const message = assistantMessage(model);
@@ -338,20 +357,6 @@ function requestKey({ providerId, signIn, apiKey }: ProviderModel) {
   return providerId && signIn
     ? providerRequestKey(providerId, { signIn, apiKey })
     : apiKey;
-}
-
-function withEffort(
-  payload: unknown,
-  provider: ProviderId,
-  reasoning: RequestReasoning,
-) {
-  const params = reasoningRequestParams(
-    provider,
-    isThinkingLevel(reasoning) ? reasoning : undefined,
-  );
-  return Object.keys(params).length
-    ? { ...(payload as object), ...params }
-    : payload;
 }
 
 function hasImages(messages: Message[]) {

@@ -1,8 +1,4 @@
-import type {
-  Api,
-  Model,
-  OpenAICompletionsCompat,
-} from "@earendil-works/pi-ai";
+import type { Api, Model } from "@earendil-works/pi-ai";
 import {
   catalogApiBaseUrl,
   catalogDefaultsTo,
@@ -29,8 +25,6 @@ export type ModelRoute = {
   template?: Model<Api>;
 };
 
-type ThinkingFormat = NonNullable<OpenAICompletionsCompat["thinkingFormat"]>;
-
 export function knownModel(request: Omit<CatalogRequest, "baseUrl">) {
   return catalogModel(
     request.catalog ?? kindCatalog(request.provider),
@@ -40,14 +34,6 @@ export function knownModel(request: Omit<CatalogRequest, "baseUrl">) {
 
 export function knownOutputLimit(request: Omit<CatalogRequest, "baseUrl">) {
   return knownModel(request)?.maxTokens || undefined;
-}
-
-export function thinkingFormat(
-  request: Omit<CatalogRequest, "baseUrl">,
-): ThinkingFormat {
-  const compat = (knownModel(request) ?? catalogTemplate(request.catalog))
-    ?.compat as OpenAICompletionsCompat | undefined;
-  return compat?.thinkingFormat ?? "openai";
 }
 
 export function modelRoute(given: CatalogRequest): ModelRoute {
