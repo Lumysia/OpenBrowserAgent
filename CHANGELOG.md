@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.1 - 2026-12-05
+
 - Coding agents on your computer, such as Claude Code, Codex and OpenCode, can now use OpenBrowserAgent's browser tools on your own browser, with your tabs and sign-ins. Connect them in Settings → Advanced → **Local agents**: the page finds the agents you have installed and adds OpenBrowserAgent to each with one click, showing the exact command first. Each agent can act or only read, opens its tabs in a group named after its session, and shows its steps as a chat in the side panel with a Stop button. This needs the local execution bridge's connector, version 1.1.0 or later.
 
 - The reasoning effort menu now lists the levels the selected model supports, taken from the model catalog, instead of a fixed Low, Medium and High, so models with Minimal, Extra high or Max levels can use them. A model the catalog doesn't know offers only Default; for such a model, pick the levels it accepts under **Advanced** in its row in AI providers. A choice you made before stays stored, and a model that lacks it uses the nearest level it has.
