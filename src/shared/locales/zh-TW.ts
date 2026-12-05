@@ -12,6 +12,7 @@ import { settingsZhTW } from "./settings/zh-TW";
 import { setupZhTW } from "./setup/zh-TW";
 import { tasksZhTW } from "./tasks/zh-TW";
 import { teachZhTW } from "./teach/zh-TW";
+import { localAgentsZhTW } from "./local-agents/zh-TW";
 import type { LocaleMessages } from "./en-US";
 
 export const zhTW: LocaleMessages = {
@@ -549,4 +550,5 @@ export const zhTW: LocaleMessages = {
   setup: setupZhTW,
   tasks: tasksZhTW,
   teach: teachZhTW,
+  localAgents: localAgentsZhTW,
 };

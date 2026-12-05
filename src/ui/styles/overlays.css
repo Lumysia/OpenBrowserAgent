@@ -47,6 +47,9 @@
   gap: var(--space-1);
   padding: var(--space-3);
 }
+.confirm-popover-wide {
+  width: min(460px, calc(100vw - 24px));
+}
 .confirm-popover > strong {
   color: var(--foreground);
   font-size: var(--text-md);

@@ -12,6 +12,7 @@ import { settingsPtBR } from "./settings/pt-BR";
 import { setupPtBR } from "./setup/pt-BR";
 import { tasksPtBR } from "./tasks/pt-BR";
 import { teachPtBR } from "./teach/pt-BR";
+import { localAgentsPtBR } from "./local-agents/pt-BR";
 import type { LocaleMessages } from "./en-US";
 
 export const ptBR: LocaleMessages = {
@@ -646,4 +647,5 @@ export const ptBR: LocaleMessages = {
   setup: setupPtBR,
   tasks: tasksPtBR,
   teach: teachPtBR,
+  localAgents: localAgentsPtBR,
 };

@@ -12,6 +12,7 @@ import { settingsEnUS } from "./settings/en-US";
 import { setupEnUS } from "./setup/en-US";
 import { tasksEnUS } from "./tasks/en-US";
 import { teachEnUS } from "./teach/en-US";
+import { localAgentsEnUS } from "./local-agents/en-US";
 export const enUS = {
   app: {
     tagline: "Your AI agent in the browser",
@@ -613,6 +614,7 @@ export const enUS = {
   setup: setupEnUS,
   tasks: tasksEnUS,
   teach: teachEnUS,
+  localAgents: localAgentsEnUS,
 };
 
 export type LocaleMessages = typeof enUS;

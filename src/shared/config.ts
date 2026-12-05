@@ -122,6 +122,7 @@ export const OPTIONS_ROUTE = {
   smartBar: `${OPTIONS_PAGE_ROUTE.onPages}/smart-bar`,
   contextMenu: `${OPTIONS_PAGE_ROUTE.onPages}/right-click`,
   mcp: `${OPTIONS_PAGE_ROUTE.advanced}/mcp`,
+  localAgents: `${OPTIONS_PAGE_ROUTE.advanced}/local-agents`,
   localExecutionBridges: `${OPTIONS_PAGE_ROUTE.advanced}/bridges`,
   debug: `${OPTIONS_PAGE_ROUTE.advanced}/troubleshooting`,
 } as const;

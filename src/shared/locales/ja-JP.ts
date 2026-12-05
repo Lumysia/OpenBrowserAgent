@@ -12,6 +12,7 @@ import { settingsJaJP } from "./settings/ja-JP";
 import { setupJaJP } from "./setup/ja-JP";
 import { tasksJaJP } from "./tasks/ja-JP";
 import { teachJaJP } from "./teach/ja-JP";
+import { localAgentsJaJP } from "./local-agents/ja-JP";
 import type { LocaleMessages } from "./en-US";
 
 export const jaJP: LocaleMessages = {
@@ -618,4 +619,5 @@ export const jaJP: LocaleMessages = {
   setup: setupJaJP,
   tasks: tasksJaJP,
   teach: teachJaJP,
+  localAgents: localAgentsJaJP,
 };

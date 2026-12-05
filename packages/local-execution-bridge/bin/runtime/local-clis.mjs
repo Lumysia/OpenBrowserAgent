@@ -131,24 +131,28 @@ function windowsQuote(value) {
 }
 
 function locateExecutable(command, loginShell) {
-  const windows = platform() === "win32";
-  const result = windows
-    ? spawnSync("where.exe", [command], {
+  if (platform() === "win32")
+    return firstPath(
+      spawnSync("where.exe", [command], {
         encoding: "utf8",
         timeout: 2000,
         windowsHide: true,
-      })
-    : loginShell
-      ? spawnSync(process.env.SHELL || "sh", ["-lc", `command -v ${command}`], {
-          encoding: "utf8",
-          timeout: 5000,
-          stdio: ["ignore", "pipe", "ignore"],
-        })
-      : spawnSync("command", ["-v", command], {
-          encoding: "utf8",
-          timeout: 1000,
-          shell: true,
-        });
+      }),
+    );
+  const lookup = (shell, flags, timeout) =>
+    firstPath(
+      spawnSync(shell, [flags, 'command -v "$1"', "sh", command], {
+        encoding: "utf8",
+        timeout,
+        stdio: ["ignore", "pipe", "ignore"],
+      }),
+    );
+  const inherited = lookup("sh", "-c", 1000);
+  if (inherited || !loginShell) return inherited;
+  return lookup(process.env.SHELL || "sh", "-lc", 5000);
+}
+
+function firstPath(result) {
   if (result.status !== 0) return "";
   return (
     String(result.stdout || "")

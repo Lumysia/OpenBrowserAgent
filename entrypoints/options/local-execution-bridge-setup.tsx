@@ -1,34 +1,19 @@
 import { useState } from "react";
-import { Check, Copy, Plus, Terminal } from "lucide-react";
-import { getBrowserApi } from "../../src/shared/browser-api";
+import { Plus, Terminal } from "lucide-react";
 import {
-  LOCAL_EXECUTION_BRIDGE_BROWSERS,
-  localExecutionBridgeInstallCommand,
   parseInstallerOutput,
   type InstallerFields,
-  type LocalExecutionBridgeBrowser,
 } from "../../src/shared/local-execution-bridge-install";
 import {
   Button,
   CardDescription,
   Feedback,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   SettingsSection,
   Textarea,
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
-import { useTransient } from "../../src/ui/use-transient";
-
-function defaultBrowser(): LocalExecutionBridgeBrowser {
-  return getBrowserApi().runtime.getURL("").startsWith("moz-extension:")
-    ? "firefox"
-    : "chrome";
-}
+import { BridgeInstallCommand } from "./bridge-install-command";
 
 export function LocalExecutionBridgeSetup({
   onAdd,
@@ -37,15 +22,9 @@ export function LocalExecutionBridgeSetup({
 }) {
   const t = useMessages();
   const o = t.options;
-  const [browser, setBrowser] = useState(defaultBrowser);
   const [output, setOutput] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [copied, showCopied] = useTransient<boolean>();
-  const command = localExecutionBridgeInstallCommand(
-    browser,
-    getBrowserApi().runtime.id,
-  );
 
   const add = async () => {
     const fields = parseInstallerOutput(output);
@@ -67,41 +46,7 @@ export function LocalExecutionBridgeSetup({
       description={o.localExecutionBridgeSetupDescription}
       contentClassName="stack"
     >
-      <Label>
-        {o.localExecutionBridgeBrowser}
-        <Select
-          value={browser}
-          onValueChange={(value) =>
-            setBrowser(value as LocalExecutionBridgeBrowser)
-          }
-        >
-          <SelectTrigger aria-label={o.localExecutionBridgeBrowser}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {LOCAL_EXECUTION_BRIDGE_BROWSERS.map((item) => (
-              <SelectItem key={item} value={item}>
-                {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Label>
-      <div className="bridge-install-command">
-        <code>{command}</code>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            void navigator.clipboard
-              .writeText(command)
-              .then(() => showCopied(true))
-          }
-        >
-          {copied ? <Check size={14} /> : <Copy size={14} />}
-          {copied ? t.common.copied : t.common.copy}
-        </Button>
-      </div>
+      <BridgeInstallCommand />
       <Label>
         {o.localExecutionBridgeInstallerOutput}
         <Textarea
