@@ -18,7 +18,7 @@ function reader(
   child: ChildProcessWithoutNullStreams,
   parse: (buffer: Buffer) => { messages: Message[]; rest: Buffer },
 ) {
-  let buffer = Buffer.alloc(0);
+  let buffer: Buffer = Buffer.alloc(0);
   const messages: Message[] = [];
   const waiters: Array<() => void> = [];
   child.stdout.on("data", (chunk) => {
