@@ -1,4 +1,5 @@
 import { FileText } from "lucide-react";
+import { useMemo } from "react";
 import { pickedSkillsFromMetadata } from "../../src/shared/skills";
 import type {
   AttachmentTab,
@@ -95,7 +96,10 @@ export function MessageBubble({
   const assistantText = assistantMessageText(message);
   const assistantContentFallback = assistantMessageContentFallback(message);
   const runEnded = messageRunEnded(message, runStopped);
-  const displaySources = runEnded ? linkedSources(assistantText, sources) : [];
+  const displaySources = useMemo(
+    () => (runEnded ? linkedSources(assistantText, sources) : []),
+    [runEnded, assistantText, sources],
+  );
   const metadataAttachments = Array.isArray(
     message.metadata?.uploadedAttachments,
   )

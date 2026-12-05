@@ -3,7 +3,13 @@ import { formatCount } from "../../src/shared/i18n";
 import { siteIconUrl } from "../../src/shared/favicon";
 import { focusTabOrUrl } from "../../src/shared/tab-navigation";
 import type { ChatSource } from "../../src/shared/types";
-import { Disclosure } from "../../src/ui/components";
+import {
+  Button,
+  Disclosure,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 
 export function SourcesRow({ sources }: { sources: ChatSource[] }) {
@@ -15,23 +21,27 @@ export function SourcesRow({ sources }: { sources: ChatSource[] }) {
       contentClassName="sources-row-list"
     >
       {sources.map((source) => (
-        <button
-          key={source.id}
-          type="button"
-          className="sources-row-item"
-          title={source.url}
-          onClick={() =>
-            focusTabOrUrl(source.tabId, source.url).catch(console.warn)
-          }
-        >
-          <SourceIcon source={source} />
-          <span className="sources-row-title">{source.title}</span>
-          {source.kind === "search" && (
-            <span className="sources-row-kind">
-              {t.sidepanel.sourceSearchResult}
-            </span>
-          )}
-        </button>
+        <Tooltip key={source.id}>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="sources-row-item"
+              onClick={() =>
+                focusTabOrUrl(source.tabId, source.url).catch(console.warn)
+              }
+            >
+              <SourceIcon source={source} />
+              <span className="sources-row-title">{source.title}</span>
+              {source.kind === "search" && (
+                <span className="sources-row-kind">
+                  {t.sidepanel.sourceSearchResult}
+                </span>
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{source.url || source.title}</TooltipContent>
+        </Tooltip>
       ))}
     </Disclosure>
   );

@@ -1,6 +1,10 @@
 import { TOOL_OUTPUT_SOURCES } from "../../shared/tool-results";
 import { PAGE_TOOL_GROUPS } from "../../shared/agents";
-import { compactSource, mergeChatSources } from "../../shared/chat-sources";
+import {
+  compactSource,
+  isVisitableUrl,
+  mergeChatSources,
+} from "../../shared/chat-sources";
 import { withCancellationTimeout, type Pause } from "../../shared/cancellation";
 import { BROWSER_TOOL_TIMEOUT_MS } from "../../shared/config";
 import type { ChatSource } from "../../shared/types";
@@ -94,7 +98,7 @@ function recordVisited(
   visited.current = mergeChatSources(
     before,
     found
-      .filter((source) => source.url)
+      .filter((source) => isVisitableUrl(source.url))
       .map((source) => compactSource({ ...source, id: "", createdAt: now })),
   );
   return visited.current.filter((source, index) => source !== before[index]);

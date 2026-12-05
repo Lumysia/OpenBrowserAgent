@@ -17,7 +17,8 @@ import {
 import { submittingRef } from "./form-submit";
 import { inputPoint } from "./pointer-actions";
 import { noteCss, runEdits, type EditOp } from "./edits";
-import { mainMarkdown, metaDescription } from "./html-markdown";
+import { mainMarkdown } from "./html-markdown";
+import { metaDescription } from "./meta-description";
 import { markdownBlocks, pageMarkdown } from "./markdown";
 import { frameAt, framePoint, ownFrameIndex } from "./frames";
 import type { FrameSlot } from "../shared/snapshot-lines";

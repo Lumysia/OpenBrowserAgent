@@ -70,6 +70,7 @@ export const TAB_CONTENT_MAX_CHARS = 12_000;
 export const SOURCE_TITLE_MAX_CHARS = 160;
 export const SOURCE_SNIPPET_MAX_CHARS = 800;
 export const VISITED_SNIPPET_MAX_CHARS = 240;
+export const SOURCE_URL_MAX_CHARS = 2_048;
 
 export const COPY_FEEDBACK_MS = 1_800;
 export const QUICK_FEEDBACK_MS = 1_200;

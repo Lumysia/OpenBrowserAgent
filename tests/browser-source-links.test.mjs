@@ -15,7 +15,7 @@ const OPENED = "https://alpha.example/guide";
 const FOUND = "https://beta.example/results";
 const UNSEEN = "https://gamma.example/";
 
-const ANSWER = `The guide says so, see [Alpha guide](${OPENED}#part), and a search listed [Beta results](${FOUND}). One more claim is at [Gamma](${UNSEEN}). Older notes still use a chip [[cite:source_1]].`;
+const ANSWER = `The guide says so, see [Alpha guide](${OPENED}#part), and a search listed [Beta results](${FOUND}). One more claim is at [Gamma](${UNSEEN}). A titled one: [Titled](https://delta.example/x "Author title"). A hostile one: [Hostile](https://evil.example/a"onmouseover="alert(1)). Older notes still use a chip [[cite:source_1]].`;
 
 const chat = {
   id: "chat-links",
@@ -92,6 +92,7 @@ test(
           kind: link.dataset.sourceKind,
           title: link.title,
           style: link.getAttribute("style") || "",
+          attributes: [...link.attributes].map((attribute) => attribute.name),
         })),
       );
       const by = (text) => links.find((link) => link.text === text);
@@ -101,6 +102,13 @@ test(
       assert.equal(by("Beta results").kind, "search");
       assert.match(by("Gamma").className, /link-unopened/);
       assert.equal(by("Gamma").title, t.sidepanel.linkNotOpened);
+      assert.equal(by("Titled").title, "Author title");
+      assert.match(by("Titled").className, /link-unopened/);
+      assert.ok(
+        links.every(
+          (link) => !link.attributes.some((name) => name.startsWith("on")),
+        ),
+      );
       assert.equal(
         await panel.call(
           () => document.querySelectorAll(".citation-chip").length,

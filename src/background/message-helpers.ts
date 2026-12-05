@@ -17,7 +17,6 @@ import {
 } from "../shared/skills";
 import type {
   ChatMessage,
-  ChatSource,
   PickedSkill,
   Skill,
   UploadedAttachment,

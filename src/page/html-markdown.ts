@@ -1,4 +1,5 @@
 import { compact } from "../shared/text";
+import { metaDescription } from "./meta-description";
 import { pageMarkdown } from "./markdown";
 
 export type HtmlMarkdown = {
@@ -18,13 +19,6 @@ export function htmlMarkdown(html: string, url: string): HtmlMarkdown {
     description: metaDescription(doc),
     text: mainMarkdown(doc, origin),
   };
-}
-
-export function metaDescription(doc: Document) {
-  const meta = doc.querySelector(
-    'meta[name="description" i], meta[property="og:description" i]',
-  );
-  return compact(meta?.getAttribute("content") || "");
 }
 
 export function mainMarkdown(doc: Document, origin: string) {

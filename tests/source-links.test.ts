@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { linkedSources } from "../entrypoints/sidepanel/linked-sources";
+import { createSendMessagePlan } from "../entrypoints/sidepanel/send-message-plan";
 import { markSourceLink } from "../entrypoints/sidepanel/markdown-links";
 import { createToolOutputs } from "../src/background/context/tool-outputs";
 import { readTool } from "../src/background/tools/read";
@@ -242,4 +243,46 @@ test("the fallback letter comes from the site name", () => {
   assert.equal(siteLetter("https://docs.rs/"), "D");
   assert.equal(siteLetter("https://日本.test/"), undefined);
   assert.equal(siteLetter("not a url"), undefined);
+});
+
+test("pages the user attached or selected from join the chat's list when a message is sent", () => {
+  const chat = {
+    id: "c",
+    title: "c",
+    createdAt: 1,
+    updatedAt: 1,
+    messages: [],
+    sources: [source("source_1", "https://a.test/p")],
+  };
+  const plan = createSendMessagePlan({
+    chat,
+    text: "Summarise",
+    t,
+    context: "",
+    sources: chat.sources,
+    sentTabs: [
+      { id: 4, title: "Docs", url: "https://docs.test/start#top" },
+      { id: 5, title: "Same", url: "https://a.test/p" },
+      { id: 6, title: "Settings", url: "chrome://settings" },
+    ],
+    sentElements: [],
+    sentTexts: [
+      {
+        text: "quote",
+        tabId: 7,
+        pageTitle: "Quoted",
+        pageUrl: "https://q.test/",
+      },
+    ],
+    sentAttachments: [],
+  });
+  assert.deepEqual(
+    plan.nextChat.sources?.map((item) => [item.id, item.title]),
+    [
+      ["source_1", "Page source_1"],
+      ["source_2", "Docs"],
+      ["source_3", "Quoted"],
+    ],
+  );
+  assert.deepEqual(plan.userMessage.metadata?.sources, plan.nextChat.sources);
 });

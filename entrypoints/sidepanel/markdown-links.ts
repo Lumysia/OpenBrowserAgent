@@ -14,11 +14,12 @@ export function markSourceLink(
 ) {
   if (!WEB_URL.test(href)) return anchor;
   const source = findSource(sources, href);
-  if (!source)
-    return anchor.replace(
-      /^<a /,
-      `<a class="link-unopened" title="${escapeHtml(t.sidepanel.linkNotOpened)}" `,
-    );
+  if (!source) {
+    const note = / title="/.test(anchor)
+      ? ""
+      : ` title="${escapeHtml(t.sidepanel.linkNotOpened)}"`;
+    return anchor.replace(/^<a /, `<a class="link-unopened"${note} `);
+  }
   const icon = siteIconUrl(source.url ?? href);
   const className = `source-link${icon ? " source-favicon" : ""}`;
   const style = icon

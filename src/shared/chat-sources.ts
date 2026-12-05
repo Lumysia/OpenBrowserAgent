@@ -2,15 +2,25 @@ import { TOOL_OUTPUT_SOURCES } from "./tool-results";
 import {
   SOURCE_SNIPPET_MAX_CHARS,
   SOURCE_TITLE_MAX_CHARS,
+  SOURCE_URL_MAX_CHARS,
   VISITED_SNIPPET_MAX_CHARS,
 } from "./config";
 import {
   CHAT_PART_STATE,
   isToolPartType,
+  type AttachmentTab,
   type ChatPart,
   type ChatSource,
+  type SelectedElement,
+  type SelectedText,
 } from "./types";
 import { recordOf } from "./values";
+
+const VISITABLE_URL = /^(https?|file):/i;
+
+export function isVisitableUrl(url?: string): url is string {
+  return !!url && url.length <= SOURCE_URL_MAX_CHARS && VISITABLE_URL.test(url);
+}
 
 export function normalizeSourceUrl(url: string) {
   try {
@@ -58,6 +68,13 @@ function joinSource(known: ChatSource, next: ChatSource): ChatSource {
   };
 }
 
+function nextSourceNumber(sources: ChatSource[]) {
+  const numbers = sources.map((source) =>
+    Number(/^source_(\d+)$/.exec(source.id)?.[1] ?? 0),
+  );
+  return Math.max(0, ...numbers) + 1;
+}
+
 export function mergeChatSources(
   current: ChatSource[] = [],
   next: ChatSource[],
@@ -73,7 +90,7 @@ export function mergeChatSources(
       .map((url) => byUrl.get(url))
       .find((found) => found !== undefined);
     if (index === undefined) {
-      const added = { ...source, id: `source_${merged.length + 1}` };
+      const added = { ...source, id: `source_${nextSourceNumber(merged)}` };
       merged.push(added);
       sourceUrls(added).forEach((url) => byUrl.set(url, merged.length - 1));
       changed = true;
@@ -86,6 +103,43 @@ export function mergeChatSources(
     changed = true;
   }
   return changed ? merged : current;
+}
+
+type ContextPage = { url?: string; title?: string; tabId?: number };
+
+export function contextSources(context: {
+  tabs: AttachmentTab[];
+  texts: SelectedText[];
+  elements: SelectedElement[];
+}): ChatSource[] {
+  const pages: ContextPage[] = [
+    ...context.tabs.map((tab) => ({
+      url: tab.url,
+      title: tab.title,
+      tabId: tab.id,
+    })),
+    ...context.texts.map((text) => ({
+      url: text.pageUrl,
+      title: text.pageTitle,
+      tabId: text.tabId,
+    })),
+    ...context.elements.map((element) => ({ url: element.pageUrl })),
+  ];
+  const createdAt = Date.now();
+  return pages.flatMap((page) =>
+    page.url && /^https?:/i.test(page.url)
+      ? [
+          {
+            id: "",
+            kind: "page" as const,
+            title: page.title || page.url,
+            url: page.url,
+            tabId: page.tabId,
+            createdAt,
+          },
+        ]
+      : [],
+  );
 }
 
 export function visitedListing(sources: ChatSource[]) {

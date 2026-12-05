@@ -143,22 +143,12 @@
 .sources-row-list {
   gap: 2px;
 }
-.sources-row-item {
+.sources-row-item.ui-button {
   min-width: 0;
-  background: transparent;
-  display: flex;
-  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  padding: 4px 6px;
-  border-radius: var(--radius-sm);
-  color: var(--foreground);
-  font-size: var(--text-sm);
+  font-weight: 400;
   text-align: start;
-  cursor: pointer;
-  transition: var(--transition-interactive);
-}
-.sources-row-item:hover {
-  background: var(--accent-softer);
 }
 .sources-row-icon {
   flex: 0 0 auto;
@@ -219,6 +209,10 @@
   margin-top: -4px;
   margin-bottom: var(--space-2);
   text-align: left;
+  --enter-y: 6px;
+  --enter-scale: 0.98;
+  --enter-blur: 1px;
+  animation: enter var(--duration-base) var(--ease-out) backwards;
 }
 .assistant-actions:has(.assistant-model-meta) {
   margin-top: var(--space-1);
