@@ -24,6 +24,12 @@ What changed in each release. The release workflow publishes the section for the
 
 - Popovers no longer run off the edge of a short side panel: they stop at the edge, and a long one scrolls.
 
+- The built-in Ask agent is gone: there is one built-in agent, Browse. If you had Ask selected, or a task or watch that used it, you keep an agent named Ask that can still only read pages, search the web, use skills and make images, and it can be edited or deleted like your own agents. A chat that used Ask, or anything that arrives later from another device bound to it, still runs read-only. To get an agent that only reads, make one and turn its browser capability off.
+
+- An agent's settings list a few capabilities instead of thirteen tool switches: read pages and the web, operate the browser, skills, sub-agents and images, connected tools, commands on this computer, chats, tasks and servers, and on Chrome developer diagnostics and page JavaScript. Each is Allow or Off, and connected tools and commands on this computer can also be **Ask**: the agent then shows what it wants to run and waits for your Allow once or Don't allow. A task or other run on its own never gets an Ask capability. Agents you already made keep exactly the tools they had; a row that is only partly on says so until you set it.
+
+- A new agent no longer shows its id as a badge or a description borrowed from the Browse agent, and the agent button in the composer shows only when there is more than one agent.
+
 - A reasoning effort you pick for an Ollama model with levels you declared is now sent to it, the same as for other OpenAI-compatible servers.
 
 ## 0.4.0-alpha.2 - 2026-12-05

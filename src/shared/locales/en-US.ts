@@ -136,6 +136,9 @@ export const enUS = {
     skillOnlyMessage: "Use the selected skill.",
     noSkillsFound: "No matching skills",
     noTabsFound: "No matching tabs",
+    approvalQuestion: "Allow {name}?",
+    approvalAllow: "Allow once",
+    approvalDeny: "Don't allow",
     mentionTab: "Mention a tab",
     fileMetadataOnly: "File details only",
     replaceUnavailableAttachments: "Replace unavailable files",
@@ -290,7 +293,40 @@ export const enUS = {
     agentModel: "Model",
     agentTools: "Tools",
     agentToolsDescription:
-      "Choose what this agent can use. Extra tools load only when needed.",
+      "Choose what this agent can do. With Ask, you confirm each use.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "Read pages and the web",
+        description:
+          "Read, search and extract page content, take screenshots, search the web.",
+      },
+      browser: {
+        label: "Operate the browser",
+        description: "Manage tabs, click, type, edit pages and save files.",
+      },
+      skillsAndImages: {
+        label: "Skills, sub-agents and images",
+        description: "Use skills, delegate to sub-agents and create images.",
+      },
+      connectedTools: {
+        label: "Connected tools",
+        description: "Use the tools of connected MCP servers.",
+      },
+      localCommands: {
+        label: "Commands on this computer",
+        description: "Run commands through a local execution bridge.",
+      },
+      manage: {
+        label: "Chats, tasks and servers",
+        description: "Search saved chats, schedule tasks and add MCP servers.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "Allow",
+      ask: "Ask",
+      off: "Off",
+      mixed: "Some tools on",
+    },
     builtinAgentToolsDescription:
       "Built-in agent tools are shown for reference and cannot be edited.",
     agentWorkspaceToggle: "Private workspace",

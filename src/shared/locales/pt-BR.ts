@@ -136,6 +136,9 @@ export const ptBR: LocaleMessages = {
     skillOnlyMessage: "Use a habilidade selecionada.",
     noSkillsFound: "Nenhuma habilidade encontrada",
     noTabsFound: "Nenhuma aba encontrada",
+    approvalQuestion: "Permitir {name}?",
+    approvalAllow: "Permitir uma vez",
+    approvalDeny: "Não permitir",
     mentionTab: "Mencionar uma aba",
     fileMetadataOnly: "Somente detalhes do arquivo",
     replaceUnavailableAttachments: "Substituir arquivos indisponíveis",
@@ -320,7 +323,42 @@ export const ptBR: LocaleMessages = {
     agentModel: "Modelo",
     agentTools: "Ferramentas",
     agentToolsDescription:
-      "Escolha o que este agente pode usar. Ferramentas extras carregam só quando necessário.",
+      "Escolha o que este agente pode fazer. Com “Perguntar”, você confirma cada uso.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "Ler páginas e a web",
+        description:
+          "Ler, pesquisar e extrair o conteúdo das páginas, fazer capturas de tela e pesquisar na web.",
+      },
+      browser: {
+        label: "Operar o navegador",
+        description:
+          "Gerenciar abas, clicar, digitar, editar páginas e salvar arquivos.",
+      },
+      skillsAndImages: {
+        label: "Habilidades, subagentes e imagens",
+        description: "Usar habilidades, delegar a subagentes e criar imagens.",
+      },
+      connectedTools: {
+        label: "Ferramentas conectadas",
+        description: "Usar as ferramentas dos servidores MCP conectados.",
+      },
+      localCommands: {
+        label: "Comandos neste computador",
+        description: "Executar comandos por uma ponte de execução local.",
+      },
+      manage: {
+        label: "Conversas, tarefas e servidores",
+        description:
+          "Pesquisar conversas salvas, programar tarefas e adicionar servidores MCP.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "Permitir",
+      ask: "Perguntar",
+      off: "Desligado",
+      mixed: "Algumas ligadas",
+    },
     builtinAgentToolsDescription:
       "As ferramentas dos agentes integrados são exibidas para referência e não podem ser editadas.",
     agentWorkspaceToggle: "Espaço de trabalho privado",

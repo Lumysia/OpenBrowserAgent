@@ -136,6 +136,9 @@ export const deDE: LocaleMessages = {
     skillOnlyMessage: "Verwenden Sie den ausgewählten Skill.",
     noSkillsFound: "Keine passenden Skills",
     noTabsFound: "Keine passenden Tabs",
+    approvalQuestion: "{name} zulassen?",
+    approvalAllow: "Einmal zulassen",
+    approvalDeny: "Nicht zulassen",
     mentionTab: "Tab erwähnen",
     fileMetadataOnly: "Nur Dateidetails",
     replaceUnavailableAttachments: "Nicht verfügbare Dateien ersetzen",
@@ -317,7 +320,43 @@ export const deDE: LocaleMessages = {
     agentModel: "Modell",
     agentTools: "Tools",
     agentToolsDescription:
-      "Wählen Sie, was dieser Agent nutzen darf. Zusätzliche Tools werden nur bei Bedarf geladen.",
+      "Legen Sie fest, was dieser Agent tun darf. Bei „Fragen“ bestätigen Sie jede Nutzung.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "Seiten lesen und im Web suchen",
+        description:
+          "Seiteninhalte lesen, durchsuchen und extrahieren, Screenshots machen, im Web suchen.",
+      },
+      browser: {
+        label: "Browser bedienen",
+        description:
+          "Tabs verwalten, klicken, tippen, Seiten bearbeiten und Dateien speichern.",
+      },
+      skillsAndImages: {
+        label: "Skills, Subagenten und Bilder",
+        description:
+          "Skills nutzen, an Subagenten delegieren und Bilder erstellen.",
+      },
+      connectedTools: {
+        label: "Verbundene Tools",
+        description: "Die Tools verbundener MCP-Server nutzen.",
+      },
+      localCommands: {
+        label: "Befehle auf diesem Computer",
+        description: "Befehle über eine lokale Ausführungsbrücke ausführen.",
+      },
+      manage: {
+        label: "Chats, Aufgaben und Server",
+        description:
+          "Gespeicherte Chats durchsuchen, Aufgaben planen und MCP-Server hinzufügen.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "Erlauben",
+      ask: "Fragen",
+      off: "Aus",
+      mixed: "Teilweise an",
+    },
     builtinAgentToolsDescription:
       "Die Tools integrierter Agenten werden nur angezeigt und sind nicht bearbeitbar.",
     agentWorkspaceToggle: "Privater Arbeitsbereich",

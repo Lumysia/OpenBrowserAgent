@@ -1,6 +1,6 @@
 import {
-  ASK_AGENT,
   ASK_AGENT_ID,
+  RETIRED_ASK_AGENT,
   DEFAULT_AGENT,
   DEFAULT_AGENT_ID,
 } from "../shared/agents";
@@ -16,7 +16,7 @@ function agentDisplayNameById(
   fallbackName: string | undefined,
   t: Messages,
 ) {
-  if (agentId === ASK_AGENT_ID || fallbackName === ASK_AGENT.name)
+  if (agentId === ASK_AGENT_ID || fallbackName === RETIRED_ASK_AGENT.name)
     return t.words.ask;
   return agentId === DEFAULT_AGENT_ID || fallbackName === DEFAULT_AGENT.name
     ? t.words.agent
@@ -38,7 +38,12 @@ function localizedAgentTitle({
 }) {
   const displayName = agentDisplayNameById(agentId, agentName, t);
   const rawTitle = (title || fallback).trim();
-  const rawPrefix = [displayName, agentName, ASK_AGENT.name, DEFAULT_AGENT.name]
+  const rawPrefix = [
+    displayName,
+    agentName,
+    RETIRED_ASK_AGENT.name,
+    DEFAULT_AGENT.name,
+  ]
     .filter(Boolean)
     .map((name) => `${name}:`)
     .find((prefix) => rawTitle.startsWith(prefix));
@@ -60,5 +65,7 @@ export function chatDisplayTitle(chat: ChatMeta | undefined, t: Messages) {
 
 export function agentDisplayDescription(agent: Agent, t: Messages) {
   if (agent.id === ASK_AGENT_ID) return t.sidepanel.askDescription;
-  return agent.description || t.options.defaultAgentSummary;
+  if (agent.id === DEFAULT_AGENT_ID)
+    return agent.description || t.options.defaultAgentSummary;
+  return agent.description || "";
 }

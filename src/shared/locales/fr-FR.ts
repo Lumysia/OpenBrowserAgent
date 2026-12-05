@@ -137,6 +137,9 @@ export const frFR: LocaleMessages = {
     skillOnlyMessage: "Utilisez la compétence sélectionnée.",
     noSkillsFound: "Aucune compétence correspondante",
     noTabsFound: "Aucun onglet correspondant",
+    approvalQuestion: "Autoriser {name} ?",
+    approvalAllow: "Autoriser une fois",
+    approvalDeny: "Ne pas autoriser",
     mentionTab: "Mentionner un onglet",
     fileMetadataOnly: "Détails du fichier uniquement",
     replaceUnavailableAttachments: "Remplacer les fichiers indisponibles",
@@ -315,7 +318,43 @@ export const frFR: LocaleMessages = {
     agentModel: "Modèle",
     agentTools: "Outils",
     agentToolsDescription:
-      "Choisissez ce que cet agent peut utiliser. Les outils supplémentaires ne se chargent qu’en cas de besoin.",
+      "Choisissez ce que cet agent peut faire. Avec « Demander », vous confirmez chaque utilisation.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "Lire les pages et le web",
+        description:
+          "Lire, rechercher et extraire le contenu des pages, faire des captures et chercher sur le web.",
+      },
+      browser: {
+        label: "Piloter le navigateur",
+        description:
+          "Gérer les onglets, cliquer, saisir, modifier les pages et enregistrer des fichiers.",
+      },
+      skillsAndImages: {
+        label: "Compétences, sous-agents et images",
+        description:
+          "Utiliser des compétences, déléguer à des sous-agents et créer des images.",
+      },
+      connectedTools: {
+        label: "Outils connectés",
+        description: "Utiliser les outils des serveurs MCP connectés.",
+      },
+      localCommands: {
+        label: "Commandes sur cet ordinateur",
+        description: "Exécuter des commandes via un pont d’exécution local.",
+      },
+      manage: {
+        label: "Discussions, tâches et serveurs",
+        description:
+          "Chercher dans les discussions enregistrées, planifier des tâches et ajouter des serveurs MCP.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "Autoriser",
+      ask: "Demander",
+      off: "Non",
+      mixed: "Certains activés",
+    },
     builtinAgentToolsDescription:
       "Les outils des agents intégrés sont affichés pour référence et ne sont pas modifiables.",
     agentWorkspaceToggle: "Espace de travail privé",

@@ -347,6 +347,9 @@
   margin-top: var(--space-2);
   color: var(--muted-foreground);
 }
+.agent-capability-row {
+  grid-column: 1 / -1;
+}
 .agent-tool-label {
   min-width: 0;
   display: grid;

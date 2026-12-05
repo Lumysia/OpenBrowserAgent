@@ -129,6 +129,9 @@ export const zhCN: LocaleMessages = {
     skillOnlyMessage: "使用所选技能。",
     noSkillsFound: "没有匹配的技能",
     noTabsFound: "没有匹配的标签页",
+    approvalQuestion: "允许使用 {name} 吗？",
+    approvalAllow: "仅允许这一次",
+    approvalDeny: "不允许",
     mentionTab: "提及标签页",
     fileMetadataOnly: "仅发送文件信息",
     replaceUnavailableAttachments: "替换不可用文件",
@@ -255,7 +258,39 @@ export const zhCN: LocaleMessages = {
     agentModel: "模型",
     agentTools: "工具",
     agentToolsDescription:
-      "选择此智能体可以使用的内容。额外工具仅在需要时加载。",
+      "选择此智能体可以做什么。选“询问”时，每次使用都会先让你确认。",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "读取页面和网络",
+        description: "读取、搜索和提取页面内容，截图，搜索网络。",
+      },
+      browser: {
+        label: "操作浏览器",
+        description: "管理标签页、点击、输入、编辑页面、保存文件。",
+      },
+      skillsAndImages: {
+        label: "技能、子智能体和图片",
+        description: "使用技能、委派给子智能体、生成图片。",
+      },
+      connectedTools: {
+        label: "已连接的工具",
+        description: "使用已连接 MCP 服务器的工具。",
+      },
+      localCommands: {
+        label: "本机上的命令",
+        description: "通过本地执行桥运行命令。",
+      },
+      manage: {
+        label: "对话、任务和服务器",
+        description: "搜索已保存的对话、安排任务、添加 MCP 服务器。",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "允许",
+      ask: "询问",
+      off: "关闭",
+      mixed: "部分开启",
+    },
     builtinAgentToolsDescription: "内置智能体的工具仅供参考，无法编辑。",
     agentWorkspaceToggle: "私有工作区",
     agentWorkspaceToggleDescription: "跨对话保留的文件和记忆。",

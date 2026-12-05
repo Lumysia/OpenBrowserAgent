@@ -85,7 +85,7 @@ You bring your own model, from a cloud provider with your own API key or running
     <td width="50%"><strong>Page translation</strong><br><img src="store/screenshots/en-US/screenshot-3-translate.png" alt="A Japanese article with the English translation under each paragraph" width="100%"></td>
   </tr>
   <tr>
-    <td width="50%"><strong>Agents</strong><br><img src="store/screenshots/en-US/screenshot-4-agents.png" alt="Agent settings with the Browse and Ask agents" width="100%"></td>
+    <td width="50%"><strong>Agents</strong><br><img src="store/screenshots/en-US/screenshot-4-agents.png" alt="Agent settings with the Browse agent and its capabilities" width="100%"></td>
     <td width="50%"><strong>AI providers and models</strong><br><img src="store/screenshots/en-US/screenshot-5-providers.png" alt="AI provider settings with a provider's connection and models" width="100%"></td>
   </tr>
 </table>

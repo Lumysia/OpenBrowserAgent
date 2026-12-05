@@ -7,7 +7,8 @@ import {
 } from "../../src/shared/types";
 import { UI_STATE } from "../../src/ui/ui-state";
 import { savedDownloads } from "./download-tool-display";
-import { TOOL_CARD_KINDS } from "./tool-bodies";
+import { APPROVAL_CARD_KIND, TOOL_CARD_KINDS } from "./tool-bodies";
+import { isApprovalPending } from "./question-state";
 import { toolDisplay } from "./tool-part-detail";
 
 export function toolPartName(part: ChatPart) {
@@ -17,7 +18,9 @@ export function toolPartName(part: ChatPart) {
 export function toolView(part: ChatPart, t: Messages, runEnded: boolean) {
   const name = toolPartName(part);
   const display = toolDisplay(name, part, t, runEnded);
-  const kind = TOOL_CARD_KINDS[name];
+  const kind =
+    TOOL_CARD_KINDS[name] ??
+    (isApprovalPending(part, runEnded) ? APPROVAL_CARD_KIND : undefined);
   const waiting = !!kind?.waiting?.(part, runEnded);
   const loading =
     waiting ||
@@ -44,6 +47,7 @@ export type ToolView = ReturnType<typeof toolView>;
 export function isPinnedTool(part: ChatPart, runEnded: boolean) {
   return (
     !!TOOL_CARD_KINDS[toolPartName(part)]?.pinned?.(part, runEnded) ||
+    isApprovalPending(part, runEnded) ||
     savedDownloads(part.output).length > 0
   );
 }

@@ -27,7 +27,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | chat history                      | 对话历史           | 對話紀錄           | チャット履歴                   | 채팅 기록              |
 | agent                             | 智能体             | 智慧體             | エージェント                   | 에이전트               |
 | sub-agent                         | 子智能体           | 子智慧體           | サブエージェント               | 하위 에이전트          |
-| Browse / Ask (built-in agents)    | 浏览 / 询问        | 瀏覽 / 詢問        | ブラウズ / 質問                | 탐색 / 질문            |
+| Browse (built-in agent)           | 浏览               | 瀏覽               | ブラウズ                       | 탐색                   |
 | … (or compatible) (provider type) | …（或兼容）        | …（或相容）        | …（または互換）                | …(또는 호환)           |
 | side panel                        | 侧边栏             | 側邊欄             | サイドパネル                   | 사이드 패널            |
 | smart bar                         | 智能工具栏         | 智慧工具列         | スマートバー                   | 스마트 바              |
@@ -87,7 +87,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | chat history                      | historique des discussions        | Chatverlauf                 | historial de chats                    | histórico de conversas           |
 | agent                             | agent                             | Agent                       | agente                                | agente                           |
 | sub-agent                         | sous-agent                        | Subagent                    | subagente                             | subagente                        |
-| Browse / Ask (built-in agents)    | Naviguer / Demander               | Browsen / Fragen stellen    | Navegar / Preguntar                   | Navegar / Perguntar              |
+| Browse (built-in agent)           | Naviguer                          | Browsen                     | Navegar                               | Navegar                          |
 | … (or compatible) (provider type) | … (ou compatible)                 | … (oder kompatibel)         | … (o compatible)                      | … (ou compatível)                |
 | side panel                        | panneau latéral                   | Seitenleiste                | panel lateral                         | painel lateral                   |
 | smart bar                         | barre intelligente                | Smart Bar                   | barra inteligente                     | barra inteligente                |
@@ -445,7 +445,7 @@ Strings live in `src/shared/locales/teach/`. The user **records a skill** by doi
 
 **French.** Address people as _vous_. Use the typographic apostrophe ’ and a regular space before `: ; ? !`, as the rest of the file does. "Prompt" stays as _prompt_; _Instructions_ is the label for an agent's own instructions.
 
-**German.** Always _Sie_, never _du_. The Ask agent is _Fragen stellen_, so it does not read as the noun "questions"; the act tool step is _Mit der Seite interagiert_. Skill and Tool stay in English, matching the English UI and the SKILL.md file. Compounds take a hyphen when one part is English or an acronym (MCP-Server, Smart-Bar-Modell, Sync-Backend).
+**German.** Always _Sie_, never _du_. The act tool step is _Mit der Seite interagiert_. Skill and Tool stay in English, matching the English UI and the SKILL.md file. Compounds take a hyphen when one part is English or an acronym (MCP-Server, Smart-Bar-Modell, Sync-Backend).
 
 **Spanish.** Spain Spanish with _tú_. Use _añadir_ (not _agregar_), _eliminar_ for delete, _quitar_ for removing an item from a message or list, and the present perfect for things that just happened (_ha fallado_). A zip archive is a _paquete_, so it is not confused with _archivo_ (file).
 

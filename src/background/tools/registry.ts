@@ -1,4 +1,4 @@
-import { hasToolGroup } from "../../shared/agents";
+import { hasToolGroup, needsApproval } from "../../shared/agents";
 import {
   clampWorkingBudget,
   MCP_DEFER_BUDGET_SHARE,
@@ -64,6 +64,9 @@ export const BUILTIN_TOOLS: ToolDefinition[] = [
 export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
   const allowed = [...BUILTIN_TOOLS, ...mcpToolDefinitions(setup.mcpServers)]
     .filter((tool) => !tool.group || hasToolGroup(setup.agent, tool.group))
+    .filter(
+      (tool) => !setup.unattended || !needsApproval(setup.agent, tool.group),
+    )
     .filter((tool) => tool.available?.(setup) ?? true)
     .flatMap((tool) => {
       if (!setup.unattended?.readOnly) return [tool];

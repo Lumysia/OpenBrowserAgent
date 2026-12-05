@@ -129,6 +129,9 @@ export const zhTW: LocaleMessages = {
     skillOnlyMessage: "使用所選技能。",
     noSkillsFound: "沒有符合的技能",
     noTabsFound: "沒有符合的分頁",
+    approvalQuestion: "允許使用 {name} 嗎？",
+    approvalAllow: "僅允許這一次",
+    approvalDeny: "不允許",
     mentionTab: "提及分頁",
     fileMetadataOnly: "僅傳送檔案資訊",
     replaceUnavailableAttachments: "替換不可用檔案",
@@ -255,7 +258,39 @@ export const zhTW: LocaleMessages = {
     agentModel: "模型",
     agentTools: "工具",
     agentToolsDescription:
-      "選擇此智慧體可以使用的內容。額外工具僅在需要時載入。",
+      "選擇此智慧體可以做什麼。選「詢問」時，每次使用都會先讓你確認。",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "讀取頁面和網路",
+        description: "讀取、搜尋和擷取頁面內容、截圖、搜尋網路。",
+      },
+      browser: {
+        label: "操作瀏覽器",
+        description: "管理分頁、點擊、輸入、編輯頁面、儲存檔案。",
+      },
+      skillsAndImages: {
+        label: "技能、子智慧體和圖片",
+        description: "使用技能、委派給子智慧體、產生圖片。",
+      },
+      connectedTools: {
+        label: "已連接的工具",
+        description: "使用已連接 MCP 伺服器的工具。",
+      },
+      localCommands: {
+        label: "本機上的命令",
+        description: "透過本機執行橋執行命令。",
+      },
+      manage: {
+        label: "對話、任務和伺服器",
+        description: "搜尋已儲存的對話、安排任務、新增 MCP 伺服器。",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "允許",
+      ask: "詢問",
+      off: "關閉",
+      mixed: "部分開啟",
+    },
     builtinAgentToolsDescription: "內建智慧體的工具僅供參考，無法編輯。",
     agentWorkspaceToggle: "私人工作區",
     agentWorkspaceToggleDescription: "跨對話保留的檔案與記憶。",

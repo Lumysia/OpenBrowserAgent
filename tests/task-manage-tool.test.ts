@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import {
-  ASK_AGENT,
+  RETIRED_ASK_AGENT,
   DEFAULT_AGENT,
   createAgentDraft,
 } from "../src/shared/agents";
@@ -327,6 +327,6 @@ test("the task tool belongs to the tasks group: Browse has it, Ask does not, tas
       .map((tool) => tool.name);
   assert.ok(names(DEFAULT_AGENT).includes(TOOL_NAME.tasks));
   assert.ok(names(AGENT).includes(TOOL_NAME.tasks));
-  assert.ok(!names(ASK_AGENT).includes(TOOL_NAME.tasks));
+  assert.ok(!names(RETIRED_ASK_AGENT).includes(TOOL_NAME.tasks));
   assert.ok(!names(DEFAULT_AGENT, true).includes(TOOL_NAME.tasks));
 });

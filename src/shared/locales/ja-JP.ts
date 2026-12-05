@@ -133,6 +133,9 @@ export const jaJP: LocaleMessages = {
     skillOnlyMessage: "選択したスキルを使ってください。",
     noSkillsFound: "一致するスキルはありません",
     noTabsFound: "一致するタブはありません",
+    approvalQuestion: "{name}を許可しますか？",
+    approvalAllow: "今回だけ許可",
+    approvalDeny: "許可しない",
     mentionTab: "タブをメンション",
     fileMetadataOnly: "ファイル情報のみ",
     replaceUnavailableAttachments: "利用できないファイルを置き換え",
@@ -302,7 +305,42 @@ export const jaJP: LocaleMessages = {
     agentModel: "モデル",
     agentTools: "ツール",
     agentToolsDescription:
-      "このエージェントが使えるものを選びます。追加ツールは必要なときだけ読み込まれます。",
+      "このエージェントにできることを選びます。「確認」にすると、使うたびに確認します。",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "ページとウェブを読む",
+        description:
+          "ページ内容の読み取り・検索・抽出、スクリーンショット、ウェブ検索。",
+      },
+      browser: {
+        label: "ブラウザーを操作",
+        description:
+          "タブの管理、クリック、入力、ページの編集、ファイルの保存。",
+      },
+      skillsAndImages: {
+        label: "スキル、サブエージェント、画像",
+        description: "スキルの利用、サブエージェントへの委任、画像の生成。",
+      },
+      connectedTools: {
+        label: "接続済みツール",
+        description: "接続した MCP サーバーのツールを使います。",
+      },
+      localCommands: {
+        label: "このコンピューターのコマンド",
+        description: "ローカル実行ブリッジ経由でコマンドを実行します。",
+      },
+      manage: {
+        label: "チャット、タスク、サーバー",
+        description:
+          "保存したチャットの検索、タスクのスケジュール、MCP サーバーの追加。",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "許可",
+      ask: "確認",
+      off: "オフ",
+      mixed: "一部オン",
+    },
     builtinAgentToolsDescription:
       "組み込みエージェントのツールは参照用で、編集できません。",
     agentWorkspaceToggle: "専用ワークスペース",

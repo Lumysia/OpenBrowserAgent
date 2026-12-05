@@ -1,0 +1,39 @@
+[
+  {
+    "id": "general-agent",
+    "name": "Browse",
+    "description": "",
+    "icon": "compass",
+    "prompt": "",
+    "toolGroups": ["pages", "browser", "web", "images", "skills", "subAgents", "mcp", "mcpServers", "localExecution", "devtools", "tasks"],
+    "workspace": false,
+    "actUnattended": false,
+    "builtin": true,
+    "createdAt": 1760000000000,
+    "updatedAt": 1760000000000
+  },
+  {
+    "id": "ask-agent",
+    "name": "Ask",
+    "description": "Ask questions about web pages",
+    "icon": "help",
+    "prompt": "Answer questions about the pages, files and text the user shares. Read pages, but do not operate the browser or change pages.",
+    "toolGroups": ["pages", "web", "images", "skills"],
+    "workspace": false,
+    "actUnattended": false,
+    "builtin": true,
+    "createdAt": 1760000000000,
+    "updatedAt": 1760000000000
+  },
+  {
+    "id": "buyer",
+    "name": "Buyer",
+    "description": "Compares prices",
+    "prompt": "Compare prices",
+    "toolGroups": ["pages", "browser", "web"],
+    "workspace": true,
+    "actUnattended": false,
+    "createdAt": 1760000100000,
+    "updatedAt": 1760000100000
+  }
+]

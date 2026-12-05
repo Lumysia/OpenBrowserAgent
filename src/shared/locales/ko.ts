@@ -131,6 +131,9 @@ export const ko: LocaleMessages = {
     skillOnlyMessage: "선택한 스킬을 사용해 주세요.",
     noSkillsFound: "일치하는 스킬이 없습니다",
     noTabsFound: "일치하는 탭이 없습니다",
+    approvalQuestion: "{name}을(를) 허용할까요?",
+    approvalAllow: "이번만 허용",
+    approvalDeny: "허용 안 함",
     mentionTab: "탭 멘션",
     fileMetadataOnly: "파일 정보만",
     replaceUnavailableAttachments: "사용할 수 없는 파일 교체",
@@ -272,7 +275,39 @@ export const ko: LocaleMessages = {
     agentModel: "모델",
     agentTools: "도구",
     agentToolsDescription:
-      "이 에이전트가 사용할 수 있는 항목을 고릅니다. 추가 도구는 필요할 때만 불러옵니다.",
+      "이 에이전트가 할 수 있는 일을 고릅니다. '확인'으로 두면 사용할 때마다 확인합니다.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "페이지 및 웹 읽기",
+        description: "페이지 내용 읽기·검색·추출, 스크린샷, 웹 검색.",
+      },
+      browser: {
+        label: "브라우저 조작",
+        description: "탭 관리, 클릭, 입력, 페이지 편집, 파일 저장.",
+      },
+      skillsAndImages: {
+        label: "스킬, 하위 에이전트, 이미지",
+        description: "스킬 사용, 하위 에이전트에 위임, 이미지 생성.",
+      },
+      connectedTools: {
+        label: "연결된 도구",
+        description: "연결된 MCP 서버의 도구를 사용합니다.",
+      },
+      localCommands: {
+        label: "이 컴퓨터의 명령",
+        description: "로컬 실행 브리지를 통해 명령을 실행합니다.",
+      },
+      manage: {
+        label: "채팅, 작업, 서버",
+        description: "저장된 채팅 검색, 작업 예약, MCP 서버 추가.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "허용",
+      ask: "확인",
+      off: "끄기",
+      mixed: "일부 켜짐",
+    },
     builtinAgentToolsDescription:
       "내장 에이전트 도구는 참고용이며 편집할 수 없습니다.",
     agentWorkspaceToggle: "전용 워크스페이스",

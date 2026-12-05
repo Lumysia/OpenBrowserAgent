@@ -136,6 +136,9 @@ export const esES: LocaleMessages = {
     skillOnlyMessage: "Usa la habilidad seleccionada.",
     noSkillsFound: "No hay habilidades que coincidan",
     noTabsFound: "No hay pestañas que coincidan",
+    approvalQuestion: "¿Permitir {name}?",
+    approvalAllow: "Permitir una vez",
+    approvalDeny: "No permitir",
     mentionTab: "Mencionar una pestaña",
     fileMetadataOnly: "Solo detalles del archivo",
     replaceUnavailableAttachments: "Reemplazar archivos no disponibles",
@@ -324,7 +327,43 @@ export const esES: LocaleMessages = {
     agentModel: "Modelo",
     agentTools: "Herramientas",
     agentToolsDescription:
-      "Elige qué puede usar este agente. Las herramientas adicionales se cargan solo cuando hacen falta.",
+      "Elige qué puede hacer este agente. Con «Preguntar», confirmas cada uso.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "Leer páginas y la web",
+        description:
+          "Leer, buscar y extraer el contenido de las páginas, hacer capturas y buscar en la web.",
+      },
+      browser: {
+        label: "Manejar el navegador",
+        description:
+          "Gestionar pestañas, hacer clic, escribir, editar páginas y guardar archivos.",
+      },
+      skillsAndImages: {
+        label: "Habilidades, subagentes e imágenes",
+        description:
+          "Usar habilidades, delegar en subagentes y crear imágenes.",
+      },
+      connectedTools: {
+        label: "Herramientas conectadas",
+        description: "Usar las herramientas de los servidores MCP conectados.",
+      },
+      localCommands: {
+        label: "Comandos en este ordenador",
+        description: "Ejecutar comandos mediante un puente de ejecución local.",
+      },
+      manage: {
+        label: "Chats, tareas y servidores",
+        description:
+          "Buscar en los chats guardados, programar tareas y añadir servidores MCP.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "Permitir",
+      ask: "Preguntar",
+      off: "No",
+      mixed: "Algunas activas",
+    },
     builtinAgentToolsDescription:
       "Las herramientas de los agentes integrados se muestran como referencia y no se pueden editar.",
     agentWorkspaceToggle: "Espacio de trabajo privado",

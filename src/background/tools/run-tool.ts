@@ -9,6 +9,7 @@ import { withCancellationTimeout, type Pause } from "../../shared/cancellation";
 import { BROWSER_TOOL_TIMEOUT_MS } from "../../shared/config";
 import type { ChatSource } from "../../shared/types";
 import { errorMessage } from "../../shared/error-message";
+import { refusedCall } from "./approval";
 import {
   type RunContext,
   type ToolContext,
@@ -46,6 +47,13 @@ export async function runTool(
   context: ToolContext,
 ): Promise<ToolOutcome> {
   context.signal?.throwIfAborted();
+  const refused = await refusedCall(tool, input, context);
+  if (refused)
+    return {
+      text: refused,
+      output: { error: refused },
+      isError: true,
+    };
   let result: ToolResult;
   const timeout =
     tool.timeoutMs ??

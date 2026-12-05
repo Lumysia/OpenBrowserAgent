@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import {
-  ASK_AGENT,
+  RETIRED_ASK_AGENT,
   DEFAULT_AGENT,
   createAgentDraft,
   mayActUnattended,
@@ -126,7 +126,7 @@ test("an agent that may act gets its acting tools, still within its groups", () 
   const acting = names(createToolSet(setup(false)));
   assert.ok(acting.includes(TOOL_NAME.act));
   assert.ok(acting.includes("mcp__Notes__write"));
-  const ask = names(createToolSet(setup(false, ASK_AGENT)));
+  const ask = names(createToolSet(setup(false, RETIRED_ASK_AGENT)));
   assert.ok(!ask.includes(TOOL_NAME.act));
   const chat = names(createToolSet(setup(undefined)));
   assert.ok(chat.includes(TOOL_NAME.act));
@@ -179,7 +179,7 @@ test("agents of 0.2.0 read as not acting; built-ins never act", () => {
   assert.equal(custom.actUnattended, false);
   assert.equal(mayActUnattended(custom), false);
   assert.deepEqual(keepStoredForm(stored, agents, agents), stored);
-  for (const builtin of [DEFAULT_AGENT, ASK_AGENT]) {
+  for (const builtin of [DEFAULT_AGENT]) {
     const read = normalizeAgents([{ ...builtin, actUnattended: true }])[0];
     assert.equal(mayActUnattended(read), false, builtin.id);
   }
