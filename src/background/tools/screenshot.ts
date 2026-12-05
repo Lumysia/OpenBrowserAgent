@@ -5,6 +5,8 @@ import { getBrowserApi } from "../../shared/browser-api";
 import { TOOL_NAME } from "../../shared/tool-names";
 import { withCdp, type CdpSend } from "../cdp";
 import { callPage } from "../page-agent";
+import { pointInTop, refTarget } from "../frame-points";
+import { TOP_FRAME_ID } from "../../shared/page-refs";
 import { RUN_TAB_ID_PARAM } from "../run-tab";
 import {
   cropCapture,
@@ -241,6 +243,34 @@ async function viewportScale(
   }
 }
 
+async function refBox(tabId: number, ref: string, signal?: AbortSignal) {
+  const target = refTarget(tabId, ref);
+  const { value } = await callPage<{ viewport: Viewport; rect?: Box }>(
+    target,
+    "box",
+    ref ? { ref } : {},
+    signal,
+  );
+  if (
+    typeof target === "number" ||
+    target.frameId === TOP_FRAME_ID ||
+    !value.rect
+  )
+    return value;
+  const top = await callPage<{ viewport: Viewport }>(tabId, "box", {}, signal);
+  const origin = await pointInTop(
+    tabId,
+    target.frameId,
+    { x: value.rect.x, y: value.rect.y },
+    { test: false },
+    signal,
+  );
+  return {
+    viewport: top.value.viewport,
+    rect: { ...value.rect, x: origin.x, y: origin.y },
+  };
+}
+
 async function croppedShot(
   tab: Tab,
   input: Record<string, unknown>,
@@ -248,12 +278,7 @@ async function croppedShot(
   signal?: AbortSignal,
 ): Promise<ToolResult> {
   const ref = typeof input.ref === "string" ? input.ref.trim() : "";
-  const { value } = await callPage<{ viewport: Viewport; rect?: Box }>(
-    tab.id,
-    "box",
-    ref ? { ref } : {},
-    signal,
-  );
+  const value = await refBox(tab.id, ref, signal);
   const region = input.region as Partial<Box> | undefined;
   const asked = ref
     ? value.rect

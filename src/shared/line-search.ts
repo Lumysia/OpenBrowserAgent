@@ -1,18 +1,20 @@
-import { queryPattern } from "../shared/text";
-import { resolveRef } from "./refs";
-import { snapshotLines } from "./snapshot";
+import { REF_SOURCE } from "./page-refs";
+import { queryPattern } from "./text";
 
 const LINE_WINDOW = 300;
 const PREFIX_MAX_CHARS = 40;
 
 const STRUCTURE = [
   /^\s*- (?:file input|[\w-]+)/g,
-  /(?<=\[e\d+\] )h[1-6](?=:)/g,
-  /\[e\d+\]/g,
+  new RegExp(String.raw`(?<=\[${REF_SOURCE}\] )h[1-6](?=:)`, "g"),
+  new RegExp(String.raw`\[${REF_SOURCE}\]`, "g"),
   /\(\d+ (?:items|rows)\)/g,
-  /(?<=\[)(?:file input|[\w-]+)(?= "| e\d+[\] ]| \(no alt\))/g,
-  /(?<= )e\d+(?=[\] ])/g,
-  /(?<=\]\()e\d+/g,
+  new RegExp(
+    String.raw`(?<=\[)(?:file input|[\w-]+)(?= "| ${REF_SOURCE}[\] ]| \(no alt\))`,
+    "g",
+  ),
+  new RegExp(String.raw`(?<= )${REF_SOURCE}(?=[\] ])`, "g"),
+  new RegExp(String.raw`(?<=\]\()${REF_SOURCE}`, "g"),
 ];
 
 export function contentOf(line: string) {
@@ -20,16 +22,6 @@ export function contentOf(line: string) {
   for (const pattern of STRUCTURE)
     content = content.replace(pattern, (token) => " ".repeat(token.length));
   return content;
-}
-
-export function findLines(query: string, limit: number, ref?: string) {
-  const root = ref ? resolveRef(ref) : document.body;
-  const { lines } = snapshotLines(root, { mode: "all", textMax: Infinity });
-  return matchLines(
-    lines.map((line) => line.text),
-    query,
-    limit,
-  );
 }
 
 export function matchLines(lines: string[], query: string, limit: number) {
@@ -42,7 +34,7 @@ export function matchLines(lines: string[], query: string, limit: number) {
     if (index < 0) continue;
     matchingLines++;
     occurrences += count;
-    if (matches.length < limit) matches.push(window(text, index));
+    if (matches.length < limit) matches.push(around(text, index));
   }
   return { matches, matchingLines, occurrences, scanned: lines.length };
 }
@@ -57,7 +49,7 @@ function toMatcher(query: string): Matcher {
   };
 }
 
-function window(text: string, index: number) {
+function around(text: string, index: number) {
   if (text.length <= LINE_WINDOW) return text;
   const head = text.slice(0, text.indexOf(":") + 1 || PREFIX_MAX_CHARS);
   const start = Math.max(head.length, index - LINE_WINDOW / 2);

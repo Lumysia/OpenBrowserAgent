@@ -1,11 +1,9 @@
 import { base64ToBytes } from "../shared/binary";
+import { FILE_PICKER_REFUSAL } from "../shared/file-picker";
 import { isFileInput } from "./snapshot-controls";
 import { describe, failed, ok, type StepResult } from "./step-result";
 
 export type UploadFile = { name: string; type: string; base64: string };
-
-export const FILE_PICKER_REFUSAL =
-  "opens the system file picker on the user's screen, which the agent cannot use. Use the upload action with files on this element instead.";
 
 export function fileInputOf(element: Element): HTMLInputElement | undefined {
   if (isFileInput(element)) return element;
@@ -18,7 +16,7 @@ export function fileInputOf(element: Element): HTMLInputElement | undefined {
 let pickerGuard:
   { blocked: boolean; listener: (event: Event) => void } | undefined;
 
-export function armFilePickerGuard() {
+function armFilePickerGuard() {
   disarmFilePickerGuard();
   const guard = {
     blocked: false,
@@ -33,18 +31,12 @@ export function armFilePickerGuard() {
   addEventListener("click", guard.listener, true);
 }
 
-export function disarmFilePickerGuard() {
+function disarmFilePickerGuard() {
   const guard = pickerGuard;
   pickerGuard = undefined;
   if (!guard) return { blocked: false };
   removeEventListener("click", guard.listener, true);
   return { blocked: guard.blocked };
-}
-
-export function filePickerGuardOutcome() {
-  return disarmFilePickerGuard().blocked
-    ? { error: `This click ${FILE_PICKER_REFUSAL}` }
-    : {};
 }
 
 export function withoutFilePicker(act: () => StepResult): StepResult {

@@ -32,6 +32,8 @@ What changed in each release. The release workflow publishes the section for the
 - Page edits made by the agent can be undone in one step, and unsafe parts of inserted HTML (such as event handlers) are dropped and named instead of failing the whole batch.
 - Screenshots say how image pixels map to page coordinates, so clicking at a point seen on a high-resolution screenshot lands in the right place.
 - File upload fields show as such, and the agent fills them with a file from the chat, the agent's workspace or a page, instead of opening the file picker on your screen.
+- The agent sees and works inside embedded frames, including rich text editors (such as TinyMCE), forms and widgets from other sites, and frames nested in frames: it can read them, search them, type, click, select and upload there.
+- When the agent clicks or presses keys for real, a page can no longer open the system file picker on your screen, whether it uses a hidden file field, `showPicker()`, the file-system picker or opens it a moment later.
 
 ## 0.3.0 - 2026-11-21
 

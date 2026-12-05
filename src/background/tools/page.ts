@@ -1,6 +1,7 @@
 import { trimmedString } from "../../shared/values";
 import { TOOL_NAME } from "../../shared/tool-names";
-import { callPage, pageTab, type PageTab } from "../page-agent";
+import { pageTab, type PageTab } from "../page-agent";
+import { findInPage, pageText, snapshotPage } from "../page-reading";
 import { CONTEXT_POLICY, tokenChars } from "../context/policy";
 import { RUN_TAB_ID_PARAM } from "../run-tab";
 import {
@@ -33,7 +34,7 @@ export const snapshotTool: ToolDefinition = {
   readOnly: true,
   summary: "Page structure with refs",
   description:
-    "The page as one line per element, with refs like e12 on controls and text blocks for act, editPage and find. Long pages show the viewport, with the full snapshot stored for read. Use ref to see one part in full.",
+    "The page as one line per element, with refs like e12 on controls and text blocks for act, editPage and find. Embedded frames show their content under their iframe line, with refs like f3e12. Long pages show the viewport, with the full snapshot stored for read. Use ref to see one part in full.",
   parameters: schema({
     tabId: RUN_TAB_ID_PARAM,
     ref: {
@@ -51,13 +52,8 @@ export const snapshotTool: ToolDefinition = {
   }),
   async execute(input, { run, signal }) {
     const tab = await pageTab(run.tab, input.tabId);
-    const { value, title, url } = await callPage<{
-      scope: string;
-      text: string;
-      full?: string;
-    }>(
+    const value = await snapshotPage(
       tab.id,
-      TOOL_NAME.snapshot,
       {
         ref: trimmedString(input.ref) || undefined,
         scope: trimmedString(input.scope) || "auto",
@@ -66,6 +62,7 @@ export const snapshotTool: ToolDefinition = {
       },
       signal,
     );
+    const { title, url } = value;
     const current = { ...tab, title, url };
     let note = "";
     if (value.full) {
@@ -113,20 +110,14 @@ export const findTool: ToolDefinition = {
     if (!query) return fail("query is required.");
     const tab = await pageTab(run.tab, input.tabId);
     const ref = trimmedString(input.ref);
-    const { value, title, url } = await callPage<{
-      matches: string[];
-      matchingLines: number;
-      occurrences: number;
-    }>(
+    const value = await findInPage(
       tab.id,
-      TOOL_NAME.find,
-      {
-        query,
-        limit: FIND_LIMIT,
-        ...(ref ? { ref } : {}),
-      },
+      query,
+      FIND_LIMIT,
+      ref || undefined,
       signal,
     );
+    const { title, url } = value;
     const header = `${pageHeader({ ...tab, title, url })}${ref ? `\nInside ${ref} only.` : ""}`;
     const { matchingLines, occurrences } = value;
     const details = {
@@ -176,12 +167,8 @@ export const extractTool: ToolDefinition = {
     const question = trimmedString(input.question);
     if (!question) return fail("question is required.");
     const tab = await pageTab(run.tab, input.tabId);
-    const { value, title, url } = await callPage<{ text: string }>(
-      tab.id,
-      "markdown",
-      {},
-      signal,
-    );
+    const value = await pageText(tab.id, signal);
+    const { title, url } = value;
     const text = value.text.slice(0, run.helperInputChars);
     const answer = await run.askHelper(
       EXTRACT_SYSTEM,

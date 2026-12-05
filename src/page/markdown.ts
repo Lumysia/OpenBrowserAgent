@@ -1,5 +1,7 @@
 import { compact } from "../shared/text";
+import type { FrameSlot } from "../shared/snapshot-lines";
 import { children, headingLevel, isBlock, isHidden, roleOf } from "./dom";
+import { frameSlot, isFrameElement } from "./frames";
 
 const SKIPPED_ROLES = new Set([
   "navigation",
@@ -8,11 +10,22 @@ const SKIPPED_ROLES = new Set([
   "search",
 ]);
 
+export type MarkdownBlock = string | { frame: FrameSlot };
+
 export function pageMarkdown(
   root: Element = document.body,
   origin = location.origin,
 ) {
-  const blocks: string[] = [];
+  return markdownBlocks(root, origin)
+    .filter((block) => typeof block === "string")
+    .join("\n\n");
+}
+
+export function markdownBlocks(
+  root: Element = document.body,
+  origin = location.origin,
+) {
+  const blocks: MarkdownBlock[] = [];
 
   const link = (element: HTMLAnchorElement, text: string) => {
     if (!text) return "";
@@ -54,6 +67,10 @@ export function pageMarkdown(
     const role = roleOf(element);
     if (SKIPPED_ROLES.has(role) && element !== root) return;
     const tag = element.localName;
+    if (isFrameElement(element)) {
+      blocks.push({ frame: frameSlot(element) });
+      return;
+    }
     if (role === "heading") {
       const value = text(element);
       if (value) blocks.push(`${"#".repeat(headingLevel(element))} ${value}`);
@@ -91,9 +108,11 @@ export function pageMarkdown(
       return;
     }
     const childElements = children(element);
-    const blockChildren = childElements.some(
-      (child) => child instanceof Element && !isHidden(child) && isBlock(child),
-    );
+    const ownBlock = (child: Node): child is Element =>
+      child instanceof Element &&
+      !isHidden(child) &&
+      (isBlock(child) || isFrameElement(child));
+    const blockChildren = childElements.some(ownBlock);
     if (!blockChildren) {
       const value = text(element);
       if (value) {
@@ -109,7 +128,7 @@ export function pageMarkdown(
       run = [];
     };
     for (const child of childElements) {
-      if (child instanceof Element && !isHidden(child) && isBlock(child)) {
+      if (ownBlock(child)) {
         flush();
         walk(child, prefix);
         prefix = prefix ? " ".repeat(prefix.length) : "";
@@ -119,5 +138,5 @@ export function pageMarkdown(
   };
 
   walk(root);
-  return blocks.join("\n\n");
+  return blocks;
 }

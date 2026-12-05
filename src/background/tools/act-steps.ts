@@ -1,9 +1,14 @@
 import { clampInt, trimmedString } from "../../shared/values";
 import { delay } from "../../shared/cancellation";
 import { areCdpAvailable } from "../../shared/runtime-capabilities";
-import { withCdp, type CdpSend } from "../cdp";
-import { callMainWorld, callPage, PageError } from "../page-agent";
-import { errorMessage } from "../../shared/error-message";
+import type { CdpSend } from "../cdp";
+import { takeBlockedPicker, withoutFilePicker } from "../picker-guard";
+import { FILE_PICKER_REFUSAL } from "../../shared/file-picker";
+import { callFrames, callPage, type PageTarget } from "../page-agent";
+import { pageFrames } from "../page-frames";
+import { frameAtPoint, pointInTop, refTarget } from "../frame-points";
+import { frameOfRef, TOP_FRAME_ID } from "../../shared/page-refs";
+import { dialogAnswer, dialogStep } from "./act-dialogs";
 import { CDP_MODIFIER_BITS, parseKeyChord } from "../../shared/keys";
 
 export type Step = Record<string, unknown> & { action: string };
@@ -14,7 +19,7 @@ const POINTER_ACTIONS = new Set(["click", "hover", "scroll", "drag"]);
 const WHEEL_SHARE = 0.8;
 const WAIT_DEFAULT_MS = 1_000;
 const WAIT_MAX_MS = 10_000;
-const NO_DEBUGGER =
+export const NO_DEBUGGER =
   "Real input needs the Chrome debugger, which this browser lacks.";
 
 export function stepLabel(step: Step) {
@@ -63,14 +68,50 @@ export async function runStep(
     return { error: await trustedPointer(tabId, step, signal) };
   if (step.trusted === true && step.action === "press")
     return { error: await trustedKey(tabId, step, signal) };
+  const placed = await placedStep(tabId, step, signal);
+  if ("error" in placed) return placed;
   const { value } = await callPage<{
     ok: boolean;
     error?: string;
     note?: string;
     trusted?: boolean;
-  }>(tabId, "step", { step }, signal);
+  }>(placed.target, "step", { step: placed.step }, signal);
   if (value.trusted) return { error: await trustedType(tabId, step, signal) };
   return { error: value.ok ? undefined : value.error, note: value.note };
+}
+
+async function placedStep(
+  tabId: number,
+  step: Step,
+  signal?: AbortSignal,
+): Promise<{ target: PageTarget; step: Step } | { error: string }> {
+  if (step.ref || step.x === undefined) {
+    const target = refTarget(tabId, step.ref);
+    if (step.to && frameOfRef(step.to) !== frameOfRef(step.ref))
+      return {
+        error:
+          "These refs are in different frames; drag between them with trusted: true.",
+      };
+    return { target, step };
+  }
+  const at = await frameAtPoint(
+    tabId,
+    { x: Number(step.x), y: Number(step.y) },
+    signal,
+  );
+  const shift = { x: at.x - Number(step.x), y: at.y - Number(step.y) };
+  return {
+    target: { tabId, frameId: at.frameId },
+    step: {
+      ...step,
+      x: at.x,
+      y: at.y,
+      ...(step.toX !== undefined && {
+        toX: Number(step.toX) + shift.x,
+        toY: Number(step.toY) + shift.y,
+      }),
+    },
+  };
 }
 
 async function waitStep(tabId: number, step: Step, signal?: AbortSignal) {
@@ -87,13 +128,17 @@ async function waitStep(tabId: number, step: Step, signal?: AbortSignal) {
   const limit = Number(step.ms) ? ms : 5_000;
   const end = Date.now() + limit;
   while (Date.now() < end) {
-    const { value } = await callPage<boolean>(
+    const frames = await callFrames(
       tabId,
+      (await pageFrames(tabId)).map(({ frameId }) => ({
+        frameId,
+        optional: frameId !== TOP_FRAME_ID,
+      })),
       "hasText",
       { text },
       signal,
     );
-    if (value) return undefined;
+    if (frames.some((frame) => frame.value === true)) return undefined;
     await delay(250, signal);
   }
   return `"${text}" did not appear within ${limit / 1000} s.`;
@@ -101,11 +146,13 @@ async function waitStep(tabId: number, step: Step, signal?: AbortSignal) {
 
 async function withInput(
   tabId: number,
+  step: Step,
   input: (send: CdpSend) => Promise<unknown>,
   signal?: AbortSignal,
 ) {
-  await withCdp(
-    { tabId },
+  takeBlockedPicker(tabId);
+  await withoutFilePicker(
+    tabId,
     async (send) => {
       await send("Emulation.setFocusEmulationEnabled", { enabled: true });
       try {
@@ -118,22 +165,32 @@ async function withInput(
     },
     signal,
   );
+  await delay(STEP_SETTLE_MS, signal);
+  if (takeBlockedPicker(tabId))
+    return `This ${step.action === "click" ? "click" : "step"} ${FILE_PICKER_REFUSAL}`;
+  return undefined;
 }
 
 async function trustedType(tabId: number, step: Step, signal?: AbortSignal) {
   if (!areCdpAvailable())
     return `This editor ignores page-script typing. ${NO_DEBUGGER}`;
   const text = String(step.text ?? "");
+  const target = refTarget(tabId, step.ref);
   await callPage(
-    tabId,
+    target,
     "prepareTrusted",
     { ref: step.ref, clear: step.clear !== false },
     signal,
   );
-  await withInput(tabId, (send) => send("Input.insertText", { text }), signal);
-  await delay(STEP_SETTLE_MS, signal);
-  const { value } = await callPage<string>(
+  const blocked = await withInput(
     tabId,
+    step,
+    (send) => send("Input.insertText", { text }),
+    signal,
+  );
+  if (blocked) return blocked;
+  const { value } = await callPage<string>(
+    target,
     "editableText",
     { ref: step.ref },
     signal,
@@ -142,7 +199,7 @@ async function trustedType(tabId: number, step: Step, signal?: AbortSignal) {
     return `The editor did not accept the text (it now shows "${value.slice(0, 80)}").`;
   if (step.submit === true) {
     const result = await callPage<{ ok: boolean; error?: string }>(
-      tabId,
+      target,
       "step",
       { step: { action: "press", ref: step.ref, key: "Enter" } },
       signal,
@@ -155,14 +212,7 @@ async function trustedType(tabId: number, step: Step, signal?: AbortSignal) {
 async function trustedPointer(tabId: number, step: Step, signal?: AbortSignal) {
   if (!areCdpAvailable()) return NO_DEBUGGER;
   const point = step.ref
-    ? (
-        await callPage<{ x: number; y: number; error?: string }>(
-          tabId,
-          "inputPoint",
-          { ref: step.ref, pointer: true, force: step.force === true },
-          signal,
-        )
-      ).value
+    ? await refPoint(tabId, String(step.ref), step.force === true, signal)
     : { x: Number(step.x), y: Number(step.y) };
   if ("error" in point && point.error) return point.error;
   if (!Number.isFinite(point.x) || !Number.isFinite(point.y))
@@ -170,22 +220,7 @@ async function trustedPointer(tabId: number, step: Step, signal?: AbortSignal) {
   const to =
     step.action === "drag" ? await dragEnd(tabId, step, signal) : undefined;
   if (to && "error" in to) return to.error;
-  const click = step.action === "click";
-  if (click) await callPage(tabId, "armFilePickerGuard", {}, signal);
-  try {
-    await pointerInput(tabId, step, point, to, signal);
-  } finally {
-    if (click) {
-      const { value } = await callPage<{ error?: string }>(
-        tabId,
-        "filePickerGuardOutcome",
-        {},
-        signal,
-      ).catch(() => ({ value: {} as { error?: string } }));
-      if (value.error) return value.error;
-    }
-  }
-  return undefined;
+  return pointerInput(tabId, step, point, to, signal);
 }
 
 function pointerInput(
@@ -197,6 +232,7 @@ function pointerInput(
 ) {
   return withInput(
     tabId,
+    step,
     async (send) => {
       await mouse(send, "mouseMoved", point);
       if (step.action === "hover") return;
@@ -243,13 +279,32 @@ async function dragEnd(
   if (step.toX !== undefined)
     return { x: Number(step.toX), y: Number(step.toY) };
   if (!step.to) return { error: "A drag needs to (a ref) or toX and toY." };
-  const { value } = await callPage<{ x: number; y: number; error?: string }>(
+  const value = await refPoint(
     tabId,
-    "inputPoint",
-    { ref: step.to, pointer: true, force: step.force === true, scroll: false },
+    String(step.to),
+    step.force === true,
     signal,
+    false,
   );
   return value.error ? { error: value.error } : value;
+}
+
+async function refPoint(
+  tabId: number,
+  ref: string,
+  force: boolean,
+  signal?: AbortSignal,
+  scroll = true,
+) {
+  const target = refTarget(tabId, ref);
+  const { value } = await callPage<{ x: number; y: number; error?: string }>(
+    target,
+    "inputPoint",
+    { ref, pointer: true, force, scroll },
+    signal,
+  );
+  if (value.error || typeof target === "number") return value;
+  return pointInTop(tabId, target.frameId, value, { force }, signal);
 }
 
 async function viewportSize(send: CdpSend) {
@@ -271,7 +326,12 @@ function mouse(
 async function trustedKey(tabId: number, step: Step, signal?: AbortSignal) {
   if (!areCdpAvailable()) return NO_DEBUGGER;
   if (step.ref)
-    await callPage(tabId, "inputPoint", { ref: step.ref, focus: true }, signal);
+    await callPage(
+      refTarget(tabId, step.ref),
+      "inputPoint",
+      { ref: step.ref, focus: true },
+      signal,
+    );
   const chord = parseKeyChord(String(step.key || "Enter"));
   const { key } = chord;
   const modifiers = [...chord.modifiers].reduce(
@@ -286,8 +346,9 @@ async function trustedKey(tabId: number, step: Step, signal?: AbortSignal) {
   };
   const text =
     key === "Enter" ? "\r" : key.length === 1 && !(modifiers & 6) ? key : "";
-  await withInput(
+  return withInput(
     tabId,
+    step,
     async (send) => {
       await send("Input.dispatchKeyEvent", {
         type: "keyDown",
@@ -298,142 +359,4 @@ async function trustedKey(tabId: number, step: Step, signal?: AbortSignal) {
     },
     signal,
   );
-  return undefined;
-}
-
-type DialogRecord = { type: string; message: string; answer: string };
-
-function dialogAnswer(step: Step) {
-  return step.value === "dismiss" ? "dismiss" : "accept";
-}
-
-export async function watchDialogs(tabId: number, signal?: AbortSignal) {
-  await callMainWorld(
-    tabId,
-    () => {
-      const page = window as unknown as Record<string, unknown> & {
-        __obaDialogs?: unknown;
-      };
-      if (page.__obaDialogs) return;
-      const state = {
-        seen: [] as DialogRecord[],
-        accept: false,
-        text: null as string | null,
-        originals: {
-          alert: page.alert,
-          confirm: page.confirm,
-          prompt: page.prompt,
-        },
-      };
-      page.__obaDialogs = state;
-      const note = (type: string, message: unknown, answer: string) =>
-        state.seen.push({
-          type,
-          message: String(message ?? "").slice(0, 300),
-          answer,
-        });
-      page.alert = (message: unknown) => note("alert", message, "closed");
-      page.confirm = (message: unknown) => {
-        note("confirm", message, state.accept ? "accepted" : "dismissed");
-        return state.accept;
-      };
-      page.prompt = (message: unknown, value: unknown) => {
-        const text = state.accept ? (state.text ?? String(value ?? "")) : null;
-        note(
-          "prompt",
-          message,
-          text === null ? "dismissed" : `answered "${text}"`,
-        );
-        return text;
-      };
-    },
-    [],
-    signal,
-  );
-}
-
-export async function endDialogs(tabId: number) {
-  return callMainWorld(tabId, () => {
-    const page = window as unknown as Record<string, unknown> & {
-      __obaDialogs?: { seen: DialogRecord[]; originals: object };
-    };
-    const state = page.__obaDialogs;
-    if (!state) return [];
-    Object.assign(page, state.originals);
-    delete page.__obaDialogs;
-    return state.seen;
-  }, []).catch(() => [] as DialogRecord[]);
-}
-
-export function dialogLines(seen: DialogRecord[], answered: boolean) {
-  if (!seen.length) return [];
-  const lines = seen.map(
-    (dialog) => `Dialog ${dialog.type} "${dialog.message}": ${dialog.answer}.`,
-  );
-  if (!answered && seen.some((dialog) => dialog.answer === "dismissed"))
-    lines.push(
-      'To accept it, run the steps again with {action:"dialog", value:"accept"} before the step that opens it.',
-    );
-  return lines;
-}
-
-async function dialogStep(
-  tabId: number,
-  step: Step,
-  signal?: AbortSignal,
-): Promise<StepOutcome> {
-  const accept = dialogAnswer(step) === "accept";
-  const text = step.text === undefined ? null : String(step.text);
-  try {
-    const watched = await callMainWorld(
-      tabId,
-      (accept: boolean, text: string | null) => {
-        const state = (
-          window as unknown as {
-            __obaDialogs?: { accept: boolean; text: string | null };
-          }
-        ).__obaDialogs;
-        if (!state) return false;
-        state.accept = accept;
-        state.text = text;
-        return true;
-      },
-      [accept, text],
-      signal,
-    );
-    if (watched)
-      return { note: `later dialogs are ${accept ? "accepted" : "dismissed"}` };
-  } catch (error) {
-    if (!(error instanceof PageError)) throw error;
-  }
-  return answerOpenDialog(tabId, accept, text, signal);
-}
-
-async function answerOpenDialog(
-  tabId: number,
-  accept: boolean,
-  text: string | null,
-  signal?: AbortSignal,
-): Promise<StepOutcome> {
-  if (!areCdpAvailable())
-    return {
-      error: `A dialog blocks tab ${tabId}. ${NO_DEBUGGER} Ask the user to close it.`,
-    };
-  try {
-    await withCdp(
-      { tabId },
-      (send) =>
-        send("Page.handleJavaScriptDialog", {
-          accept,
-          ...(text === null ? {} : { promptText: text }),
-        }),
-      signal,
-    );
-    return { note: `the open dialog was ${accept ? "accepted" : "dismissed"}` };
-  } catch (error) {
-    signal?.throwIfAborted();
-    return {
-      error: `The open dialog in tab ${tabId} could not be answered (${errorMessage(error)}). Ask the user to close it.`,
-    };
-  }
 }

@@ -1,3 +1,4 @@
+import { REF_SOURCE } from "../shared/page-refs";
 import { errorMessage } from "../shared/error-message";
 import { compact } from "../shared/text";
 import {
@@ -126,7 +127,10 @@ function setText(element: Element, text: string) {
   if ((element as HTMLElement).isContentEditable)
     throw new Error("This is an editor. Use act with a type step.");
   const nodes: Node[] = [];
-  const pattern = /\[((?:[^[\]]|\[[^\]]*\])*)\]\((e\d+)\)/g;
+  const pattern = new RegExp(
+    String.raw`\[((?:[^[\]]|\[[^\]]*\])*)\]\((${REF_SOURCE})\)`,
+    "g",
+  );
   let last = 0;
   for (const match of text.matchAll(pattern)) {
     let child: Element | undefined;

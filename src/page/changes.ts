@@ -1,6 +1,7 @@
 import { describe } from "./step-result";
 import { CONTROL_CANDIDATES, isHidden, isInteractive } from "./dom";
-import { renderLines, snapshotLines } from "./snapshot";
+import { renderLines } from "../shared/snapshot-lines";
+import { snapshotLines } from "./snapshot";
 import {
   beginTexts,
   changedSinceBegin,

@@ -8,7 +8,8 @@ import { hasToolGroup } from "../../shared/agents";
 import { findSkill } from "../../shared/skill-catalog";
 import { readChatAttachment } from "../../shared/chat-attachments";
 import type { Skill, UploadedAttachment } from "../../shared/types";
-import { callPage, pageTab } from "../page-agent";
+import { pageTab } from "../page-agent";
+import { pageText } from "../page-reading";
 import { pageHeader, pageSource } from "./page";
 import { binaryText, type Loaded } from "./read-text";
 import { loadUrl } from "./read-url";
@@ -46,22 +47,17 @@ export async function loadSource(
     if (!hasToolGroup(run.agent, "pages"))
       return { result: fail("This agent cannot read pages.") };
     const tab = await pageTab(run.tab, source.tabId);
-    const { value, title, url } = await callPage<{ text: string }>(
-      tab.id,
-      "markdown",
-      {},
-      signal,
-    );
+    const { text, title, url } = await pageText(tab.id, signal);
     const current = { ...tab, title, url };
     return {
       text: {
         label: pageHeader(current),
-        text: value.text,
+        text,
         details: {
           source: tabSource(tab.id),
           title,
           url,
-          chars: value.text.length,
+          chars: text.length,
         },
         sources: [pageSource(current)],
       },

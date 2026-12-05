@@ -2,6 +2,7 @@ import { bytesToBase64 } from "../../shared/binary";
 import { errorMessage } from "../../shared/error-message";
 import { fileFromSource } from "../downloads/content";
 import { callPage } from "../page-agent";
+import { refTarget } from "../frame-points";
 import type { Step, StepOutcome } from "./act-steps";
 import type { RunContext } from "./types";
 
@@ -46,7 +47,7 @@ export async function uploadStep(
     error?: string;
     note?: string;
   }>(
-    tabId,
+    refTarget(tabId, step.ref),
     "step",
     {
       step: { action: "upload", ref: step.ref, x: step.x, y: step.y, uploads },
