@@ -19,6 +19,7 @@ import { LOCAL_EXECUTION_BRIDGE_DEFAULT_HOST_NAME } from "../src/shared/local-ex
 // @ts-expect-error The installer is plain JavaScript without types.
 import { HOST_NAME } from "../packages/local-execution-bridge/bin/install-support.mjs";
 import { toolBrowser } from "./tool-fixtures";
+import { testLimits } from "./test-limits";
 
 afterEach(() => mock.restoreAll());
 
@@ -263,7 +264,7 @@ test("a background command keeps running, reports new output and can be cancelle
   const fixture = extensionFixture();
   const call = (input: Record<string, unknown>) =>
     localCommandTool.execute(input, {
-      run: { chatId: "chat" },
+      run: { chatId: "chat", limits: testLimits },
       toolCallId: "call",
       progress: () => {},
     } as never);

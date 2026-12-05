@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import { readTool } from "../src/background/tools/read";
 import type { ToolContext } from "../src/background/tools/types";
+import { testLimits } from "./test-limits";
 
 afterEach(() => mock.restoreAll());
 
@@ -20,6 +21,7 @@ function serve(body: (url: URL) => { status?: number; text: string }) {
 function context() {
   const stored: Array<{ label: string; text: string }> = [];
   const run = {
+    limits: testLimits,
     agent: { toolGroups: ["pages"] },
     tab: { id: undefined },
     storeArtifact: async (label: string, text: string) => {

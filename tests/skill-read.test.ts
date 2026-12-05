@@ -1,23 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONTEXT_POLICY, tokenChars } from "../src/background/context/policy";
 import { createToolOutputs } from "../src/background/context/tool-outputs";
 import { readTool } from "../src/background/tools/read";
 import type { ToolContext } from "../src/background/tools/types";
 import { createSkillPackage } from "../src/shared/skills";
 import { memoryArtifacts } from "./pi-runtime-helpers";
+import { testLimits as limits } from "./test-limits";
 
 const skillOf = (body: string) =>
   createSkillPackage({ name: "long", description: "Long", instruction: body });
 
 async function readSkill(body: string, input: Record<string, unknown> = {}) {
   const skill = skillOf(body);
-  const context = { run: { skills: [skill] } } as unknown as ToolContext;
+  const context = {
+    run: { skills: [skill], limits },
+  } as unknown as ToolContext;
   const result = await readTool.execute(
     { source: "skill:long", ...input },
     context,
   );
-  const outputs = createToolOutputs("chat", memoryArtifacts());
+  const outputs = createToolOutputs("chat", memoryArtifacts(), limits);
   const shown = await outputs.accept({
     toolCallId: "call",
     toolName: readTool.name,
@@ -30,7 +32,7 @@ async function readSkill(body: string, input: Record<string, unknown> = {}) {
 }
 
 test("a skill longer than the general output cap is read whole", async () => {
-  const cap = tokenChars(CONTEXT_POLICY.toolOutputCapTokens);
+  const cap = limits.outputCapChars;
   const body = "Step: follow this line exactly.\n".repeat(
     Math.ceil((cap * 2) / 32),
   );
@@ -45,8 +47,8 @@ test("a skill longer than the general output cap is read whole", async () => {
 });
 
 test("a skill over the skill limit ends with a machine-readable cut note", async () => {
-  const max = tokenChars(CONTEXT_POLICY.skillReadMaxTokens);
-  assert.ok(max >= tokenChars(CONTEXT_POLICY.toolOutputCapTokens) * 4);
+  const max = limits.skillReadChars;
+  assert.ok(max >= limits.outputCapChars);
   const body = "x".repeat(max + 5_000);
   const { result, shown, total } = await readSkill(body);
   assert.equal(shown, result.text);
@@ -76,8 +78,8 @@ test("a skill over the skill limit ends with a machine-readable cut note", async
 });
 
 test("other tools are still capped by the general output cap", async () => {
-  const outputs = createToolOutputs("chat", memoryArtifacts());
-  const text = "line\n".repeat(tokenChars(CONTEXT_POLICY.toolOutputCapTokens));
+  const outputs = createToolOutputs("chat", memoryArtifacts(), limits);
+  const text = "line\n".repeat(limits.outputCapChars);
   const shown = await outputs.accept({
     toolCallId: "call",
     toolName: "snapshot",

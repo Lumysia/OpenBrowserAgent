@@ -26,6 +26,7 @@ import {
   researchHubPage,
   researchSourcePage,
 } from "./fixture-pages-skills.mjs";
+import { ledgerPage, reportPage } from "./fixture-pages-budget.mjs";
 import {
   coveredPage,
   LOGIN_REFUSAL,
@@ -56,6 +57,8 @@ const PAGES = {
   "/quiz": quizPage,
   "/covered": coveredPage,
   "/login": loginPage,
+  "/report": reportPage,
+  "/ledger": ledgerPage,
 };
 
 export async function startServer({ upstream }) {

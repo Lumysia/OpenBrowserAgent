@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Message } from "@earendil-works/pi-ai";
 import { historyMessages } from "../src/background/context/history";
-import { CONTEXT_POLICY, tokenChars } from "../src/background/context/policy";
+import type { RestoredOutput } from "../src/background/context/tool-outputs";
 import { piModel } from "../src/background/pi-provider";
 import { runPiAgent } from "../src/background/pi-runtime";
 import {
@@ -106,13 +106,18 @@ function chat(): ChatMessage[] {
   ];
 }
 
-const render = (messages = chat(), tools = true) =>
+const render = (
+  messages = chat(),
+  tools = true,
+  restored: RestoredOutput[] = [],
+) =>
   historyMessages(messages, {
     model,
     attachments: [],
     tools,
     compactArgs: () => false,
     skills: [],
+    restoreOutput: (output) => restored.push(output),
   });
 
 const texts = (message: Message) =>
@@ -122,8 +127,9 @@ const texts = (message: Message) =>
         .map((part) => ("text" in part ? part.text : `[${part.type}]`))
         .join("");
 
-test("an earlier turn replays its tool calls and shortened results in order", () => {
-  const messages = render();
+test("an earlier turn replays its tool calls and their results in full, in order", () => {
+  const restored: RestoredOutput[] = [];
+  const messages = render(chat(), true, restored);
   assert.deepEqual(
     messages.map((message) => message.role),
     [
@@ -151,14 +157,16 @@ test("an earlier turn replays its tool calls and shortened results in order", ()
   results.forEach((result, index) =>
     assert.equal(result.toolCallId, calls[index][0]),
   );
-  const snap = texts(results[0]);
-  assert.ok(
-    snap.length < tokenChars(CONTEXT_POLICY.historyToolOutputTokens) + 200,
-  );
-  assert.match(snap, /^Tab 7: Messenger/);
-  assert.match(
-    snap,
-    /showed \d+ of \d+ characters\. The full output is "art-snap"/,
+  assert.equal(texts(results[0]), snapshot);
+  assert.deepEqual(
+    restored.map(({ toolCallId, artifact }) => [toolCallId, artifact]),
+    [
+      ["call_snap", "art-snap"],
+      ["call_shot", undefined],
+      ["call_open", undefined],
+      ["call_type", undefined],
+      ["call_send", undefined],
+    ],
   );
   assert.ok(
     results[1].role === "toolResult" &&
@@ -188,7 +196,7 @@ test("replayed turns render identically every time", () => {
   assert.equal(strip(render(longer).slice(0, before.length)), strip(before));
 });
 
-test("a turn's replayed results stay within its budget, newest first", () => {
+test("a long turn replays every result in full and hands each to the context engine", () => {
   const many = chat();
   many[1].parts = Array.from({ length: 40 }, (_, index) =>
     call(
@@ -196,24 +204,19 @@ test("a turn's replayed results stay within its budget, newest first", () => {
       `s${index}`,
       "snapshot",
       { tabId: 7 },
-      {
-        text: snapshot,
-        artifact: `art-${index}`,
-      },
+      { text: snapshot, artifact: `art-${index}` },
     ),
   );
-  const results = render(many).filter(
+  const restored: RestoredOutput[] = [];
+  const results = render(many, true, restored).filter(
     (message) => message.role === "toolResult",
   );
-  const total = results.reduce((sum, result) => sum + texts(result).length, 0);
-  assert.ok(
-    total <= tokenChars(CONTEXT_POLICY.historyTurnToolTokens) + 40 * 200,
+  assert.equal(results.length, 40);
+  assert.ok(results.every((result) => texts(result) === snapshot));
+  assert.deepEqual(
+    restored.map((output) => output.artifact),
+    many[1].parts!.map((part) => part.result?.artifact),
   );
-  assert.match(
-    texts(results[0]),
-    /^\[Output of an earlier turn left out.*"art-0"/,
-  );
-  assert.match(texts(results.at(-1)!), /^Tab 7: Messenger/);
 });
 
 test("unfinished calls get a result, and runs without tools replay text", () => {

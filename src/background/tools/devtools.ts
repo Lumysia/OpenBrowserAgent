@@ -52,11 +52,19 @@ export const runScriptTool: ToolDefinition = {
       typeof result.value === "string"
         ? result.value
         : (JSON.stringify(result.value) ?? "undefined");
-    return ok(textSlice(`runScript on ${pageHeader(tab)}`, text, input), {
-      tabId: tab.id,
-      title: tab.title,
-      chars: text.length,
-    });
+    return ok(
+      textSlice(
+        `runScript on ${pageHeader(tab)}`,
+        text,
+        input,
+        run.limits.outputCapChars,
+      ),
+      {
+        tabId: tab.id,
+        title: tab.title,
+        chars: text.length,
+      },
+    );
   },
 };
 
@@ -134,7 +142,7 @@ export const devtoolsTool: ToolDefinition = {
     if (result.exception) return fail(result.exception);
     const lines = Array.isArray(result.value) ? (result.value as string[]) : [];
     return ok(
-      `${pageHeader(tab)}\n${lines.length} resources (type ms bytes url):\n${lines.slice(0, 200).join("\n")}`,
+      `${pageHeader(tab)}\n${lines.length} resources (type ms bytes url):\n${lines.slice(0, run.limits.listedLines).join("\n")}`,
       { action, tabId: tab.id, count: lines.length },
     );
   },

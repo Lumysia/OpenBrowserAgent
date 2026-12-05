@@ -25,7 +25,7 @@ import {
 import { assistantMessage } from "../pi-provider";
 import { getUploadedAttachments, renderMessageText } from "../message-helpers";
 import { DROPPED_IMAGE, shrinkArguments } from "./engine";
-import { CONTEXT_POLICY, tokenChars } from "./policy";
+import type { RestoredOutput } from "./tool-outputs";
 
 type HistoryOptions = {
   model: Model<Api>;
@@ -33,6 +33,7 @@ type HistoryOptions = {
   tools: boolean;
   compactArgs: (toolName: string) => boolean;
   skills: Skill[];
+  restoreOutput: (output: RestoredOutput) => void;
 };
 
 const REPLAYED_PROVIDER = "openbrowseragent-history";
@@ -147,7 +148,10 @@ function replayedTurn(
     replayedReply(message, options, content, toolUse);
   if (!steps.some((step) => step.calls.length))
     return [reply([{ type: "text", text: message.content }])];
-  const results = replayedResults(steps.flatMap((step) => step.calls));
+  const results = replayedResults(
+    steps.flatMap((step) => step.calls),
+    options,
+  );
   if (!options.tools)
     return [
       reply([
@@ -195,36 +199,23 @@ function replayedTurn(
   ]);
 }
 
-function replayedResults(calls: ChatPart[]) {
-  const outputChars = tokenChars(CONTEXT_POLICY.historyToolOutputTokens);
-  let budget = tokenChars(CONTEXT_POLICY.historyTurnToolTokens);
+function replayedResults(calls: ChatPart[], options: HistoryOptions) {
   const results = new Map<string, { text: string; isError: boolean }>();
-  for (const call of [...calls].reverse()) {
+  for (const call of calls) {
     const result = toolModelResult(call);
-    let text = shortened(result.text, outputChars, result.artifact);
-    if (text.length > budget) text = stub(result.text.length, result.artifact);
-    budget = Math.max(0, budget - text.length);
+    options.restoreOutput({
+      toolCallId: call.id,
+      toolName: toolName(call),
+      input: callInput(call),
+      text: result.text,
+      artifact: result.artifact,
+    });
     results.set(call.id, {
-      text: result.image ? `${text}\n${DROPPED_IMAGE}` : text,
+      text: result.image ? `${result.text}\n${DROPPED_IMAGE}` : result.text,
       isError: result.isError,
     });
   }
   return results;
-}
-
-function shortened(text: string, max: number, artifact?: string) {
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max);
-  const head = cut.slice(0, Math.max(cut.lastIndexOf("\n"), max / 2));
-  return `${head}\n[Shortened in this earlier turn: showed ${head.length} of ${text.length} characters.${fullOutput(artifact)}]`;
-}
-
-function stub(length: number, artifact?: string) {
-  return `[Output of an earlier turn left out to save context: ${length} characters.${fullOutput(artifact)}]`;
-}
-
-function fullOutput(artifact?: string) {
-  return artifact ? ` The full output is "${artifact}" (use read).` : "";
 }
 
 function callText(
@@ -240,14 +231,19 @@ function toolName(part: ChatPart) {
   return part.toolName || toolNameFromPartType(part.type as ToolPartType);
 }
 
+function callInput(part: ChatPart): ToolCall["arguments"] {
+  return part.input &&
+    typeof part.input === "object" &&
+    !Array.isArray(part.input)
+    ? (part.input as ToolCall["arguments"])
+    : {};
+}
+
 function callArguments(
   part: ChatPart,
   options: HistoryOptions,
 ): ToolCall["arguments"] {
-  const input =
-    part.input && typeof part.input === "object" && !Array.isArray(part.input)
-      ? (part.input as ToolCall["arguments"])
-      : {};
+  const input = callInput(part);
   return options.compactArgs(toolName(part))
     ? (shrinkArguments(input) as ToolCall["arguments"])
     : input;

@@ -2,7 +2,6 @@ import { trimmedString } from "../../shared/values";
 import { TOOL_NAME } from "../../shared/tool-names";
 import { pageTab, type PageTab } from "../page-agent";
 import { findInPage, pageText, snapshotPage } from "../page-reading";
-import { CONTEXT_POLICY, tokenChars } from "../context/policy";
 import { RUN_TAB_ID_PARAM } from "../run-tab";
 import {
   fail,
@@ -11,8 +10,6 @@ import {
   type SourceInput,
   type ToolDefinition,
 } from "./types";
-
-const FIND_LIMIT = 30;
 
 export function pageHeader(tab: { id: number; title: string; url: string }) {
   return `Tab ${tab.id}: ${tab.title || "(untitled)"} | ${tab.url}`;
@@ -58,7 +55,7 @@ export const snapshotTool: ToolDefinition = {
         ref: trimmedString(input.ref) || undefined,
         scope: trimmedString(input.scope) || "auto",
         urls: input.urls === true,
-        capChars: tokenChars(CONTEXT_POLICY.toolOutputCapTokens),
+        capChars: run.limits.outputCapChars,
       },
       signal,
     );
@@ -113,7 +110,7 @@ export const findTool: ToolDefinition = {
     const value = await findInPage(
       tab.id,
       query,
-      FIND_LIMIT,
+      run.limits.foundMatches,
       ref || undefined,
       signal,
     );

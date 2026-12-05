@@ -603,6 +603,9 @@ export const frFR: LocaleMessages = {
     maxToolSteps: "Nombre maximal d’étapes d’outils",
     maxToolStepsDescription:
       "Définit combien d’étapes d’outils l’agent peut exécuter. Utilisez 0 pour désactiver les appels d’outils.",
+    workingBudget: "Contexte de travail",
+    workingBudgetDescription:
+      "La quantité que l’agent garde sous les yeux pendant qu’il travaille, en milliers de tokens. Près de la limite, les anciens résultats d’outils sont mis de côté et la conversation est résumée. La fenêtre de contexte du modèle reste la limite haute.",
     helperModelDescription:
       "Sert aux tâches en arrière-plan comme les résumés. Par défaut, le modèle de la discussion.",
     modelSameAsChat: "Identique au modèle de la discussion",

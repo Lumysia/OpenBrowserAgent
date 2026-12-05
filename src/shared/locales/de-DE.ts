@@ -607,6 +607,9 @@ export const deDE: LocaleMessages = {
     maxToolSteps: "Maximale Tool-Schritte",
     maxToolStepsDescription:
       "Legt fest, wie viele Tool-Schritte der Agent ausführen darf. 0 deaktiviert Tool-Aufrufe.",
+    workingBudget: "Arbeitskontext",
+    workingBudgetDescription:
+      "Wie viel der Agent beim Arbeiten im Blick behält, in tausend Tokens. Nähert sich der Chat dem Limit, wird ältere Tool-Ausgabe beiseitegelegt und der Chat zusammengefasst. Das Kontextfenster des Modells bleibt die Obergrenze.",
     helperModelDescription:
       "Für Hintergrundaufgaben wie Zusammenfassungen. Standardmäßig das Modell des Chats.",
     modelSameAsChat: "Wie das Chatmodell",

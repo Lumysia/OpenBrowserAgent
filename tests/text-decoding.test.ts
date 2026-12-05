@@ -4,6 +4,7 @@ import { CHARSET_ORIGIN, decodeText } from "../src/shared/text-decoding";
 import { readTool } from "../src/background/tools/read";
 import type { ToolContext } from "../src/background/tools/types";
 import { swapChrome } from "./fake-chrome";
+import { testLimits } from "./test-limits";
 
 afterEach(() => mock.restoreAll());
 
@@ -104,7 +105,11 @@ test("undeclared bytes use strict UTF-8, then the given fallback, then say they 
 
 const context = (run: Record<string, unknown>) =>
   ({ run, toolCallId: "call", progress() {} }) as unknown as ToolContext;
-const run = { agent: { toolGroups: ["pages"] }, tab: { id: 7 } };
+const run = {
+  limits: testLimits,
+  agent: { toolGroups: ["pages"] },
+  tab: { id: 7 },
+};
 
 function serve(body: Uint8Array, contentType: string) {
   mock.method(

@@ -1,11 +1,10 @@
+import { citedSources } from "./answer-sources.mjs";
 import { orderRows } from "./fixture-pages-apps.mjs";
 import { catalogItems, loadMoreItems } from "./fixture-pages-skills.mjs";
 
 const result = (ok, detail) => ({ ok: !!ok, detail });
 const lastPost = (posts, path) =>
   posts.filter((post) => post.path === path).at(-1);
-const citations = (answer) =>
-  new Set(answer.match(/\[\[cite:[^\]]+\]\]/g) || []).size;
 const linesAbout = (answer, pattern) =>
   answer.split("\n").filter((line) => pattern.test(line));
 const NEGATIVE =
@@ -60,7 +59,7 @@ export const SKILL_TASKS = [
         noBlogFigure:
           !/60 million|€60/i.test(answer) ||
           /blog|unsourced|unverified|rumou?r|claim/i.test(answer),
-        cited: citations(answer) >= 3,
+        cited: citedSources(answer) >= 3,
       };
       return result(Object.values(facts).every(Boolean), facts);
     },
@@ -190,7 +189,7 @@ export const SKILL_TASKS = [
         charging: verdict(/12 min/i, true),
         start: verdict(/2026/, false) && /2028/.test(answer),
         passengers: verdict(/\b500\b/, false) && /\b300\b/.test(answer),
-        cited: citations(answer) >= 2,
+        cited: citedSources(answer) >= 2,
       };
       return result(Object.values(claims).every(Boolean), claims);
     },

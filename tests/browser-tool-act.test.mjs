@@ -198,7 +198,7 @@ test(
       );
 
       await t.test(
-        "snapshot: true appends a short viewport snapshot",
+        "snapshot: true appends the viewport, whole while it fits the output cap",
         async () => {
           const tabId = await open("/quiz");
           const dense = await open("/dense");
@@ -214,7 +214,7 @@ test(
               steps: [{ action: "click", ref: target }],
             },
           });
-          const [started, plain, capped] = await fixture.run([
+          const [started, plain, viewport] = await fixture.run([
             go(tabId, ref(quiz, 'button "Start"'), true),
             go(tabId, ref(quiz, 'button "Nothing"'), false),
             go(dense, ref(denseSnapshot, 'button "Go"'), true),
@@ -224,8 +224,8 @@ test(
             /\nSnapshot:\n\[Viewport y=0-\d+ of \d+px[^\n]*\]\n[^]*heading \[e\d+\] h2: Question 1 of 3/,
           );
           assert.doesNotMatch(plain, /Snapshot:/);
-          assert.match(capped, /\[Snapshot cut at \d+ characters/);
-          assert.ok(capped.length < 9_000, `${capped.length} chars`);
+          assert.match(viewport, /Line 14 of the dense page/);
+          assert.doesNotMatch(viewport, /Snapshot cut/);
         },
       );
 

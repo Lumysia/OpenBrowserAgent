@@ -1,6 +1,7 @@
 import {
   CalendarClock,
   CirclePause,
+  Gauge,
   MessagesSquare,
   MonitorCog,
   Palette,
@@ -11,7 +12,13 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { DEFAULT_MAX_TOOL_STEPS, OPTIONS_HASH } from "../../src/shared/config";
+import {
+  DEFAULT_MAX_TOOL_STEPS,
+  DEFAULT_WORKING_BUDGET_TOKENS,
+  MIN_WORKING_BUDGET_TOKENS,
+  OPTIONS_HASH,
+  TOKENS_PER_THOUSAND,
+} from "../../src/shared/config";
 import { getMessages } from "../../src/shared/i18n";
 import { restartSetup } from "../../src/shared/setup-progress";
 import { storage } from "../../src/shared/storage";
@@ -196,10 +203,43 @@ export function GeneralPage() {
             />
             <small className="muted">{t.options.maxToolStepsDescription}</small>
           </Label>
+          <Label>
+            <span className="settings-section-title">
+              <Gauge size={18} /> {t.options.workingBudget}
+            </span>
+            <Input
+              aria-label={t.options.workingBudget}
+              type="number"
+              min={MIN_WORKING_BUDGET_TOKENS / TOKENS_PER_THOUSAND}
+              step={8}
+              value={String(
+                (preferences.workingBudgetTokens ??
+                  DEFAULT_WORKING_BUDGET_TOKENS) / TOKENS_PER_THOUSAND,
+              )}
+              onChange={(event) =>
+                setPreferences((previous) => ({
+                  ...previous,
+                  workingBudgetTokens: parseWorkingBudget(
+                    event.currentTarget.value,
+                  ),
+                }))
+              }
+            />
+            <small className="muted">
+              {t.options.workingBudgetDescription}
+            </small>
+          </Label>
         </SettingsAccordionItem>
       </Accordion>
     </div>
   );
+}
+
+function parseWorkingBudget(value: string) {
+  const thousands = Math.trunc(Number(value));
+  return Number.isFinite(thousands) && thousands > 0
+    ? thousands * TOKENS_PER_THOUSAND
+    : DEFAULT_WORKING_BUDGET_TOKENS;
 }
 
 function parseMaxToolSteps(value: string) {

@@ -52,6 +52,7 @@ export type Preferences = {
   holidayTouches?: boolean;
   autoRetry?: boolean;
   maxToolSteps?: number;
+  workingBudgetTokens?: number;
   reasoningEffort?: ReasoningEffort;
   helperModelId?: string;
   smartBar?: SmartBarSettings;

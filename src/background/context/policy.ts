@@ -1,33 +1,81 @@
-import { ESTIMATED_CHARS_PER_TOKEN } from "../../shared/config";
+import {
+  DEFAULT_WORKING_BUDGET_TOKENS,
+  ESTIMATED_CHARS_PER_TOKEN,
+} from "../../shared/config";
 
 export const CONTEXT_POLICY = {
   defaultContextWindow: 128_000,
   fallbackOutputTokens: 8_192,
-  toolOutputCapTokens: 5_000,
-  actSnapshotTokens: 1_500,
-  actSnapshotItems: 15,
-  readMaxTokens: 5_000,
+  outputCap: {
+    windowRatio: 0.04,
+    workingRatio: 0.125,
+    min: 5_000,
+    max: 25_000,
+  },
   skillReadMaxTokens: 20_000,
-  protectRecentToolTokens: { ratio: 0.3, max: 40_000 },
-  maskBatchTokens: { ratio: 0.2, max: 30_000 },
+  protectRecentRatio: 0.3,
+  maskBatchRatio: 0.2,
   compactAtRatio: 0.75,
-  keepRecentTokens: { ratio: 0.2, max: 20_000 },
+  keepRecentRatio: 0.2,
   helperInputRatio: 0.6,
+  imagesKept: 3,
+  charsPerListedLine: 90,
+  charsPerFoundMatch: 580,
   summaryToolOutputChars: 2_000,
   minMaskChars: 600,
-  historyToolOutputTokens: 300,
-  historyTurnToolTokens: 4_000,
   outputLabelMaxChars: 300,
   outputLabelPartMaxChars: 80,
+  outputGistChars: 160,
   shrinkArgumentChars: 120,
   shrinkArgumentKeepChars: 40,
 } as const;
 
-export function windowShare(
+export type ContextLimits = {
+  window: number;
+  workingBudget: number;
+  outputCapTokens: number;
+  outputCapChars: number;
+  skillReadChars: number;
+  listedLines: number;
+  foundMatches: number;
+  protectRecentTokens: number;
+  maskBatchTokens: number;
+  compactAtTokens: number;
+  keepRecentTokens: number;
+};
+
+export function contextLimits(
   window: number,
-  limit: { ratio: number; max: number },
-) {
-  return Math.min(limit.max, Math.floor(window * limit.ratio));
+  workingBudgetSetting = DEFAULT_WORKING_BUDGET_TOKENS,
+): ContextLimits {
+  const { outputCap, ...ratios } = CONTEXT_POLICY;
+  const workingBudget = Math.min(window, workingBudgetSetting);
+  const outputCapTokens = Math.max(
+    outputCap.min,
+    Math.floor(
+      Math.min(
+        outputCap.max,
+        window * outputCap.windowRatio,
+        workingBudget * outputCap.workingRatio,
+      ),
+    ),
+  );
+  const outputCapChars = tokenChars(outputCapTokens);
+  return {
+    window,
+    workingBudget,
+    outputCapTokens,
+    outputCapChars,
+    skillReadChars: tokenChars(
+      Math.max(CONTEXT_POLICY.skillReadMaxTokens, outputCapTokens),
+    ),
+    listedLines: Math.floor(outputCapChars / ratios.charsPerListedLine),
+    foundMatches: Math.floor(outputCapChars / ratios.charsPerFoundMatch),
+    protectRecentTokens: Math.floor(workingBudget * ratios.protectRecentRatio),
+    maskBatchTokens: Math.floor(workingBudget * ratios.maskBatchRatio),
+    compactAtTokens: Math.floor(workingBudget * ratios.compactAtRatio),
+    keepRecentTokens: Math.floor(workingBudget * ratios.keepRecentRatio),
+  };
 }
 
 export function tokenChars(tokens: number) {

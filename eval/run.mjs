@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 import { BUILTIN_SKILLS } from "../src/shared/builtin-skills.ts";
 import { launchExtension, poll } from "../tests/chromium.mjs";
+import { answerSources } from "./answer-sources.mjs";
 import { renderReport, summarize } from "./report.mjs";
 import { startServer } from "./server.mjs";
 import { TASKS } from "./tasks.mjs";
@@ -204,6 +205,7 @@ async function runTask(task) {
       ...(runs.length > 1 ? { turns: turnMetrics(runs) } : {}),
       skillsRead: [...new Set(runs.flatMap((item) => item.skillsRead || []))],
       answerChars: answer.length,
+      answerSources: answerSources(answer),
       ...(verdict.ok ? {} : { answer: answer.slice(0, 4000) }),
       ...callMetrics(server.state.calls),
     };

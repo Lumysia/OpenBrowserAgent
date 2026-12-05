@@ -3,7 +3,7 @@ import { estimateTextTokens } from "@earendil-works/pi-ai/utils/estimate";
 import type { ArtifactStore } from "../../shared/artifacts";
 import { canonicalJson } from "../../shared/sync/codec";
 import type { ChatSource } from "../../shared/types";
-import { CONTEXT_POLICY, tokenChars } from "./policy";
+import { CONTEXT_POLICY, type ContextLimits } from "./policy";
 
 const LABEL_KEYS = [
   "action",
@@ -28,7 +28,16 @@ type ToolCallOutput = {
   bounded?: boolean;
 };
 
-export function createToolOutputs(chatId: string, store: ArtifactStore) {
+export type RestoredOutput = Pick<
+  ToolCallOutput,
+  "toolCallId" | "toolName" | "input" | "text"
+> & { artifact?: string };
+
+export function createToolOutputs(
+  chatId: string,
+  store: ArtifactStore,
+  limits: ContextLimits,
+) {
   const outputs = new Map<string, Output>();
   const repeats = new Map<string, { text: string; toolCallId: string }>();
 
@@ -57,13 +66,22 @@ export function createToolOutputs(chatId: string, store: ArtifactStore) {
     persist,
     store: storeText,
     has: (toolCallId: string) => outputs.has(toolCallId),
-    label: (toolCallId: string) => outputs.get(toolCallId)?.label,
+    describe(toolCallId: string) {
+      const output = outputs.get(toolCallId);
+      if (!output) return undefined;
+      const gist = outputGist(output.text);
+      return gist ? `${output.label} | ${gist}` : output.label;
+    },
+    restore({ toolCallId, toolName, input, text, artifact }: RestoredOutput) {
+      outputs.set(toolCallId, {
+        label: outputLabel(toolName, input, undefined),
+        text,
+        handle: artifact,
+      });
+    },
     async accept(call: ToolCallOutput) {
       const text = await shown(call);
-      const artifact =
-        text.length > tokenChars(CONTEXT_POLICY.historyToolOutputTokens)
-          ? await persist(call.toolCallId)
-          : undefined;
+      const artifact = outputs.get(call.toolCallId)?.handle;
       return { text, ...(artifact ? { artifact } : {}) };
     },
   };
@@ -90,13 +108,10 @@ export function createToolOutputs(chatId: string, store: ArtifactStore) {
         return `Unchanged since ${handle}: this call returned exactly the same output as the earlier identical call, so the page or data has not changed. Use read with source "${handle}" to see it again.`;
       }
     }
-    if (
-      bounded ||
-      estimateTextTokens(text) <= CONTEXT_POLICY.toolOutputCapTokens
-    )
+    if (bounded || estimateTextTokens(text) <= limits.outputCapTokens)
       return text;
     const handle = await persist(toolCallId);
-    const cut = text.slice(0, tokenChars(CONTEXT_POLICY.toolOutputCapTokens));
+    const cut = text.slice(0, limits.outputCapChars);
     const preview = cut.slice(
       0,
       Math.max(cut.lastIndexOf("\n"), cut.length / 2),
@@ -127,8 +142,15 @@ function outputLabel(
     .slice(0, CONTEXT_POLICY.outputLabelMaxChars);
 }
 
-function short(value: unknown) {
+function outputGist(text: string) {
+  const first = text.split("\n").find((line) => line.trim()) || "";
+  return short(first.trim(), CONTEXT_POLICY.outputGistChars);
+}
+
+function short(
+  value: unknown,
+  max: number = CONTEXT_POLICY.outputLabelPartMaxChars,
+) {
   const text = typeof value === "string" ? value : JSON.stringify(value);
-  const max = CONTEXT_POLICY.outputLabelPartMaxChars;
   return text.length > max ? `${text.slice(0, max - 3)}...` : text;
 }
