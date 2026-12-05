@@ -34,6 +34,7 @@ What changed in each release. The release workflow publishes the section for the
 - File upload fields show as such, and the agent fills them with a file from the chat, the agent's workspace or a page, instead of opening the file picker on your screen.
 - The agent sees and works inside embedded frames, including rich text editors (such as TinyMCE), forms and widgets from other sites, and frames nested in frames: it can read them, search them, type, click, select and upload there.
 - When the agent clicks or presses keys for real, a page can no longer open the system file picker on your screen, whether it uses a hidden file field, `showPicker()`, the file-system picker or opens it a moment later.
+- A screenshot taken within a few seconds of the agent clicking or typing for real no longer brings the agent's tab to the front for a moment; it is captured in the background as usual.
 
 ## 0.3.0 - 2026-11-21
 

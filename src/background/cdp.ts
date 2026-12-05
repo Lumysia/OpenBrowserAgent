@@ -7,13 +7,16 @@ export type CdpSend = (
 
 type Debuggee = chrome.debugger.Debuggee;
 export type CdpHold = "emulation" | "capture" | "picker";
-type Retained = {
+type Session = {
   target: Debuggee;
-  onDetach: (source: Debuggee) => void;
+  attached: Promise<void>;
   holds: Set<CdpHold>;
+  users: number;
+  onDetach: (source: Debuggee) => void;
 };
 
-const retained = new Map<string, Retained>();
+const sessions = new Map<string, Session>();
+const closing = new Map<string, Promise<void>>();
 
 const tabKey = (tabId: number) => `tab:${tabId}`;
 
@@ -41,26 +44,56 @@ function sameTarget(a: Debuggee, b: Debuggee) {
   return a.targetId ? a.targetId === b.targetId : a.tabId === b.tabId;
 }
 
-async function detach(target: Debuggee) {
-  await chrome.debugger.detach(target).catch(() => {});
-}
-
-function release(key: string) {
-  const session = retained.get(key);
-  if (!session) return;
-  retained.delete(key);
+function forget(key: string, session: Session) {
+  if (sessions.get(key) === session) sessions.delete(key);
   chrome.debugger.onDetach.removeListener(session.onDetach);
-  return detach(session.target);
 }
 
-function retain(key: string, target: Debuggee, hold: CdpHold) {
-  const onDetach = (source: Debuggee) => {
-    if (!sameTarget(target, source)) return;
-    retained.delete(key);
-    chrome.debugger.onDetach.removeListener(onDetach);
+function close(key: string, session: Session) {
+  forget(key, session);
+  const detached = chrome.debugger
+    .detach(session.target)
+    .catch(() => undefined)
+    .finally(() => {
+      if (closing.get(key) === detached) closing.delete(key);
+    });
+  closing.set(key, detached);
+  return detached;
+}
+
+async function join(key: string, selected: Debuggee): Promise<Session> {
+  await closing.get(key);
+  const existing = sessions.get(key);
+  if (existing) {
+    existing.users++;
+    try {
+      await existing.attached;
+    } catch (error) {
+      existing.users--;
+      throw error;
+    }
+    return existing;
+  }
+  const session: Session = {
+    target: selected,
+    attached: Promise.resolve(),
+    holds: new Set(),
+    users: 1,
+    onDetach: (source) => {
+      if (sameTarget(session.target, source)) forget(key, session);
+    },
   };
-  chrome.debugger.onDetach.addListener(onDetach);
-  retained.set(key, { target, onDetach, holds: new Set([hold]) });
+  chrome.debugger.onDetach.addListener(session.onDetach);
+  sessions.set(key, session);
+  session.attached = chrome.debugger.attach(selected, "1.3");
+  try {
+    await session.attached;
+  } catch (error) {
+    session.users--;
+    forget(key, session);
+    throw error;
+  }
+  return session;
 }
 
 export async function withCdp<T>(
@@ -71,36 +104,27 @@ export async function withCdp<T>(
 ): Promise<T> {
   const { target: selected, key } = await resolveTarget(args);
   signal?.throwIfAborted();
-  const target = retained.get(key)?.target ?? selected;
-  if (!retained.has(key)) {
-    await chrome.debugger.attach(target, "1.3");
-    if (signal?.aborted) {
-      await detach(target);
-      signal.throwIfAborted();
-    }
-  }
+  const session = await join(key, selected);
   const send: CdpSend = async (command, params) => {
     signal?.throwIfAborted();
     const result = await abortable(
-      chrome.debugger.sendCommand(target, command, params),
+      chrome.debugger.sendCommand(session.target, command, params),
       signal,
     );
     return (result || {}) as Record<string, any>;
   };
   let succeeded = false;
   try {
+    signal?.throwIfAborted();
     const result = await run(send);
     succeeded = true;
     return result;
   } finally {
-    const session = retained.get(key);
-    if (signal?.aborted) {
-      if (session) await release(key);
-      else await detach(target);
-    } else if (session) {
-      if (succeeded && hold) session.holds.add(hold);
-    } else if (succeeded && hold) retain(key, target, hold);
-    else await detach(target);
+    session.users--;
+    if (succeeded && hold) session.holds.add(hold);
+    const idle = !session.users;
+    if (idle && (signal?.aborted || !session.holds.size))
+      await close(key, session);
   }
 }
 
@@ -110,7 +134,7 @@ export async function releaseCdp(
   undo?: (send: CdpSend) => Promise<unknown>,
 ) {
   const { key } = await resolveTarget(args);
-  const session = retained.get(key);
+  const session = sessions.get(key);
   if (!session?.holds.has(hold)) return false;
   if (undo)
     await undo(
@@ -119,12 +143,12 @@ export async function releaseCdp(
           {}) as Record<string, any>,
     ).catch(() => {});
   session.holds.delete(hold);
-  if (!session.holds.size) await release(key);
+  if (!session.holds.size && !session.users) await close(key, session);
   return true;
 }
 
 export const isCdpHeld = (tabId: number, hold: CdpHold) =>
-  !!retained.get(tabKey(tabId))?.holds.has(hold);
+  !!sessions.get(tabKey(tabId))?.holds.has(hold);
 
 export async function cdpEvaluate(send: CdpSend, expression: string) {
   const result = await send("Runtime.evaluate", {
