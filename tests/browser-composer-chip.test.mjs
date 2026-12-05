@@ -4,7 +4,7 @@ import { getMessages } from "../src/shared/i18n.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { BROWSER_TEST_TIMEOUT, startExtension } from "./browser-harness.mjs";
 import { clickElement } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, settled } from "./chromium.mjs";
 
 const t = getMessages("en-US").sidepanel;
 const TRIGGER = ".composer-model-trigger";
@@ -147,25 +147,23 @@ test(
         deviceScaleFactor: 1,
         mobile: false,
       });
-      await poll(() =>
-        panel.call((selector) => !!document.querySelector(selector), TRIGGER),
-      );
-      const box = await panel.call(
-        ({ trigger }) => {
-          const chip = document.querySelector(trigger);
-          const name = chip.querySelector(".composer-model-name");
-          const effort = chip.querySelector(".composer-effort-name");
-          const send = document.querySelector(".send-button");
-          return {
-            chipRight: chip.getBoundingClientRect().right,
-            sendLeft: send.getBoundingClientRect().left,
-            nameCut: name.scrollWidth > name.clientWidth,
-            effortCut: effort.scrollWidth > effort.clientWidth,
-            effort: effort.textContent,
-          };
-        },
-        { trigger: TRIGGER },
-      );
+      const measure = ({ trigger }) => {
+        const chip = document.querySelector(trigger);
+        const name = chip?.querySelector(".composer-model-name");
+        const effort = chip?.querySelector(".composer-effort-name");
+        const send = document.querySelector(".send-button");
+        if (!name || !effort || !send || !effort.textContent) return null;
+        return {
+          chipRight: chip.getBoundingClientRect().right,
+          sendLeft: send.getBoundingClientRect().left,
+          nameCut: name.scrollWidth > name.clientWidth,
+          effortCut: effort.scrollWidth > effort.clientWidth,
+          effort: effort.textContent,
+        };
+      };
+      await poll(() => panel.call(measure, { trigger: TRIGGER }));
+      await settled(panel);
+      const box = await panel.call(measure, { trigger: TRIGGER });
       assert.ok(box.chipRight <= box.sendLeft, JSON.stringify(box));
       assert.equal(box.nameCut, true, JSON.stringify(box));
       assert.equal(box.effortCut, false, JSON.stringify(box));
