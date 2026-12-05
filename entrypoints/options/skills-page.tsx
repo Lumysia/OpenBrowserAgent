@@ -23,7 +23,7 @@ import {
   customizeBuiltinSkill,
   forgetSkillSettings,
   inheritSkillSettings,
-  listedSkills,
+  listedSkillsOverLimit,
   setSkillInvokeMode,
   SKILL_INVOKE_MODES,
   type SkillEntry,
@@ -74,7 +74,6 @@ export function SkillsPage() {
 
   if (!entries) return null;
   const t = useMessages();
-  const listedCount = listedSkills(entries).length;
 
   function addSkill(skill: Skill) {
     setSkills((items) => [...items, skill]);
@@ -183,7 +182,7 @@ export function SkillsPage() {
           </>
         }
       />
-      {listedCount > SKILL_LISTED_MAX && (
+      {listedSkillsOverLimit(entries) && (
         <Notice
           title={t.options.tooManyAutoSkills}
           description={t.options.tooManyAutoSkillsDescription.replace(

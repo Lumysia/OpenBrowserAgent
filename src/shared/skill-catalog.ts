@@ -1,5 +1,5 @@
 import { BUILTIN_SKILLS } from "./builtin-skills";
-import { SKILL_DESCRIPTION_MAX_CHARS } from "./config";
+import { SKILL_DESCRIPTION_MAX_CHARS, SKILL_LISTED_MAX } from "./config";
 import { copySkill, normalizeSkillName } from "./skills";
 import type { Skill, SkillInvokeMode, SkillSettings } from "./types";
 
@@ -108,6 +108,10 @@ export function forgetSkillSettings(settings: SkillSettings, id: string) {
   const next = { ...settings };
   delete next[id];
   return next;
+}
+
+export function listedSkillsOverLimit(entries: SkillEntry[]) {
+  return listedSkills(entries).length > SKILL_LISTED_MAX;
 }
 
 export function skillListingLine(skill: Skill) {

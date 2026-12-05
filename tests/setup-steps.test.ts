@@ -143,6 +143,15 @@ test("setup resumes where this session left it, and starts over from anything el
     step: "provider",
     providerId: "p",
   });
+  assert.deepEqual(resumeSetupProgress({ step: "language" }), { step: "path" });
+  assert.deepEqual(
+    resumeSetupProgress({
+      step: "language",
+      path: "returning",
+      providerId: "p",
+    }),
+    { step: "path", path: "returning", providerId: "p" },
+  );
   assert.deepEqual(resumeSetupProgress({ step: "unknown", providerId: "" }), {
     step: "path",
   });

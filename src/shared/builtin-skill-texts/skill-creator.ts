@@ -1,3 +1,5 @@
+import { SKILL_DESCRIPTION_MAX_CHARS } from "../config";
+
 export const SKILL_FROM_DEMONSTRATION_PATH = "references/from-demonstration.md";
 
 export const skillCreator = {
@@ -6,7 +8,7 @@ export const skillCreator = {
     'Create, save or improve skills (reusable instructions). Use when the user asks to make a skill, "save what we just did as a skill", turn a workflow into a skill, or fix a skill that is not used.',
   body: `# Skill creator
 
-A skill is a \`SKILL.md\` (frontmatter \`name\` and \`description\`, then instructions) plus optional files such as \`references/*.md\`. Agents see each skill's name and description (cut at 200 characters) and read the body when a request fits; a user can also pick a skill with \`/\` in the side panel.
+A skill is a \`SKILL.md\` (frontmatter \`name\` and \`description\`, then instructions) plus optional files such as \`references/*.md\`. Agents see each skill's name and description (cut at ${SKILL_DESCRIPTION_MAX_CHARS} characters) and read the body when a request fits; a user can also pick a skill with \`/\` in the side panel.
 
 ## Save what we just did
 
@@ -25,7 +27,7 @@ Ask (\`ask\`) only for what is missing: what the skill does, when it should be u
 ## Writing it
 
 - \`name\`: lowercase kebab-case, short and specific ("refund-report").
-- \`description\`: what it does, then the words a user would say when they need it. Front-load the key words; at most 200 characters.
+- \`description\`: what it does, then the words a user would say when they need it. Front-load the key words; at most ${SKILL_DESCRIPTION_MAX_CHARS} characters.
 - Body: numbered steps in the imperative, the exact tool names (\`tabs\`, \`read\`, \`snapshot\`, \`find\`, \`act\`, \`extract\`, \`webSearch\`, \`ask\`…), how to check the result, and the output format. Explain why when a step is not obvious. Keep it under about 100 lines; move long examples or tables to \`references/\` and say when to read them.
 - Steps that change things (submit, buy, send, delete, close) say to confirm with the user first unless the user's request already covers them.
 - Never put secrets, credentials or personal data in a skill.
