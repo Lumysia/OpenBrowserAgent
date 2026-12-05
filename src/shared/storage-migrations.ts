@@ -1,6 +1,7 @@
 import { ASK_AGENT_ID, RETIRED_ASK_AGENT } from "./agents";
 import { getBrowserApi } from "./browser-api";
 import { getMessages } from "./i18n";
+import { DEFAULT_MAX_TOOL_STEPS } from "./config";
 import { normalizeMcpServers } from "./mcp";
 import { mcpServerFromPreset, MCP_SERVER_PRESETS } from "./mcp-presets";
 import { chooseChatModel, chooseImageModel } from "./model-choice";
@@ -13,6 +14,7 @@ type Migration = {
   run: () => Promise<void>;
 };
 
+const PREVIOUS_DEFAULT_MAX_TOOL_STEPS = 50;
 const REMOVED_USER_ID_KEY = "userId";
 const REMOVED_DEBUG_LOGGING_KEY = "debug-logging-enabled";
 
@@ -33,6 +35,14 @@ async function imageModelIsTheSwitch() {
           : undefined,
     };
   });
+}
+
+export async function raiseDefaultStepCap() {
+  await storage.preferences.update((current) =>
+    current.maxToolSteps === PREVIOUS_DEFAULT_MAX_TOOL_STEPS
+      ? { ...current, maxToolSteps: DEFAULT_MAX_TOOL_STEPS }
+      : current,
+  );
 }
 
 export async function askAgentBecomesCustom() {
@@ -100,6 +110,11 @@ const MIGRATIONS: readonly Migration[] = [
     id: "ask-agent-becomes-custom",
     until: "0.5.0",
     run: askAgentBecomesCustom,
+  },
+  {
+    id: "default-step-cap-100",
+    until: "0.5.0",
+    run: raiseDefaultStepCap,
   },
 ];
 

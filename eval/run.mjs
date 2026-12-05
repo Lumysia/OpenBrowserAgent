@@ -19,6 +19,7 @@ const { values: args } = parseArgs({
     timeout: { type: "string", default: "600" },
     extension: { type: "string" },
     skills: { type: "string", default: "on" },
+    steps: { type: "string" },
   },
 });
 const skillSettings =
@@ -147,11 +148,19 @@ async function runTask(task) {
             },
           },
           language: "en-US",
-          preferences: { selectedModelId: "eval-model" },
+          preferences: {
+            selectedModelId: "eval-model",
+            ...(config.steps ? { maxToolSteps: config.steps } : {}),
+          },
           "skill-settings": config.skillSettings,
         });
       },
-      { ...env, baseUrl: `${server.origin}/v1`, skillSettings },
+      {
+        ...env,
+        baseUrl: `${server.origin}/v1`,
+        skillSettings,
+        steps: Number(args.steps) || 0,
+      },
     );
     await panel.send("Page.reload");
     await poll(() =>
