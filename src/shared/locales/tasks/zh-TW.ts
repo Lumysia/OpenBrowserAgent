@@ -49,6 +49,7 @@ export const tasksZhTW: TasksLocaleMessages = {
     agent: "智慧體",
     mayAct: "此智慧體可以自主操作：執行時可使用會點擊、輸入或變更內容的工具。",
     looksOnly: "執行時只查看：讀取、搜尋並回報，不會點擊、輸入或變更任何內容。",
+    readOnly: "此任務只查看",
     device: "執行裝置",
     thisDevice: "{name}（此裝置）",
     save: "儲存任務",

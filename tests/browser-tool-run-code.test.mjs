@@ -54,7 +54,8 @@ writeFile("out/total.txt", "total=" + total);
         { name: "runCode", args: { code: "while (true) {}", timeoutMs: 500 } },
         { name: "runCode", args: { code: "6 * 7" } },
       ]);
-      assert.match(loop, /InternalError: interrupted/);
+      assert.match(loop, /It ran over its 0\.5 s time limit and was stopped\./);
+      assert.match(loop, /pass timeoutMs \(up to 30000\)/);
       assert.match(after, /Result: 42/);
       assert.ok(Date.now() - started < 20_000);
       const outputs = await fixture.outputs();

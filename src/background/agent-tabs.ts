@@ -1,6 +1,8 @@
 import { getBrowserApi } from "../shared/browser-api";
 import { PRODUCT_NAME } from "../shared/config";
 import { sessionRecord } from "../shared/session-record";
+import { ellipsize } from "../shared/text-limit";
+import type { ChatSummary } from "../shared/types";
 import { storage } from "../shared/storage";
 import { STORAGE_KEYS } from "../shared/storage-keys";
 import { ownerChat, type RunContext } from "./tools/types";
@@ -83,12 +85,41 @@ async function groupTab(
   return title;
 }
 
-async function groupTitle(chatId: string) {
-  const chat = (await storage.chats.get()).find((item) => item.id === chatId);
+function groupTitleOf(chat: Pick<ChatSummary, "title"> | undefined) {
   const title = chat?.title.replace(/\s+/g, " ").trim() || PRODUCT_NAME;
-  return title.length > GROUP_TITLE_MAX_CHARS
-    ? `${title.slice(0, GROUP_TITLE_MAX_CHARS - 1)}…`
-    : title;
+  return ellipsize(title, GROUP_TITLE_MAX_CHARS);
+}
+
+async function groupTitle(chatId: string) {
+  return groupTitleOf(
+    (await storage.chats.get()).find((item) => item.id === chatId),
+  );
+}
+
+async function renameGroups(chats: ChatSummary[]) {
+  const api = getBrowserApi();
+  if (!api.tabGroups) return;
+  await agentTabs.update(async (record) => {
+    for (const [chatId, entry] of Object.entries(record)) {
+      const title = groupTitleOf(chats.find((item) => item.id === chatId));
+      if (!entry.groups.length || title === entry.title) continue;
+      for (const id of entry.groups) {
+        const group = await api.tabGroups.get(id).catch(() => undefined);
+        if (group && group.title === entry.title)
+          await api.tabGroups.update(id, { title }).catch(() => undefined);
+      }
+      entry.title = title;
+    }
+    return record;
+  });
+}
+
+export function setupAgentTabGroups() {
+  storage.chats.watch((chats) => {
+    renameGroups(chats).catch((error: unknown) =>
+      console.warn("Failed to rename tab groups", error),
+    );
+  });
 }
 
 export async function closeAgentTabs(

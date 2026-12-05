@@ -1,6 +1,8 @@
 import { extensionForType, extensionOf } from "../../shared/mime";
+import { cutText, utf8Length } from "../../shared/text-limit";
 
 const SEGMENT_MAX_CHARS = 120;
+const SEGMENT_MAX_BYTES = 200;
 const FALLBACK_NAME = "download";
 
 const UNSAFE_CHARS =
@@ -17,12 +19,24 @@ export function safeSegment(value: string) {
     .replace(/^[\s.]+|[\s.]+$/g, "");
   if (SHELL_EXTENSION.test(name)) name = name.replace(/\.(\w+)$/, "_$1");
   if (WINDOWS_DEVICE.test(name)) name = `_${name}`;
-  if (name.length > SEGMENT_MAX_CHARS) {
+  if (name.length > SEGMENT_MAX_CHARS || utf8Length(name) > SEGMENT_MAX_BYTES) {
     const extension = extensionOf(name);
-    const keep = extension ? extension.length + 1 : 0;
-    name = `${name.slice(0, SEGMENT_MAX_CHARS - keep).trimEnd()}${keep ? `.${extension}` : ""}`;
+    const suffix = extension ? `.${extension}` : "";
+    const stem = cutText(name.slice(0, name.length - suffix.length), {
+      maxChars: SEGMENT_MAX_CHARS - suffix.length,
+      maxBytes: SEGMENT_MAX_BYTES - utf8Length(suffix),
+    });
+    name = `${stem.trimEnd()}${suffix}`;
   }
   return name;
+}
+
+export function segmentWithSuffix(base: string, suffix: string) {
+  const stem = cutText(safeSegment(base), {
+    maxChars: SEGMENT_MAX_CHARS - suffix.length,
+    maxBytes: SEGMENT_MAX_BYTES - utf8Length(suffix),
+  });
+  return safeSegment(`${stem.trimEnd()}${suffix}`);
 }
 
 export function safeDownloadPath(filename: string, folder = "") {

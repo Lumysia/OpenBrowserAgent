@@ -7,7 +7,8 @@ import {
 } from "../../shared/config";
 import { getBrowserApi } from "../../shared/browser-api";
 import { extensionForType, extensionOf } from "../../shared/mime";
-import { safeSegment } from "./filenames";
+import { cutText } from "../../shared/text-limit";
+import { safeSegment, segmentWithSuffix } from "./filenames";
 
 export async function tabImagesZip(tabId: number, signal?: AbortSignal) {
   const api = getBrowserApi();
@@ -68,7 +69,7 @@ export async function tabImagesZip(tabId: number, signal?: AbortSignal) {
     },
   });
   const images = result.result || [];
-  const name = `${safeSegment(tab.title || tab.url || "tab")}_images.zip`;
+  const name = segmentWithSuffix(tab.title || tab.url || "tab", "_images.zip");
   const zip = new JSZip();
   let downloadedCount = 0;
   for (const image of images.slice(0, MAX_IMAGES_PER_DOWNLOAD)) {
@@ -82,7 +83,7 @@ export async function tabImagesZip(tabId: number, signal?: AbortSignal) {
         image.src,
       );
       zip.file(
-        `${String(image.index + 1).padStart(3, "0")}_${safeSegment(image.alt || image.type || "image").slice(0, IMAGE_FILENAME_MAX_LABEL_LENGTH)}.${extension}`,
+        `${String(image.index + 1).padStart(3, "0")}_${cutText(safeSegment(image.alt || image.type || "image"), { maxChars: IMAGE_FILENAME_MAX_LABEL_LENGTH })}.${extension}`,
         bytes,
       );
       downloadedCount += 1;

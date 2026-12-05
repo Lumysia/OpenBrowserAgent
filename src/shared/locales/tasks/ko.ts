@@ -53,6 +53,7 @@ export const tasksKo: TasksLocaleMessages = {
       "이 에이전트는 스스로 작업을 수행할 수 있습니다. 실행 중 클릭, 입력, 변경을 하는 도구를 사용할 수 있습니다.",
     looksOnly:
       "실행은 보기만 합니다. 읽고, 검색하고, 보고할 뿐 클릭, 입력, 변경은 하지 않습니다.",
+    readOnly: "이 작업은 보기만 함",
     device: "실행 기기",
     thisDevice: "{name}(이 기기)",
     save: "작업 저장",

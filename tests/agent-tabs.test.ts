@@ -4,6 +4,7 @@ import {
   adoptAgentTab,
   agentTabIds,
   openAgentTab,
+  setupAgentTabGroups,
 } from "../src/background/agent-tabs";
 import { installChrome } from "./fake-chrome";
 
@@ -109,6 +110,53 @@ test("a renamed group keeps its name and a closed one is replaced", async () => 
   const third = await openAgentTab(chat, { url: "https://c.test" });
   assert.notEqual(state.tabs.get(third.tab.id!)!.groupId, groupId);
   assert.equal(third.group, "OpenBrowserAgent");
+});
+
+async function until(done: () => boolean) {
+  for (let turn = 0; turn < 200 && !done(); turn++)
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.ok(done());
+}
+
+test("the group follows the chat's title when it changes, unless the user renamed it", async () => {
+  const state = groupBrowser();
+  setupAgentTabGroups();
+  const first = await openAgentTab(chat, { url: "https://a.test" });
+  const groupId = state.tabs.get(first.tab.id!)!.groupId!;
+  assert.equal(state.groups.get(groupId)!.title, "OpenBrowserAgent");
+  const title = (value: string) =>
+    chrome.storage.local.set({
+      chats: [{ id: "chat-1", title: value, createdAt: 1 }],
+    });
+  await title("Track order 6251");
+  await until(() => state.groups.get(groupId)!.title === "Track order 6251");
+  await title("查找尾号6251的运单查询记录并整理成一张表格发给我看看有没有问题");
+  await until(() => state.groups.get(groupId)!.title?.endsWith("…") === true);
+  const named = state.groups.get(groupId)!.title!;
+  assert.ok(named.length <= 30, named);
+  assert.ok(!named.endsWith("运…"), named);
+  state.groups.get(groupId)!.title = "Mine";
+  await title("Something else entirely");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(state.groups.get(groupId)!.title, "Mine");
+  const next = await openAgentTab(chat, { url: "https://b.test" });
+  assert.equal(next.group, "Mine");
+});
+
+test("a long title in any script is cut between words for the group name", async () => {
+  groupBrowser();
+  await chrome.storage.local.set({
+    chats: [
+      {
+        id: "chat-1",
+        title:
+          "Compare the battery life of these fourteen laptops released this year",
+        createdAt: 1,
+      },
+    ],
+  });
+  const opened = await openAgentTab(chat, { url: "https://a.test" });
+  assert.equal(opened.group, "Compare the battery life of…");
 });
 
 test("without tab groups tabs open normally and are still recorded", async () => {

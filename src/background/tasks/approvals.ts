@@ -2,7 +2,11 @@ import { normalizeAgents } from "../../shared/agents";
 import { storage } from "../../shared/storage";
 import { canonicalJson, sameJson } from "../../shared/sync/codec";
 import { approvalKey, keptAgentApprovals } from "../../shared/tasks/approval";
-import { idleReason, type RunContext } from "../../shared/tasks/lifecycle";
+import {
+  agentOkNeeded,
+  idleReason,
+  type RunContext,
+} from "../../shared/tasks/lifecycle";
 import { taskState } from "../../shared/tasks/normalize";
 import type { ScheduledTask, TaskStates } from "../../shared/tasks/types";
 import { notifyTask } from "./notify";
@@ -27,9 +31,7 @@ export function goneStates(
 }
 
 function waitingKey(task: ScheduledTask, context: RunContext) {
-  return `${approvalKey(task)}${
-    context.agentsAwaitingOk?.includes(task.agentId) ? ":agent" : ""
-  }`;
+  return `${approvalKey(task)}${agentOkNeeded(task, context) ? ":agent" : ""}`;
 }
 
 export async function noticeTasksAwaitingOk(

@@ -54,6 +54,7 @@ export const tasksPtBR: TasksLocaleMessages = {
       "Este agente pode agir sozinho: as execuções podem usar as ferramentas que clicam, digitam ou alteram coisas.",
     looksOnly:
       "As execuções só observam: leem, pesquisam e informam, e nunca clicam, digitam ou alteram nada.",
+    readOnly: "Só observar nesta tarefa",
     device: "Executa em",
     thisDevice: "{name} (este dispositivo)",
     save: "Salvar tarefa",

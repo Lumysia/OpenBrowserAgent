@@ -5,6 +5,7 @@ import { handleDescribeRunMessage } from "../src/background/run-chat";
 import { handleProviderRequestMessage } from "../src/background/provider-requests";
 import { handleLocalExecutionBridgeRuntimeMessage } from "../src/background/local-execution-bridge-tools";
 import { setupSync } from "../src/background/sync/scheduler";
+import { setupAgentTabGroups } from "../src/background/agent-tabs";
 import {
   handleTaskMessage,
   setupTasks,
@@ -57,6 +58,7 @@ export default defineBackground(() => {
   setupVideoSubtitles();
   setupSync();
   setupTasks();
+  setupAgentTabGroups();
   setupTeach();
   setupMcpOriginRules();
 

@@ -15,6 +15,14 @@ const SHEET = Buffer.from("PK\u0003\u0004 fixture sheet bytes");
 const CSV = "id,total\n1,42\n";
 const BIG = Buffer.alloc(400_000, 7);
 
+const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const LONG_TITLE = "查找尾号6251的运单查询记录".repeat(12);
+const LONG_GALLERY = `<title>${LONG_TITLE}</title><img src="/pixel-a.png" alt="first">`;
+const IMAGES_PAGE = `<title>Gallery</title><img src="/pixel-a.png" alt="first"><img src="/pixel-b.png" alt="second">`;
+
 const PAGE = `<title>Downloads fixture</title>
 <a href="/cd/invoice" download>Get invoice</a>
 <button onclick="setTimeout(() => { location.href = '/slow-file' }, 1200)">Export later</button>`;
@@ -33,6 +41,20 @@ function serve(state) {
     switch (url.pathname) {
       case "/page":
         response.writeHead(200, { "Content-Type": "text/html" }).end(PAGE);
+        return true;
+      case "/gallery":
+        response
+          .writeHead(200, { "Content-Type": "text/html" })
+          .end(IMAGES_PAGE);
+        return true;
+      case "/long-gallery":
+        response
+          .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
+          .end(LONG_GALLERY);
+        return true;
+      case "/pixel-a.png":
+      case "/pixel-b.png":
+        file("image/png", PIXEL);
         return true;
       case "/login":
         response
@@ -331,9 +353,30 @@ test(
           );
           assert.match(
             list,
-            /^3 most recent downloads:\n#\d+ plan\.md: completed/,
+            /^3 downloads in this chat, newest first[^\n]*\n#\d+ plan\.md: completed/,
           );
           assert.doesNotMatch(list.split("\n")[1], /not started by you/);
+        },
+      );
+
+      await t.test(
+        "page images are saved as one zip the same way as other files",
+        async () => {
+          const tabId = await open("/gallery");
+          const [zip] = await run([downloads("images", { tabId })]);
+          assert.match(zip, /Gallery_images\.zip: completed, \d+ B/);
+          assert.match(path(zip), /\/Gallery_images\.zip$/);
+          assert.equal(
+            (await readFile(path(zip))).subarray(0, 2).toString(),
+            "PK",
+          );
+          const longTab = await open("/long-gallery");
+          const [long] = await run([downloads("images", { tabId: longTab })]);
+          assert.match(long, /_images\.zip: completed, \d+ B/);
+          assert.ok(
+            Buffer.byteLength(path(long).split("/").pop()) <= 200,
+            path(long),
+          );
         },
       );
 

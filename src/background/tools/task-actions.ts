@@ -10,6 +10,7 @@ import {
 import { localIsoTime } from "../../shared/local-time";
 import {
   idleReason,
+  okNeeded,
   plannedRunAt,
   type RunContext,
 } from "../../shared/tasks/lifecycle";
@@ -21,14 +22,25 @@ import {
   type ScheduledTask,
   type TaskState,
 } from "../../shared/tasks/types";
+import { cutText } from "../../shared/text-limit";
 import { trimmedString } from "../../shared/values";
 import type { Agent } from "../../shared/types";
 import { resumeTask, startTaskRun } from "../tasks/scheduler";
 
 const RECENT_RUNS = 10;
 
-const AGENT_WAITS_FOR_OK =
-  "Its agent's permission to act on its own was turned on on another device and is not allowed on this device yet: the task does not run here until the user allows it in the task list. Tell the user.";
+const WHERE_TO_ALLOW =
+  "In the side panel, open Tasks (the header button), find the task and click Allow; or open Settings, Agents, the agent, Tools and click Allow on this device.";
+
+function waitsForOkNote(
+  need: "task" | "agent",
+  agent: Agent | undefined,
+  task: ScheduledTask,
+) {
+  if (need === "task")
+    return `The task is not allowed on this device yet (it came by sync from another device, or was changed there), so it does not run until the user allows it. ${WHERE_TO_ALLOW} Tell the user.`;
+  return `Its agent "${agent?.name ?? task.agentId}" may act on its own, and that permission is not allowed on this device yet (it was turned on or its tools changed since the user last allowed it here, or it came by sync), so the task does not run until the user allows it. ${WHERE_TO_ALLOW} Tell the user, or make the task read-only (readOnly: true), which needs no allowing because runs then only read, search and report.`;
+}
 
 type Input = Record<string, unknown>;
 type Outcome = Record<string, unknown> & { error?: string };
@@ -94,7 +106,11 @@ function summary(task: ScheduledTask, view: Snapshot) {
     thisDevice: task.deviceId === view.context.deviceId,
     enabled: task.enabled,
     status: statusText(task, state, view.context),
+    readOnly: task.readOnly === true,
     waitingForOk: reason === "needsOk",
+    ...(reason === "needsOk"
+      ? { waitingFor: okNeeded(task, state, view.context) }
+      : {}),
     lastResult: result && {
       status: result.status,
       at: iso(result.at),
@@ -169,8 +185,12 @@ function relativeAt(
   return { at: Date.now() + minutes * MINUTE_MS };
 }
 
-function changeNote(agent: Agent | undefined) {
-  return agent && mayActUnattended(agent)
+function mayAct(task: ScheduledTask, agent: Agent | undefined) {
+  return !!agent && mayActUnattended(agent) && !task.readOnly;
+}
+
+function changeNote(task: ScheduledTask, agent: Agent | undefined) {
+  return mayAct(task, agent)
     ? "Its agent may act on its own, so runs can use its acting tools."
     : "Runs only look (read, search, report); they cannot click, type or change anything.";
 }
@@ -210,10 +230,13 @@ export async function createTaskAction(
   const { trigger, error } = triggerFrom(input);
   if (!trigger) return { error: error || "Give a valid schedule." };
   const task = await createTask({
-    title: trimmedString(input.title) || prompt.slice(0, 60),
+    title:
+      trimmedString(input.title) ||
+      cutText(prompt, { maxChars: 60, boundary: "word" }),
     prompt,
     agentId: agent.id,
     trigger,
+    ...(input.readOnly === true ? { readOnly: true } : {}),
   });
   if (!task) return { error: "The task could not be created." };
   return changedResult(task);
@@ -238,6 +261,7 @@ export async function updateTaskAction(input: Input): Promise<Outcome> {
     patch.agentId = agent.id;
   }
   if (typeof input.enabled === "boolean") patch.enabled = input.enabled;
+  if (typeof input.readOnly === "boolean") patch.readOnly = input.readOnly;
   const { trigger, error } = triggerFrom(input, task.trigger);
   if (error) return { error };
   if (trigger) patch.trigger = trigger;
@@ -258,13 +282,14 @@ async function changedResult(task: ScheduledTask): Promise<Outcome> {
     title: task.title,
     schedule: now.schedule,
     agent: now.agent,
-    mayAct: !!agent && mayActUnattended(agent),
+    mayAct: mayAct(task, agent),
+    readOnly: task.readOnly === true,
     status: now.status,
     waitingForOk: now.waitingForOk,
     nextRun: now.nextRun,
-    note: now.waitingForOk
-      ? `${changeNote(agent)} ${AGENT_WAITS_FOR_OK}`
-      : changeNote(agent),
+    note: now.waitingFor
+      ? `${changeNote(task, agent)} ${waitsForOkNote(now.waitingFor, agent, task)}`
+      : changeNote(task, agent),
   };
 }
 

@@ -109,6 +109,31 @@ export async function recordsFor(
   );
 }
 
+export async function chatRecords(
+  run: Run,
+  options: { query: string; limit: number },
+) {
+  const chat = ownerChat(run);
+  const ids = Object.entries(await load())
+    .filter(([, entry]) => entry.chat === chat)
+    .map(([id]) => Number(id));
+  const api = downloadsApi();
+  const items = (
+    await Promise.all(
+      ids.map((id) =>
+        api.search({
+          id,
+          ...(options.query ? { query: [options.query] } : {}),
+        }),
+      ),
+    )
+  ).flat();
+  items.sort((a, b) => Date.parse(b.startTime) - Date.parse(a.startTime));
+  return items
+    .slice(0, options.limit)
+    .map((item) => downloadRecord(item, { mine: true }));
+}
+
 function nextChange(ms: number, signal?: AbortSignal) {
   const api = downloadsApi();
   return new Promise<void>((resolve, reject) => {

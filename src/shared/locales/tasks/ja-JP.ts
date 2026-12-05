@@ -53,6 +53,7 @@ export const tasksJaJP: TasksLocaleMessages = {
       "このエージェントは自律操作できます。実行時にクリック、入力、変更を行うツールを使えます。",
     looksOnly:
       "実行時は見るだけです。読み取り、検索、報告のみで、クリック、入力、変更は行いません。",
+    readOnly: "このタスクでは見るだけ",
     device: "実行するデバイス",
     thisDevice: "{name}（このデバイス）",
     save: "タスクを保存",

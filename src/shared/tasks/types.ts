@@ -63,6 +63,7 @@ export type ScheduledTask = {
   trigger: TaskTrigger;
   deviceId: string;
   enabled: boolean;
+  readOnly?: boolean;
   createdAt: number;
   updatedAt: number;
 };
@@ -107,6 +108,7 @@ export type TaskApproval = {
   trigger: TaskTrigger;
   agentId: string;
   enabled: boolean;
+  readOnly?: boolean;
   at: number;
 };
 

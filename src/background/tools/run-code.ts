@@ -28,7 +28,7 @@ export const runCodeTool: ToolDefinition = {
   onDemand: true,
   summary:
     "Run JavaScript in a sandbox to compute, parse CSV/JSON or transform data",
-  description: `Run JavaScript (ES2023) in an isolated interpreter and get its console output and the value of the last expression (as JSON). Use it for exact arithmetic and statistics, parsing and reshaping CSV/JSON/text, counting, sorting, dates, and checking numbers instead of estimating them. Date works in the user's local time zone; Intl (time zones, number and date formats, Collator, Segmenter) and toLocaleString/localeCompare are the browser's; there is no Temporal. Globals: console.log/error, input (the JSON value you pass), readFile(path) and writeFile(path, text) for agent workspace files (list the files to read in files; written files are saved to the workspace). It cannot reach the network, web pages, the DOM, timers or npm packages: pass data in input or files, and get page content with the page tools first. Each call starts fresh. Limits: ${CODE_RUN_LIMITS.defaultTimeoutMs / MS_PER_SECOND} s by default (timeoutMs up to ${CODE_RUN_LIMITS.maxTimeoutMs}), ${CODE_RUN_LIMITS.memoryBytes / BYTES_PER_MIB} MB memory; written files follow the workspace limits.`,
+  description: `Run JavaScript (ES2023) in an isolated interpreter and get its console output and the value of the last expression (as JSON). Use it for exact arithmetic and statistics, parsing and reshaping CSV/JSON/text, counting, sorting, dates, and checking numbers instead of estimating them. Date works in the user's local time zone; Intl (time zones, number and date formats, Collator, Segmenter) and toLocaleString/localeCompare are the browser's; there is no Temporal. Globals: console.log/error, structuredClone, input (the JSON value you pass), readFile(path) and writeFile(path, text) for agent workspace files (list the files to read in files; written files are saved to the workspace). It cannot reach the network, web pages, the DOM, timers or npm packages: pass data in input or files, and get page content with the page tools first. Each call starts fresh. Limits: ${CODE_RUN_LIMITS.defaultTimeoutMs / MS_PER_SECOND} s by default (timeoutMs up to ${CODE_RUN_LIMITS.maxTimeoutMs}), ${CODE_RUN_LIMITS.memoryBytes / BYTES_PER_MIB} MB memory; written files follow the workspace limits.`,
   parameters: schema(
     {
       code: {
@@ -53,6 +53,7 @@ export const runCodeTool: ToolDefinition = {
     const code = typeof input.code === "string" ? input.code : "";
     if (!code.trim()) return fail("code is required.");
     const readOnly = !mayChange(run);
+    const timeoutMs = codeRunTimeout(input.timeoutMs);
     const files = readFiles(run.workspace, input.files);
     if (!files.ok) return fail(files.error);
     const result = await runSandboxedCode(
@@ -73,7 +74,7 @@ export const runCodeTool: ToolDefinition = {
             }
           : {}),
         ...(readOnly ? { readOnly } : {}),
-        timeoutMs: codeRunTimeout(input.timeoutMs),
+        timeoutMs,
       },
       signal,
     );
@@ -82,7 +83,7 @@ export const runCodeTool: ToolDefinition = {
       readOnly ? undefined : run.workspace,
       result.files,
     );
-    const text = runCodeText(result, saved);
+    const text = runCodeText(result, saved, timeoutMs);
     const details = {
       language: CODE_LANGUAGE.javascript,
       durationMs: result.durationMs,

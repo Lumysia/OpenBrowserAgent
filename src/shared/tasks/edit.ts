@@ -16,7 +16,7 @@ export type TaskDraft = Pick<
   ScheduledTask,
   "title" | "prompt" | "agentId" | "trigger"
 > &
-  Partial<Pick<ScheduledTask, "deviceId" | "enabled">>;
+  Partial<Pick<ScheduledTask, "deviceId" | "enabled" | "readOnly">>;
 
 export async function createTask(draft: TaskDraft) {
   const now = Date.now();

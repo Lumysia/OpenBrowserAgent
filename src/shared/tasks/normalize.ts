@@ -1,4 +1,5 @@
 import { DEFAULT_AGENT_ID } from "../agents";
+import { cutText } from "../text-limit";
 import {
   clampInt,
   finiteNumber,
@@ -131,10 +132,12 @@ export function normalizeTask(value: unknown): ScheduledTask | undefined {
   const trigger = normalizeTrigger(value.trigger);
   if (!id || !trigger) return undefined;
   const createdAt = finiteNumber(value.createdAt, 0);
-  return {
+  const task: ScheduledTask = {
     ...(value as Partial<ScheduledTask>),
     id,
-    title: trimmedString(value.title).slice(0, TASK_LIMITS.titleChars),
+    title: cutText(trimmedString(value.title), {
+      maxChars: TASK_LIMITS.titleChars,
+    }),
     prompt: trimmedString(value.prompt).slice(0, TASK_LIMITS.promptChars),
     agentId: trimmedString(value.agentId) || DEFAULT_AGENT_ID,
     trigger,
@@ -143,6 +146,9 @@ export function normalizeTask(value: unknown): ScheduledTask | undefined {
     createdAt,
     updatedAt: finiteNumber(value.updatedAt, createdAt),
   };
+  if (value.readOnly === true) task.readOnly = true;
+  else delete task.readOnly;
+  return task;
 }
 
 export function normalizeTasks(value: unknown): ScheduledTask[] {
@@ -239,6 +245,7 @@ function normalizeApproval(value: unknown): TaskApproval | undefined {
     trigger,
     agentId: trimmedString(value.agentId),
     enabled: value.enabled === true,
+    ...(value.readOnly === true ? { readOnly: true } : {}),
     at: finiteNumber(value.at, 0),
   };
 }

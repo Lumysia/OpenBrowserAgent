@@ -59,7 +59,9 @@ async function runAgent(
   tabId?: number,
 ): Promise<RunOutcome> {
   const agent = resolveAgent(await storage.agents.get(), task.agentId);
-  const readOnly = !mayActHere(agent, await storage.agentActApprovals.get());
+  const readOnly =
+    task.readOnly === true ||
+    !mayActHere(agent, await storage.agentActApprovals.get());
   let reported: TaskOutcome | undefined;
   let question: string | undefined;
   const run = await runBackgroundChat({

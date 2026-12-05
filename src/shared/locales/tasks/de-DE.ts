@@ -54,6 +54,7 @@ export const tasksDeDE: TasksLocaleMessages = {
       "Dieser Agent darf selbstständig handeln: Läufe können seine Werkzeuge nutzen, die klicken, tippen oder etwas ändern.",
     looksOnly:
       "Läufe sehen nur nach: Sie lesen, suchen und berichten und klicken, tippen oder ändern nie etwas.",
+    readOnly: "In dieser Aufgabe nur nachsehen",
     device: "Läuft auf",
     thisDevice: "{name} (dieses Gerät)",
     save: "Aufgabe speichern",

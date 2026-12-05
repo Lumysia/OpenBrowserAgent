@@ -4,6 +4,20 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- When an MCP tool fails on a page of a site you have open in the browser, the agent is told the tool runs on the server's side without your sign-in, and that reading the page with the browser tools uses your own session.
+
+- Results from MCP tools are now shown to the agent as readable text instead of escaped JSON, and the pages they list become sources the agent can cite, whichever MCP server returned them. Listing MCP servers shows each tool's name and one line instead of every parameter schema; the agent can ask for one tool's full schema.
+
+- The tab group the agent opens for a chat now follows the chat's title when it changes, for example when the generated title arrives or you rename the chat, unless you renamed the group yourself. Titles that have to be shortened, for chats, tab groups and tasks, are now cut between words and show an ellipsis, instead of ending in the middle of a word.
+
+- Saving a page's images as a zip no longer opens a Save As dialog on pages with a long title. File names the agent saves are now kept short enough for the browser to accept them without asking where to save, and are cut between characters, not through one.
+
+- A scheduled task can now be set to **Only look in this task**, in its form or by the agent. Its runs only read, search and report, so it starts without waiting for you to allow its agent to act. When a task does wait for your OK, the agent now says whether the task or its agent is waiting and where to click **Allow**, instead of blaming another device.
+
+- When code the agent runs takes longer than its time limit, the agent is now told it ran over the limit and how to allow more time, instead of seeing an internal "interrupted" error. Code can also use `structuredClone` to copy data.
+
+- The agent's list of downloads now shows what it downloaded in the current chat, with shortened links, instead of everything the browser has ever downloaded. It can still list all recent downloads when you ask.
+
 ## 0.3.0 - 2026-11-21
 
 0.3.0 is the third public release of OpenBrowserAgent, after 4 test pre-releases. It adds scheduled tasks and page watches and lets you teach the agent a skill by showing it once. Each pre-release's own notes are in [CHANGELOG.md](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md): [alpha.1](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha1---2026-10-21), [alpha.2](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha2---2026-10-21), [alpha.3](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha3---2026-11-16) and [alpha.4](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha4---2026-11-16).

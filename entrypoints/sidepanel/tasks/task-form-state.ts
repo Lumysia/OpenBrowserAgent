@@ -1,4 +1,5 @@
 import type { TaskDraft } from "../../../src/shared/tasks/edit";
+import { cutText } from "../../../src/shared/text-limit";
 import {
   normalizeTrigger,
   watchableUrl,
@@ -25,6 +26,7 @@ export type TaskForm = {
   everyMinutes: string;
   agentId: string;
   deviceId: string;
+  readOnly: boolean;
 };
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -70,6 +72,7 @@ export function formFor(
     ),
     agentId: source?.agentId || defaults.agentId,
     deviceId: source?.deviceId || defaults.deviceId,
+    readOnly: source?.readOnly === true,
   };
 }
 
@@ -100,11 +103,17 @@ export function draftFromForm(
     return { error: form.kind === "watch" ? "invalidUrl" : "invalidAt" };
   return {
     draft: {
-      title: form.title.trim() || prompt.replace(/\s+/g, " ").slice(0, 60),
+      title:
+        form.title.trim() ||
+        cutText(prompt.replace(/\s+/g, " "), {
+          maxChars: 60,
+          boundary: "word",
+        }),
       prompt,
       agentId: form.agentId,
       trigger,
       deviceId: form.deviceId,
+      readOnly: form.readOnly,
     },
   };
 }

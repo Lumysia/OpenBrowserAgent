@@ -1,4 +1,4 @@
-import { mayActUnattended } from "../agents";
+import { mayActUnattended, TOOL_GROUPS } from "../agents";
 import { canonicalJson, sameJson } from "../sync/codec";
 import type { Agent } from "../types";
 import type { ScheduledTask, TaskApproval, TaskState } from "./types";
@@ -9,15 +9,19 @@ export function approvalOf(task: ScheduledTask, at: number): TaskApproval {
     trigger: task.trigger,
     agentId: task.agentId,
     enabled: task.enabled,
+    ...(task.readOnly ? { readOnly: true } : {}),
     at,
   };
 }
 
-function covered(value: Pick<TaskApproval, "prompt" | "trigger" | "agentId">) {
+function covered(
+  value: Pick<TaskApproval, "prompt" | "trigger" | "agentId" | "readOnly">,
+) {
   return {
     prompt: value.prompt,
     trigger: value.trigger,
     agentId: value.agentId,
+    ...(value.readOnly ? { readOnly: true } : {}),
   };
 }
 
@@ -36,14 +40,23 @@ export function taskApproved(task: ScheduledTask, state: TaskState) {
 
 export type AgentActApprovals = Record<string, { toolGroups: string[] }>;
 
+function knownGroups(groups: string[]) {
+  return TOOL_GROUPS.filter((group) => groups.includes(group));
+}
+
 export function agentActApproval(agent: Agent) {
-  return { toolGroups: [...agent.toolGroups].sort() };
+  return { toolGroups: knownGroups(agent.toolGroups) };
 }
 
 export function mayActHere(agent: Agent, approvals: AgentActApprovals) {
+  const approved = approvals[agent.id];
   return (
     mayActUnattended(agent) &&
-    sameJson(approvals[agent.id], agentActApproval(agent))
+    !!approved &&
+    sameJson(
+      { toolGroups: knownGroups(approved.toolGroups) },
+      agentActApproval(agent),
+    )
   );
 }
 

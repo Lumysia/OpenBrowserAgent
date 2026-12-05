@@ -49,6 +49,7 @@ export const tasksZhCN: TasksLocaleMessages = {
     agent: "智能体",
     mayAct: "此智能体可以自主操作：运行时可使用会点击、输入或更改内容的工具。",
     looksOnly: "运行时只查看：读取、搜索并报告，不会点击、输入或更改任何内容。",
+    readOnly: "此任务只查看",
     device: "运行设备",
     thisDevice: "{name}（此设备）",
     save: "保存任务",

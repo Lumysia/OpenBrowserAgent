@@ -19,6 +19,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SettingSwitch,
   Textarea,
   ToggleGroup,
   ToggleGroupItem,
@@ -283,9 +284,17 @@ export function TaskFormView({
           </SelectContent>
         </Select>
         <small className="muted task-form-access">
-          {mayActUnattended(agent) ? f.mayAct : f.looksOnly}
+          {mayActUnattended(agent) && !form.readOnly ? f.mayAct : f.looksOnly}
         </small>
       </Label>
+      {mayActUnattended(agent) && (
+        <SettingSwitch
+          variant="field"
+          title={f.readOnly}
+          checked={form.readOnly}
+          onChange={(readOnly) => set({ readOnly })}
+        />
+      )}
       {devices.length > 1 && (
         <Label>
           {f.device}

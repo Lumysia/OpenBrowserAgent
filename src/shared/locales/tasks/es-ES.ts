@@ -54,6 +54,7 @@ export const tasksEsES: TasksLocaleMessages = {
       "Este agente puede actuar por su cuenta: sus ejecuciones pueden usar las herramientas que hacen clic, escriben o cambian cosas.",
     looksOnly:
       "Las ejecuciones solo miran: leen, buscan e informan, y nunca hacen clic, escriben ni cambian nada.",
+    readOnly: "Solo mirar en esta tarea",
     device: "Se ejecuta en",
     thisDevice: "{name} (este dispositivo)",
     save: "Guardar tarea",
