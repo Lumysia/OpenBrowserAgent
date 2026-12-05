@@ -1,6 +1,6 @@
 OpenBrowserAgent bringt einen KI-Agenten in die Seitenleiste Ihres Browsers. Stellen Sie Fragen zur aktuellen Seite, recherchieren Sie im ganzen Web oder übergeben Sie eine Aufgabe im Browser. Der Agent liest Seiten, klickt, tippt und wechselt zwischen Tabs – und Sie verfolgen jeden Schritt mit.
 
-Das Modell bringen Sie selbst mit: einen KI-Anbieter in der Cloud mit Ihrem eigenen API-Schlüssel oder ein Modell, das auf Ihrem eigenen Computer läuft. OpenBrowserAgent hat kein Konto und keinen eigenen Server. Ihre Inhalte gehen nur an die Dienste, die Sie einrichten, und ein KI-Anbieter auf einem anderen Server erhält nichts, bevor Sie dem für diesen Anbieter zugestimmt haben. Modelle auf Ihrem eigenen Computer oder im lokalen Netzwerk brauchen keine Erlaubnis.
+Das Modell bringen Sie selbst mit: einen KI-Anbieter in der Cloud mit Ihrem eigenen API-Schlüssel (oder per Anmeldung mit einem Abo, das Sie bereits bezahlen) oder ein Modell, das auf Ihrem eigenen Computer läuft. OpenBrowserAgent hat kein Konto und keinen eigenen Server. Ihre Inhalte gehen nur an die Dienste, die Sie einrichten, und ein KI-Anbieter auf einem anderen Server erhält nichts, bevor Sie dem für diesen Anbieter zugestimmt haben. Modelle auf Ihrem eigenen Computer oder im lokalen Netzwerk brauchen keine Erlaubnis.
 
 WAS SIE DAMIT TUN KÖNNEN
 

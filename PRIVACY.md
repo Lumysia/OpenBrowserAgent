@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: October 19, 2026
+Last updated: December 5, 2026
 
 This policy covers the OpenBrowserAgent browser extension ("the extension"). The extension is open source; its code is at https://github.com/Lumysia/OpenBrowserAgent.
 
@@ -20,7 +20,7 @@ To work, the extension handles:
 - **What you do on a page while you record a task** to teach the agent (you start and stop it, and a "Recording" pill stays on the page): which buttons, links and fields you use, by what the page calls them, and the pages the tab goes to. What you type is not recorded (only which field and how long the entry was), passwords, codes and card numbers are never kept, and an entry is kept as an example only when you tick it. The steps go to your AI provider once to write a skill and are saved with it.
 - **Scheduled tasks and page watches** you set up: their instructions, schedule and the address of a watched page. To notice a change, a watch keeps a fingerprint (hash) and a limited copy of the watched text in your browser; the agent and your AI provider get the text only when it changed.
 - **Browsing activity needed for a task**: the list of open tabs, and the pages the agent opens, reads, or interacts with.
-- **Settings and credentials** you enter: AI provider settings and API keys, agents, skills, MCP server settings, sync settings, and local execution bridge settings.
+- **Settings and credentials** you enter: AI provider settings and API keys, agents, skills, MCP server settings, sync settings, and local execution bridge settings. If you sign in to an AI provider with your plan, also the sign-in tokens that provider issues to the extension.
 
 ## Where the data goes
 
@@ -29,8 +29,9 @@ The extension stores this data in your browser's local extension storage.
 It sends data only to services you configure and turn on:
 
 - **AI providers** you add: cloud services or model servers on your own computer or network. They receive your messages, chat history, and the page content, selected text and tool results needed to answer. Their own privacy policies apply. Before a provider on another server receives any of your content for the first time, the extension names the server it would go to (for example api.openai.com) and asks for your permission: when you add the provider, or before your first message to it. Nothing is sent to it until you agree. The permission is stored with the provider (and synced with it when sync is on) and applies only to that server; if you change the provider's address to another server, you are asked again. Providers on your own device or local network (such as localhost or a private network address) need no permission.
+  - **Signing in with your plan.** Instead of an API key you can sign in to ChatGPT (OpenAI) or OpenRouter. The extension opens the provider's own sign-in page in a browser tab and the provider hands the extension a token (ChatGPT) or an API key (OpenRouter) when you approve. Your password and your plan's details stay with the provider. The tokens are kept only in this device's local extension storage: they are never synced, never exported, and sent only to that provider's API. Signing out revokes the token where the provider supports it and removes it from the device. Requests then count against your plan's usage at the provider.
 - **MCP servers** you add or turn on, including any recommended ones you choose to add. They receive the tool requests the agent sends them, such as search queries.
-- **Sync storage**, if you turn sync on: your browser account's sync storage, or a WebDAV server you choose. It receives your settings (preferences, AI providers and MCP servers without their keys, agents and their notes, skills, scheduled tasks) and the groups you turn on: keys, chats and files. API keys and MCP request headers are encrypted on your device with your sync passphrase before they are sent, so the sync storage cannot read them. Local execution bridges and connected local agents are never synced.
+- **Sync storage**, if you turn sync on: your browser account's sync storage, or a WebDAV server you choose. It receives your settings (preferences, AI providers and MCP servers without their keys, agents and their notes, skills, scheduled tasks) and the groups you turn on: keys, chats and files. API keys and MCP request headers are encrypted on your device with your sync passphrase before they are sent, so the sync storage cannot read them. Local execution bridges and connected local agents are never synced. Sign-in tokens from signing in with your plan are never synced, with keys on or off; on another device that provider asks you to sign in there.
 - **Your browser's default search engine**, when the agent searches the web through it.
 - **A local execution bridge**, only if you install one on your computer and enable it.
 - **Coding agents on your computer** that you connect in Settings → Local agents (such as Claude Code or Codex). They receive the page content and tool results they ask the extension for, over a connection that stays on your computer; what they send on to their own AI provider is governed by that program and its provider. Each connected agent is shown as its own chat with a Stop button, can be limited to reading, and stops working once you disconnect it.
@@ -65,6 +66,7 @@ The use of information received from Google APIs complies with the [Chrome Web S
 - Delete chats, agents, skills, and settings in the extension at any time. Uninstalling the extension removes its local storage.
 - Sync is off until you choose a sync backend, and you choose what to sync.
 - Withdraw a provider's permission in the extension's settings; it then receives nothing until you agree again.
+- Sign out of a provider you signed in to with your plan to remove its tokens from the device.
 - Remove a provider, MCP server, or sync backend to stop sending data to it.
 
 More detail on each browser permission and on what is sent where: [Permissions and Privacy](docs/permissions-and-privacy.md) and [Sync](docs/sync.md).

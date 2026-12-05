@@ -1,6 +1,6 @@
 OpenBrowserAgent puts an AI agent in your browser's side panel. Ask about the page you're on, research a question across the web, or hand over a task in the browser. The agent reads pages, clicks, types and moves between tabs while you watch every step.
 
-You bring your own model: a cloud AI provider with your own API key, or a model running on your own computer. OpenBrowserAgent has no account and no server of its own. Your content goes only to the services you set up, and an AI provider on another server receives nothing until you agree to it for that provider. Models on your own computer or local network need no permission.
+You bring your own model: a cloud AI provider with your own API key (or by signing in with a plan you already pay for), or a model running on your own computer. OpenBrowserAgent has no account and no server of its own. Your content goes only to the services you set up, and an AI provider on another server receives nothing until you agree to it for that provider. Models on your own computer or local network need no permission.
 
 WHAT YOU CAN DO
 

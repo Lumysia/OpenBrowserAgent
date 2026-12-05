@@ -2,7 +2,7 @@
 
 OpenBrowserAgent ships its interface in nine languages. This page records the words each language uses for the product's main ideas, so that new strings match what is already there. If you add or change a user-facing string, check this page first; if you introduce a new concept, add it here in the same change.
 
-Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-bar/` (the smart bar), `src/shared/locales/context-menu/` (the right-click menu), `src/shared/locales/downloads/` (the downloads tool's step lines), `src/shared/locales/tasks/` (scheduled tasks and page watches), `src/shared/locales/teach/` (recording a skill), `src/shared/locales/provider-consent/` (permission to send content to an AI provider) and `public/_locales/` (the extension name, description and shortcut). English (`en-US`) is the source; every other language must have every key.
+Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-bar/` (the smart bar), `src/shared/locales/context-menu/` (the right-click menu), `src/shared/locales/downloads/` (the downloads tool's step lines), `src/shared/locales/tasks/` (scheduled tasks and page watches), `src/shared/locales/teach/` (recording a skill), `src/shared/locales/provider-consent/` (permission to send content to an AI provider), `src/shared/locales/provider-sign-in/` (the AI provider picker and signing in with a plan) and `public/_locales/` (the extension name, description and shortcut). English (`en-US`) is the source; every other language must have every key.
 
 ## General rules
 
@@ -246,6 +246,28 @@ Before content the user shares in chats (messages, page text, screenshots, files
 | Not now (button)     | Pas maintenant             | Nicht jetzt          | Ahora no           | Agora não          |
 | Withdraw permission  | Retirer l’autorisation     | Erlaubnis widerrufen | Retirar el permiso | Retirar permissão  |
 | local endpoint       | point de terminaison local | lokaler Endpunkt     | endpoint local     | endpoint local     |
+
+## Signing in with a plan
+
+Some AI providers let people use the plan they already pay for instead of an API key: the provider's card shows "Continue with ChatGPT" (OpenAI) or "Continue with OpenRouter". Use the vendor's own sign-in wording: "Sign in" is 登录 / 登入 / サインイン / 로그인 (Japanese "サインイン" and Korean "로그인" follow the vendors' pages), and the opposite is "Sign out". A **plan** is what the person pays for (ChatGPT Plus, Pro and the like): 订阅 / 訂閱方案 / プラン / 요금제, never "account" or "license". Requests then count against the plan's usage, and "Manage usage" opens the vendor's usage page. The **AI provider picker** lists "Sign in with your plan", "AI providers" (the catalog, A to Z) and "Custom endpoint" (the compatible types), with a search field; an **endpoint** is the address of a server that speaks an API, as in "local endpoint" above. Tokens never leave the device, so the text says "Requests use your plan", not that anything is shared.
+
+| English                 | 简体中文         | 繁體中文         | 日本語                 | 한국어                 |
+| ----------------------- | ---------------- | ---------------- | ---------------------- | ---------------------- |
+| plan (subscription)     | 订阅             | 訂閱方案         | プラン                 | 요금제                 |
+| Sign in with your plan  | 用订阅登录       | 以訂閱方案登入   | プランでサインイン     | 요금제로 로그인        |
+| Continue with {name}    | 使用 {name} 继续 | 使用 {name} 繼續 | {name} で続ける        | {name}(으)로 계속      |
+| Sign out                | 退出登录         | 登出             | サインアウト           | 로그아웃               |
+| Manage usage            | 管理用量         | 管理用量         | 使用量を管理           | 사용량 관리            |
+| Custom endpoint (group) | 自定义端点       | 自訂端點         | カスタムエンドポイント | 사용자 지정 엔드포인트 |
+
+| English                 | Français                          | Deutsch           | Español                    | Português (Brasil)     |
+| ----------------------- | --------------------------------- | ----------------- | -------------------------- | ---------------------- |
+| plan (subscription)     | abonnement                        | Abo               | plan                       | plano                  |
+| Sign in with your plan  | Se connecter avec son abonnement  | Mit Abo anmelden  | Iniciar sesión con tu plan | Entrar com seu plano   |
+| Continue with {name}    | Continuer avec {name}             | Weiter mit {name} | Continuar con {name}       | Continuar com {name}   |
+| Sign out                | Se déconnecter                    | Abmelden          | Cerrar sesión              | Sair                   |
+| Manage usage            | Gérer l’utilisation               | Nutzung verwalten | Gestionar uso              | Gerenciar uso          |
+| Custom endpoint (group) | Point de terminaison personnalisé | Eigener Endpunkt  | Endpoint personalizado     | Endpoint personalizado |
 
 ## Guided setup
 
