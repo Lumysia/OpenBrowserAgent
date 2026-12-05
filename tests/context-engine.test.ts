@@ -113,6 +113,23 @@ test("an oversized output is capped at the source and fully readable by handle",
   assert.equal(text, original);
 });
 
+test("a long sub-agent answer is capped with a handle and stays readable in full", async () => {
+  const { turn, read } = run();
+  const answer = page(5, 60_000);
+  const shown = await turn(
+    `Sub-agent "Research" (Browse) finished.\n${answer}`,
+    { task: "research" },
+    "",
+    "subAgent",
+  );
+  assert.ok(shown.length < 20_000);
+  assert.match(shown, /Output truncated/);
+  const handle = handleIn(shown);
+  assert.ok(handle, "the preview names a handle");
+  const stored = await read(handle);
+  assert.ok(stored.includes(answer.slice(0, 200)));
+});
+
 test("the newest results are never masked and masked results stay retrievable", async () => {
   const { engine, messages, turn, read } = run();
   for (let index = 0; index < 8; index++) await turn(page(index));

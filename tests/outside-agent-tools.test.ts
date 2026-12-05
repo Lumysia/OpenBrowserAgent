@@ -74,7 +74,7 @@ test("instructions reuse the agent's browser rules for the tools the local agent
   const irreversible = "Before an irreversible or public action";
   assert.ok(prompt.includes(irreversible));
   assert.ok(acting.includes(irreversible));
-  assert.ok(!acting.includes("extract"));
+  assert.ok(acting.includes("Save files with downloads"));
   assert.ok(!acting.includes("your working tab"));
   const reading = outsideInstructions(tools({ ...entry, access: "read" }));
   assert.ok(!reading.includes(irreversible));
