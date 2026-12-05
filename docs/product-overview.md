@@ -25,7 +25,7 @@ It turns the browser into an AI working surface: users can chat with a selected 
 - Auto-scroll that follows only when appropriate and lets users scroll away.
 - Chat history with rename, delete, import, export, and clear-all actions.
 - Context chips for tabs, files, skills, and selected page elements.
-- One chip in the composer names the model and, when it is not Default, the reasoning effort; its menu lists the models and the effort levels the selected model supports. The agent button appears only when more than one agent exists.
+- One chip in the composer names the model and, when it is not Default, the reasoning effort; its menu lists the models and the effort levels the selected model supports.
 - Prompt usage preview and visible tool activity.
 
 ### Agents

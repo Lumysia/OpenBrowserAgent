@@ -63,22 +63,42 @@ test("a picked tab replaces the typed word with its title and the caret lands af
   const next = insertTabMention(
     "compare @pri with",
     trigger,
-    tab(1, "Pricing  –\nAcme"),
+    "Pricing  –\nAcme",
   );
   assert.equal(next.text, "compare @Pricing – Acme with");
   assert.equal(next.caret, "compare @Pricing – Acme ".length);
 
-  const end = insertTabMention("@", tabMentionTrigger("@", 1)!, tab(2, "Docs"));
+  const end = insertTabMention("@", tabMentionTrigger("@", 1)!, "Docs");
   assert.equal(end.text, "@Docs ");
   assert.equal(end.caret, end.text.length);
 });
 
-test("a long title is cut and a tab without one is named by its address", () => {
-  const long = tabMentionText(tab(1, "x".repeat(200)));
-  assert.equal(long.length, 1 + TAB_MENTION_TITLE_MAX_CHARS + 1);
+test("a pick inside a word replaces the whole word", () => {
+  const trigger = tabMentionTrigger("see @pricing now", 8)!;
+  assert.deepEqual(trigger, { start: 4, end: 12, query: "pri" });
   assert.equal(
-    tabMentionText({ id: 5, url: "https://a.test/p" }),
-    "@https://a.test/p ",
+    insertTabMention("see @pricing now", trigger, "Acme").text,
+    "see @Acme now",
   );
-  assert.equal(tabMentionText({ id: 7 }), "@7 ");
+});
+
+test("an @ right after Chinese, Japanese or Korean text opens a mention", () => {
+  for (const [text, query] of [
+    ["请比较@价", "价"],
+    ["これと@", ""],
+    ["이거랑@탭", "탭"],
+    ["（@a", "a"],
+  ] as const)
+    assert.equal(tabMentionTrigger(text, text.length)?.query, query, text);
+  assert.equal(tabMentionTrigger("abc@def", 7), undefined);
+});
+
+test("a long title is cut on a whole character, never through an emoji", () => {
+  const long = tabMentionText("x".repeat(200));
+  assert.equal(long.length, 1 + TAB_MENTION_TITLE_MAX_CHARS + 1);
+  const emoji = tabMentionText("🙂".repeat(TAB_MENTION_TITLE_MAX_CHARS));
+  assert.doesNotMatch(emoji, /[\ud800-\udbff]\s*$|^@[\udc00-\udfff]/);
+  assert.ok(emoji.startsWith("@🙂"));
+  assert.ok(emoji.length <= 2 + TAB_MENTION_TITLE_MAX_CHARS);
+  assert.equal(tabMentionText("https://a.test/p"), "@https://a.test/p ");
 });

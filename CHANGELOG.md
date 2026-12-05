@@ -18,7 +18,11 @@ What changed in each release. The release workflow publishes the section for the
 
 - The agent no longer has to load tools before it can use them. Every tool its settings allow, including downloads, running code, developer tools, tasks, sub-agents, skills and local commands, is available from the first step, which saves a step and a model call whenever one of them is needed. MCP tools are declared the same way, except when connected servers bring more than 20 tools, or tool definitions that would take a tenth of the working context: then the agent searches and loads them with `toolSearch`, as before.
 
-- The composer has one chip for the model and its reasoning effort instead of a model name and a separate brain button: it shows the model, then the effort when it is not Default ("claude-sonnet-5-5 · High"), and its menu lists the models with the effort levels below. The agent button now shows only when there is more than one agent. Typing `@` in the message lists your open tabs; picking one leaves its name in the text and attaches the tab as context. Popovers no longer run off the edge of a short side panel: they stop at the edge and scroll.
+- The composer has one chip for the model and its reasoning effort instead of a model name and a separate brain button: it shows the model, then the effort when it is not Default ("claude-sonnet-5-5 · High"), and its menu lists the models with the effort levels below.
+
+- Typing `@` in the message lists your open tabs, narrowed as you type; picking one (Enter, Tab or a click) leaves its name in the text and attaches the tab as context, like picking a skill after `/`.
+
+- Popovers no longer run off the edge of a short side panel: they stop at the edge, and a long one scrolls.
 
 - A reasoning effort you pick for an Ollama model with levels you declared is now sent to it, the same as for other OpenAI-compatible servers.
 

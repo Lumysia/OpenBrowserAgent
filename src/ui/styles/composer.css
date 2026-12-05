@@ -148,7 +148,7 @@
   white-space: nowrap;
 }
 .composer-model-name {
-  min-width: 0;
+  min-width: 6ch;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -278,9 +278,8 @@
   max-width: calc(100vw - 24px);
   padding: 0;
 }
-.model-effort-menu {
+.model-popover-content {
   width: min(250px, calc(100vw - 24px));
-  max-height: var(--radix-popover-content-available-height);
   display: grid;
   grid-template-rows: minmax(88px, 1fr) auto;
 }

@@ -18,6 +18,9 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "../../src/ui/components";
 import { AgentIcon } from "../../src/ui/agent-icons";
 import {
@@ -64,9 +67,7 @@ export function ComposerSelectors() {
       <SelectorPopover
         menu={COMPOSER_MENU.model}
         kind="model"
-        label={[t.sidepanel.modelAndEffort, modelName, effortName]
-          .filter(Boolean)
-          .join(": ")}
+        label={`${t.sidepanel.modelAndEffort}: ${modelName}${effortName ? ` · ${effortName}` : ""}`}
         trigger={
           <>
             <span className="composer-model-name">{modelName}</span>
@@ -77,7 +78,7 @@ export function ComposerSelectors() {
         }
       >
         {(close) => (
-          <div className="model-effort-menu">
+          <>
             <div className="model-menu">
               {!configuredModels.length && (
                 <div className="composer-menu-empty">
@@ -131,7 +132,7 @@ export function ComposerSelectors() {
                 </small>
               )}
             </div>
-          </div>
+          </>
         )}
       </SelectorPopover>
       {agents.length > 1 && (
@@ -188,16 +189,21 @@ function SelectorPopover({
         open={openMenu === menu}
         onOpenChange={(open) => setOpenMenu(open ? menu : null)}
       >
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            className={cn("composer-trigger", `composer-${kind}-trigger`)}
-            disabled={streaming}
-            aria-label={label}
-          >
-            {trigger}
-          </Button>
-        </PopoverTrigger>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className={cn("composer-trigger", `composer-${kind}-trigger`)}
+                disabled={streaming}
+                aria-label={label}
+              >
+                {trigger}
+              </Button>
+            </PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
         <PopoverContent className={`${kind}-popover-content`} align="end">
           {children(() => setOpenMenu(null))}
         </PopoverContent>

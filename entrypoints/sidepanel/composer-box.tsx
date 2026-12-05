@@ -18,6 +18,7 @@ import { ADD_MENU_VIEW, COMPOSER_MENU } from "./sidepanel-menu-state";
 import { useChat, useComposer } from "./sidepanel-providers";
 import { SkillPickerList, useSlashSkillPicker } from "./skill-picker";
 import { insertTabMention } from "./tab-mention";
+import { tabTitle } from "./tab-display";
 import { TabMentionList } from "./tab-mention-list";
 import { useTabMentionPicker } from "./use-tab-mention-picker";
 import { useMessages } from "../../src/ui/messages";
@@ -71,7 +72,7 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
     tabs: availableTabs,
     loadTabs: loadAvailableTabs,
     onPick: (tab, trigger) => {
-      const next = insertTabMention(input, trigger, tab);
+      const next = insertTabMention(input, trigger, tabTitle(tab, t));
       setInput(next.text);
       attachTab(tab);
       setCaret(next.caret);
@@ -83,6 +84,7 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
     },
   });
   const picker = slash.open ? slash : mention.open ? mention : undefined;
+  const pickerId = slash.open ? SLASH_PICKER_ID : MENTION_PICKER_ID;
 
   return (
     <Popover
@@ -99,16 +101,10 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={!!picker}
-            aria-controls={
-              slash.open
-                ? SLASH_PICKER_ID
-                : mention.open
-                  ? MENTION_PICKER_ID
-                  : undefined
-            }
+            aria-controls={picker ? pickerId : undefined}
             aria-activedescendant={
               picker?.matches.length
-                ? `${slash.open ? SLASH_PICKER_ID : MENTION_PICKER_ID}-${picker.activeIndex}`
+                ? `${pickerId}-${picker.activeIndex}`
                 : undefined
             }
             onChange={(event) => {

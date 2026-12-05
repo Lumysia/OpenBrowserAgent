@@ -1,9 +1,8 @@
-import { ExternalLink } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { formatMessage } from "../../src/shared/text";
 import type { AttachmentTab } from "../../src/shared/types";
 import { ActionListItem } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
+import { TabFavicon, tabTitle } from "./tab-display";
 
 export function TabMentionList({
   id,
@@ -35,13 +34,9 @@ export function TabMentionList({
       id={id}
       role="listbox"
       aria-label={t.sidepanel.mentionTab}
-      className="skill-picker-list"
+      className="composer-picker-list"
     >
       {tabs.map((tab, index) => {
-        const title =
-          tab.title ||
-          tab.url ||
-          formatMessage(t.sidepanel.tabFallbackTitle, { id: tab.id });
         return (
           <ActionListItem
             key={tab.id}
@@ -49,21 +44,9 @@ export function TabMentionList({
             data-index={index}
             role="option"
             aria-selected={activeIndex === index}
-            className="skill-picker-item"
-            icon={
-              tab.favIconUrl ? (
-                <img
-                  src={tab.favIconUrl}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <ExternalLink size={18} />
-              )
-            }
-            title={title}
+            className="composer-picker-item"
+            icon={<TabFavicon tab={tab} size={18} />}
+            title={tabTitle(tab, t)}
             hint={tab.url}
             active={activeIndex === index}
             checked={selectedIds.includes(tab.id)}

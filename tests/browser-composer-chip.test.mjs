@@ -53,18 +53,26 @@ test(
         panel.call((selector) => !!document.querySelector(selector), TRIGGER),
       );
       assert.equal(await chip(panel), "fixture-model-0");
+      assert.equal(
+        await panel.call(
+          (selector) =>
+            document.querySelector(selector).getAttribute("aria-label"),
+          TRIGGER,
+        ),
+        `${t.modelAndEffort}: fixture-model-0`,
+      );
 
       await clickElement(panel, TRIGGER);
       const fit = await poll(() =>
         panel.call(() => {
-          const menu = document.querySelector(".model-effort-menu");
-          const popover = menu?.closest(".ui-popover-content");
+          const popover = document.querySelector(".model-popover-content");
           if (!popover) return undefined;
           const box = popover.getBoundingClientRect();
           return {
             top: box.top,
             bottom: box.bottom,
             height: window.innerHeight,
+            overflow: popover.scrollHeight - popover.clientHeight,
             effortBottom: document
               .querySelector(".reasoning-effort-menu")
               .getBoundingClientRect().bottom,
@@ -74,13 +82,16 @@ test(
       assert.ok(fit.top >= 0, JSON.stringify(fit));
       assert.ok(fit.bottom <= fit.height, JSON.stringify(fit));
       assert.ok(fit.effortBottom <= fit.height, JSON.stringify(fit));
+      assert.ok(fit.overflow <= 0, JSON.stringify(fit));
 
       await clickElement(panel, ".reasoning-effort-item", {
         text: t.reasoningEffortHigh,
       });
       await poll(async () => (await chip(panel)).endsWith("· High"));
       assert.equal(
-        await panel.call(() => !!document.querySelector(".model-effort-menu")),
+        await panel.call(
+          () => !!document.querySelector(".model-popover-content"),
+        ),
         false,
       );
       const stored = await session.options.call(
@@ -96,6 +107,69 @@ test(
       });
       await poll(async () => (await chip(panel)).startsWith("fixture-model-3"));
       assert.match(await chip(panel), /· High$/);
+    } finally {
+      await session.close();
+    }
+  },
+);
+
+test(
+  "a long model name shrinks before the effort does, in a narrow panel",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const long = "a-very-long-model-name-from-a-catalog-provider";
+    const session = await startExtension({
+      storage: (baseUrl) => ({
+        provider: {
+          fixture: {
+            id: "fixture",
+            type: "anthropic",
+            baseUrl: `${baseUrl}/v1`,
+            models: [
+              { id: "long", name: long, thinkingLevels: ["low", "high"] },
+            ],
+          },
+        },
+        language: "de-DE",
+        preferences: {
+          selectedModelId: "long",
+          reasoningEffort: "high",
+        },
+      }),
+    });
+    try {
+      const panel = await session.browser.open(
+        session.extensionUrl("sidepanel.html"),
+      );
+      await panel.send("Emulation.setDeviceMetricsOverride", {
+        width: 320,
+        height: 600,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await poll(() =>
+        panel.call((selector) => !!document.querySelector(selector), TRIGGER),
+      );
+      const box = await panel.call(
+        ({ trigger }) => {
+          const chip = document.querySelector(trigger);
+          const name = chip.querySelector(".composer-model-name");
+          const effort = chip.querySelector(".composer-effort-name");
+          const send = document.querySelector(".send-button");
+          return {
+            chipRight: chip.getBoundingClientRect().right,
+            sendLeft: send.getBoundingClientRect().left,
+            nameCut: name.scrollWidth > name.clientWidth,
+            effortCut: effort.scrollWidth > effort.clientWidth,
+            effort: effort.textContent,
+          };
+        },
+        { trigger: TRIGGER },
+      );
+      assert.ok(box.chipRight <= box.sendLeft, JSON.stringify(box));
+      assert.equal(box.nameCut, true, JSON.stringify(box));
+      assert.equal(box.effortCut, false, JSON.stringify(box));
+      assert.match(box.effort, /Hoch/);
     } finally {
       await session.close();
     }
