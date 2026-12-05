@@ -34,7 +34,7 @@ import {
 import { useUiLanguage } from "../../src/ui/messages";
 import { reasoningEffortLabel } from "../../src/ui/reasoning-labels";
 
-export function FetchedModelPicker({
+export function ModelPicker({
   t,
   search,
   selectedId,
@@ -54,10 +54,10 @@ export function FetchedModelPicker({
   const [open, setOpen] = useState(false);
   const selectedModel = models.find((model) => model.id === selectedId);
   const emptyText = models.length
-    ? t.options.selectFetchedModel
+    ? t.options.selectModelToAdd
     : search
-      ? t.options.noFetchedModelsMatch
-      : t.options.allFetchedModelsAdded;
+      ? t.options.noModelsMatch
+      : t.options.allModelsAdded;
 
   return (
     <>
@@ -69,7 +69,7 @@ export function FetchedModelPicker({
             type="button"
           >
             <span>
-              {selectedModel ? fetchedModelLabel(selectedModel) : emptyText}
+              {selectedModel ? pickerModelLabel(selectedModel) : emptyText}
             </span>
             <ChevronDown size={16} />
           </Button>
@@ -78,7 +78,7 @@ export function FetchedModelPicker({
           <Command shouldFilter={false}>
             <CommandInput
               value={search}
-              placeholder={t.options.searchFetchedModels}
+              placeholder={t.options.searchModels}
               onValueChange={onSearch}
             />
             <CommandList>
@@ -91,7 +91,7 @@ export function FetchedModelPicker({
                     setOpen(false);
                   }}
                 >
-                  <span>{fetchedModelLabel(model)}</span>
+                  <span>{pickerModelLabel(model)}</span>
                   {selectedId === model.id && <Check size={14} />}
                 </CommandItem>
               ))}
@@ -113,7 +113,7 @@ export function FetchedModelPicker({
   );
 }
 
-function fetchedModelLabel(model: ModelConfig) {
+function pickerModelLabel(model: ModelConfig) {
   return parseModelDisplayName(model).label;
 }
 

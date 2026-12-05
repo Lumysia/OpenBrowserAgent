@@ -115,8 +115,7 @@ test(
       });
       await rowsShow(setup, {
         [t.settings.modelChat]: modelNameDisplay(model, t),
-        [t.settings.modelHelper]: t.options.modelSameAsChat,
-        [t.settings.modelSmartBar]: t.options.modelSameAsChat,
+        [t.settings.modelFast]: t.options.modelSameAsChat,
         [t.settings.modelTranslation]: t.options.modelSameAsChat,
         [t.settings.modelImages]: t.options.imageModelOff,
       });
@@ -175,8 +174,7 @@ test(
       });
       await rowsShow(options, {
         [t.settings.modelChat]: t.options.selectModel,
-        [t.settings.modelHelper]: t.options.modelSameAsChat,
-        [t.settings.modelSmartBar]: t.options.modelSameAsChat,
+        [t.settings.modelFast]: t.options.modelSameAsChat,
         [t.settings.modelTranslation]: t.options.modelSameAsChat,
         [t.settings.modelImages]: t.options.imageModelOff,
       });

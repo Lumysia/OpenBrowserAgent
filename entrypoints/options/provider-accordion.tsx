@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { catalogProvider } from "../../src/shared/provider-catalog";
+import {
+  catalogModelChoices,
+  mergeModelChoices,
+} from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { Cpu, Loader2, Plus, Server, Trash2 } from "lucide-react";
 import { formatCount, getMessages } from "../../src/shared/i18n";
@@ -27,7 +31,7 @@ import {
   providerTypeLabel,
 } from "../../src/ui/provider-display";
 import { ProviderConnectionFields } from "./provider-connection-fields";
-import { FetchedModelPicker, ModelList } from "./provider-controls";
+import { ModelPicker, ModelList } from "./provider-controls";
 import { modelWithProviderLabel, renameProviderDraft } from "./provider-drafts";
 import {
   listProviderModels,
@@ -51,11 +55,7 @@ export function ProviderAccordion({
   onModelAdded: (model: ModelConfig) => void;
 }) {
   const language = useUiLanguage();
-  const { draft, setDraft, keyUnsaved } = useProviderDraft(
-    providerId,
-    value,
-    onChange,
-  );
+  const { draft, setDraft } = useProviderDraft(providerId, value, onChange);
   const [modelName, setModelName] = useState("");
   const [fetchedModelSearch, setFetchedModelSearch] = useState("");
   const [fetchedModels, setFetchedModels] = useState<ModelConfig[]>([]);
@@ -73,7 +73,11 @@ export function ProviderAccordion({
   const provider = draft.type || "openai";
   const t = getMessages(language);
   const canAddManualModel = providerManualModels(draft);
-  const selectableFetchedModels = fetchedModels
+  const choices = mergeModelChoices(
+    catalogModelChoices(providerId, draft),
+    fetchedModels,
+  );
+  const selectableFetchedModels = choices
     .filter((model) => !models.some((candidate) => candidate.id === model.id))
     .filter((model) =>
       `${model.name} ${model.displayName || ""}`
@@ -105,9 +109,10 @@ export function ProviderAccordion({
       const fetched = await listProviderModels(providerId, draft);
       setFetchedModels(fetched);
       setFetchedModelSearch("");
-      const firstAvailable = fetched.find(
-        (model) => !models.some((candidate) => candidate.id === model.id),
-      );
+      const firstAvailable = mergeModelChoices(
+        catalogModelChoices(providerId, draft),
+        fetched,
+      ).find((model) => !models.some((candidate) => candidate.id === model.id));
       setSelectedFetchedModelId(firstAvailable?.id || "");
     } catch (error) {
       setError(errorWithDetail(t.options.fetchModelsError, error, t));
@@ -117,7 +122,7 @@ export function ProviderAccordion({
   }
 
   function addFetchedModel() {
-    const model = fetchedModels.find(
+    const model = choices.find(
       (candidate) => candidate.id === selectedFetchedModelId,
     );
     if (!model || models.some((candidate) => candidate.id === model.id)) return;
@@ -125,7 +130,7 @@ export function ProviderAccordion({
     const nextModels = [...models, added];
     setDraft({ ...draft, models: nextModels });
     onModelAdded(added);
-    const next = fetchedModels.find(
+    const next = choices.find(
       (candidate) =>
         !nextModels.some((existing) => existing.id === candidate.id),
     );
@@ -196,9 +201,7 @@ export function ProviderAccordion({
             <ProviderConnectionFields
               t={t}
               providerId={providerId}
-              saved={value}
               draft={draft}
-              keyUnsaved={keyUnsaved}
               onDraftChange={setDraft}
             />
           </div>
@@ -217,8 +220,8 @@ export function ProviderAccordion({
                 {fetching ? <Loader2 size={15} className="spin" /> : null}
                 {fetching ? t.options.fetchingModels : t.options.fetchModels}
               </Button>
-              {fetchedModels.length > 0 && (
-                <FetchedModelPicker
+              {choices.length > 0 && (
+                <ModelPicker
                   t={t}
                   search={fetchedModelSearch}
                   selectedId={selectedFetchedModelId}

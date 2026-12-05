@@ -3,6 +3,7 @@ import { mayActHere, type AgentActApprovals } from "../shared/tasks/approval";
 import { clampMaxToolSteps } from "../shared/config";
 import { getMessages } from "../shared/i18n";
 import { currentTimeNote } from "../shared/local-time";
+import { fastModelId } from "../shared/model-roles";
 import { respondWith } from "../shared/runtime-messages";
 import { DESCRIBE_RUN } from "../shared/run-description";
 import {
@@ -135,7 +136,7 @@ async function prepareRun(request: RunRequest, tab: RunTab) {
   const prepared = await runSetup(request, true, tab);
   const model = await resolveModel(prepared.agent.modelId, request.modelId);
   const helperModel = await resolveHelperModel(
-    prepared.setup.preferences.helperModelId,
+    fastModelId(prepared.setup.preferences),
     model,
   );
   return { ...prepared, model, helperModel };

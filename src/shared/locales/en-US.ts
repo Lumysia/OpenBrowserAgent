@@ -467,13 +467,14 @@ export const enUS = {
     thinkingSwitchReasoningEffort: "Reasoning effort (reasoning_effort)",
     thinkingSwitchNone: "Send nothing",
     models: "Models",
-    modelHint: "Fetch models, then select one to add",
+    modelHint:
+      "Pick a model to add. Fetch models also loads the server's own list.",
     fetchModels: "Fetch models",
     fetchingModels: "Fetching models",
-    searchFetchedModels: "Search fetched models…",
-    selectFetchedModel: "Select fetched model",
-    noFetchedModelsMatch: "No fetched models match",
-    allFetchedModelsAdded: "All fetched models already added",
+    searchModels: "Search models…",
+    selectModelToAdd: "Select a model",
+    noModelsMatch: "No models match",
+    allModelsAdded: "All models already added",
     addSelected: "Add selected",
     addCustomModelName: "Add custom model name",
     addCustom: "Add custom",
@@ -580,8 +581,8 @@ export const enUS = {
     workingBudget: "Working context",
     workingBudgetDescription:
       "How much the agent keeps in view while it works, in thousands of tokens. As it fills up, older tool output is set aside and the chat is summarized near the limit. The model's own window is the upper bound.",
-    helperModelDescription:
-      "Used for background tasks such as summaries. Defaults to the chat's model.",
+    fastModelDescription:
+      "Used for quick work: smart bar actions, reading long pages, summaries and chat titles. Defaults to the chat's model.",
     modelSameAsChat: "Same as chat model",
     debugDescription: "Developer tools for resetting OpenBrowserAgent data.",
     debugResetTitle: "Clear OpenBrowserAgent data",

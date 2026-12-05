@@ -32,7 +32,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | side panel                        | 侧边栏             | 側邊欄             | サイドパネル                   | 사이드 패널            |
 | smart bar                         | 智能工具栏         | 智慧工具列         | スマートバー                   | 스마트 바              |
 | model                             | 模型               | 模型               | モデル                         | 모델                   |
-| helper model                      | 辅助模型           | 輔助模型           | 補助モデル                     | 보조 모델              |
+| Fast model                        | 快速模型           | 快速模型           | 高速モデル                     | 빠른 모델              |
 | working context                   | 工作上下文         | 工作上下文         | 作業コンテキスト               | 작업 컨텍스트          |
 | source                            | 来源               | 來源               | ソース                         | 출처                   |
 | search result                     | 搜索结果           | 搜尋結果           | 検索結果                       | 검색 결과              |
@@ -92,7 +92,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | side panel                        | panneau latéral                   | Seitenleiste                | panel lateral                         | painel lateral                   |
 | smart bar                         | barre intelligente                | Smart Bar                   | barra inteligente                     | barra inteligente                |
 | model                             | modèle                            | Modell                      | modelo                                | modelo                           |
-| helper model                      | modèle auxiliaire                 | Hilfsmodell                 | modelo auxiliar                       | modelo auxiliar                  |
+| Fast model                        | modèle rapide                     | schnelles Modell            | modelo rápido                         | modelo rápido                    |
 | working context                   | contexte de travail               | Arbeitskontext              | contexto de trabajo                   | contexto de trabalho             |
 | AI provider                       | fournisseur d’IA                  | KI-Anbieter                 | proveedor de IA                       | provedor de IA                   |
 | API key                           | clé API                           | API-Schlüssel               | clave API                             | chave de API                     |
@@ -251,7 +251,7 @@ The toolbar button opens a small menu with the active page's tools, "Translate i
 
 ## Provider permission
 
-Before content the user shares in chats (messages, page text, screenshots, files) goes to an AI provider's endpoint, the user agrees once for that endpoint's host (`providerConsent`). The agreement sentence is written in the first person ("I agree that…") because it is the label of a checkbox the user ticks; the same sentence shows in the prompt before the first message, so both read the same. `{host}` is a host name such as api.openai.com and stays as is. "Permission" is the user's consent, never a browser permission. Endpoints on the device or the local network are "local endpoints" and need none.
+Before content the user shares in chats (messages, page text, screenshots, files) goes to an AI provider's endpoint, the user agrees once for that endpoint's host (`providerConsent`). The agreement sentence is written in the first person ("I agree that…") because the user answers it in the prompt before the first message. Settings shows a one-line disclosure instead, in the third person ("Chats send your messages, page text, screenshots and files to {host}."): typing the key for that host is the agreement, and **Agree** appears there only for a provider that arrived without permission. `{host}` is a host name such as api.openai.com and stays as is. "Permission" is the user's consent, never a browser permission. Endpoints on the device or the local network are "local endpoints" and need none.
 
 | English              | 简体中文 | 繁體中文 | 日本語                   | 한국어          |
 | -------------------- | -------- | -------- | ------------------------ | --------------- |

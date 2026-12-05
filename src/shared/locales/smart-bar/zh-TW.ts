@@ -65,5 +65,4 @@ export const smartBarZhTW: SmartBarLocaleMessages = {
   editActionsDescription: "在文字欄位中選取文字時顯示。結果可以取代所選內容。",
   pinnedDescription:
     "釘選的技能用智慧工具列的模型處理所選文字，並在卡片中顯示結果。",
-  modelDescription: "用於解釋、翻譯、改善寫法和修正拼字文法的模型。",
 };

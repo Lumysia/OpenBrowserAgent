@@ -35,14 +35,9 @@ const ROLE_TEXT: Record<
     description: t.options.selectModelDescription,
     none: t.options.selectModel,
   }),
-  helper: (t) => ({
-    title: t.settings.modelHelper,
-    description: t.options.helperModelDescription,
-    none: t.options.modelSameAsChat,
-  }),
-  smartBar: (t) => ({
-    title: t.settings.modelSmartBar,
-    description: t.smartBar.modelDescription,
+  fast: (t) => ({
+    title: t.settings.modelFast,
+    description: t.options.fastModelDescription,
     none: t.options.modelSameAsChat,
   }),
   translation: (t, preferences) => {

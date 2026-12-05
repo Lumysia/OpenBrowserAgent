@@ -440,13 +440,14 @@ export const ko: LocaleMessages = {
     thinkingSwitchReasoningEffort: "추론 강도(reasoning_effort)",
     thinkingSwitchNone: "보내지 않음",
     models: "모델",
-    modelHint: "모델을 가져온 뒤 추가할 모델을 선택하세요",
+    modelHint:
+      "추가할 모델을 선택하세요. ‘모델 가져오기’는 서버의 자체 목록도 불러옵니다.",
     fetchModels: "모델 가져오기",
     fetchingModels: "모델 가져오는 중",
-    searchFetchedModels: "가져온 모델 검색…",
-    selectFetchedModel: "가져온 모델 선택",
-    noFetchedModelsMatch: "일치하는 가져온 모델이 없습니다",
-    allFetchedModelsAdded: "가져온 모델이 모두 이미 추가되었습니다",
+    searchModels: "모델 검색…",
+    selectModelToAdd: "모델 선택",
+    noModelsMatch: "일치하는 모델이 없습니다",
+    allModelsAdded: "모델이 모두 이미 추가되었습니다",
     addSelected: "선택 항목 추가",
     addCustomModelName: "사용자 지정 모델 이름 추가",
     addCustom: "사용자 지정 추가",
@@ -550,8 +551,8 @@ export const ko: LocaleMessages = {
     workingBudget: "작업 컨텍스트",
     workingBudgetDescription:
       "에이전트가 작업하는 동안 유지하는 양을 천 토큰 단위로 설정합니다. 한도에 가까워지면 오래된 도구 출력을 따로 보관하고 채팅을 요약합니다. 모델 자체의 컨텍스트 창을 넘지 않습니다.",
-    helperModelDescription:
-      "요약 같은 백그라운드 작업에 사용합니다. 기본값은 해당 채팅의 모델입니다.",
+    fastModelDescription:
+      "스마트 바 동작, 긴 페이지 읽기, 요약, 채팅 제목 같은 빠른 작업에 사용합니다. 기본값은 해당 채팅의 모델입니다.",
     modelSameAsChat: "채팅 모델과 동일",
     debugDescription: "OpenBrowserAgent 데이터를 초기화하는 개발자 도구입니다.",
     debugResetTitle: "OpenBrowserAgent 데이터 지우기",

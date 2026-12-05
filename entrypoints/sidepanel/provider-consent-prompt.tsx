@@ -6,6 +6,7 @@ import {
   chooseHelperModel,
   type ModelChoice,
 } from "../../src/shared/model-choice";
+import { fastModelId } from "../../src/shared/model-roles";
 import {
   grantProviderConsent,
   providerConsentHost,
@@ -30,7 +31,7 @@ function sendModelChoices(
   const selected = preferences.selectedModelId;
   return [
     chooseChatModel(providers, preferences, agent.modelId, selected),
-    chooseHelperModel(providers, preferences.helperModelId),
+    chooseHelperModel(providers, fastModelId(preferences)),
     titled ? chooseChatModel(providers, preferences, selected) : undefined,
   ];
 }

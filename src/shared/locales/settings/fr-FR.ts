@@ -33,8 +33,7 @@ export const settingsFrFR: SettingsMessages = {
   modelsDescription:
     "Le modèle utilisé par chaque fonction. Chacune utilise le modèle de discussion, sauf si vous en choisissez un autre.",
   modelChat: "Discussion",
-  modelHelper: "Auxiliaire",
-  modelSmartBar: "Barre intelligente",
+  modelFast: "Modèle rapide",
   modelTranslation: "Traduction",
   modelTranslationUnavailable:
     "La traduction de page utilise {engine}, pas un modèle d’IA. Changez de moteur de traduction dans les paramètres Traduction de page.",

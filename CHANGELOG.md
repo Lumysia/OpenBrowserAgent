@@ -4,6 +4,12 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Adding an AI provider is quicker: a provider from the catalog lists its models in the picker right away, with no fetch first, and "Fetch models" adds whatever the server lists on top. In setup the model list shows before you test the connection, so the first model you get is the one you chose.
+
+- The required consent checkbox is now one line beside the API key saying where chats go ("Chats send your messages, page text, screenshots and files to api.example.com"). Typing the key, signing in, or changing the base URL to another host agrees to what it says, and the key is kept at once. The line has Withdraw permission, or Agree if a provider arrived through sync or import without permission, and the side panel and smart bar still ask before the first message to such a provider.
+
+- The smart bar's model and the helper model are now one **Fast model** in Settings → AI providers & models: it runs smart bar actions and pinned skills, reading long pages, summaries and chat titles. If you had set a smart bar model and no helper model, it becomes your Fast model; if you had set both, the helper model is used for all of it. Translation and Images keep their own models.
+
 - Recording a skill is simpler: after you stop, review the skill the model wrote and choose **Save**, or **Save and try it now** to run it once in a new tab as an ordinary chat, where the agent still asks for the inputs and before a final submit, purchase, send or delete. A saved skill is on Auto from the start, and a short card confirms the name it was saved under. The Draft and Verified marks, the check result card ("Fix the steps", "Record again from here") and "Check again" in Settings → Skills are gone. A skill you recorded earlier keeps its steps and the setting it had (switch it to Auto in Settings → Skills if you want the agent to use it on its own); its old Draft or Verified mark is ignored.
 
 ## 0.4.0-alpha.4 - 2026-12-05

@@ -501,13 +501,14 @@ export const ptBR: LocaleMessages = {
     thinkingSwitchReasoningEffort: "Esforço de raciocínio (reasoning_effort)",
     thinkingSwitchNone: "Não enviar nada",
     models: "Modelos",
-    modelHint: "Busque os modelos e selecione um para adicionar",
+    modelHint:
+      "Selecione um modelo para adicionar. “Buscar modelos” também carrega a lista do próprio servidor.",
     fetchModels: "Buscar modelos",
     fetchingModels: "Buscando modelos",
-    searchFetchedModels: "Pesquisar nos modelos encontrados…",
-    selectFetchedModel: "Selecionar modelo encontrado",
-    noFetchedModelsMatch: "Nenhum modelo correspondente",
-    allFetchedModelsAdded: "Todos os modelos encontrados já foram adicionados",
+    searchModels: "Pesquisar modelos…",
+    selectModelToAdd: "Selecionar um modelo",
+    noModelsMatch: "Nenhum modelo correspondente",
+    allModelsAdded: "Todos os modelos já foram adicionados",
     addSelected: "Adicionar selecionado",
     addCustomModelName: "Adicionar nome de modelo personalizado",
     addCustom: "Adicionar personalizado",
@@ -612,8 +613,8 @@ export const ptBR: LocaleMessages = {
     workingBudget: "Contexto de trabalho",
     workingBudgetDescription:
       "Quanto o agente mantém à vista enquanto trabalha, em milhares de tokens. Perto do limite, a saída antiga das ferramentas é separada e o chat é resumido. Nunca passa da janela de contexto do modelo.",
-    helperModelDescription:
-      "Usado em tarefas em segundo plano, como resumos. Por padrão, o modelo da conversa.",
+    fastModelDescription:
+      "Usado em tarefas rápidas: ações da barra inteligente, páginas longas, resumos e títulos de conversa. Por padrão, o modelo da conversa.",
     modelSameAsChat: "Igual ao modelo da conversa",
     debugDescription:
       "Ferramentas de desenvolvedor para redefinir dados do OpenBrowserAgent.",

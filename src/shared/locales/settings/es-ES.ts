@@ -33,8 +33,7 @@ export const settingsEsES: SettingsMessages = {
   modelsDescription:
     "El modelo que usa cada función. Todas usan el modelo del chat salvo que elijas otro.",
   modelChat: "Chat",
-  modelHelper: "Auxiliar",
-  modelSmartBar: "Barra inteligente",
+  modelFast: "Modelo rápido",
   modelTranslation: "Traducción",
   modelTranslationUnavailable:
     "La traducción de páginas usa {engine}, no un modelo de IA. Cambia el motor de traducción en la configuración de Traducción de páginas.",

@@ -65,7 +65,6 @@ export const smartBarEnUS = {
     "Shown when you select text in a text field. Results can replace the selection.",
   pinnedDescription:
     "Pinned skills run on the selected text with the smart bar's model and show the result in a card.",
-  modelDescription: "Model for Explain, Translate and the writing actions.",
 };
 
 export type SmartBarLocaleMessages = typeof smartBarEnUS;

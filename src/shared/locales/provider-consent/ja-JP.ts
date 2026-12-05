@@ -6,12 +6,11 @@ export const providerConsentJaJP: ProviderConsentLocaleMessages = {
   promptTitle: "内容の送信を許可しますか？",
   allow: "同意する",
   decline: "今はしない",
-  allowed: "内容の受信を許可済み",
+  disclosure:
+    "チャットでは、メッセージ、ページのテキスト、スクリーンショット、ファイルが {host} に送信されます。",
   withdraw: "許可を取り消す",
   needsPermission: "許可が必要",
   localEndpoint: "ローカルのエンドポイント（{host}） — 許可は不要です。",
-  requiredToSave:
-    "API キーを保存するには、上のチェックボックスをオンにしてください。",
   required:
     "{host} はまだ内容の受信を許可されていません。サイドパネルでメッセージを送信するときか、「設定」→「AI プロバイダー」で同意してください。",
 };

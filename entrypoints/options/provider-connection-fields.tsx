@@ -1,5 +1,5 @@
 import type { Messages } from "../../src/shared/i18n";
-import { withProviderConsent } from "../../src/shared/provider-consent";
+import { withConsentFromEdit } from "../../src/shared/provider-consent";
 import { providerType } from "../../src/shared/providers";
 import { providerBaseUrlPlacement } from "../../src/shared/provider-traits";
 import type { ProviderConfig } from "../../src/shared/types";
@@ -13,29 +13,27 @@ import { usesSignInToken } from "../../src/shared/sign-in/flows";
 export function ProviderConnectionFields({
   t,
   providerId,
-  saved,
   draft,
-  keyUnsaved,
   onDraftChange,
 }: {
   t: Messages;
   providerId: string;
-  saved: ProviderConfig;
   draft: ProviderConfig;
-  keyUnsaved: boolean;
   onDraftChange: (value: ProviderConfig) => void;
 }) {
   const provider = draft.type || "openai";
+  const change = (next: ProviderConfig) =>
+    onDraftChange(withConsentFromEdit(draft, next));
   return (
     <>
       {providerBaseUrlPlacement(draft) === "main" && (
-        <ProviderBaseUrl t={t} value={draft} onChange={onDraftChange} />
+        <ProviderBaseUrl t={t} value={draft} onChange={change} />
       )}
       <ProviderSignInField
         t={t}
         providerId={providerId}
         draft={draft}
-        onDraftChange={onDraftChange}
+        onDraftChange={change}
       />
       {!providerType(provider).keyless && !usesSignInToken(draft) && (
         <Label>
@@ -44,20 +42,13 @@ export function ProviderConnectionFields({
             type="password"
             value={draft.apiKey || ""}
             onChange={(event) =>
-              onDraftChange({ ...draft, apiKey: event.target.value })
+              change({ ...draft, apiKey: event.target.value })
             }
           />
         </Label>
       )}
-      <ProviderConsentField
-        t={t}
-        saved={saved}
-        draft={draft}
-        dirty={keyUnsaved}
-        onDraftChange={onDraftChange}
-        onWithdraw={() => onDraftChange(withProviderConsent(draft, false))}
-      />
-      <ProviderAdvanced t={t} value={draft} onChange={onDraftChange} />
+      <ProviderConsentField t={t} draft={draft} onDraftChange={onDraftChange} />
+      <ProviderAdvanced t={t} value={draft} onChange={change} />
     </>
   );
 }

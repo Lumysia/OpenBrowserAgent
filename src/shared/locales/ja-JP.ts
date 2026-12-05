@@ -477,13 +477,14 @@ export const jaJP: LocaleMessages = {
     thinkingSwitchReasoningEffort: "推論強度（reasoning_effort）",
     thinkingSwitchNone: "送信しない",
     models: "モデル",
-    modelHint: "モデルを取得してから追加するものを選択",
+    modelHint:
+      "追加するモデルを選びます。「モデルを取得」ではサーバー自身の一覧も読み込みます。",
     fetchModels: "モデルを取得",
     fetchingModels: "モデルを取得中",
-    searchFetchedModels: "取得済みモデルを検索…",
-    selectFetchedModel: "取得済みモデルを選択",
-    noFetchedModelsMatch: "一致する取得済みモデルはありません",
-    allFetchedModelsAdded: "取得済みモデルはすべて追加済みです",
+    searchModels: "モデルを検索…",
+    selectModelToAdd: "モデルを選択",
+    noModelsMatch: "一致するモデルはありません",
+    allModelsAdded: "モデルはすべて追加済みです",
     addSelected: "選択項目を追加",
     addCustomModelName: "カスタムモデル名を追加",
     addCustom: "カスタムを追加",
@@ -588,8 +589,8 @@ export const jaJP: LocaleMessages = {
     workingBudget: "作業コンテキスト",
     workingBudgetDescription:
       "エージェントが作業中に保持する量を、千トークン単位で設定します。上限に近づくと古いツール出力を退避し、チャットを要約します。モデル自身のコンテキストウィンドウを超えることはありません。",
-    helperModelDescription:
-      "要約などのバックグラウンド処理に使います。既定ではチャットのモデルを使います。",
+    fastModelDescription:
+      "スマートバーの操作、長いページの読み取り、要約、チャットのタイトルなど、素早い処理に使います。既定ではチャットのモデルを使います。",
     modelSameAsChat: "チャットのモデルと同じ",
     debugDescription:
       "OpenBrowserAgent のデータをリセットする開発者向けツールです。",

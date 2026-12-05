@@ -6,6 +6,7 @@ import {
   namedModel,
 } from "../src/shared/model-choice";
 import {
+  fastModelId,
   forgetRemovedModels,
   MODEL_ROLES,
   roleModels,
@@ -28,7 +29,7 @@ const role = (id: string) => MODEL_ROLES.find((item) => item.id === id)!;
 
 test("each role lists the models it can use: images also the image models", () => {
   assert.deepEqual(
-    roleModels(role("helper"), PROVIDERS).map((model) => model.id),
+    roleModels(role("fast"), PROVIDERS).map((model) => model.id),
     ["a:chat", "b:other"],
   );
   assert.deepEqual(
@@ -39,7 +40,7 @@ test("each role lists the models it can use: images also the image models", () =
 
 test("the choice the Models table shows is the model the feature uses", () => {
   const images = roleModels(role("images"), PROVIDERS);
-  const chat = roleModels(role("helper"), PROVIDERS);
+  const chat = roleModels(role("fast"), PROVIDERS);
   for (const modelId of ["a:image", "a:chat", "chat", "image", "gone", ""]) {
     assert.equal(
       namedModel(images, modelId),
@@ -65,7 +66,6 @@ test("removing a model unsets each choice of it, and only those", () => {
   const next = forgetRemovedModels(preferences, PROVIDERS, withoutA);
   assert.equal(next.selectedModelId, undefined);
   assert.equal(next.helperModelId, "b:other");
-  assert.equal(next.smartBar?.modelId, "");
   assert.equal(next.selectedImageModelId, undefined);
   const stale = { selectedImageModelId: "elsewhere" };
   assert.equal(forgetRemovedModels(stale, PROVIDERS, withoutA), stale);
@@ -106,4 +106,35 @@ test("a provider edit that removes the chosen image model unsets it in storage",
   } finally {
     restore();
   }
+});
+
+test("the fast model is the helper model, or the smart bar's model from before when none is set", () => {
+  const smartBar = { modelId: "b:other" } as Preferences["smartBar"];
+  assert.equal(fastModelId({}), undefined);
+  assert.equal(fastModelId({ helperModelId: "", smartBar }), "b:other");
+  assert.equal(fastModelId({ helperModelId: "a:chat", smartBar }), "a:chat");
+});
+
+test("choosing or clearing the fast model also lets go of the smart bar's old choice", () => {
+  const fast = role("fast");
+  const earlier: Preferences = {
+    smartBar: { modelId: "b:other", enabled: true } as Preferences["smartBar"],
+  };
+  const cleared = fast.set(earlier, undefined);
+  assert.equal(fast.get(cleared), undefined);
+  assert.equal(cleared.smartBar?.enabled, true);
+  const picked = fast.set(earlier, "a:chat");
+  assert.equal(fast.get(picked), "a:chat");
+  assert.equal(picked.smartBar?.modelId, "");
+  const untouched: Preferences = { selectedModelId: "a:chat" };
+  assert.equal(fast.set(untouched, "a:chat").smartBar, undefined);
+});
+
+test("removing the model the fast role shows through the smart bar's old field unsets it", () => {
+  const preferences: Preferences = {
+    smartBar: { modelId: "a:chat" } as Preferences["smartBar"],
+  };
+  const { a: _a, ...withoutA } = PROVIDERS;
+  const next = forgetRemovedModels(preferences, PROVIDERS, withoutA);
+  assert.equal(fastModelId(next), undefined);
 });

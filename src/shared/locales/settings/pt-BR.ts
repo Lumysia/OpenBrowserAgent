@@ -33,8 +33,7 @@ export const settingsPtBR: SettingsMessages = {
   modelsDescription:
     "O modelo que cada recurso usa. Todos usam o modelo da conversa, a menos que você escolha outro.",
   modelChat: "Conversa",
-  modelHelper: "Auxiliar",
-  modelSmartBar: "Barra inteligente",
+  modelFast: "Modelo rápido",
   modelTranslation: "Tradução",
   modelTranslationUnavailable:
     "A tradução de páginas usa {engine}, não um modelo de IA. Mude o mecanismo de tradução nas configurações de Tradução de páginas.",

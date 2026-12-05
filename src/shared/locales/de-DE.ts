@@ -501,14 +501,14 @@ export const deDE: LocaleMessages = {
     thinkingSwitchReasoningEffort: "Reasoning-Aufwand (reasoning_effort)",
     thinkingSwitchNone: "Nichts senden",
     models: "Modelle",
-    modelHint: "Modelle abrufen und dann eines zum Hinzufügen auswählen",
+    modelHint:
+      "Wählen Sie ein Modell zum Hinzufügen. „Modelle abrufen“ lädt zusätzlich die Liste des Servers.",
     fetchModels: "Modelle abrufen",
     fetchingModels: "Modelle werden abgerufen",
-    searchFetchedModels: "Abgerufene Modelle durchsuchen…",
-    selectFetchedModel: "Abgerufenes Modell auswählen",
-    noFetchedModelsMatch: "Keine abgerufenen Modelle passen",
-    allFetchedModelsAdded:
-      "Alle abgerufenen Modelle wurden bereits hinzugefügt",
+    searchModels: "Modelle durchsuchen…",
+    selectModelToAdd: "Modell auswählen",
+    noModelsMatch: "Keine Modelle passen",
+    allModelsAdded: "Alle Modelle wurden bereits hinzugefügt",
     addSelected: "Auswahl hinzufügen",
     addCustomModelName: "Benutzerdefinierten Modellnamen hinzufügen",
     addCustom: "Benutzerdefiniert hinzufügen",
@@ -623,8 +623,8 @@ export const deDE: LocaleMessages = {
     workingBudget: "Arbeitskontext",
     workingBudgetDescription:
       "Wie viel der Agent beim Arbeiten im Blick behält, in tausend Tokens. Nähert sich der Chat dem Limit, wird ältere Tool-Ausgabe beiseitegelegt und der Chat zusammengefasst. Das Kontextfenster des Modells bleibt die Obergrenze.",
-    helperModelDescription:
-      "Für Hintergrundaufgaben wie Zusammenfassungen. Standardmäßig das Modell des Chats.",
+    fastModelDescription:
+      "Für schnelle Aufgaben: Smart-Bar-Aktionen, das Lesen langer Seiten, Zusammenfassungen und Chat-Titel. Standardmäßig das Modell des Chats.",
     modelSameAsChat: "Wie das Chatmodell",
     debugDescription:
       "Entwicklertools zum Zurücksetzen von OpenBrowserAgent-Daten.",

@@ -63,7 +63,7 @@ You bring your own model, from a cloud provider with your own API key or running
 ### Use your own models
 
 - Add providers that speak the OpenAI (Chat Completions or Responses), Anthropic, Gemini or Ollama APIs, at any base URL, or pick a named service from the list. Fetch a provider's models or add them by name.
-- One Models table chooses the model for chat, helper tasks, the smart bar, page translation and image generation.
+- One Models table chooses the model for chat, the fast model (smart bar, page questions, summaries and titles), page translation and image generation.
 - An AI provider on another server receives nothing until you agree to send your content to it. Models on your own computer or local network need no permission.
 
 ### Sync across devices

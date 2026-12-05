@@ -48,7 +48,7 @@ test("every feature's model is the chat's until one is picked", () => {
     assert.equal(role.get(DEFAULT_PREFERENCES), undefined, role.id);
   assert.deepEqual(
     MODEL_ROLES.map((role) => role.id),
-    ["chat", "helper", "smartBar", "translation", "images"],
+    ["chat", "fast", "translation", "images"],
   );
   for (const role of MODEL_ROLES) {
     const picked = role.set(DEFAULT_PREFERENCES, "m2");
