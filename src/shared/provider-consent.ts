@@ -73,11 +73,14 @@ export function withConsentFromEdit(
   now = Date.now(),
 ): ProviderConfig {
   if (!providerNeedsConsent(next) || !providerHasCredential(next)) return next;
-  const changed =
-    (next.apiKey || "") !== (previous.apiKey || "") ||
-    next.signIn !== previous.signIn ||
-    providerConsentHost(next) !== providerConsentHost(previous);
-  return changed ? withProviderConsent(next, true, now) : next;
+  const typedKey = !!next.apiKey && next.apiKey !== (previous.apiKey || "");
+  const signedIn = !!next.signIn && next.signIn !== previous.signIn;
+  const moved =
+    providerConsentHost(next) !== providerConsentHost(previous) &&
+    providerHasConsent(previous);
+  return typedKey || signedIn || moved
+    ? withProviderConsent(next, true, now)
+    : next;
 }
 
 export async function grantProviderConsent(providerId: string, host: string) {

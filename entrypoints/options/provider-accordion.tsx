@@ -57,9 +57,9 @@ export function ProviderAccordion({
   const language = useUiLanguage();
   const { draft, setDraft } = useProviderDraft(providerId, value, onChange);
   const [modelName, setModelName] = useState("");
-  const [fetchedModelSearch, setFetchedModelSearch] = useState("");
+  const [modelSearch, setModelSearch] = useState("");
   const [fetchedModels, setFetchedModels] = useState<ModelConfig[]>([]);
-  const [selectedFetchedModelId, setSelectedFetchedModelId] = useState("");
+  const [selectedChoiceId, setSelectedChoiceId] = useState("");
   const [customModelOpen, setCustomModelOpen] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [testingModelId, setTestingModelId] = useState("");
@@ -77,12 +77,12 @@ export function ProviderAccordion({
     catalogModelChoices(providerId, draft),
     fetchedModels,
   );
-  const selectableFetchedModels = choices
+  const selectableChoices = choices
     .filter((model) => !models.some((candidate) => candidate.id === model.id))
     .filter((model) =>
       `${model.name} ${model.displayName || ""}`
         .toLowerCase()
-        .includes(fetchedModelSearch.toLowerCase()),
+        .includes(modelSearch.toLowerCase()),
     );
 
   function addModel() {
@@ -108,12 +108,12 @@ export function ProviderAccordion({
     try {
       const fetched = await listProviderModels(providerId, draft);
       setFetchedModels(fetched);
-      setFetchedModelSearch("");
+      setModelSearch("");
       const firstAvailable = mergeModelChoices(
         catalogModelChoices(providerId, draft),
         fetched,
       ).find((model) => !models.some((candidate) => candidate.id === model.id));
-      setSelectedFetchedModelId(firstAvailable?.id || "");
+      setSelectedChoiceId(firstAvailable?.id || "");
     } catch (error) {
       setError(errorWithDetail(t.options.fetchModelsError, error, t));
     } finally {
@@ -121,9 +121,9 @@ export function ProviderAccordion({
     }
   }
 
-  function addFetchedModel() {
+  function addChosenModel() {
     const model = choices.find(
-      (candidate) => candidate.id === selectedFetchedModelId,
+      (candidate) => candidate.id === selectedChoiceId,
     );
     if (!model || models.some((candidate) => candidate.id === model.id)) return;
     const added = modelWithProviderLabel(model, draft);
@@ -134,7 +134,7 @@ export function ProviderAccordion({
       (candidate) =>
         !nextModels.some((existing) => existing.id === candidate.id),
     );
-    setSelectedFetchedModelId(next?.id || "");
+    setSelectedChoiceId(next?.id || "");
   }
 
   async function testModel(model: ModelConfig) {
@@ -223,12 +223,12 @@ export function ProviderAccordion({
               {choices.length > 0 && (
                 <ModelPicker
                   t={t}
-                  search={fetchedModelSearch}
-                  selectedId={selectedFetchedModelId}
-                  models={selectableFetchedModels}
-                  onSearch={setFetchedModelSearch}
-                  onSelect={setSelectedFetchedModelId}
-                  onAdd={addFetchedModel}
+                  search={modelSearch}
+                  selectedId={selectedChoiceId}
+                  models={selectableChoices}
+                  onSearch={setModelSearch}
+                  onSelect={setSelectedChoiceId}
+                  onAdd={addChosenModel}
                 />
               )}
               {canAddManualModel && (

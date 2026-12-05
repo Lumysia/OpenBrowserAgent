@@ -617,7 +617,7 @@ export const frFR: LocaleMessages = {
     workingBudgetDescription:
       "La quantité que l’agent garde sous les yeux pendant qu’il travaille, en milliers de tokens. Près de la limite, les anciens résultats d’outils sont mis de côté et la conversation est résumée. La fenêtre de contexte du modèle reste la limite haute.",
     fastModelDescription:
-      "Sert aux tâches rapides : actions de la barre intelligente, pages longues, résumés et titres de discussion. Par défaut, le modèle de la discussion.",
+      "Sert aux tâches rapides : actions de la barre intelligente, pages longues et résumé des longues discussions. Par défaut, le modèle de la discussion.",
     modelSameAsChat: "Identique au modèle de la discussion",
     debugDescription:
       "Outils développeur pour réinitialiser les données d’OpenBrowserAgent.",

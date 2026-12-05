@@ -68,5 +68,5 @@ export const smartBarPtBR: SmartBarLocaleMessages = {
   editActionsDescription:
     "Aparecem ao selecionar texto em um campo de texto. O resultado pode substituir a seleção.",
   pinnedDescription:
-    "As habilidades fixadas rodam sobre o texto selecionado com o modelo da barra inteligente e mostram o resultado em um cartão.",
+    "As habilidades fixadas rodam sobre o texto selecionado com o modelo rápido e mostram o resultado em um cartão.",
 };

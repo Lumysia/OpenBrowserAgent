@@ -17,7 +17,7 @@ test("a catalog provider offers the models its catalog lists for the default end
   const gpt = choices.find((model) => model.name === "gpt-4.1");
   assert.equal(gpt?.id, "openai-1:gpt-4.1");
   assert.match(gpt?.displayName || "", /GPT-4\.1$/);
-  assert.ok((gpt?.contextLength || 0) > 100000);
+  assert.equal(gpt?.contextLength, undefined);
   assert.ok(
     choices.every((model) => model.id === `openai-1:${model.name}`),
     "ids follow the provider",

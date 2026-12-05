@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getMessages } from "../src/shared/i18n.ts";
+import { OPTIONS_HASH } from "../src/shared/config.ts";
+import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { BROWSER_TEST_TIMEOUT, startExtension } from "./browser-harness.mjs";
-import { poll } from "./chromium.mjs";
+import { clickElement, typeText } from "./cdp-input.mjs";
+import { launchExtension, poll } from "./chromium.mjs";
 
 const t = getMessages("en-US");
 
@@ -73,7 +76,7 @@ test(
       );
       assert.equal(model.id, "openai:gpt-4.1");
       assert.equal(model.name, "gpt-4.1");
-      assert.ok(model.contextLength > 100000);
+      assert.equal(model.contextLength, undefined);
       assert.equal(
         fixture.requests.length,
         0,
@@ -81,6 +84,59 @@ test(
       );
     } finally {
       await session.close();
+    }
+  },
+);
+
+test(
+  "setup lists a catalog provider's models before the connection is tested",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const browser = await launchExtension({ keepWelcome: true });
+    try {
+      const url = `chrome-extension://${browser.id}/options.html${OPTIONS_HASH.welcome}`;
+      await poll(async () =>
+        (await browser.targets()).some((target) => target.url === url),
+      );
+      const setup = await browser.attach((target) => target === url);
+      await setup.send("Page.bringToFront");
+      await setup.call(
+        (key) => chrome.storage.local.set({ [key]: "en-US" }),
+        STORAGE_KEYS.language,
+      );
+      await poll(
+        async () =>
+          (await setup.call(
+            () => document.querySelector(".setup-step h1")?.textContent,
+          )) === t.setup.pathTitle,
+      );
+      await clickElement(setup, ".ui-choice-card", { text: t.setup.pathNew });
+      await poll(() =>
+        setup
+          .call(() => document.querySelector(".setup-step h1")?.textContent)
+          .then((title) => title === t.setup.providerTitle),
+      );
+      await clickElement(
+        setup,
+        `[role="combobox"][aria-label="${t.options.providers}"]`,
+      );
+      await clickElement(setup, '[role="option"]', { text: "Anthropic" });
+      await typeText(setup, "sk-ant-test", 'input[type="password"]');
+      await clickElement(
+        setup,
+        `[role="combobox"][aria-label="${t.setup.model}"]`,
+      );
+      await clickElement(setup, '[role="option"]', { text: "Claude Haiku" });
+      const model = await poll(() =>
+        setup.call(async (key) => {
+          const providers = (await chrome.storage.local.get(key))[key] || {};
+          return Object.values(providers)[0]?.models?.[0];
+        }, STORAGE_KEYS.provider),
+      );
+      assert.match(model.name, /^claude-haiku/);
+      assert.equal(model.id.endsWith(`:${model.name}`), true);
+    } finally {
+      await browser.close();
     }
   },
 );

@@ -146,6 +146,47 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       },
     );
 
+    await t.test(
+      "settings: a provider that arrived with a key and no permission waits for Agree, even when it changes under the open form",
+      async () => {
+        await setProviders({ remote: remote({ apiKey: "sk-synced" }) });
+        await options.send("Page.navigate", {
+          url: extensionUrl("options.html#/providers"),
+        });
+        await poll(() =>
+          options.call(() => {
+            const trigger = document.querySelector(".ui-accordion-trigger");
+            if (!trigger) return false;
+            if (trigger.closest("[data-state=open]")) return true;
+            trigger.click();
+            return false;
+          }),
+        );
+        await poll(async () =>
+          (await consentLine())?.buttons.includes(TEXT.allow),
+        );
+        await options.call(async () => {
+          const { provider } = await chrome.storage.local.get("provider");
+          await chrome.storage.local.set({
+            provider: {
+              ...provider,
+              remote: { ...provider.remote, apiKey: "sk-synced-2" },
+            },
+          });
+        });
+        await poll(
+          async () => (await storedProvider("remote")).apiKey === "sk-synced-2",
+        );
+        assert.equal(
+          await unchangedFor(
+            async () => (await storedProvider("remote")).consent,
+          ),
+          undefined,
+        );
+        assert.deepEqual((await consentLine()).buttons, [TEXT.allow]);
+      },
+    );
+
     const panel = await browser.open(extensionUrl("sidepanel.html"));
     const promptShown = () =>
       panel.call(() => !!document.querySelector(".provider-consent-prompt"));

@@ -51,13 +51,17 @@ export function catalogModel(
   return catalogProvider(id)?.models.find((model) => model.id === modelName);
 }
 
-export function catalogTemplate(id: string | undefined) {
-  const entry = catalogProvider(id);
-  return entry?.models.find(
+export function catalogRouteModels(entry: CatalogProvider) {
+  return entry.models.filter(
     (model) =>
       model.api === entry.api &&
       trimSlash(model.baseUrl) === trimSlash(entry.apiBaseUrl),
   );
+}
+
+export function catalogTemplate(id: string | undefined) {
+  const entry = catalogProvider(id);
+  return entry && catalogRouteModels(entry)[0];
 }
 
 export function kindCatalog(type: ProviderId) {

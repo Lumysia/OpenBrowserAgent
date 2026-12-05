@@ -622,7 +622,7 @@ export const esES: LocaleMessages = {
     workingBudgetDescription:
       "Cuánto mantiene a la vista el agente mientras trabaja, en miles de tokens. Cerca del límite, la salida antigua de las herramientas se aparta y el chat se resume. Nunca supera la ventana de contexto del modelo.",
     fastModelDescription:
-      "Se usa para tareas rápidas: acciones de la barra inteligente, páginas largas, resúmenes y títulos de chat. De forma predeterminada, el modelo del chat.",
+      "Se usa para tareas rápidas: acciones de la barra inteligente, páginas largas y resúmenes de chats largos. De forma predeterminada, el modelo del chat.",
     modelSameAsChat: "Igual que el modelo del chat",
     debugDescription:
       "Herramientas para desarrolladores para restablecer los datos de OpenBrowserAgent.",

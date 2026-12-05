@@ -521,7 +521,7 @@ export const zhCN: LocaleMessages = {
     workingBudgetDescription:
       "智能体工作时同时保留的内容量，单位为千 Token。接近上限时，较早的工具输出会被收起，对话会被总结。不会超过模型自身的上下文窗口。",
     fastModelDescription:
-      "用于智能工具栏操作、阅读长页面、总结和对话标题等快速任务。默认使用当前对话的模型。",
+      "用于智能工具栏操作、阅读长页面和总结长对话等快速任务。默认使用当前对话的模型。",
     modelSameAsChat: "与对话模型相同",
     debugDescription: "用于重置 OpenBrowserAgent 数据的开发工具。",
     debugResetTitle: "清除 OpenBrowserAgent 数据",

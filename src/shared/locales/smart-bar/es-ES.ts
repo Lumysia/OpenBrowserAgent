@@ -68,5 +68,5 @@ export const smartBarEsES: SmartBarLocaleMessages = {
   editActionsDescription:
     "Se muestran al seleccionar texto en un campo de texto. El resultado puede reemplazar la selección.",
   pinnedDescription:
-    "Las habilidades fijadas se ejecutan sobre el texto seleccionado con el modelo de la barra inteligente y muestran el resultado en una tarjeta.",
+    "Las habilidades fijadas se ejecutan sobre el texto seleccionado con el modelo rápido y muestran el resultado en una tarjeta.",
 };

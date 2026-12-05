@@ -63,6 +63,5 @@ export const smartBarZhTW: SmartBarLocaleMessages = {
   pageActionsDescription: "在頁面上選取文字時顯示。",
   editActions: "正在編輯的文字的操作",
   editActionsDescription: "在文字欄位中選取文字時顯示。結果可以取代所選內容。",
-  pinnedDescription:
-    "釘選的技能用智慧工具列的模型處理所選文字，並在卡片中顯示結果。",
+  pinnedDescription: "釘選的技能用快速模型處理所選文字，並在卡片中顯示結果。",
 };

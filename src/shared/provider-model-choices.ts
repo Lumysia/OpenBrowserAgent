@@ -1,8 +1,6 @@
 import { providerDisplayName, modelDisplayName } from "./model-display";
-import { catalogProvider } from "./provider-catalog";
+import { catalogProvider, catalogRouteModels } from "./provider-catalog";
 import type { ModelConfig, ProviderConfig } from "./types";
-
-const trimSlash = (url: string) => url.trim().replace(/\/+$/, "");
 
 export function catalogModelChoices(
   providerId: string,
@@ -15,18 +13,11 @@ export function catalogModelChoices(
     type: entry.type,
     label: config.label || entry.name,
   });
-  return entry.models
-    .filter(
-      (model) =>
-        model.api === entry.api &&
-        trimSlash(model.baseUrl) === trimSlash(entry.apiBaseUrl),
-    )
-    .map((model) => ({
-      id: `${providerId}:${model.id}`,
-      name: model.id,
-      displayName: modelDisplayName(provider, model.name || model.id),
-      ...(model.contextWindow ? { contextLength: model.contextWindow } : {}),
-    }));
+  return catalogRouteModels(entry).map((model) => ({
+    id: `${providerId}:${model.id}`,
+    name: model.id,
+    displayName: modelDisplayName(provider, model.name || model.id),
+  }));
 }
 
 export function mergeModelChoices(

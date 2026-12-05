@@ -309,3 +309,18 @@ test("a provider that needs no key agrees when its remote host is typed", () => 
   });
   assert.equal(remote.consent?.host, "ollama.example.com");
 });
+
+test("a withdrawal, a sign-out and a provider that arrived without permission are not undone by an edit that only moves the host or drops the sign-in", () => {
+  const keyed = { ...at("https://ai.example.com/v1"), apiKey: "sk" };
+  const withdrawn = withProviderConsent(keyed, false);
+  const moved = { ...withdrawn, baseUrl: "https://other.example.org/v1" };
+  assert.equal(withConsentFromEdit(withdrawn, moved).consent, undefined);
+  const signedIn = { ...keyed, signIn: "openrouter" as const };
+  const out = withProviderConsent(signedIn, false);
+  assert.equal(
+    withConsentFromEdit(out, { ...out, signIn: undefined }).consent,
+    undefined,
+  );
+  const typed = withConsentFromEdit(withdrawn, { ...withdrawn, apiKey: "sk2" });
+  assert.equal(typed.consent?.host, "ai.example.com");
+});

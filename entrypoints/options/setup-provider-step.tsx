@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { catalogModelChoices } from "../../src/shared/provider-model-choices";
+import {
+  catalogModelChoices,
+  mergeModelChoices,
+} from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { ChevronDown, Loader2, PlugZap } from "lucide-react";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
@@ -128,9 +131,10 @@ function SetupProviderForm({
   const { result } = test;
   const testing = result.state === "testing";
   const model = draft.models?.[0];
-  const choices = test.listed.length
-    ? test.listed
-    : catalogModelChoices(providerId, draft);
+  const choices = mergeModelChoices(
+    catalogModelChoices(providerId, draft),
+    test.listed,
+  );
   const canType =
     providerManualModels(draft) &&
     (result.state === "noModels" ||
@@ -157,7 +161,7 @@ function SetupProviderForm({
             }}
           >
             <SelectTrigger aria-label={s.model}>
-              <SelectValue />
+              <SelectValue placeholder={t.options.selectModelToAdd} />
             </SelectTrigger>
             <SelectContent>
               {choices.map((item) => (

@@ -614,7 +614,7 @@ export const ptBR: LocaleMessages = {
     workingBudgetDescription:
       "Quanto o agente mantém à vista enquanto trabalha, em milhares de tokens. Perto do limite, a saída antiga das ferramentas é separada e o chat é resumido. Nunca passa da janela de contexto do modelo.",
     fastModelDescription:
-      "Usado em tarefas rápidas: ações da barra inteligente, páginas longas, resumos e títulos de conversa. Por padrão, o modelo da conversa.",
+      "Usado em tarefas rápidas: ações da barra inteligente, páginas longas e resumos de conversas longas. Por padrão, o modelo da conversa.",
     modelSameAsChat: "Igual ao modelo da conversa",
     debugDescription:
       "Ferramentas de desenvolvedor para redefinir dados do OpenBrowserAgent.",

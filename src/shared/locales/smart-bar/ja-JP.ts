@@ -68,5 +68,5 @@ export const smartBarJaJP: SmartBarLocaleMessages = {
   editActionsDescription:
     "テキスト入力欄でテキストを選択したときに表示されます。結果で選択範囲を置き換えられます。",
   pinnedDescription:
-    "ピン留めしたスキルは、選択したテキストに対してスマートバーのモデルで実行され、結果がカードに表示されます。",
+    "ピン留めしたスキルは、選択したテキストに対して高速モデルで実行され、結果がカードに表示されます。",
 };

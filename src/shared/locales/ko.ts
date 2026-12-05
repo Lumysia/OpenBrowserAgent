@@ -552,7 +552,7 @@ export const ko: LocaleMessages = {
     workingBudgetDescription:
       "에이전트가 작업하는 동안 유지하는 양을 천 토큰 단위로 설정합니다. 한도에 가까워지면 오래된 도구 출력을 따로 보관하고 채팅을 요약합니다. 모델 자체의 컨텍스트 창을 넘지 않습니다.",
     fastModelDescription:
-      "스마트 바 동작, 긴 페이지 읽기, 요약, 채팅 제목 같은 빠른 작업에 사용합니다. 기본값은 해당 채팅의 모델입니다.",
+      "스마트 바 동작, 긴 페이지 읽기, 긴 채팅 요약 같은 빠른 작업에 사용합니다. 기본값은 해당 채팅의 모델입니다.",
     modelSameAsChat: "채팅 모델과 동일",
     debugDescription: "OpenBrowserAgent 데이터를 초기화하는 개발자 도구입니다.",
     debugResetTitle: "OpenBrowserAgent 데이터 지우기",

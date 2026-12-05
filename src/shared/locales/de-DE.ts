@@ -624,7 +624,7 @@ export const deDE: LocaleMessages = {
     workingBudgetDescription:
       "Wie viel der Agent beim Arbeiten im Blick behält, in tausend Tokens. Nähert sich der Chat dem Limit, wird ältere Tool-Ausgabe beiseitegelegt und der Chat zusammengefasst. Das Kontextfenster des Modells bleibt die Obergrenze.",
     fastModelDescription:
-      "Für schnelle Aufgaben: Smart-Bar-Aktionen, das Lesen langer Seiten, Zusammenfassungen und Chat-Titel. Standardmäßig das Modell des Chats.",
+      "Für schnelle Aufgaben: Smart-Bar-Aktionen, das Lesen langer Seiten und das Zusammenfassen langer Chats. Standardmäßig das Modell des Chats.",
     modelSameAsChat: "Wie das Chatmodell",
     debugDescription:
       "Entwicklertools zum Zurücksetzen von OpenBrowserAgent-Daten.",
