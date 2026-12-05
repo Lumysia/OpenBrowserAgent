@@ -131,7 +131,7 @@ export const tasksZhTW: TasksLocaleMessages = {
       "此瀏覽器沒有系統通知：結果會顯示在工具列按鈕和任務清單中。",
   },
   tool: {
-    tasks: { running: "正在管理任務", done: "已管理任務" },
-    taskResult: { running: "正在回報結果", done: "已回報結果" },
+    tasks: { running: "正在管理任務", done: "管理了任務" },
+    taskResult: { running: "正在回報結果", done: "回報了結果" },
   },
 };

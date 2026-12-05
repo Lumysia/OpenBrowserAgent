@@ -189,23 +189,52 @@ export const displayEsES: DisplayMessages = {
       }),
       other: plural({ one: "{count} paso más", other: "{count} pasos más" }),
     },
+    runSteps: plural({ one: "{count} paso", other: "{count} pasos" }),
     runFailed: plural({ one: "{count} con error", other: "{count} con error" }),
+    tabTitles: {
+      list: "Pestañas listadas",
+      open: "Pestaña abierta",
+      switch: "Pestaña cambiada",
+      close: "Pestañas cerradas",
+      navigate: "Página abierta",
+      back: "Página anterior",
+      forward: "Página siguiente",
+      reload: "Página recargada",
+      group: "Pestañas agrupadas",
+      ungroup: "Grupo de pestañas deshecho",
+    },
     runSummary: {
+      tabsOpen: plural({
+        one: "{count} pestaña abierta",
+        other: "{count} pestañas abiertas",
+      }),
+      tabsNavigate: plural({
+        one: "{count} página abierta",
+        other: "{count} páginas abiertas",
+      }),
+      tabsClose: plural({
+        one: "{count} pestaña cerrada",
+        other: "{count} pestañas cerradas",
+      }),
       tabs: plural({
-        one: "pestañas gestionadas {count} vez",
-        other: "pestañas gestionadas {count} veces",
+        one: "{count} acción en pestañas",
+        other: "{count} acciones en pestañas",
       }),
       snapshot: plural({
-        one: "estructura de la página leída {count} vez",
-        other: "estructura de la página leída {count} veces",
+        one: "{count} página revisada",
+        other: "{count} páginas revisadas",
       }),
       find: plural({
         one: "{count} búsqueda en la página",
         other: "{count} búsquedas en páginas",
       }),
-      read: plural({
-        one: "{count} fuente leída",
-        other: "{count} fuentes leídas",
+      readPages: plural({
+        one: "{count} página leída",
+        other: "{count} páginas leídas",
+      }),
+      readFiles: plural({
+        one: "{count} archivo leído",
+        other: "{count} archivos leídos",
       }),
       extract: plural({
         one: "{count} respuesta extraída",
@@ -232,40 +261,40 @@ export const displayEsES: DisplayMessages = {
         other: "{count} preguntas hechas",
       }),
       toolSearch: plural({
-        one: "herramientas cargadas {count} vez",
-        other: "herramientas cargadas {count} veces",
+        one: "{count} herramienta cargada",
+        other: "{count} herramientas cargadas",
       }),
       downloads: plural({
-        one: "descargas gestionadas {count} vez",
-        other: "descargas gestionadas {count} veces",
+        one: "{count} descarga gestionada",
+        other: "{count} descargas gestionadas",
       }),
       skills: plural({
-        one: "habilidades usadas {count} vez",
-        other: "habilidades usadas {count} veces",
+        one: "{count} habilidad usada",
+        other: "{count} habilidades usadas",
       }),
       workspace: plural({
-        one: "espacio de trabajo usado {count} vez",
-        other: "espacio de trabajo usado {count} veces",
+        one: "{count} archivo del espacio de trabajo usado",
+        other: "{count} archivos del espacio de trabajo usados",
       }),
       chatHistory: plural({
-        one: "historial de chats leído {count} vez",
-        other: "historial de chats leído {count} veces",
+        one: "{count} chat consultado",
+        other: "{count} chats consultados",
       }),
       subAgent: plural({
         one: "{count} subagente ejecutado",
         other: "{count} subagentes ejecutados",
       }),
       mcpServers: plural({
-        one: "servidores MCP gestionados {count} vez",
-        other: "servidores MCP gestionados {count} veces",
+        one: "{count} servidor MCP gestionado",
+        other: "{count} servidores MCP gestionados",
       }),
       localCommand: plural({
         one: "{count} comando local ejecutado",
         other: "{count} comandos locales ejecutados",
       }),
       localBridges: plural({
-        one: "puentes de ejecución gestionados {count} vez",
-        other: "puentes de ejecución gestionados {count} veces",
+        one: "{count} puente de ejecución gestionado",
+        other: "{count} puentes de ejecución gestionados",
       }),
       generateImage: plural({
         one: "{count} imagen generada",
@@ -276,16 +305,16 @@ export const displayEsES: DisplayMessages = {
         other: "{count} scripts ejecutados",
       }),
       runCode: plural({
-        one: "código ejecutado {count} vez",
-        other: "código ejecutado {count} veces",
+        one: "{count} fragmento de código ejecutado",
+        other: "{count} fragmentos de código ejecutados",
       }),
       devtools: plural({
-        one: "diagnóstico realizado {count} vez",
-        other: "diagnóstico realizado {count} veces",
+        one: "{count} diagnóstico",
+        other: "{count} diagnósticos",
       }),
       tasks: plural({
-        one: "tareas gestionadas {count} vez",
-        other: "tareas gestionadas {count} veces",
+        one: "{count} tarea gestionada",
+        other: "{count} tareas gestionadas",
       }),
       taskResult: plural({
         one: "{count} resultado informado",

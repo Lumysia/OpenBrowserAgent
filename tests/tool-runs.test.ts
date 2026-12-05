@@ -4,7 +4,10 @@ import {
   assistantSegments,
   MIN_FOLDED_TOOL_CALLS,
 } from "../entrypoints/sidepanel/tool-runs";
-import { toolRunSummary } from "../entrypoints/sidepanel/tool-step-summary";
+import {
+  RUN_SUMMARY_PHRASES,
+  toolRunSummary,
+} from "../entrypoints/sidepanel/tool-step-summary";
 import { getMessages } from "../src/shared/i18n";
 import { TOOL_NAME } from "../src/shared/tool-names";
 import { UI_LANGUAGES } from "../src/shared/ui-languages";
@@ -108,13 +111,15 @@ test("the run key stays the first call's id while the run grows", () => {
   assert.equal(after[0].type === "run" && after[0].key, "a");
 });
 
-test("a run summary counts calls per kind, most frequent first", () => {
+test("a run summary names the three most frequent kinds", () => {
   const t = getMessages("en-US");
   const calls = [
     tool("a", TOOL_NAME.webSearch),
     tool("b", TOOL_NAME.read, { source: "tab:1" }),
     tool("c", TOOL_NAME.read, { source: "tab:1" }),
-    tool("d", TOOL_NAME.read, { source: "https://example.com" }),
+    tool("d", TOOL_NAME.read, {
+      sources: ["https://example.com", "https://example.org"],
+    }),
     tool("e", TOOL_NAME.act, {
       steps: [
         { action: "click" },
@@ -125,9 +130,29 @@ test("a run summary counts calls per kind, most frequent first", () => {
     }),
     tool("f", "mcp__docs__lookup"),
   ].map((part) => ({ name: part.toolName as string, part }));
+  assert.equal(RUN_SUMMARY_PHRASES, 3);
   assert.equal(
     toolRunSummary(calls, t),
-    "Read 2 sources, clicked 2 elements, searched the web 1 time, typed in 1 field, ran 1 other step, called 1 tool",
+    "read 3 pages, clicked 2 elements, ran 1 web search",
+  );
+});
+
+test("read tells pages from files, and tabs count by what they did", () => {
+  const t = getMessages("en-US");
+  const calls = [
+    tool("a", TOOL_NAME.read, { source: "attachment:1" }),
+    tool("b", TOOL_NAME.read, { source: "workspace:notes.md" }),
+    tool("c", TOOL_NAME.tabs, { action: "open" }),
+    tool("d", TOOL_NAME.tabs, { action: "open" }),
+    tool("e", TOOL_NAME.tabs, { action: "list" }),
+  ].map((part) => ({ name: part.toolName as string, part }));
+  assert.equal(
+    toolRunSummary(calls, t),
+    "read 2 files, opened 2 tabs, 1 tab action",
+  );
+  assert.equal(
+    toolRunSummary(calls, getMessages("zh-CN")),
+    "读了 2 个文件，打开了 2 个标签页，操作了 1 次标签页",
   );
 });
 
@@ -141,7 +166,7 @@ test("act steps count only the ones that ran", () => {
   };
   assert.equal(
     toolRunSummary([{ name: TOOL_NAME.act, part }], t),
-    "Clicked 1 element",
+    "clicked 1 element",
   );
 });
 

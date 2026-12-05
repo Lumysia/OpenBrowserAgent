@@ -75,36 +75,27 @@
   color: var(--destructive);
 }
 
-.tool-run .tool-fold-text {
-  align-items: center;
+.tool-run-summary {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tool-run .tool-fold-title {
-  flex: 0 1 auto;
-  display: -webkit-box;
-  line-height: 1.4;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+.tool-run-steps {
+  font-weight: 500;
 }
 .tool-run-failed {
   color: var(--destructive);
+  font-weight: 600;
 }
-.tool-run-failed::after {
+:is(.tool-run-failed, .tool-run-phrases)::before {
   content: " · ";
   color: var(--muted-foreground);
+  font-weight: 400;
 }
-.tool-run-icons {
-  flex: none;
-  display: inline-flex;
-}
-.tool-run-icons .tool-icon {
-  background: color-mix(in oklab, var(--accent-softer) 34%, var(--background));
-}
-.tool-run-icons .tool-icon + .tool-icon {
-  margin-inline-start: -5px;
-  box-shadow: 0 0 0 1.5px var(--background);
-}
-
 .tool-run-list {
   min-width: 0;
   display: grid;

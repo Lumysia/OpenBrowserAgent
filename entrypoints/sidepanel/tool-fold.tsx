@@ -25,8 +25,6 @@ import { toolRunSummary } from "./tool-step-summary";
 import { toolView, type ToolView } from "./tool-view";
 import { foldStateKey, useFoldState } from "./use-fold-state";
 
-const RUN_ICON_LIMIT = 3;
-
 type ToolItem = { type: "tool"; part: ChatPart; view: ToolView };
 type FoldItem = ToolItem | { type: "reasoning"; part: ChatPart };
 
@@ -73,13 +71,17 @@ export function ToolRun({
   const settledCalls = calls.filter((item) => !live.includes(item));
   const summarized = settledCalls.length ? settledCalls : calls;
   const failed = calls.filter((item) => item.view.failed).length;
-  const icons = [...new Map(summarized.map((item) => [item.view.name, item]))]
-    .slice(0, RUN_ICON_LIMIT)
-    .map(([name, item]) => (
-      <span key={name} className="tool-icon">
-        {toolPartIcon(item.view, item.part)}
-      </span>
-    ));
+  const summary = toolRunSummary(
+    summarized.map(({ view, part }) => ({ name: view.name, part })),
+    t,
+  );
+  const frequency = new Map<string, ToolItem[]>();
+  for (const item of summarized)
+    frequency.set(item.view.name, [
+      ...(frequency.get(item.view.name) || []),
+      item,
+    ]);
+  const [[lead]] = [...frequency.values()].sort((a, b) => b.length - a.length);
   const row = (item: FoldItem) => (
     <FoldRow
       key={item.part.id}
@@ -96,22 +98,19 @@ export function ToolRun({
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger asChild>
           <Button variant="ghost" className="tool-fold-trigger">
-            <span className="tool-run-icons">{icons}</span>
-            <span className="tool-fold-text">
-              <strong className="tool-fold-title">
-                {!!failed && (
-                  <span className="tool-run-failed">
-                    {formatCount(t.display.toolSteps.runFailed, failed)}
-                  </span>
-                )}
-                {toolRunSummary(
-                  summarized.map(({ view, part }) => ({
-                    name: view.name,
-                    part,
-                  })),
-                  t,
-                )}
-              </strong>
+            <span className="tool-icon">
+              {toolPartIcon(lead.view, lead.part)}
+            </span>
+            <span className="tool-run-summary">
+              <span className="tool-run-steps">
+                {formatCount(t.display.toolSteps.runSteps, calls.length)}
+              </span>
+              {!!failed && (
+                <span className="tool-run-failed">
+                  {formatCount(t.display.toolSteps.runFailed, failed)}
+                </span>
+              )}
+              {!!summary && <span className="tool-run-phrases">{summary}</span>}
             </span>
             <ChevronDown size={14} className="ui-accordion-chevron" />
           </Button>

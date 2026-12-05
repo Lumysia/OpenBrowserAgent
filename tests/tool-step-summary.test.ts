@@ -95,7 +95,8 @@ test("tool steps show no raw tab ids, and keep them in the details", () => {
     part(TOOL_NAME.tabs, { action: "open" }, { tabId: 7, title: "Docs" }),
     t,
   );
-  assert.equal(tabs.description, "Opened · Docs");
+  assert.equal(tabs.title, "Opened a tab");
+  assert.equal(tabs.description, "Docs");
   for (const display of [act, snapshot, tabs])
     assert.doesNotMatch(display.description, /Tab \d|1928449456/);
   assert.match(

@@ -169,17 +169,24 @@ test(
       const folded = await runState(panel, 1);
       assert.equal(folded.expanded, "false");
       assert.deepEqual(folded.rows, []);
-      assert.ok(
-        folded.summary.startsWith(
-          `${formatCount(t.display.toolSteps.runFailed, 1)}`,
-        ),
+      const steps = t.display.toolSteps;
+      assert.equal(
         folded.summary,
+        [
+          formatCount(steps.runSteps, 3),
+          formatCount(steps.runFailed, 1),
+          formatCount(steps.runSummary.tabs, 3),
+        ].join(""),
       );
-      assert.ok(
-        folded.summary
-          .toLowerCase()
-          .includes(formatCount(t.display.toolSteps.runSummary.tabs, 3)),
-        folded.summary,
+      assert.equal(
+        await panel.call(() => {
+          const line = document.querySelectorAll(".tool-run-summary")[1];
+          return line.getClientRects().length === 1 &&
+            line.scrollHeight <= line.clientHeight + 1
+            ? getComputedStyle(line).fontWeight
+            : "wrapped";
+        }),
+        "400",
       );
       const order = await panel.call(() =>
         [
@@ -217,8 +224,8 @@ test(
       assert.deepEqual(
         opened.rows.map((row) => [row.title, row.state]),
         [
-          [tabsLabel.done, "done"],
-          [tabsLabel.done, "done"],
+          [t.display.toolSteps.tabTitles.list, "done"],
+          [t.display.toolSteps.tabTitles.list, "done"],
           [tabsLabel.done, "error"],
         ],
       );

@@ -131,7 +131,7 @@ export const tasksZhCN: TasksLocaleMessages = {
       "此浏览器没有系统通知：结果会显示在工具栏按钮和任务列表中。",
   },
   tool: {
-    tasks: { running: "正在管理任务", done: "已管理任务" },
-    taskResult: { running: "正在报告结果", done: "已报告结果" },
+    tasks: { running: "正在管理任务", done: "管理了任务" },
+    taskResult: { running: "正在报告结果", done: "报告了结果" },
   },
 };

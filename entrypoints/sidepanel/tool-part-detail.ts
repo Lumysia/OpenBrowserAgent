@@ -50,7 +50,7 @@ const DETAILS: Record<
   [TOOL_NAME.tabs]: (input, output, t) =>
     input.action === "list"
       ? countLabel(t.display.toolSteps.tabs, output.count)
-      : compactJoin([actionLabel(input.action, t), pageLabel(output)]),
+      : pageLabel(output),
   [TOOL_NAME.snapshot]: (input, output, t) =>
     compactJoin([
       pageLabel(output),
@@ -167,6 +167,10 @@ const OUTCOMES: Record<
   ) => ToolStepOutcome | undefined
 > = {
   [TOOL_NAME.downloads]: downloadsOutcome,
+  [TOOL_NAME.tabs]: (input, output, t, state) => {
+    const title = knownLabel(t.display.toolSteps.tabTitles, input.action);
+    return state === "done" && title ? { title } : undefined;
+  },
   [TOOL_NAME.ask]: (input, output, t, state) =>
     state !== "running" && !questionToolSubmittedAnswers(output).length
       ? { title: t.sidepanel.questionUnanswered }
