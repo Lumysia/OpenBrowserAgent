@@ -37,10 +37,27 @@
   margin-left: auto;
 }
 .provider-add-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: 10px;
+}
+.provider-sign-in {
+  display: grid;
+  gap: var(--space-2);
+}
+.provider-sign-in-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.provider-sign-in p {
+  margin: 0;
+  line-height: 1.45;
+}
+.provider-sign-in-status {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .provider-error-text {
   margin: 0;
@@ -356,12 +373,6 @@
 @media (max-width: 720px) {
   .option-add-file-row {
     grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-  .provider-add-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .provider-add-row .ui-button {
-    justify-self: start;
   }
   .model-row-header {
     display: grid;

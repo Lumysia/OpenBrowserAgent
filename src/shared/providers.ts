@@ -2,21 +2,25 @@ type ProviderApi =
   | "openai-completions"
   | "openai-responses"
   | "anthropic-messages"
-  | "google-generative-ai";
-
-type ProviderThinkingFormat = "openai" | "openrouter" | "deepseek" | "zai";
+  | "google-generative-ai"
+  | "mistral-conversations";
 
 const PROVIDER_APIS = {
   "openai-completions": { authHeader: "authorization", modelList: "openai" },
   "openai-responses": { authHeader: "authorization", modelList: "openai" },
   "anthropic-messages": { authHeader: "x-api-key", modelList: "anthropic" },
   "google-generative-ai": { authHeader: "x-goog-api-key", modelList: "gemini" },
+  "mistral-conversations": { authHeader: "authorization", modelList: "openai" },
 } as const satisfies Record<
   ProviderApi,
   { authHeader: string; modelList: ProviderModelList }
 >;
 
 export type ProviderModelList = "openai" | "anthropic" | "gemini" | "ollama";
+
+export function isProviderApi(api: string): api is ProviderApi {
+  return Object.hasOwn(PROVIDER_APIS, api);
+}
 
 type ProviderType = {
   label: string;
@@ -26,8 +30,8 @@ type ProviderType = {
   alternateBaseUrls?: readonly string[];
   sdkEndpoint?: string;
   apiPath?: string;
-  reasoningParam?: "reasoning_effort" | "reasoning.effort";
-  thinkingFormat?: ProviderThinkingFormat;
+  catalogBasePath?: string;
+  sendsReasoningEffort?: boolean;
   quickReasoningEffort?: boolean;
   thinkingSwitch?: boolean;
   quickTaskConcurrency?: number;
@@ -45,7 +49,7 @@ export const PROVIDERS = {
     customEndpoint: true,
     api: "openai-completions",
     defaultBaseUrl: "https://api.openai.com/v1",
-    reasoningParam: "reasoning_effort",
+    sendsReasoningEffort: true,
     thinkingSwitch: true,
     addable: true,
     manualModels: true,
@@ -64,6 +68,7 @@ export const PROVIDERS = {
     customEndpoint: true,
     api: "anthropic-messages",
     defaultBaseUrl: "https://api.anthropic.com/v1",
+    catalogBasePath: "/v1",
     addable: true,
     manualModels: true,
   },
@@ -86,56 +91,11 @@ export const PROVIDERS = {
     legacyLabel: "Gemini",
     api: "google-generative-ai",
     sdkEndpoint: "https://generativelanguage.googleapis.com/v1beta",
-    addable: true,
   },
-  deepseek: {
-    label: "DeepSeek",
-    api: "openai-completions",
-    defaultBaseUrl: "https://api.deepseek.com/v1",
-    reasoningParam: "reasoning_effort",
-    thinkingFormat: "deepseek",
-    addable: true,
-  },
-  openrouter: {
-    label: "OpenRouter",
-    api: "openai-completions",
-    defaultBaseUrl: "https://openrouter.ai/api/v1",
-    reasoningParam: "reasoning.effort",
-    thinkingFormat: "openrouter",
-    addable: true,
-  },
-  aihubmix: {
-    label: "AIHubMix",
-    api: "openai-completions",
-    defaultBaseUrl: "https://aihubmix.com/v1",
-    reasoningParam: "reasoning_effort",
-    thinkingSwitch: true,
-    addable: true,
-  },
-  glm: {
-    label: "Z.ai (Zhipu)",
-    api: "openai-completions",
-    defaultBaseUrl: "https://api.z.ai/api/paas/v4",
-    alternateBaseUrls: ["https://open.bigmodel.cn/api/paas/v4"],
-    reasoningParam: "reasoning_effort",
-    thinkingFormat: "zai",
-    addable: true,
-  },
-  aigateway: {
-    label: "Vercel AI Gateway",
-    api: "openai-completions",
-    defaultBaseUrl: "https://api.ai-gateway.workers.dev/v1",
-    thinkingSwitch: true,
-    addable: true,
-  },
-  minimax: {
-    label: "Minimax",
-    api: "openai-completions",
-    defaultBaseUrl: "https://api.minimax.io/v1",
-    alternateBaseUrls: ["https://api.minimaxi.com/v1"],
-    thinkingSwitch: true,
-    manualModels: true,
-    addable: true,
+  mistral: {
+    label: "Mistral",
+    api: "mistral-conversations",
+    catalogBasePath: "/v1",
   },
 } as const satisfies Record<
   string,
@@ -159,6 +119,10 @@ export function providerType(type: string | undefined): ProviderType {
 export const ADD_PROVIDER_TYPES = PROVIDER_TYPES.filter(
   (type) => providerType(type).addable,
 );
+
+export function providerKindOfApi(api: string): ProviderId | undefined {
+  return PROVIDER_TYPES.find((type) => providerType(type).api === api);
+}
 
 export function providerApiStyles(type: string | undefined): ProviderId[] {
   const base = (providerType(type).apiStyleOf ?? type) as string;

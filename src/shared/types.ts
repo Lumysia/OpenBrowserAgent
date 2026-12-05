@@ -1,3 +1,4 @@
+import type { SignInId } from "./provider-sign-in";
 import type { UploadedAttachmentKind } from "./attachments";
 import type { AgentIconId } from "./agent-icon-registry";
 import type { ToolGroup } from "./agents";
@@ -24,6 +25,8 @@ export type ModelConfig = {
 export type ProviderConfig = {
   id?: string;
   type?: ProviderId;
+  catalog?: string;
+  signIn?: SignInId;
   label?: string;
   apiKey?: string;
   baseUrl?: string;

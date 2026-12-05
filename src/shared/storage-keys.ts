@@ -38,6 +38,8 @@ export const STORAGE_KEYS = {
   pageTranslateButtonPosition: "page-translate-button-position",
   ignoreSyncedProvidersForBootstrap: "ignore-synced-providers-for-bootstrap",
   learnedModelLimits: "learned-model-limits",
+  providerCredentials: "provider-credentials",
+  oauthHostId: "oauth-host-id",
   setupDone: "setup-done",
   storageMigrations: "storage-migrations",
   sidePanelHandoff: "smart-bar-handoff",

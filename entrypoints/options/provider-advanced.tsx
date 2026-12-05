@@ -1,9 +1,9 @@
 import type { Messages } from "../../src/shared/i18n";
+import type { ProviderId } from "../../src/shared/providers";
 import {
   providerApiStyles,
   providerBaseUrlPlacement,
-  type ProviderId,
-} from "../../src/shared/providers";
+} from "../../src/shared/provider-traits";
 import { hasThinkingSwitch } from "../../src/shared/thinking-switch";
 import type { ProviderConfig } from "../../src/shared/types";
 import {
@@ -29,8 +29,8 @@ export function ProviderAdvanced({
   onChange: (value: ProviderConfig) => void;
 }) {
   const provider = value.type || "openai";
-  const styles = providerApiStyles(provider);
-  const baseUrlHere = providerBaseUrlPlacement(provider) === "advanced";
+  const styles = providerApiStyles(value);
+  const baseUrlHere = providerBaseUrlPlacement(value) === "advanced";
   const fields = [
     styles.length > 0 && (
       <Label key="style">
@@ -61,12 +61,10 @@ export function ProviderAdvanced({
     <ProviderThinkingSwitch
       key="thinking"
       t={t}
-      provider={provider}
       value={value}
       onChange={onChange}
     />,
   ];
-  if (!styles.length && !baseUrlHere && !hasThinkingSwitch(provider))
-    return null;
+  if (!styles.length && !baseUrlHere && !hasThinkingSwitch(value)) return null;
   return <Disclosure label={t.options.advanced}>{fields}</Disclosure>;
 }

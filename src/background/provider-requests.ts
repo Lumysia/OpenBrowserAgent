@@ -22,6 +22,8 @@ import {
   type ListedModel,
 } from "../shared/provider-model-list";
 import { providerTypeFromId } from "../shared/provider-instances";
+import { providerRequestKey } from "../shared/sign-in/flows";
+import { withCatalogBaseUrl } from "../shared/provider-catalog";
 import type { ModelConfig } from "../shared/types";
 import { providerModel } from "./model-resolver";
 import { MODEL_CHECK } from "../shared/model-notes";
@@ -53,10 +55,15 @@ export async function listModels({
 > {
   assertProviderConsent(providerId, config);
   const type = providerTypeFromId(providerId, config.type);
+  const apiKey = await providerRequestKey(providerId, config);
   const listed = new Map<string, ListedModel>();
   let cursor: Record<string, string> | undefined;
   for (let page = 0; page < MODEL_LIST_MAX_PAGES; page++) {
-    const { url, headers } = modelListRequest(type, config, cursor);
+    const { url, headers } = modelListRequest(
+      type,
+      { ...withCatalogBaseUrl(config), apiKey },
+      cursor,
+    );
     const response = await fetch(url, { headers });
     if (!response.ok)
       throw new Error(
@@ -89,6 +96,7 @@ async function modelReasoning({
   if (!choice) return { levels: [], effort: REASONING_DEFAULT };
   const config = {
     provider: choice.provider.type || "openai",
+    catalog: choice.provider.catalog,
     modelName: choice.model.name || choice.model.id,
     thinkingLevels: choice.model.thinkingLevels,
   };

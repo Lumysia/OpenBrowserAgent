@@ -1,5 +1,5 @@
 import type { ProviderConfig } from "./types";
-import { providerType, type ProviderId } from "./providers";
+import { providerType } from "./providers";
 
 export const THINKING_SWITCH = {
   auto: "auto",
@@ -18,16 +18,17 @@ export const THINKING_SWITCH_OPTIONS: ThinkingSwitch[] = [
   THINKING_SWITCH.none,
 ];
 
-export function hasThinkingSwitch(type: ProviderId) {
-  return !!providerType(type).thinkingSwitch;
+export function hasThinkingSwitch(
+  config: Pick<ProviderConfig, "type" | "catalog">,
+) {
+  return !config.catalog && !!providerType(config.type).thinkingSwitch;
 }
 
 export function providerThinkingSwitch(
-  type: ProviderId,
-  config: Pick<ProviderConfig, "thinkingSwitch">,
+  config: Pick<ProviderConfig, "type" | "catalog" | "thinkingSwitch">,
 ): ThinkingSwitch {
   const value = config.thinkingSwitch;
-  return hasThinkingSwitch(type) &&
+  return hasThinkingSwitch(config) &&
     value &&
     THINKING_SWITCH_OPTIONS.includes(value)
     ? value

@@ -1,6 +1,7 @@
 import { plural } from "../plural";
 import { contextMenuJaJP } from "./context-menu/ja-JP";
 import { providerConsentJaJP } from "./provider-consent/ja-JP";
+import { providerSignInJaJP } from "./provider-sign-in/ja-JP";
 import { displayJaJP } from "./display/ja-JP";
 import { pageTranslateJaJP } from "./page-translate/ja-JP";
 import { pageToolsJaJP } from "./page-tools/ja-JP";
@@ -611,6 +612,7 @@ export const jaJP: LocaleMessages = {
   contextMenu: contextMenuJaJP,
   downloads: downloadsJaJP,
   providerConsent: providerConsentJaJP,
+  providerSignIn: providerSignInJaJP,
   sync: syncJaJP,
   themes: themesJaJP,
   display: displayJaJP,

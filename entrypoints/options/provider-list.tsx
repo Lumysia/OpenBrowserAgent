@@ -1,34 +1,22 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import {
-  ADD_PROVIDER_TYPES,
-  type ProviderId,
-} from "../../src/shared/providers";
-import {
-  Accordion,
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../src/ui/components";
+import { Accordion, Button } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
-import { providerTypeLabel } from "../../src/ui/provider-display";
 import { ProviderAccordion } from "./provider-accordion";
+import type { ProviderChoice } from "./provider-choices";
+import { ProviderPicker } from "./provider-picker";
 import { useProviders } from "./use-providers";
 
 export function ProviderList() {
   const t = useMessages();
   const { providers, addProvider, updateProvider, deleteProvider, modelAdded } =
     useProviders();
-  const [providerType, setProviderType] = useState<ProviderId>("openai");
   const [openProviders, setOpenProviders] = useState<string[]>([]);
 
   if (!providers) return null;
 
-  function add() {
-    const providerId = addProvider(providerType);
+  function add(choice: ProviderChoice) {
+    const providerId = addProvider(choice);
     setOpenProviders((items) =>
       items.includes(providerId) ? items : [providerId, ...items],
     );
@@ -37,10 +25,11 @@ export function ProviderList() {
   return (
     <div className="stack">
       <div className="provider-add-row">
-        <ProviderTypeSelect value={providerType} onChange={setProviderType} />
-        <Button onClick={add}>
-          <Plus size={16} /> {t.sidepanel.addProvider}
-        </Button>
+        <ProviderPicker onPick={add}>
+          <Button>
+            <Plus size={16} /> {t.sidepanel.addProvider}
+          </Button>
+        </ProviderPicker>
       </div>
       <Accordion
         type="multiple"
@@ -60,34 +49,5 @@ export function ProviderList() {
         ))}
       </Accordion>
     </div>
-  );
-}
-
-export function ProviderTypeSelect({
-  value,
-  placeholder,
-  onChange,
-}: {
-  value: ProviderId | undefined;
-  placeholder?: string;
-  onChange: (type: ProviderId) => void;
-}) {
-  const t = useMessages();
-  return (
-    <Select
-      value={value ?? ""}
-      onValueChange={(next) => onChange(next as ProviderId)}
-    >
-      <SelectTrigger aria-label={t.options.providers}>
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {ADD_PROVIDER_TYPES.map((type) => (
-          <SelectItem key={type} value={type}>
-            {providerTypeLabel(type, t)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }

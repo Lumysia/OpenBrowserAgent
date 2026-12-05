@@ -45,7 +45,6 @@ async function pickType(page) {
   );
   await clickElement(page, '[role="option"]', {
     text: t.display.providerTypes[TYPE],
-    exact: true,
   });
   await poll(async () => !!(await storedProviders(page))[TYPE]);
 }

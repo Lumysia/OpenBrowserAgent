@@ -24,13 +24,7 @@ export function reasoningRequestParams(
   provider: ProviderId,
   effort: ThinkingLevel | undefined,
 ): Record<string, unknown> {
-  if (!effort) return {};
-  switch (providerType(provider).reasoningParam) {
-    case "reasoning.effort":
-      return { reasoning: { effort } };
-    case "reasoning_effort":
-      return { reasoning_effort: effort };
-    default:
-      return {};
-  }
+  return effort && providerType(provider).sendsReasoningEffort
+    ? { reasoning_effort: effort }
+    : {};
 }

@@ -27,8 +27,8 @@ test("OpenAI-compatible endpoints list models at /models with a bearer key", () 
       headers: { authorization: "Bearer sk-1" },
     },
   );
-  assert.deepEqual(modelListRequest("deepseek", {}), {
-    url: "https://api.deepseek.com/v1/models",
+  assert.deepEqual(modelListRequest("openai", {}), {
+    url: "https://api.openai.com/v1/models",
     headers: {},
   });
   assert.deepEqual(
@@ -45,9 +45,7 @@ test("OpenAI-compatible endpoints list models at /models with a bearer key", () 
     ],
   );
   assert.deepEqual(
-    parseModelList("openrouter", { models: ["a", "b"] }).map(
-      (model) => model.name,
-    ),
+    parseModelList("openai", { models: ["a", "b"] }).map((model) => model.name),
     ["a", "b"],
   );
   assert.deepEqual(parseModelList("openai", { error: "nope" }), []);
@@ -126,11 +124,26 @@ test("every type lists its models one known way, and offers its default base URL
     if (options.length)
       assert.equal(options[0], providerType(type).defaultBaseUrl);
   }
-  assert.deepEqual(providerBaseUrlOptions("glm"), [
-    "https://api.z.ai/api/paas/v4",
-    "https://open.bigmodel.cn/api/paas/v4",
-  ]);
   assert.deepEqual(providerBaseUrlOptions("openai"), []);
+});
+
+test("the list Sign in with ChatGPT serves names its models by slug and hides the unlisted", () => {
+  assert.deepEqual(
+    parseModelList("openai", {
+      models: [
+        { slug: "gpt-a", display_name: "GPT A", visibility: "list" },
+        { slug: "gpt-hidden", display_name: "Hidden", visibility: "hide" },
+        { slug: "gpt-b", visibility: "list", context_window: 272000 },
+        { slug: "gpt-c" },
+        { display_name: "No identifier", visibility: "list" },
+      ],
+    }),
+    [
+      { name: "gpt-a", label: "GPT A", contextLength: undefined },
+      { name: "gpt-b", contextLength: 272000 },
+      { name: "gpt-c", contextLength: undefined },
+    ],
+  );
 });
 
 test("listing models names them after the provider and needs its permission", async () => {

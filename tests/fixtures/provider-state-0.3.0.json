@@ -1,0 +1,221 @@
+{
+  "openai": {
+    "id": "openai",
+    "type": "openai",
+    "models": [
+      {
+        "name": "gpt-4o"
+      }
+    ],
+    "imageModels": [],
+    "label": "OpenAI-compatible",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKey": "sk-openai",
+    "consent": {
+      "host": "api.openai.com",
+      "grantedAt": 1760000000000
+    }
+  },
+  "openai-responses": {
+    "id": "openai-responses",
+    "type": "openai-responses",
+    "models": [
+      {
+        "name": "gpt-5.1"
+      }
+    ],
+    "imageModels": [],
+    "label": "OpenAI Responses-compatible",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKey": "sk-openai-responses",
+    "consent": {
+      "host": "api.openai.com",
+      "grantedAt": 1760000000000
+    }
+  },
+  "anthropic": {
+    "id": "anthropic",
+    "type": "anthropic",
+    "models": [
+      {
+        "name": "claude-sonnet-4-5"
+      }
+    ],
+    "imageModels": [],
+    "label": "Anthropic-compatible",
+    "baseUrl": "https://api.anthropic.com/v1",
+    "apiKey": "sk-anthropic",
+    "consent": {
+      "host": "api.anthropic.com",
+      "grantedAt": 1760000000000
+    }
+  },
+  "ollama": {
+    "id": "ollama",
+    "type": "ollama",
+    "models": [
+      {
+        "name": "qwen3"
+      }
+    ],
+    "imageModels": [],
+    "label": "Ollama-compatible",
+    "baseUrl": "http://localhost:11434",
+    "apiKey": "sk-ollama",
+    "consent": {
+      "host": "localhost:11434",
+      "grantedAt": 1760000000000
+    }
+  },
+  "gemini": {
+    "id": "gemini",
+    "type": "gemini",
+    "models": [
+      {
+        "name": "gemini-2.5-flash"
+      }
+    ],
+    "imageModels": [],
+    "label": "Gemini-compatible",
+    "apiKey": "sk-gemini",
+    "consent": {
+      "host": "generativelanguage.googleapis.com",
+      "grantedAt": 1760000000000
+    }
+  },
+  "deepseek": {
+    "id": "deepseek",
+    "type": "deepseek",
+    "models": [
+      {
+        "name": "deepseek-v4-pro"
+      }
+    ],
+    "imageModels": [],
+    "label": "DeepSeek",
+    "baseUrl": "https://api.deepseek.com/v1",
+    "apiKey": "sk-deepseek",
+    "consent": {
+      "host": "api.deepseek.com",
+      "grantedAt": 1760000000000
+    }
+  },
+  "openrouter": {
+    "id": "openrouter",
+    "type": "openrouter",
+    "models": [
+      {
+        "name": "openai/gpt-5-mini"
+      }
+    ],
+    "imageModels": [],
+    "label": "OpenRouter",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "apiKey": "sk-openrouter",
+    "consent": {
+      "host": "openrouter.ai",
+      "grantedAt": 1760000000000
+    }
+  },
+  "aihubmix": {
+    "id": "aihubmix",
+    "type": "aihubmix",
+    "models": [
+      {
+        "name": "gpt-4o-mini"
+      }
+    ],
+    "imageModels": [],
+    "label": "AIHubMix",
+    "baseUrl": "https://aihubmix.com/v1",
+    "apiKey": "sk-aihubmix",
+    "consent": {
+      "host": "aihubmix.com",
+      "grantedAt": 1760000000000
+    }
+  },
+  "glm": {
+    "id": "glm",
+    "type": "glm",
+    "models": [
+      {
+        "name": "glm-5.2"
+      }
+    ],
+    "imageModels": [],
+    "label": "Z.ai (Zhipu)",
+    "baseUrl": "https://api.z.ai/api/paas/v4",
+    "apiKey": "sk-glm",
+    "consent": {
+      "host": "api.z.ai",
+      "grantedAt": 1760000000000
+    }
+  },
+  "aigateway": {
+    "id": "aigateway",
+    "type": "aigateway",
+    "models": [
+      {
+        "name": "openai/gpt-5"
+      }
+    ],
+    "imageModels": [],
+    "label": "Vercel AI Gateway",
+    "baseUrl": "https://api.ai-gateway.workers.dev/v1",
+    "apiKey": "sk-aigateway",
+    "consent": {
+      "host": "api.ai-gateway.workers.dev",
+      "grantedAt": 1760000000000
+    }
+  },
+  "minimax": {
+    "id": "minimax",
+    "type": "minimax",
+    "models": [
+      {
+        "name": "MiniMax-M2"
+      }
+    ],
+    "imageModels": [],
+    "label": "Minimax",
+    "baseUrl": "https://api.minimax.io/v1",
+    "apiKey": "sk-minimax",
+    "consent": {
+      "host": "api.minimax.io",
+      "grantedAt": 1760000000000
+    }
+  },
+  "deepseek-2": {
+    "id": "deepseek-2",
+    "type": "deepseek",
+    "models": [],
+    "imageModels": [],
+    "label": "Work DeepSeek",
+    "baseUrl": "https://llm.proxy.example/v1",
+    "apiKey": "sk-work"
+  },
+  "glm-2": {
+    "id": "glm-2",
+    "type": "glm",
+    "models": [],
+    "imageModels": [],
+    "label": "Z.ai (Zhipu)",
+    "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+    "apiKey": "sk-cn"
+  },
+  "minimax-2": {
+    "id": "minimax-2",
+    "type": "minimax",
+    "models": [],
+    "imageModels": [],
+    "label": "Minimax",
+    "baseUrl": "https://api.minimaxi.com/v1",
+    "apiKey": "sk-mm",
+    "thinkingSwitch": "chatTemplate"
+  },
+  "openrouter-bare": {
+    "id": "openrouter-bare",
+    "type": "openrouter",
+    "apiKey": "sk-bare"
+  }
+}

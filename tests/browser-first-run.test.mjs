@@ -51,9 +51,9 @@ const forward = (page) =>
 
 const clickForward = (page) => clickElement(page, ".setup-forward");
 
-async function choose(page, label, option) {
+async function choose(page, label, option, { exact = true } = {}) {
   await clickElement(page, `[role="combobox"][aria-label="${label}"]`);
-  await clickElement(page, '[role="option"]', { text: option, exact: true });
+  await clickElement(page, '[role="option"]', { text: option, exact });
 }
 
 async function openedSetup(session) {
@@ -148,7 +148,9 @@ test(
         false,
       );
 
-      await choose(setup, t.options.providers, t.display.providerTypes.openai);
+      await choose(setup, t.options.providers, t.display.providerTypes.openai, {
+        exact: false,
+      });
       const fields = () =>
         texts(setup, ".setup-provider-form label").then((labels) =>
           labels.map((label) => label.split("\n")[0]),

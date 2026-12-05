@@ -213,6 +213,26 @@
   overflow-y: auto;
   padding: 5px;
 }
+.ui-command-group + .ui-command-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.ui-command-group [cmdk-group-heading] {
+  padding: 6px 8px 4px;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.ui-command-item-detail {
+  flex: none;
+  max-width: 50%;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+.ui-command-item[data-selected="true"] .ui-command-item-detail {
+  color: inherit;
+}
 .ui-command-empty {
   padding: 10px 8px;
   color: var(--muted-foreground);

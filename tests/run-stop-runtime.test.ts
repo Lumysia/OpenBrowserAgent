@@ -76,7 +76,7 @@ test("a reply cut at the output limit ends as a length stop, not as an error", a
 
 test("a model Pi's catalog knows gets its output limit in the request", async () => {
   const modelName = Object.keys(OPENAI_MODELS)[0];
-  const limit = knownOutputLimit("openai", modelName);
+  const limit = knownOutputLimit({ provider: "openai", modelName });
   assert.ok(limit);
   const fixture = await providerFixture((request, response) =>
     reply(response, request.protocol, { text: "ok" }),
