@@ -4,12 +4,12 @@ import type {
 } from "@earendil-works/pi-ai";
 import type { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
 
-export const MID_STREAM_RESENDS = 2;
-const RESEND_BASE_DELAY_MS = 1000;
+export const REPLY_RETRY = { maxRetries: 2, baseDelayMs: 1000 };
 
-export function resendDelayMs(resend: number) {
-  return RESEND_BASE_DELAY_MS * 2 ** (resend - 1);
-}
+export type EndedReply = {
+  ending: Extract<AssistantMessageEvent, { type: "done" | "error" }>;
+  dropped: boolean;
+};
 
 const replacing = new WeakSet<object>();
 

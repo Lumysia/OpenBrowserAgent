@@ -31,7 +31,6 @@ type ProviderType = {
   sdkEndpoint?: string;
   apiPath?: string;
   catalogBasePath?: string;
-  sendsReasoningEffort?: boolean;
   quickReasoningEffort?: boolean;
   thinkingSwitch?: boolean;
   quickTaskConcurrency?: number;
@@ -49,7 +48,6 @@ export const PROVIDERS = {
     customEndpoint: true,
     api: "openai-completions",
     defaultBaseUrl: "https://api.openai.com/v1",
-    sendsReasoningEffort: true,
     thinkingSwitch: true,
     addable: true,
     manualModels: true,

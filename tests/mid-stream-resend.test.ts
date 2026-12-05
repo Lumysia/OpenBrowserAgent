@@ -11,10 +11,7 @@ import {
   piModel,
   requestText,
 } from "../src/background/pi-provider";
-import {
-  MID_STREAM_RESENDS,
-  replyEvents,
-} from "../src/background/reply-attempts";
+import { REPLY_RETRY, replyEvents } from "../src/background/reply-attempts";
 import { streamPartFromChunk } from "../src/shared/chat-stream-parts";
 import {
   appendAssistantPart,
@@ -208,8 +205,8 @@ test("after the last resend fails, the turn ends with the error and only the lat
       await drop();
     },
   );
-  const last = `Attempt ${1 + MID_STREAM_RESENDS}`;
-  assert.equal(requests.length, 1 + MID_STREAM_RESENDS);
+  const last = `Attempt ${1 + REPLY_RETRY.maxRetries}`;
+  assert.equal(requests.length, 1 + REPLY_RETRY.maxRetries);
   assert.equal(replies.length, 1);
   assert.equal(replies[0].stopReason, "error");
   assert.deepEqual(textOf(replies[0]), [last]);
