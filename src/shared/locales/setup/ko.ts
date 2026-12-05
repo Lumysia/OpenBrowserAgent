@@ -7,7 +7,6 @@ export const setupKo: SetupMessages = {
   progressLabel: "설정 단계",
   progressStep: "{total}단계 중 {current}단계: {step}",
   steps: {
-    language: "언어",
     path: "사용 경험",
     provider: "AI 제공업체",
     pages: "페이지 기능",
@@ -19,9 +18,6 @@ export const setupKo: SetupMessages = {
   back: "이전",
   next: "다음",
   skipStep: "건너뛰기",
-  languageTitle: "언어 선택",
-  languageDescription:
-    "확장 프로그램의 표시 언어와 페이지를 번역할 언어입니다. 대부분은 그대로 두면 됩니다.",
   pathTitle: "OpenBrowserAgent를 사용해 본 적이 있나요?",
   pathDescription:
     "다른 기기에서 사용 중이라면 동기화로 AI 제공업체, 에이전트, 채팅을 이 기기로 가져올 수 있습니다.",

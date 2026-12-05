@@ -538,7 +538,6 @@ export const ptBR: LocaleMessages = {
     saveFile: "Salvar arquivo",
     deleteFile: "Excluir arquivo",
     updatedAt: "Atualizada",
-    skillSize: "Tamanho da habilidade",
     skillCheck: {
       entry: { ok: "SKILL.md existe", failed: "SKILL.md ausente" },
       name: {
@@ -566,9 +565,9 @@ export const ptBR: LocaleMessages = {
       manual: { label: "Manual", hint: "Só quando você a escolhe com / ou +" },
       off: { label: "Desativada", hint: "Nunca é usada" },
     },
-    skillListOverBudget: "A lista de habilidades está longa",
-    skillListOverBudgetDescription:
-      "As descrições das habilidades no Automático ocupam {chars} de {limit} caracteres. Coloque em Manual as que você usa pouco ou encurte-as.",
+    tooManyAutoSkills: "Muitas habilidades estão no Automático",
+    tooManyAutoSkillsDescription:
+      "Mais de {limit} habilidades estão no Automático, então o agente lê uma lista muito longa antes de cada pedido. Coloque em Manual ou Desativada as que você usa pouco.",
     languageDescription: "Escolha o idioma da interface da extensão.",
     colorScheme: "Esquema de cores",
     colorSchemeDescription:

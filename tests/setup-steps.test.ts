@@ -44,18 +44,12 @@ function walk(path: SetupPath | undefined, facts: SetupFacts = NONE) {
   }
 }
 
-test("a first-time user goes language, the question, AI provider, on web pages, done", () => {
-  assert.equal(FIRST_SETUP_STEP, "language");
-  assert.deepEqual(walk("new"), [
-    "language",
-    "path",
-    "provider",
-    "pages",
-    "done",
-  ]);
+test("a first-time user goes the question, AI provider, on web pages, done", () => {
+  assert.equal(FIRST_SETUP_STEP, "path");
+  assert.deepEqual(walk("new"), ["path", "provider", "pages", "done"]);
   assert.deepEqual(walk(undefined), walk("new"));
-  assert.deepEqual(setupSteps({ step: "language" }, NONE), walk("new"));
-  assert.equal(previousSetupStep({ step: "language" }, NONE), undefined);
+  assert.deepEqual(setupSteps({ step: "path" }, NONE), walk("new"));
+  assert.equal(previousSetupStep({ step: "path" }, NONE), undefined);
   for (const [index, step] of SETUP_PATH_STEPS.new.entries())
     if (index)
       assert.equal(
@@ -65,16 +59,9 @@ test("a first-time user goes language, the question, AI provider, on web pages, 
 });
 
 test("a returning user syncs instead: the AI provider and page steps are skipped", () => {
-  assert.deepEqual(walk("returning"), [
-    "language",
-    "path",
-    "sync",
-    "download",
-    "done",
-  ]);
+  assert.deepEqual(walk("returning"), ["path", "sync", "download", "done"]);
   const sealed = { ...NONE, syncOn: true, keys: SEALED };
   assert.deepEqual(walk("returning", sealed), [
-    "language",
     "path",
     "sync",
     "passphrase",
@@ -122,7 +109,6 @@ test("every step but sync can be skipped: Skip until the step is done", () => {
     facts: Partial<SetupFacts> = {},
     path?: SetupPath,
   ) => setupForwardAction({ step, path }, { ...NONE, ...facts });
-  assert.equal(forward("language"), "next");
   assert.equal(forward("path"), "skip");
   assert.equal(forward("path", {}, "returning"), "next");
   assert.equal(forward("provider"), "skip");
@@ -151,23 +137,23 @@ test("Done says chat needs an AI provider only while there is no model", () => {
 });
 
 test("setup resumes where this session left it, and starts over from anything else", () => {
-  assert.deepEqual(resumeSetupProgress(undefined), { step: "language" });
+  assert.deepEqual(resumeSetupProgress(undefined), { step: "path" });
   assert.deepEqual(resumeSetupProgress({ step: "pages" }), { step: "pages" });
   assert.deepEqual(resumeSetupProgress({ step: "provider", providerId: "p" }), {
     step: "provider",
     providerId: "p",
   });
   assert.deepEqual(resumeSetupProgress({ step: "unknown", providerId: "" }), {
-    step: "language",
+    step: "path",
   });
-  assert.deepEqual(resumeSetupProgress("pages"), { step: "language" });
+  assert.deepEqual(resumeSetupProgress("pages"), { step: "path" });
   assert.deepEqual(resumeSetupProgress({ step: "sync", path: "returning" }), {
     step: "sync",
     path: "returning",
   });
-  assert.deepEqual(resumeSetupProgress({ step: "sync" }), { step: "language" });
+  assert.deepEqual(resumeSetupProgress({ step: "sync" }), { step: "path" });
   assert.deepEqual(resumeSetupProgress({ step: "pages", path: "returning" }), {
-    step: "language",
+    step: "path",
     path: "returning",
   });
   assert.deepEqual(resumeSetupProgress({ step: "pages", path: "other" }), {

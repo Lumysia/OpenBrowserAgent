@@ -5,7 +5,14 @@ What changed in each release. The release workflow publishes the section for the
 ## Unreleased
 
 - The agent now sizes what it reads by the model's real context window, which comes from the model catalog when the server does not report one (Claude Sonnet 5.5 and Opus 5.5 have a million tokens, not 128,000). Pages and tool results come back in larger pieces, up to 25,000 tokens a result on a large window instead of 5,000.
+
 - Earlier turns of a chat are remembered in full instead of cut to a line per result, and screenshots stay in view until the chat needs the room. A new setting, **Working context** under Settings → General → Chat behaviour (200,000 tokens by default), caps how much of a long chat the agent keeps in view before it sets old tool output aside and summarizes.
+
+- Setup no longer starts with a language step. The interface language and the language pages are translated into are chosen from your browser, and both stay in Settings → General. Setup now opens at the question whether you have used OpenBrowserAgent before.
+
+- The Skills page no longer shows a size on every skill. The agent now reads each skill description in full, up to the 1,024 characters the SKILL.md format allows, and a warning appears only when more than 100 skills are on Auto.
+
+- The Right-click menu page is titled like its entry in the sidebar in every language, and MCP servers no longer show their internal id as a badge.
 
 - A reasoning effort you pick for an Ollama model with levels you declared is now sent to it, the same as for other OpenAI-compatible servers.
 

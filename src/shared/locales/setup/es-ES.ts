@@ -7,7 +7,6 @@ export const setupEsES: SetupMessages = {
   progressLabel: "Pasos de la configuración",
   progressStep: "Paso {current} de {total}: {step}",
   steps: {
-    language: "Idioma",
     path: "Nuevo o habitual",
     provider: "Proveedor de IA",
     pages: "En las páginas",
@@ -19,9 +18,6 @@ export const setupEsES: SetupMessages = {
   back: "Atrás",
   next: "Siguiente",
   skipStep: "Omitir",
-  languageTitle: "Elige tus idiomas",
-  languageDescription:
-    "El idioma de la extensión y el idioma al que se traducen las páginas. La mayoría deja ambos como están.",
   pathTitle: "¿Has usado OpenBrowserAgent antes?",
   pathDescription:
     "Si lo usas en otro dispositivo, la sincronización trae aquí tus proveedores de IA, agentes y chats.",

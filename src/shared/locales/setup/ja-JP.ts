@@ -7,7 +7,6 @@ export const setupJaJP: SetupMessages = {
   progressLabel: "セットアップの手順",
   progressStep: "ステップ {current}/{total}：{step}",
   steps: {
-    language: "言語",
     path: "これまでの利用",
     provider: "AI プロバイダー",
     pages: "ページ上の機能",
@@ -19,9 +18,6 @@ export const setupJaJP: SetupMessages = {
   back: "戻る",
   next: "次へ",
   skipStep: "スキップ",
-  languageTitle: "言語を選ぶ",
-  languageDescription:
-    "拡張機能の表示言語と、ページの翻訳先の言語です。ほとんどの場合はそのままで大丈夫です。",
   pathTitle: "OpenBrowserAgent を使ったことがありますか？",
   pathDescription:
     "別のデバイスで使っている場合は、同期で AI プロバイダー、エージェント、チャットをこちらに移せます。",

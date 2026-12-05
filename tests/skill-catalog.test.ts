@@ -7,17 +7,13 @@ import { skillsTool } from "../src/background/tools/skills";
 import type { ToolContext } from "../src/background/tools/types";
 import { DEFAULT_AGENT } from "../src/shared/agents";
 import { BUILTIN_SKILLS } from "../src/shared/builtin-skills";
-import {
-  SKILL_DESCRIPTION_MAX_CHARS,
-  SKILL_LISTING_MAX_CHARS,
-} from "../src/shared/config";
+import { SKILL_DESCRIPTION_MAX_CHARS } from "../src/shared/config";
 import {
   availableSkills,
   listedSkills,
   resolveSkillCatalog,
   setSkillInvokeMode,
   skillListingLine,
-  skillListingSize,
 } from "../src/shared/skill-catalog";
 import {
   createSkillPackage,
@@ -196,22 +192,18 @@ test("a manual skill is left out of the prompt but works when picked", () => {
   );
 });
 
-test("long descriptions are cut and an over-budget list is reported", () => {
+test("descriptions are cut at the specification limit and every listed skill reaches the prompt", () => {
   const long = createSkillPackage({
     name: "long",
     description: "x".repeat(SKILL_DESCRIPTION_MAX_CHARS * 2),
   });
   assert.ok(skillListingLine(long).length < SKILL_DESCRIPTION_MAX_CHARS + 20);
-  assert.equal(skillListingSize(BUILTIN_SKILLS).overBudget, false);
   const many = Array.from({ length: 40 }, (_, index) =>
     createSkillPackage({
       name: `skill-${index}`,
       description: "y".repeat(SKILL_DESCRIPTION_MAX_CHARS),
     }),
   );
-  const size = skillListingSize(many);
-  assert.ok(size.chars > SKILL_LISTING_MAX_CHARS);
-  assert.equal(size.overBudget, true);
   const system = createSystemPrompt({
     agent: DEFAULT_AGENT,
     skills: many,

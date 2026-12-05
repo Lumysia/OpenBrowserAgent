@@ -17,7 +17,6 @@ export const contextMenuPtBR: ContextMenuLocaleMessages = {
     "Não foi possível copiar para a área de transferência. Clique na página e tente novamente.",
   copyUnavailable:
     "Não é possível copiar esta página: o navegador não permite que extensões a leiam.",
-  settingsTitle: "Menu de contexto",
   settingsDescription:
     "Ações do OpenBrowserAgent no menu que abre quando você clica com o botão direito em uma página.",
   enable: "Mostrar no menu de contexto",

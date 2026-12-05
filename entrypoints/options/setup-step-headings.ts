@@ -2,7 +2,6 @@ import {
   CloudDownload,
   FolderSync,
   KeyRound,
-  Languages,
   MonitorSmartphone,
   MousePointerClick,
   PartyPopper,
@@ -21,11 +20,6 @@ export const SETUP_STEP_HEADINGS: Record<
   SetupStep,
   { icon: LucideIcon; title: SetupText; description: SetupText }
 > = {
-  language: {
-    icon: Languages,
-    title: "languageTitle",
-    description: "languageDescription",
-  },
   path: {
     icon: MonitorSmartphone,
     title: "pathTitle",

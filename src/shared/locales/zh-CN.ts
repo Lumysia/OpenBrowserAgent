@@ -452,7 +452,6 @@ export const zhCN: LocaleMessages = {
     saveFile: "保存文件",
     deleteFile: "删除文件",
     updatedAt: "更新时间",
-    skillSize: "技能大小",
     skillCheck: {
       entry: { ok: "存在 SKILL.md", failed: "缺少 SKILL.md" },
       name: {
@@ -475,9 +474,9 @@ export const zhCN: LocaleMessages = {
       manual: { label: "手动", hint: "仅在用 / 或 + 选择时使用" },
       off: { label: "关闭", hint: "从不使用" },
     },
-    skillListOverBudget: "技能列表过长",
-    skillListOverBudgetDescription:
-      "“自动”技能的描述占用 {chars}/{limit} 个字符。请将不常用的技能设为“手动”，或缩短描述。",
+    tooManyAutoSkills: "自动技能较多",
+    tooManyAutoSkillsDescription:
+      "超过 {limit} 个技能设为“自动”，智能体每次请求前都要读一份很长的清单。请将不常用的技能设为“手动”或“关闭”。",
     languageDescription: "选择扩展界面使用的语言。",
     colorScheme: "配色方案",
     colorSchemeDescription: "选择按钮、标签和高亮使用的柔和主色。",

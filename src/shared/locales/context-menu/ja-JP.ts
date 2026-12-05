@@ -17,7 +17,6 @@ export const contextMenuJaJP: ContextMenuLocaleMessages = {
     "クリップボードにコピーできませんでした。ページをクリックしてもう一度お試しください。",
   copyUnavailable:
     "このページはコピーできません。ブラウザーが拡張機能による読み取りを許可していません。",
-  settingsTitle: "コンテキストメニュー",
   settingsDescription:
     "ページを右クリックしたときのメニューに表示する OpenBrowserAgent の操作です。",
   enable: "コンテキストメニューに表示",

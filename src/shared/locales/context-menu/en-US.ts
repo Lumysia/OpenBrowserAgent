@@ -14,7 +14,6 @@ export const contextMenuEnUS = {
   copyFailed: "Couldn't copy to the clipboard. Click the page and try again.",
   copyUnavailable:
     "Can't copy this page: the browser doesn't let extensions read it.",
-  settingsTitle: "Context menu",
   settingsDescription:
     "OpenBrowserAgent actions in the menu that opens when you right-click a page.",
   enable: "Show in the context menu",

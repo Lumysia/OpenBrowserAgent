@@ -17,7 +17,6 @@ export const contextMenuFrFR: ContextMenuLocaleMessages = {
     "Impossible de copier dans le presse-papiers. Cliquez sur la page et réessayez.",
   copyUnavailable:
     "Impossible de copier cette page : le navigateur ne permet pas aux extensions de la lire.",
-  settingsTitle: "Menu contextuel",
   settingsDescription:
     "Les actions OpenBrowserAgent du menu qui s’ouvre quand vous faites un clic droit sur une page.",
   enable: "Afficher dans le menu contextuel",

@@ -504,7 +504,6 @@ export const enUS = {
     saveFile: "Save file",
     deleteFile: "Delete file",
     updatedAt: "Updated",
-    skillSize: "Skill size",
     skillCheck: {
       entry: { ok: "SKILL.md exists", failed: "SKILL.md is missing" },
       name: {
@@ -534,9 +533,9 @@ export const enUS = {
       manual: { label: "Manual", hint: "Only when picked with / or +" },
       off: { label: "Off", hint: "Never used" },
     },
-    skillListOverBudget: "The skill list is long",
-    skillListOverBudgetDescription:
-      "Auto skill descriptions take {chars} of {limit} characters. Set rarely used skills to Manual or shorten them.",
+    tooManyAutoSkills: "Many skills are on Auto",
+    tooManyAutoSkillsDescription:
+      "More than {limit} skills are on Auto, so the agent reads a very long list before each request. Set rarely used skills to Manual or Off.",
     languageDescription: "Choose the language used by the extension UI.",
     colorScheme: "Color scheme",
     colorSchemeDescription:

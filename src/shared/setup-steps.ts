@@ -3,7 +3,6 @@ export const SETUP_PATHS = ["new", "returning"] as const;
 export type SetupPath = (typeof SETUP_PATHS)[number];
 
 export const SETUP_STEPS = [
-  "language",
   "path",
   "provider",
   "pages",
@@ -16,8 +15,8 @@ export const SETUP_STEPS = [
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
 export const SETUP_PATH_STEPS = {
-  new: ["language", "path", "provider", "pages", "done"],
-  returning: ["language", "path", "sync", "passphrase", "download", "done"],
+  new: ["path", "provider", "pages", "done"],
+  returning: ["path", "sync", "passphrase", "download", "done"],
 } as const satisfies Record<SetupPath, readonly SetupStep[]>;
 
 export const DEFAULT_SETUP_PATH: SetupPath = "new";

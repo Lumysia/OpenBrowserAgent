@@ -15,7 +15,6 @@ export const contextMenuZhTW: ContextMenuLocaleMessages = {
   copied: "已複製為 Markdown",
   copyFailed: "無法複製到剪貼簿。請點選頁面後再試一次。",
   copyUnavailable: "無法複製此頁面：瀏覽器不允許擴充功能讀取它。",
-  settingsTitle: "右鍵選單",
   settingsDescription: "在頁面上按右鍵時，選單中顯示的 OpenBrowserAgent 操作。",
   enable: "在右鍵選單中顯示",
   enableDescription:

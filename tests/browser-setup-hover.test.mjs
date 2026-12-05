@@ -124,7 +124,7 @@ test(
             title,
           ),
         );
-      await atStep(t.setup.languageTitle);
+      await atStep(t.setup.pathTitle);
       for (const scheme of ["light", "dark"]) {
         await setup.send("Emulation.setEmulatedMedia", {
           features: [{ name: "prefers-color-scheme", value: scheme }],
@@ -135,18 +135,20 @@ test(
             scheme,
           ),
         );
-        await atStep(t.setup.languageTitle);
-        assertVisible(
-          await hoverChange(setup, ".setup-forward", t.setup.next),
-          `${scheme} Next`,
-        );
-        await clickElement(setup, ".setup-forward");
         await atStep(t.setup.pathTitle);
         assertVisible(
           await hoverChange(setup, ".ui-choice-card", t.setup.pathReturning),
           `${scheme} choice card`,
         );
         await clickElement(setup, ".ui-choice-card", { text: t.setup.pathNew });
+        await atStep(t.setup.providerTitle);
+        await clickElement(setup, ".setup-forward");
+        await atStep(t.setup.pagesTitle);
+        assertVisible(
+          await hoverChange(setup, ".setup-forward", t.setup.next),
+          `${scheme} Next`,
+        );
+        await clickElement(setup, "button", { text: t.setup.back });
         await atStep(t.setup.providerTitle);
         await clickElement(setup, "button", { text: t.setup.back });
         await atStep(t.setup.pathTitle);
@@ -166,7 +168,6 @@ test(
           await edgeAndFill(setup, ".ui-choice-card", t.setup.pathNew),
           `${scheme} hovered vs chosen card`,
         );
-        await clickElement(setup, "button", { text: t.setup.back });
       }
     } finally {
       await browser.close();

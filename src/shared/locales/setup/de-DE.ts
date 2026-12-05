@@ -7,7 +7,6 @@ export const setupDeDE: SetupMessages = {
   progressLabel: "Schritte der Einrichtung",
   progressStep: "Schritt {current} von {total}: {step}",
   steps: {
-    language: "Sprache",
     path: "Neu oder bestehend",
     provider: "KI-Anbieter",
     pages: "Auf Webseiten",
@@ -19,9 +18,6 @@ export const setupDeDE: SetupMessages = {
   back: "Zurück",
   next: "Weiter",
   skipStep: "Überspringen",
-  languageTitle: "Sprachen wählen",
-  languageDescription:
-    "Die Sprache der Erweiterung und die Sprache, in die Seiten übersetzt werden. Meist passt beides schon.",
   pathTitle: "Haben Sie OpenBrowserAgent schon verwendet?",
   pathDescription:
     "Wenn Sie es auf einem anderen Gerät nutzen, bringt die Synchronisierung Ihre KI-Anbieter, Agents und Chats hierher.",

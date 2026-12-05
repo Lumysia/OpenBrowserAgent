@@ -7,7 +7,6 @@ export const setupPtBR: SetupMessages = {
   progressLabel: "Etapas da configuração",
   progressStep: "Etapa {current} de {total}: {step}",
   steps: {
-    language: "Idioma",
     path: "Primeiro uso",
     provider: "Provedor de IA",
     pages: "Nas páginas",
@@ -19,9 +18,6 @@ export const setupPtBR: SetupMessages = {
   back: "Voltar",
   next: "Avançar",
   skipStep: "Pular",
-  languageTitle: "Escolha seus idiomas",
-  languageDescription:
-    "O idioma da extensão e o idioma para o qual as páginas são traduzidas. A maioria das pessoas deixa os dois como estão.",
   pathTitle: "Você já usou o OpenBrowserAgent?",
   pathDescription:
     "Se você o usa em outro dispositivo, a sincronização traz para cá seus provedores de IA, agentes e conversas.",
