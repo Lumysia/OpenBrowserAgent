@@ -141,6 +141,7 @@ export const esES: LocaleMessages = {
     resendWithoutMissingFiles: "Reenviar sin archivos faltantes",
     resendMessage: "Reenviar",
     forkChat: "Bifurcar chat",
+    toolRawData: "Datos sin procesar",
     runStop: {
       length: "La respuesta se cortó: límite de salida",
       aborted: "Detenida",

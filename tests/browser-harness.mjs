@@ -95,6 +95,15 @@ export async function startExtension({
   }
 }
 
+export function openToolRuns(page) {
+  return page.call(() => {
+    for (const trigger of document.querySelectorAll(
+      '.tool-run > div > .ui-collapsible-trigger[aria-expanded="false"]',
+    ))
+      trigger.click();
+  });
+}
+
 export function servePages(pages, request, response) {
   const page = pages[new URL(request.url, "http://host").pathname];
   if (page === undefined) return false;

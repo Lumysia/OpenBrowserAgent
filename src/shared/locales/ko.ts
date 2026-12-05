@@ -136,6 +136,7 @@ export const ko: LocaleMessages = {
     resendWithoutMissingFiles: "누락된 파일 없이 다시 보내기",
     resendMessage: "다시 보내기",
     forkChat: "채팅 분기",
+    toolRawData: "원시 데이터",
     runStop: {
       length: "응답이 잘렸어요: 출력 한도",
       aborted: "중지했어요",

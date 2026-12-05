@@ -53,7 +53,7 @@ test("no tool step line shows a raw action name", () => {
     try {
       const actions: Record<string, string> = t.display.toolSteps.actions;
       for (const [name, action] of toolActions) {
-        const { description } = toolDisplay(
+        const { title, description } = toolDisplay(
           name,
           part(name, { action, path: "notes.md" }, { count: 2 }),
           t,
@@ -69,6 +69,14 @@ test("no tool step line shows a raw action name", () => {
           assert.equal(
             description,
             t.display.toolSteps.tabs.other.replace("{count}", "2"),
+            where,
+          );
+        else if (name === TOOL_NAME.tabs)
+          assert.equal(
+            title,
+            t.display.toolSteps.tabTitles[
+              action as keyof typeof t.display.toolSteps.tabTitles
+            ],
             where,
           );
         else assert.ok(description.startsWith(actions[action]), where);
@@ -157,7 +165,7 @@ test("a runCode step shows its duration and saved files", () => {
       part(TOOL_NAME.runCode, {}, output),
       t,
     );
-    assert.equal(chinese.title, "代码已运行");
+    assert.equal(chinese.title, "运行了代码");
     assert.equal(chinese.description, "120毫秒 · 已保存 1 个文件");
   } finally {
     getMessages("en-US");

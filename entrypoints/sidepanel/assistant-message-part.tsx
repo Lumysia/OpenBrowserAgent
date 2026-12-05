@@ -23,6 +23,7 @@ import { formatMessageTime } from "./format";
 import { MarkdownContent } from "./markdown-content";
 import { MessageRunInfo } from "./message-run-info";
 import { ToolPart } from "./tool-part";
+import { foldStateKey } from "./use-fold-state";
 import { useThrottledText } from "./use-throttled-text";
 import { cn } from "../../src/ui/utils";
 import { useLocale, useMessages } from "../../src/ui/messages";
@@ -96,6 +97,7 @@ export function AssistantPart({
       <ToolPart
         part={part}
         runEnded={runEnded}
+        foldKey={foldStateKey(message.id, part.id)}
         onSelectChat={onSelectChat}
         chatExists={chatExists}
         onAnswerQuestion={onAnswerQuestion}

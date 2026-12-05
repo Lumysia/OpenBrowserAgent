@@ -81,14 +81,25 @@
   }
 }
 
-@keyframes accordion {
+@keyframes reveal {
   from {
     height: 0;
     opacity: 0.4;
   }
   to {
-    height: var(--radix-accordion-content-height);
+    height: var(--reveal-height);
     opacity: 1;
+  }
+}
+
+@keyframes conceal {
+  from {
+    height: var(--reveal-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
   }
 }
 

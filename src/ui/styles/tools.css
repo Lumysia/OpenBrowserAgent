@@ -99,13 +99,14 @@
   width: 16px;
   height: 16px;
 }
-.tool-card[data-state="loading"] .tool-icon {
+.tool-card:not(.tool-run)[data-state="loading"] .tool-icon,
+.tool-fold-row[data-state="loading"] .tool-icon {
   --pulse-rest-opacity: 0.72;
   --pulse-peak-scale: 1.08;
   --pulse-peak-y: -1px;
   animation: pulse 1.35s var(--ease-in-out) infinite;
 }
-.tool-card[data-state="done"] .tool-icon {
+.tool-card:not(.tool-run)[data-state="done"] .tool-icon {
   --pop-opacity: 1;
   --pop-scale: 0.9;
   --pop-rotate: -4deg;

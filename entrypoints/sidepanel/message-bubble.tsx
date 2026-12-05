@@ -29,6 +29,9 @@ import { replyCutOff } from "../../src/shared/run-stop";
 import { UserMessageActions } from "./user-message-actions";
 import { SourceChips } from "./message-chips";
 import { SentContextPills } from "./sent-context-pills";
+import { ToolRun } from "./tool-fold";
+import { assistantSegments } from "./tool-runs";
+import { isPinnedTool } from "./tool-view";
 import { selectedTextsFromMetadata } from "../../src/shared/selected-text";
 import { cn } from "../../src/ui/utils";
 import { useLocale, useMessages } from "../../src/ui/messages";
@@ -129,7 +132,10 @@ export function MessageBubble({
   const cut = assistantEnded ? replyCutOff(message) : undefined;
   const chatExists = (chatId: string) =>
     chats.some((chat) => chat.id === chatId);
-  const assistantParts = chronologicalAssistantParts(message.parts || []);
+  const segments = assistantSegments(
+    chronologicalAssistantParts(message.parts || []),
+    (part) => isPinnedTool(part, runEnded),
+  );
   return (
     <div
       className={cn(
@@ -161,20 +167,32 @@ export function MessageBubble({
               hideActions={!assistantEnded}
             />
           )}
-          {assistantParts.map((part) => (
-            <AssistantPart
-              key={part.id}
-              part={part}
-              sources={sources}
-              onFork={() => onFork?.(message, part.id)}
-              message={message}
-              chatMessages={chatMessages}
-              onSelectChat={onSelectChat}
-              chatExists={chatExists}
-              onAnswerQuestion={onAnswerQuestion}
-              runEnded={runEnded}
-            />
-          ))}
+          {segments.map((segment) =>
+            segment.type === "run" ? (
+              <ToolRun
+                key={segment.key}
+                parts={segment.parts}
+                runEnded={runEnded}
+                messageId={message.id}
+                onSelectChat={onSelectChat}
+                chatExists={chatExists}
+                onAnswerQuestion={onAnswerQuestion}
+              />
+            ) : (
+              <AssistantPart
+                key={segment.part.id}
+                part={segment.part}
+                sources={sources}
+                onFork={() => onFork?.(message, segment.part.id)}
+                message={message}
+                chatMessages={chatMessages}
+                onSelectChat={onSelectChat}
+                chatExists={chatExists}
+                onAnswerQuestion={onAnswerQuestion}
+                runEnded={runEnded}
+              />
+            ),
+          )}
         </>
       ) : !message.content ? null : (
         <AssistantText

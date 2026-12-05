@@ -138,6 +138,7 @@ export const jaJP: LocaleMessages = {
     resendWithoutMissingFiles: "見つからないファイルを除いて再送信",
     resendMessage: "再送信",
     forkChat: "チャットを分岐",
+    toolRawData: "生データ",
     runStop: {
       length: "応答が途中で切れました：出力の上限",
       aborted: "停止しました",

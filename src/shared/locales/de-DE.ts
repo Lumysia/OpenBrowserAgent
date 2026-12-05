@@ -141,6 +141,7 @@ export const deDE: LocaleMessages = {
     resendWithoutMissingFiles: "Ohne fehlende Dateien erneut senden",
     resendMessage: "Erneut senden",
     forkChat: "Chat verzweigen",
+    toolRawData: "Rohdaten",
     runStop: {
       length: "Die Antwort wurde abgeschnitten: Ausgabelimit",
       aborted: "Gestoppt",

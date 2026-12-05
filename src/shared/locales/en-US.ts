@@ -141,6 +141,7 @@ export const enUS = {
     resendWithoutMissingFiles: "Resend without missing files",
     resendMessage: "Resend",
     forkChat: "Fork chat",
+    toolRawData: "Raw data",
     runStop: {
       length: "The response was cut off: output limit",
       aborted: "Stopped",

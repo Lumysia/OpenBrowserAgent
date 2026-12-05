@@ -142,6 +142,7 @@ export const frFR: LocaleMessages = {
     resendWithoutMissingFiles: "Renvoyer sans les fichiers manquants",
     resendMessage: "Renvoyer",
     forkChat: "Créer une branche de la discussion",
+    toolRawData: "Données brutes",
     runStop: {
       length: "La réponse a été coupée : limite de sortie",
       aborted: "Arrêtée",

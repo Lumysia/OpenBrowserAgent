@@ -195,5 +195,142 @@ export const displayFrFR: DisplayMessages = {
         other: "exécuté {count} autres étapes",
       }),
     },
+    runSteps: plural({ one: "{count} étape", other: "{count} étapes" }),
+    runFailed: plural({ one: "{count} échec", other: "{count} échecs" }),
+    tabTitles: {
+      list: "Onglets listés",
+      open: "Onglet ouvert",
+      switch: "Onglet changé",
+      close: "Onglets fermés",
+      navigate: "Page ouverte",
+      back: "Page précédente",
+      forward: "Page suivante",
+      reload: "Page rechargée",
+      group: "Onglets groupés",
+      ungroup: "Groupe d’onglets dissous",
+    },
+    runSummary: {
+      tabsOpen: plural({
+        one: "ouvert {count} onglet",
+        other: "ouvert {count} onglets",
+      }),
+      tabsNavigate: plural({
+        one: "ouvert {count} page",
+        other: "ouvert {count} pages",
+      }),
+      tabsClose: plural({
+        one: "fermé {count} onglet",
+        other: "fermé {count} onglets",
+      }),
+      tabs: plural({
+        one: "{count} action sur les onglets",
+        other: "{count} actions sur les onglets",
+      }),
+      snapshot: plural({
+        one: "parcouru {count} page",
+        other: "parcouru {count} pages",
+      }),
+      find: plural({
+        one: "{count} recherche dans la page",
+        other: "{count} recherches dans les pages",
+      }),
+      readPages: plural({ one: "lu {count} page", other: "lu {count} pages" }),
+      readFiles: plural({
+        one: "lu {count} fichier",
+        other: "lu {count} fichiers",
+      }),
+      extract: plural({
+        one: "extrait {count} réponse",
+        other: "extrait {count} réponses",
+      }),
+      act: plural({
+        one: "{count} action sur la page",
+        other: "{count} actions sur la page",
+      }),
+      editPage: plural({
+        one: "{count} modification de la page",
+        other: "{count} modifications de la page",
+      }),
+      webSearch: plural({
+        one: "{count} recherche web",
+        other: "{count} recherches web",
+      }),
+      screenshot: plural({
+        one: "pris {count} capture d’écran",
+        other: "pris {count} captures d’écran",
+      }),
+      ask: plural({
+        one: "posé {count} question",
+        other: "posé {count} questions",
+      }),
+      toolSearch: plural({
+        one: "chargé {count} outil",
+        other: "chargé {count} outils",
+      }),
+      downloads: plural({
+        one: "traité {count} téléchargement",
+        other: "traité {count} téléchargements",
+      }),
+      skills: plural({
+        one: "utilisé {count} compétence",
+        other: "utilisé {count} compétences",
+      }),
+      workspace: plural({
+        one: "utilisé {count} fichier de l’espace de travail",
+        other: "utilisé {count} fichiers de l’espace de travail",
+      }),
+      chatHistory: plural({
+        one: "consulté {count} discussion",
+        other: "consulté {count} discussions",
+      }),
+      subAgent: plural({
+        one: "lancé {count} sous-agent",
+        other: "lancé {count} sous-agents",
+      }),
+      mcpServers: plural({
+        one: "géré {count} serveur MCP",
+        other: "géré {count} serveurs MCP",
+      }),
+      localCommand: plural({
+        one: "exécuté {count} commande locale",
+        other: "exécuté {count} commandes locales",
+      }),
+      localBridges: plural({
+        one: "géré {count} pont d’exécution",
+        other: "géré {count} ponts d’exécution",
+      }),
+      generateImage: plural({
+        one: "généré {count} image",
+        other: "généré {count} images",
+      }),
+      runScript: plural({
+        one: "exécuté {count} script",
+        other: "exécuté {count} scripts",
+      }),
+      runCode: plural({
+        one: "exécuté {count} extrait de code",
+        other: "exécuté {count} extraits de code",
+      }),
+      devtools: plural({
+        one: "{count} diagnostic",
+        other: "{count} diagnostics",
+      }),
+      tasks: plural({
+        one: "géré {count} tâche",
+        other: "géré {count} tâches",
+      }),
+      taskResult: plural({
+        one: "signalé {count} résultat",
+        other: "signalé {count} résultats",
+      }),
+      skillCheck: plural({
+        one: "envoyé {count} résultat de vérification",
+        other: "envoyé {count} résultats de vérification",
+      }),
+      other: plural({
+        one: "appelé {count} outil",
+        other: "appelé {count} outils",
+      }),
+    },
   },
 };

@@ -379,14 +379,20 @@
   gap: var(--space-2);
 }
 .ui-accordion-content {
-  overflow: hidden;
+  --reveal-height: var(--radix-accordion-content-height);
   border-top: 1px solid var(--border);
 }
-.ui-accordion-content[data-state="open"] {
-  animation: accordion var(--duration-base) var(--ease-out);
+.ui-collapsible-content {
+  --reveal-height: var(--radix-collapsible-content-height);
 }
-.ui-accordion-content[data-state="closed"] {
-  animation: accordion var(--duration-fast) var(--ease-standard) reverse;
+:is(.ui-accordion-content, .ui-collapsible-content) {
+  overflow: hidden;
+}
+:is(.ui-accordion-content, .ui-collapsible-content)[data-state="open"] {
+  animation: reveal var(--duration-base) var(--ease-out);
+}
+:is(.ui-accordion-content, .ui-collapsible-content)[data-state="closed"] {
+  animation: conceal var(--duration-fast) var(--ease-standard);
 }
 .ui-accordion-content-inner {
   padding: var(--space-4);
