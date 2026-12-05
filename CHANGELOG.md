@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- A scheduled task can now be set to **Only look in this task**, in its form or by the agent. Its runs only read, search and report, so it starts without waiting for you to allow its agent to act. When a task does wait for your OK, the agent now says whether the task or its agent is waiting and where to click **Allow**, instead of blaming another device.
+
 - When code the agent runs takes longer than its time limit, the agent is now told it ran over the limit and how to allow more time, instead of seeing an internal "interrupted" error. Code can also use `structuredClone` to copy data.
 
 - The agent's list of downloads now shows what it downloaded in the current chat, with shortened links, instead of everything the browser has ever downloaded. It can still list all recent downloads when you ask.

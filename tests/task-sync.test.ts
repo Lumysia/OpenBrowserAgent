@@ -137,6 +137,55 @@ test("acting turned on by sync does not act here until allowed here", () => {
   assert.equal(mayActHere(wider as typeof agent, here), false);
 });
 
+test("a task's read-only choice is part of what the user allowed", () => {
+  const agent = {
+    ...createAgentDraft("Buyer"),
+    id: "buyer",
+    actUnattended: true,
+  };
+  const onB = runContextFrom({
+    deviceId: "taskdev-b",
+    preferences: { tasksPaused: false },
+    agents: [agent],
+    approvals: {},
+  });
+  const looking = normalizeTasks([
+    { ...WATCH, deviceId: "taskdev-b", readOnly: true },
+  ])[0];
+  assert.equal(looking.readOnly, true);
+  assert.equal(idleReason(looking, allowed(looking), onB), undefined);
+  const acting = normalizeTasks([{ ...WATCH, deviceId: "taskdev-b" }])[0];
+  assert.equal(acting.readOnly, undefined);
+  assert.equal(idleReason(acting, allowed(looking), onB), "needsOk");
+  const widened = { ...looking, readOnly: undefined };
+  assert.equal(idleReason(widened, allowed(looking), onB), "needsOk");
+  const older = { failures: 0, approved: approvalOf(acting, 0) };
+  assert.equal(idleReason(acting, older, onB), "needsOk");
+  assert.equal(
+    idleReason(acting, older, {
+      ...onB,
+      agentsAwaitingOk: [],
+    }),
+    undefined,
+  );
+});
+
+test("what an agent was allowed is compared on the groups it still has", () => {
+  const agent = {
+    ...createAgentDraft("Buyer"),
+    id: "buyer",
+    actUnattended: true,
+    toolGroups: ["web", "pages"],
+  } as ReturnType<typeof createAgentDraft>;
+  assert.deepEqual(agentActApproval(agent).toolGroups, ["pages", "web"]);
+  assert.equal(
+    mayActHere(agent, { buyer: { toolGroups: ["web", "gone", "pages"] } }),
+    true,
+  );
+  assert.equal(mayActHere(agent, { buyer: { toolGroups: ["pages"] } }), false);
+  assert.equal(mayActHere(agent, {}), false);
+});
+
 test("a 0.2.0 device, which has no task collections, leaves tasks in the sync data", async () => {
   const { clock, server, a, b } = setup();
   await a.set(STORAGE_KEYS.tasks, [WATCH]);

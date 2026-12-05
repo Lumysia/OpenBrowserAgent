@@ -85,6 +85,65 @@ test("list and get show each task's schedule, state and runs (read)", async () =
   assert.deepEqual(actions, ["list", "get"]);
 });
 
+test("a waiting task says what it waits for and where the user allows it", async () => {
+  await schedulerEnv({ tasks: [] });
+  const buyer = { ...AGENT, actUnattended: true };
+  await storage.agents.replace([buyer]);
+  const created = await call({
+    action: "create",
+    title: "Buy",
+    prompt: "Buy the ticket",
+    kind: "daily",
+    time: "09:00",
+  });
+  assert.equal(created.waitingForOk, true);
+  const note = String(created.note);
+  assert.match(note, /Its agent "Helper" may act on its own/);
+  assert.match(note, /not allowed on this device yet/);
+  assert.match(note, /open Tasks \(the header button\).*click Allow/);
+  assert.match(
+    note,
+    /Settings, Agents, the agent, Tools.*Allow on this device/,
+  );
+  assert.match(note, /readOnly: true/);
+  assert.doesNotMatch(note, /another device/);
+  const listed = (await call({ action: "list" })).tasks as Array<
+    Record<string, unknown>
+  >;
+  assert.equal(listed[0].waitingFor, "agent");
+  await storage.tasks.replace([task({ id: "synced" })]);
+  const synced = (
+    (await call({ action: "list" })).tasks as Array<Record<string, unknown>>
+  ).find((item) => item.id === "synced")!;
+  assert.equal(synced.waitingFor, "task");
+});
+
+test("a read-only task runs without the agent being allowed to act here", async () => {
+  const env = await schedulerEnv({ tasks: [] });
+  await storage.agents.replace([{ ...AGENT, actUnattended: true }]);
+  const created = await call({
+    action: "create",
+    title: "Look",
+    prompt: "Say how many tabs are open",
+    kind: "daily",
+    time: "09:00",
+    readOnly: true,
+  });
+  assert.equal(created.waitingForOk, false);
+  assert.equal(created.readOnly, true);
+  assert.equal(created.mayAct, false);
+  assert.match(String(created.note), /Runs only look/);
+  const id = String(created.taskId);
+  assert.equal((await stored(id)).reason, undefined);
+  assert.equal(await runTask(id, { manual: true }), true);
+  assert.equal(env.runs.length, 1);
+  const widened = await call({ action: "update", id, readOnly: false });
+  assert.equal(widened.waitingForOk, true);
+  assert.equal(widened.readOnly, false);
+  const narrowed = await call({ action: "update", id, readOnly: true });
+  assert.equal(narrowed.waitingForOk, false);
+});
+
 test("create makes a task that runs without a separate OK", async () => {
   const env = await schedulerEnv({ tasks: [] });
   const created = await call({

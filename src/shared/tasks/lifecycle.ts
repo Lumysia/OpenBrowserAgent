@@ -21,6 +21,20 @@ export type RunContext = {
   agentsAwaitingOk?: string[];
 };
 
+export function agentOkNeeded(task: ScheduledTask, context: RunContext) {
+  return !task.readOnly && !!context.agentsAwaitingOk?.includes(task.agentId);
+}
+
+export function okNeeded(
+  task: ScheduledTask,
+  state: TaskState,
+  context: RunContext,
+) {
+  if (!taskApproved(task, state)) return "task" as const;
+  if (agentOkNeeded(task, context)) return "agent" as const;
+  return undefined;
+}
+
 export function idleReason(
   task: ScheduledTask,
   state: TaskState,
@@ -30,11 +44,7 @@ export function idleReason(
   if (!task.deviceId || task.deviceId !== context.deviceId)
     return "otherDevice" as const;
   if (!task.enabled) return "disabled" as const;
-  if (
-    !taskApproved(task, state) ||
-    context.agentsAwaitingOk?.includes(task.agentId)
-  )
-    return "needsOk" as const;
+  if (okNeeded(task, state, context)) return "needsOk" as const;
   if (state.pausedBy) return state.pausedBy;
   if (context.allPaused) return "allPaused" as const;
   return undefined;

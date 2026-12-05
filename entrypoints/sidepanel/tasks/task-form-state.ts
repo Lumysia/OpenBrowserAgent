@@ -25,6 +25,7 @@ export type TaskForm = {
   everyMinutes: string;
   agentId: string;
   deviceId: string;
+  readOnly: boolean;
 };
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -70,6 +71,7 @@ export function formFor(
     ),
     agentId: source?.agentId || defaults.agentId,
     deviceId: source?.deviceId || defaults.deviceId,
+    readOnly: source?.readOnly === true,
   };
 }
 
@@ -105,6 +107,7 @@ export function draftFromForm(
       agentId: form.agentId,
       trigger,
       deviceId: form.deviceId,
+      readOnly: form.readOnly,
     },
   };
 }

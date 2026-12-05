@@ -52,6 +52,7 @@ export const tasksEnUS = {
       "This agent may act on its own: runs can use its tools that click, type or change things.",
     looksOnly:
       "Runs only look: they read, search and report, and never click, type or change anything.",
+    readOnly: "Only look in this task",
     device: "Runs on",
     thisDevice: "{name} (this device)",
     save: "Save task",
