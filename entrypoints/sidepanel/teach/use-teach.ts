@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getActiveTab, isScriptableUrl } from "../../../src/shared/browser";
 import { getBrowserApi } from "../../../src/shared/browser-api";
 import { focusTab } from "../../../src/shared/tab-navigation";
-import { STORAGE_KEYS } from "../../../src/shared/storage-keys";
-import { sessionRecord } from "../../../src/shared/session-record";
 import {
   sendTeachMessage,
   TEACH_MESSAGE,
@@ -20,11 +18,6 @@ import type { SendRequest } from "../send-message-plan";
 import { toAttachmentTab } from "../sidepanel-context";
 
 type TeachSend = SendRequest & { content: string };
-
-const runTabs = sessionRecord<Record<string, number>>(
-  STORAGE_KEYS.runTabs,
-  () => ({}),
-);
 
 export type TeachStartTarget = {
   tabId: number;
@@ -53,6 +46,7 @@ export function useTeach({
   const [starting, setStarting] = useState<TeachStartTarget>();
   const [pending, setPending] = useState<TeachSend & { chatId: string }>();
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
     void teachSessions.get().then(setSessions);
@@ -91,6 +85,7 @@ export function useTeach({
     if (tab?.id === undefined) return;
     const open = Object.values(await teachSessions.get())[0];
     setError("");
+    setSaved("");
     setStarting({
       tabId: tab.id,
       scriptable: isScriptableUrl(tab.url),
@@ -117,35 +112,32 @@ export function useTeach({
       setStarting(undefined);
     });
 
-  const tryNow = (skillId: string, savedName?: string) =>
-    run(async () => {
-      const name =
-        savedName || skills.find((skill) => skill.id === skillId)?.name || "";
-      const opened = await sendTeachMessage<{
-        tabId: number;
-        title: string;
-        url: string;
-      }>({ type: TEACH_MESSAGE.openTryTab, skillId });
-      const tab = await getBrowserApi().tabs.get(opened.tabId);
-      const attached = toAttachmentTab(tab);
-      const picked = skills.find((skill) => skill.id === skillId) || {
-        id: skillId,
+  const openTry = async (skillId: string, name: string) => {
+    const opened = await sendTeachMessage<{
+      tabId: number;
+      title: string;
+      url: string;
+    }>({ type: TEACH_MESSAGE.openTryTab, skillId });
+    const tab = await getBrowserApi().tabs.get(opened.tabId);
+    const attached = toAttachmentTab(tab);
+    const picked = skills.find((skill) => skill.id === skillId) || {
+      id: skillId,
+      name,
+      description: "",
+    };
+    setPending({
+      chatId: createChat().id,
+      content: formatMessage(t.teach.tryNow.message, { name }),
+      instruction: tryRunInstruction({
         name,
-        description: "",
-      };
-      setPending({
-        chatId: createChat().id,
-        content: formatMessage(t.teach.tryNow.message, { name }),
-        instruction: tryRunInstruction({
-          name,
-          tabId: opened.tabId,
-          replyLanguage: language,
-        }),
-        tabs: attached ? [attached] : ([] as AttachmentTab[]),
-        skills: [picked],
-        tryRun: { skillId },
-      });
+        tabId: opened.tabId,
+        replyLanguage: language,
+      }),
+      tabs: attached ? [attached] : ([] as AttachmentTab[]),
+      skills: [picked],
+      tryRun: { skillId },
     });
+  };
 
   const save = (
     tabId: number,
@@ -153,12 +145,16 @@ export function useTeach({
     thenTry: boolean,
   ) =>
     run(async () => {
-      const saved = await sendTeachMessage<TeachSaved>({
+      const result = await sendTeachMessage<TeachSaved>({
         type: TEACH_MESSAGE.save,
         tabId,
         ...draft,
       });
-      if (thenTry) await tryNow(saved.skillId, saved.name);
+      setSaved(result.name);
+      if (thenTry) {
+        await openTry(result.skillId, result.name);
+        setSaved("");
+      }
     });
 
   const stop = (tabId: number) =>
@@ -202,7 +198,11 @@ export function useTeach({
     message,
     keepExample,
     save,
-    tryNow,
+    saved,
+    dismissSaved: () => {
+      setSaved("");
+      setError("");
+    },
   };
 }
 

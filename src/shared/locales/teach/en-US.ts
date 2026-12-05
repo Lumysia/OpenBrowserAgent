@@ -99,6 +99,12 @@ export const teachEnUS = {
     submit: "Submit",
     dontSubmit: "Don't submit",
   },
+  saved: {
+    title: "Saved as {name}",
+    description:
+      "The agent can use it whenever it fits. You can change that in Settings, under Skills.",
+    dismiss: "OK",
+  },
   skillsHint:
     "To record a skill, open the side panel on the page where the task starts and choose + → Record a skill.",
   tool: {

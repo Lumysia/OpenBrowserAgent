@@ -98,6 +98,12 @@ export const teachKo: TeachLocaleMessages = {
     submit: "제출",
     dontSubmit: "제출 안 함",
   },
+  saved: {
+    title: "{name}(으)로 저장했습니다",
+    description:
+      "에이전트가 필요할 때 사용할 수 있습니다. 설정의 스킬에서 바꿀 수 있습니다.",
+    dismiss: "확인",
+  },
   skillsHint:
     "스킬을 기록하려면 작업이 시작되는 페이지에서 사이드 패널을 열고 + → 스킬 기록을 선택하세요.",
   tool: {

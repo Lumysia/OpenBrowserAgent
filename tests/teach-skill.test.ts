@@ -17,7 +17,6 @@ import {
 import {
   buildRecordedSkill,
   DEMONSTRATION_PATH,
-  guardSkillEdit,
   parseDraft,
   recordedSkillName,
 } from "../src/shared/teach/skill-files";
@@ -206,7 +205,7 @@ test("a recording is saved without a status and the agent may use it on its own"
   assert.equal(entry.invoke, "auto");
 });
 
-test("a skill recorded before keeps its status line, which nothing reads or changes", () => {
+test("a skill recorded before keeps its status line, which nothing reads", () => {
   const recorded = buildRecordedSkill({
     session,
     draft: parseDraft(MODEL_REPLY),
@@ -218,10 +217,7 @@ test("a skill recorded before keeps its status line, which nothing reads or chan
     ...earlier,
     files: replaceSkillEntryFile(earlier, earlier.name, "Changed", "Body"),
   });
-  const guarded = guardSkillEdit(earlier, edited);
-  assert.equal(getSkillMetadata(guarded).status, "verified");
-  assert.equal(getSkillMetadata(guarded).source, "demonstration");
-  assert.equal(getSkillBody(guarded), "Body");
+  assert.equal(getSkillBody(edited), "Body");
   assert.equal(copySkill(earlier).files[0].content.includes("verified"), true);
   const rewritten = keepSkillMetadata(
     earlier.files[0].content,
@@ -230,17 +226,4 @@ test("a skill recorded before keeps its status line, which nothing reads or chan
   assert.match(rewritten, /status: "verified"/);
   const [entry] = resolveSkillCatalog([earlier], {}, []);
   assert.equal(entry.invoke, "auto");
-});
-
-test("editing metadata cannot make a skill look recorded or hide that it was", () => {
-  const recorded = buildRecordedSkill({
-    session,
-    draft: parseDraft(MODEL_REPLY),
-    existingNames: [],
-  });
-  const forged = withSkillMetadata(recorded, { source: "other" }, 1);
-  assert.equal(
-    getSkillMetadata(guardSkillEdit(recorded, forged)).source,
-    "demonstration",
-  );
 });

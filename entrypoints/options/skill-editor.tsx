@@ -1,11 +1,4 @@
-import {
-  Check,
-  Copy,
-  Download,
-  ListChecks,
-  RotateCcw,
-  Trash2,
-} from "lucide-react";
+import { Check, Copy, Download, RotateCcw, Trash2 } from "lucide-react";
 import { SKILL_FILES } from "../../src/shared/sync/collections";
 import { useNotSyncedHere } from "../../src/ui/useSyncedHere";
 import {

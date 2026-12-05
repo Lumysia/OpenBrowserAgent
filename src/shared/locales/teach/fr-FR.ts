@@ -102,6 +102,12 @@ export const teachFrFR: TeachLocaleMessages = {
     submit: "Envoyer",
     dontSubmit: "Ne pas envoyer",
   },
+  saved: {
+    title: "Enregistrée sous {name}",
+    description:
+      "L’agent peut l’utiliser dès qu’elle convient. Vous pouvez changer cela dans Paramètres, sous Compétences.",
+    dismiss: "OK",
+  },
   skillsHint:
     "Pour enregistrer une compétence, ouvrez le panneau latéral sur la page où la tâche commence et choisissez + → Enregistrer une compétence.",
   tool: {

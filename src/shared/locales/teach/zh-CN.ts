@@ -94,6 +94,11 @@ export const teachZhCN: TeachLocaleMessages = {
     submit: "提交",
     dontSubmit: "不提交",
   },
+  saved: {
+    title: "已保存为 {name}",
+    description: "代理会在合适时使用它。你可以在“设置”的“技能”中更改。",
+    dismiss: "确定",
+  },
   skillsHint:
     "要录制技能，请在任务开始的页面打开侧边栏，然后选择“+”→“录制技能”。",
   tool: {

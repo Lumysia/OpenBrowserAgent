@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { saveRecording } from "../src/background/teach/save";
+import { openTryTab, saveRecording } from "../src/background/teach/save";
 import { writeDraft } from "../src/background/teach/writer";
 import { getMessages } from "../src/shared/i18n";
 import { failureError } from "../src/shared/runtime-messages";
@@ -110,6 +110,29 @@ test("a saved recording is a new skill the agent may use on its own, with no sta
   assert.equal(getSkillMetadata(entry.skill).status, undefined);
   assert.equal(getSkillMetadata(entry.skill).source, "demonstration");
   assert.deepEqual(await teachSessions.get(), {});
+});
+
+test("a try-out needs a saved recording, or the side panel is told so by code", async () => {
+  await storage.skills.replace([]);
+  await assert.rejects(
+    openTryTab("missing"),
+    (error: { code?: string }) => error.code === "teachGone",
+  );
+  const plain = buildRecordedSkill({
+    session: session(),
+    draft: { name: "plain", description: "d", body: "b" },
+    existingNames: [],
+  });
+  await storage.skills.replace([
+    {
+      ...plain,
+      files: plain.files.filter((file) => !file.path.endsWith(".json")),
+    },
+  ]);
+  await assert.rejects(
+    openTryTab(plain.id),
+    (error: { code?: string }) => error.code === "teachGone",
+  );
 });
 
 test("teach errors reach the side panel as codes it shows in the UI language", async () => {

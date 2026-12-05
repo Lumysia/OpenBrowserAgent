@@ -98,6 +98,12 @@ export const teachJaJP: TeachLocaleMessages = {
     submit: "送信する",
     dontSubmit: "送信しない",
   },
+  saved: {
+    title: "{name} として保存しました",
+    description:
+      "エージェントは必要に応じて使えます。変更するには、設定の「スキル」を開いてください。",
+    dismiss: "OK",
+  },
   skillsHint:
     "スキルを記録するには、タスクを始めるページでサイドパネルを開き、「+」→「スキルを記録」を選びます。",
   tool: {

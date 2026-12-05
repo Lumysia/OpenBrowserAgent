@@ -53,7 +53,6 @@ import {
 import { storage } from "../../src/shared/storage";
 import { useStoredState } from "../../src/ui/useStoredState";
 import { importSkillZip } from "./skill-import";
-import { guardSkillEdit } from "../../src/shared/teach/skill-files";
 import { importErrorDetail } from "./import-errors";
 import { useTransient } from "../../src/ui/use-transient";
 import { useLocale, useMessages } from "../../src/ui/messages";
@@ -87,7 +86,7 @@ export function SkillsPage() {
     setImporting(true);
     setImportError("");
     try {
-      addSkill(guardSkillEdit(undefined, await importSkillZip(file)));
+      addSkill(await importSkillZip(file));
     } catch (error) {
       setImportError(importErrorDetail(error, t));
     } finally {
@@ -104,9 +103,7 @@ export function SkillsPage() {
     const draft = draftFor(skill);
     if (skillTooLarge(draft)) return;
     setSkills((items) =>
-      items.map((item) =>
-        item.id === skill.id ? guardSkillEdit(item, draft) : item,
-      ),
+      items.map((item) => (item.id === skill.id ? draft : item)),
     );
     showSaved(skill.id);
   }

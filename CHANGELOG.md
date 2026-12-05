@@ -4,7 +4,7 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
-- Recording a skill is simpler: after you stop, review the skill the model wrote and choose **Save**, or **Save and try it now** to run it once in a new tab as an ordinary chat, where the agent still asks for the inputs and before a final submit, purchase, send or delete. A saved skill is on Auto from the start. The Draft and Verified marks, the check result card ("Fix the steps", "Record again from here") and "Check again" in Settings → Skills are gone. A skill you recorded earlier keeps its steps and works as before; its old Draft or Verified mark is ignored.
+- Recording a skill is simpler: after you stop, review the skill the model wrote and choose **Save**, or **Save and try it now** to run it once in a new tab as an ordinary chat, where the agent still asks for the inputs and before a final submit, purchase, send or delete. A saved skill is on Auto from the start, and a short card confirms the name it was saved under. The Draft and Verified marks, the check result card ("Fix the steps", "Record again from here") and "Check again" in Settings → Skills are gone. A skill you recorded earlier keeps its steps and the setting it had (switch it to Auto in Settings → Skills if you want the agent to use it on its own); its old Draft or Verified mark is ignored.
 
 ## 0.4.0-alpha.4 - 2026-12-05
 

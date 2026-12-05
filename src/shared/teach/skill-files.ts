@@ -27,24 +27,6 @@ const FALLBACK_NAME = "recorded-task";
 
 export const RECORDED_SKILL_SOURCE = "demonstration";
 
-const CODE_OWNED_METADATA = ["source"] as const;
-
-export function guardSkillEdit(
-  before: Skill | undefined,
-  after: Skill,
-  now = Date.now(),
-): Skill {
-  const incoming = getSkillMetadata(after);
-  const kept = before ? getSkillMetadata(before) : incoming;
-  const owned = Object.fromEntries(
-    CODE_OWNED_METADATA.map((key) => [key, kept[key] || ""]),
-  );
-  const unchanged = CODE_OWNED_METADATA.every(
-    (key) => (incoming[key] || "") === owned[key],
-  );
-  return unchanged ? after : withSkillMetadata(after, owned, now);
-}
-
 const isFence = (line: string) => /^```[\w-]*$/.test(line.trim());
 const isRule = (line: string) => line.trim() === "---";
 

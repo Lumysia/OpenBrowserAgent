@@ -100,6 +100,12 @@ export const teachEsES: TeachLocaleMessages = {
     submit: "Enviar",
     dontSubmit: "No enviar",
   },
+  saved: {
+    title: "Guardada como {name}",
+    description:
+      "El agente puede usarla cuando encaje. Puedes cambiarlo en Configuración, en Habilidades.",
+    dismiss: "OK",
+  },
   skillsHint:
     "Para grabar una habilidad, abre el panel lateral en la página donde empieza la tarea y elige + → Grabar una habilidad.",
   tool: {

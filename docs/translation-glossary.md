@@ -421,7 +421,7 @@ The **toolbar button**'s own right-click menu and the side panel's **"This page"
 
 ## Teach mode (recording a skill)
 
-Strings live in `src/shared/locales/teach/`. The user **records a skill** by doing a task once; this "record" is a different idea from the devtools capture above, so Chinese, Spanish and Portuguese use the word for recording a demonstration (录制 / 錄製 / grabar / gravar) instead of 记录 / registro; Japanese, Korean, French and German keep their word (記録 / 기록 / enregistrer / aufzeichnen), which fits both. A recording is made of **steps**; a step the user marks **Changes each time** becomes an input of the skill. A field is **secret** when it holds a password, code or card number. The saved skill is a **draft** until its **check** (one run in a new tab) passes, then **verified**. The pill on the page says "Recording · Stop" with the words below.
+Strings live in `src/shared/locales/teach/`. The user **records a skill** by doing a task once; this "record" is a different idea from the devtools capture above, so Chinese, Spanish and Portuguese use the word for recording a demonstration (录制 / 錄製 / grabar / gravar) instead of 记录 / registro; Japanese, Korean, French and German keep their word (記録 / 기록 / enregistrer / aufzeichnen), which fits both. A recording is made of **steps**; a step the user marks **Changes each time** becomes an input of the skill. A field is **secret** when it holds a password, code or card number. **Save and try it now** saves the skill and runs it once in a new tab (**try it now**). The pill on the page says "Recording · Stop" with the words below.
 
 | English                      | 简体中文 | 繁體中文 | 日本語           | 한국어        |
 | ---------------------------- | -------- | -------- | ---------------- | ------------- |

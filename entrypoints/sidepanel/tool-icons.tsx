@@ -2,7 +2,6 @@ import {
   Bot,
   Braces,
   CalendarClock,
-  CircleCheckBig,
   Camera,
   Code2,
   Download,

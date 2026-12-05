@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { TEACH_STATE } from "../src/shared/teach/types.ts";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import {
@@ -65,7 +66,7 @@ async function openRecordStart(panel) {
 }
 
 test(
-  "a second recording is refused with a way to the open one, and a closed tab's recording waits for the user",
+  "a second recording is refused with a way to the open one, a closed tab's recording waits for the user, and Save confirms the new skill",
   { timeout: BROWSER_TEST_TIMEOUT * 2 },
   async () => {
     const session = await startTaskExtension({
@@ -128,6 +129,42 @@ test(
       });
       await poll(() => panelHas(panel, t.teach.save.title));
       assert.equal(fixture.requests.filter(isWriteRequest).length, 1);
+
+      const tabsBefore = await panel.call(
+        async () => (await chrome.tabs.query({})).length,
+      );
+      await clickElement(panel, ".teach-card button", {
+        text: t.teach.save.save,
+        exact: true,
+      });
+      await poll(() =>
+        panelHas(panel, t.teach.saved.title.replace("{name}", "save-first")),
+      );
+      assert.equal(
+        await panel.call(async () => (await chrome.tabs.query({})).length),
+        tabsBefore,
+      );
+      assert.equal(
+        await panel.call(() => document.querySelectorAll(".message").length),
+        0,
+      );
+      const stored = await panel.call(
+        async ([skills, settings]) => ({
+          skills: (await chrome.storage.local.get(skills))[skills] || [],
+          settings: (await chrome.storage.local.get(settings))[settings] || {},
+        }),
+        [STORAGE_KEYS.skills, STORAGE_KEYS.skillSettings],
+      );
+      const saved = stored.skills.find((skill) => skill.name === "save-first");
+      assert.ok(saved, "the skill is stored");
+      assert.equal(stored.settings[saved.id], undefined);
+      await clickElement(panel, ".teach-card button", {
+        text: t.teach.saved.dismiss,
+        exact: true,
+      });
+      await poll(() =>
+        panel.call(() => !document.querySelector(".teach-card")),
+      );
     } finally {
       await session.close();
     }

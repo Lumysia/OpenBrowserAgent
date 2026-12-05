@@ -103,6 +103,12 @@ export const teachDeDE: TeachLocaleMessages = {
     submit: "Absenden",
     dontSubmit: "Nicht absenden",
   },
+  saved: {
+    title: "Gespeichert als {name}",
+    description:
+      "Der Agent kann ihn einsetzen, wann immer er passt. Das lässt sich in den Einstellungen unter Skills ändern.",
+    dismiss: "OK",
+  },
   skillsHint:
     "Um einen Skill aufzuzeichnen, öffnen Sie die Seitenleiste auf der Seite, auf der die Aufgabe beginnt, und wählen Sie + → „Skill aufzeichnen“.",
   tool: {

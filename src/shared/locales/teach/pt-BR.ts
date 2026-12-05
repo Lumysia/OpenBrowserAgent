@@ -100,6 +100,12 @@ export const teachPtBR: TeachLocaleMessages = {
     submit: "Enviar",
     dontSubmit: "Não enviar",
   },
+  saved: {
+    title: "Salva como {name}",
+    description:
+      "O agente pode usá-la sempre que fizer sentido. Você pode mudar isso em Configurações, em Habilidades.",
+    dismiss: "OK",
+  },
   skillsHint:
     "Para gravar uma habilidade, abra o painel lateral na página onde a tarefa começa e escolha + → Gravar uma habilidade.",
   tool: {

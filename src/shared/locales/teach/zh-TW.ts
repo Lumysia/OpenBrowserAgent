@@ -94,6 +94,11 @@ export const teachZhTW: TeachLocaleMessages = {
     submit: "送出",
     dontSubmit: "不送出",
   },
+  saved: {
+    title: "已儲存為 {name}",
+    description: "代理會在合適時使用它。你可以在「設定」的「技能」中變更。",
+    dismiss: "確定",
+  },
   skillsHint:
     "要錄製技能，請在任務開始的頁面開啟側邊欄，然後選擇「+」→「錄製技能」。",
   tool: {
