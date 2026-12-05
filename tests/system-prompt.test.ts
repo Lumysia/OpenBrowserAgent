@@ -90,20 +90,13 @@ test("the system prompt asks for inline links to pages, from tool results or the
   assert.doesNotMatch(system, /\[\[cite:|Cite as|<sources>/);
 });
 
-test("the system prompt states the run's tool step limit when there is one", () => {
-  const prompt = (maxToolSteps?: number) =>
-    createSystemPrompt({
-      agent: DEFAULT_AGENT,
-      skills: [],
-      bridges: 0,
-      maxToolSteps,
-    });
-  assert.match(
-    prompt(30),
-    /\n- This run may take 30 tool steps \(calls made together count as one\)\. Plan to finish within them, leaving room to check the result and answer\.\n/,
-  );
-  assert.doesNotMatch(prompt(0), /tool steps/);
-  assert.doesNotMatch(prompt(), /tool steps/);
+test("the system prompt does not count tool steps down for the model", () => {
+  const system = createSystemPrompt({
+    agent: DEFAULT_AGENT,
+    skills: [],
+    bridges: 0,
+  });
+  assert.doesNotMatch(system, /tool steps/);
 });
 
 test("the system prompt says to tell the user early what the tools can't do", () => {

@@ -56,14 +56,11 @@ test("Pi executes real extension tools, bounds tool turns, and keeps usage", asy
       JSON.stringify(toolResults(fixture.requests[1])),
       /Fixture tab/,
     );
-    assert.match(
-      JSON.stringify(toolResults(fixture.requests[1])),
-      /1 tool step left: leave room to check the result and answer/,
-    );
-    assert.match(
-      JSON.stringify(toolResults(fixture.requests[2])),
-      /That was the last tool step/,
-    );
+    for (const request of fixture.requests.slice(1, 3))
+      assert.doesNotMatch(
+        JSON.stringify(toolResults(request)),
+        /tool steps? left|last tool step/,
+      );
     const metrics = run.session.events.flatMap((event) =>
       event.type === "metrics" ? [event.metrics] : [],
     );

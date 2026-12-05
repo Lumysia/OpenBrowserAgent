@@ -14,7 +14,6 @@ export function createSystemPrompt(options: {
   skills: Skill[];
   workspace?: AgentWorkspace;
   bridges: number;
-  maxToolSteps?: number;
   now?: Date;
   timeZone?: string;
 }) {
@@ -38,7 +37,7 @@ export function createSystemPrompt(options: {
 - If a missing detail would change what you do or recommend, and one reply can't cheaply cover the likely answers, call ${TOOL_NAME.ask} with choices before doing the work. Otherwise pick a sensible default and say which one you picked. Don't ask about minor preferences, and don't end a reply with a question ${TOOL_NAME.ask} could have offered as choices.
 - If your tools can't do or see something the task needs, say so plainly as soon as you know, with what the user can do instead; never imply you did or checked it.
 - Make independent tool calls in the same turn (for example reading several tabs).
-- Use fenced mermaid code blocks for diagrams.${options.maxToolSteps ? `\n- This run may take ${options.maxToolSteps} tool steps (calls made together count as one). Plan to finish within them, leaving room to check the result and answer.` : ""}${pages ? ruleLines(PAGE_RULES) : ""}${browser ? ruleLines(BROWSER_RULES) : ""}
+- Use fenced mermaid code blocks for diagrams.${pages ? ruleLines(PAGE_RULES) : ""}${browser ? ruleLines(BROWSER_RULES) : ""}
 </rules>`,
     skillIndex(skills),
     workspaceContext(workspace),

@@ -28,7 +28,6 @@ import { CONTEXT_POLICY, contextLimits, tokenChars } from "./context/policy";
 import { clampWorkingBudget } from "../shared/config";
 import { createToolSet } from "./tools/registry";
 import { runTool } from "./tools/run-tool";
-import { toolBudget } from "./tool-budget";
 import type { RunContext } from "./tools/types";
 import { postToSession, type StreamSession } from "./stream-sessions";
 import { toolPartEvent, type ToolPartState } from "./tool-part-event";
@@ -159,7 +158,6 @@ export async function runPiAgent(options: {
       }),
   });
   let steps = 0;
-  const budget = toolBudget(maxToolSteps);
   const tools = (): AgentTool[] =>
     maxToolSteps <= 0
       ? []
@@ -209,8 +207,7 @@ export async function runPiAgent(options: {
                 tool.name !== TOOL_NAME.read,
             });
             const { artifact } = accepted;
-            const left = budget.note(steps);
-            const text = left ? `${accepted.text}\n\n${left}` : accepted.text;
+            const text = accepted.text;
             const image = outcome.image;
             postPart(
               outcome.isError

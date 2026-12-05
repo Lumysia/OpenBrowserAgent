@@ -1,6 +1,6 @@
 export const PRODUCT_NAME = "OpenBrowserAgent";
 
-export const DEFAULT_MAX_TOOL_STEPS = 50;
+export const DEFAULT_MAX_TOOL_STEPS = 100;
 
 export const DEFAULT_WORKING_BUDGET_TOKENS = 200_000;
 export const MIN_WORKING_BUDGET_TOKENS = 32_000;
