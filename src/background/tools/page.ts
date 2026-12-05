@@ -149,7 +149,7 @@ export const extractTool: ToolDefinition = {
   readOnly: true,
   summary: "Answer a question about a page",
   description:
-    "Answer a question about a whole page with a helper model and get back only the answer with supporting quotes. For a few facts from a long page, call this first instead of read or snapshot: it keeps the page out of your context. Trust the answer and its quotes instead of reading the page again; read or snapshot only if it says the page does not answer, or you need the layout or to interact.",
+    "Ask a helper model one question about a whole page. It reads the page text and returns the answer with up to three supporting quotes, so the page itself stays out of your context. It sees text only, not the layout or the elements you can interact with, and it says when the page does not answer.",
   parameters: schema(
     {
       question: {

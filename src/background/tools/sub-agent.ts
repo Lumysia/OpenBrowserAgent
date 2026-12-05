@@ -9,11 +9,6 @@ import { TOOL_NAME } from "../../shared/tool-names";
 import { runSubAgentChat } from "../sub-agent-run";
 import { fail, schema, type ToolDefinition } from "./types";
 
-const RESULT_MAX_CHARS = 3_000;
-
-const SUMMARY_SYSTEM =
-  "You condense a sub-agent's report for the agent that delegated the task. Keep every fact, number, name, URL and open question; drop narration. At most 350 words.";
-
 export const subAgentTool: ToolDefinition = {
   name: TOOL_NAME.subAgent,
   effects: "read",
@@ -22,7 +17,7 @@ export const subAgentTool: ToolDefinition = {
   available: (run) => run.depth === 0,
   summary: "Delegate a self-contained task to a sub-agent",
   description:
-    "Give a self-contained task to a sub-agent that works in its own chat (with its own context) and returns its answer. Write the task with all details it needs; it cannot see this chat, but it can read stored outputs (art-…) you name. Several sub-agents run in parallel when called in the same turn.",
+    "Give a self-contained task to a sub-agent that works in its own chat (with its own context) and returns its answer. Write the task with all details it needs; it cannot see this chat, but it can read stored outputs (art-…) you name. Several sub-agents run in parallel when called in the same turn. Each one is a full run with its own cost, so use it for work that is independent or would fill your context, not for what one or two calls can do.",
   parameters: schema(
     {
       task: { type: "string" },
@@ -91,17 +86,8 @@ export const subAgentTool: ToolDefinition = {
     };
     if (result.error && !result.answer)
       return fail(`Sub-agent "${title}" failed: ${result.error}`, finished);
-    let text = result.answer || "(no answer)";
-    if (text.length > RESULT_MAX_CHARS) {
-      const handle = await run.storeArtifact(
-        `sub-agent answer: ${title}`,
-        text,
-      );
-      const summary = await run.askHelper(SUMMARY_SYSTEM, text, signal);
-      text = `${summary.trim()}\n[Summary of a ${result.answer.length}-character answer; the full answer is "${handle}" (use read).]`;
-    }
     return {
-      text: `Sub-agent "${title}" (${agent.name}) ${result.error ? `stopped: ${result.error}` : "finished"}.\n${text}`,
+      text: `Sub-agent "${title}" (${agent.name}) ${result.error ? `stopped: ${result.error}` : "finished"}.\n${result.answer || "(no answer)"}`,
       details: finished,
       sources: result.visited,
     };
