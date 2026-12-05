@@ -135,6 +135,8 @@ export const enUS = {
     attachmentOnlyMessage: "Please review the attached files.",
     skillOnlyMessage: "Use the selected skill.",
     noSkillsFound: "No matching skills",
+    noTabsFound: "No matching tabs",
+    mentionTab: "Mention a tab",
     fileMetadataOnly: "File details only",
     replaceUnavailableAttachments: "Replace unavailable files",
     replaceUnavailableAttachmentsDescription:
@@ -163,7 +165,7 @@ export const enUS = {
     selectElementPrompt: "Select an element — press Esc to cancel",
     selectModel: "Select model",
     reasoningEffort: "Reasoning effort",
-    reasoningEffortDescription: "Levels the selected model supports.",
+    modelAndEffort: "Model and reasoning effort",
     reasoningEffortUnknown:
       "No levels known for this model. Declare them under the model's Advanced settings.",
     reasoningEffortDefault: "Default",

@@ -14,6 +14,7 @@ import { ContextCard } from "./context-card";
 import { ADD_MENU_VIEW, type AddMenuView } from "./sidepanel-menu-state";
 import { useComposer } from "./sidepanel-providers";
 import { SkillPickerList } from "./skill-picker";
+import { TabFavicon, tabTitle } from "./tab-display";
 import { formatMessage } from "../../src/shared/text";
 import { cn } from "../../src/ui/utils";
 import { UI_STATE } from "../../src/ui/ui-state";
@@ -156,29 +157,10 @@ export function AddContextMenu({ onPickFiles }: { onPickFiles: () => void }) {
               )}
               onClick={() => onToggleTab(tab)}
             >
-              {tab.favIconUrl ? (
-                <img
-                  src={tab.favIconUrl}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <ExternalLink size={20} />
-              )}
+              <TabFavicon tab={tab} size={20} />
               <span>
-                <span
-                  className="action-list-label"
-                  title={
-                    tab.title ||
-                    tab.url ||
-                    formatMessage(t.sidepanel.tabFallbackTitle, { id: tab.id })
-                  }
-                >
-                  {tab.title ||
-                    tab.url ||
-                    formatMessage(t.sidepanel.tabFallbackTitle, { id: tab.id })}
+                <span className="action-list-label" title={tabTitle(tab, t)}>
+                  {tabTitle(tab, t)}
                 </span>
               </span>
             </Button>
@@ -220,19 +202,7 @@ export function AttachedTabCard({
   const t = useMessages();
   return (
     <ContextCard
-      icon={
-        tab.favIconUrl ? (
-          <img
-            src={tab.favIconUrl}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-          />
-        ) : (
-          <ExternalLink size={18} />
-        )
-      }
+      icon={<TabFavicon tab={tab} size={18} />}
       title={tab.title || t.sidepanel.currentPage}
       detail={`${tab.url || formatMessage(t.sidepanel.tabFallbackTitle, { id: tab.id })} · ${t.sidepanel.willBeSentToAi}`}
       removeLabel={t.sidepanel.removeTab}

@@ -268,8 +268,7 @@
   text-align: left;
   transition: var(--transition-interactive);
 }
-.action-list-item > svg,
-.action-list-item > .reasoning-effort-icon {
+.action-list-item > svg {
   flex: none;
 }
 .action-list-item:hover {

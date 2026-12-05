@@ -132,6 +132,8 @@ export const jaJP: LocaleMessages = {
     attachmentOnlyMessage: "添付ファイルを確認してください。",
     skillOnlyMessage: "選択したスキルを使ってください。",
     noSkillsFound: "一致するスキルはありません",
+    noTabsFound: "一致するタブはありません",
+    mentionTab: "タブをメンション",
     fileMetadataOnly: "ファイル情報のみ",
     replaceUnavailableAttachments: "利用できないファイルを置き換え",
     replaceUnavailableAttachmentsDescription:
@@ -157,7 +159,7 @@ export const jaJP: LocaleMessages = {
     selectElementPrompt: "要素を選択（Esc でキャンセル）",
     selectModel: "モデルを選択",
     reasoningEffort: "推論強度",
-    reasoningEffortDescription: "選択中のモデルが対応するレベルです。",
+    modelAndEffort: "モデルと推論強度",
     reasoningEffortUnknown:
       "このモデルが対応するレベルは不明です。モデルの詳細設定で指定できます。",
     reasoningEffortDefault: "既定",

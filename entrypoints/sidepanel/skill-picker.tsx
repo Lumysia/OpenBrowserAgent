@@ -1,10 +1,11 @@
 import { FileText } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef } from "react";
 import type { PickedSkill } from "../../src/shared/types";
 import { ActionListItem } from "../../src/ui/components";
 import { skillDisplay } from "../../src/ui/skill-display";
 import { filterSkills, slashSkillQuery } from "./skill-context";
 import { useMessages } from "../../src/ui/messages";
+import { usePickerKeys } from "./use-picker-keys";
 
 export function SkillPickerList({
   id,
@@ -39,7 +40,7 @@ export function SkillPickerList({
       id={id}
       role="listbox"
       aria-label={t.options.skills}
-      className="skill-picker-list"
+      className="composer-picker-list"
     >
       {skills.map((skill, index) => {
         const selected = selectedIds.includes(skill.id);
@@ -53,7 +54,7 @@ export function SkillPickerList({
             aria-selected={
               activeIndex === undefined ? selected : activeIndex === index
             }
-            className="skill-picker-item"
+            className="composer-picker-item"
             icon={<FileText size={18} />}
             title={name}
             hint={description || undefined}
@@ -79,55 +80,16 @@ export function useSlashSkillPicker({
   onPick: (skill: PickedSkill) => void;
 }) {
   const t = useMessages();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [dismissedInput, setDismissedInput] = useState<string>();
   const query = slashSkillQuery(input);
   const matches =
     query === undefined
       ? []
       : filterSkills(skills, query, (skill) => skillDisplay(skill, t));
-  const open =
-    query !== undefined && !!skills.length && dismissedInput !== input;
-  const active = Math.min(activeIndex, Math.max(matches.length - 1, 0));
-
-  useEffect(() => setActiveIndex(0), [query]);
-
-  function pick(skill: PickedSkill) {
-    setDismissedInput(undefined);
-    onPick(skill);
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (!open || event.nativeEvent.isComposing) return false;
-    const move = (step: number) => {
-      event.preventDefault();
-      if (matches.length)
-        setActiveIndex((active + step + matches.length) % matches.length);
-      return true;
-    };
-    if (event.key === "ArrowDown") return move(1);
-    if (event.key === "ArrowUp") return move(-1);
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setDismissedInput(input);
-      return true;
-    }
-    if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
-      if (!matches[active]) return false;
-      event.preventDefault();
-      pick(matches[active]);
-      return true;
-    }
-    return false;
-  }
-
-  return {
-    open,
+  return usePickerKeys({
+    triggered: query !== undefined && !!skills.length,
     matches,
-    activeIndex: active,
-    setActiveIndex,
-    pick,
-    dismiss: () => setDismissedInput(input),
-    onKeyDown,
-  };
+    dismissKey: input,
+    resetKey: query,
+    onPick,
+  });
 }

@@ -136,6 +136,8 @@ export const frFR: LocaleMessages = {
     attachmentOnlyMessage: "Veuillez examiner les fichiers joints.",
     skillOnlyMessage: "Utilisez la compétence sélectionnée.",
     noSkillsFound: "Aucune compétence correspondante",
+    noTabsFound: "Aucun onglet correspondant",
+    mentionTab: "Mentionner un onglet",
     fileMetadataOnly: "Détails du fichier uniquement",
     replaceUnavailableAttachments: "Remplacer les fichiers indisponibles",
     replaceUnavailableAttachmentsDescription:
@@ -164,8 +166,7 @@ export const frFR: LocaleMessages = {
     selectElementPrompt: "Sélectionnez un élément – Échap pour annuler",
     selectModel: "Sélectionner un modèle",
     reasoningEffort: "Effort de raisonnement",
-    reasoningEffortDescription:
-      "Niveaux pris en charge par le modèle sélectionné.",
+    modelAndEffort: "Modèle et effort de raisonnement",
     reasoningEffortUnknown:
       "Niveaux inconnus pour ce modèle. Indiquez-les dans les paramètres avancés du modèle.",
     reasoningEffortDefault: "Par défaut",

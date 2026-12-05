@@ -1,5 +1,5 @@
 import { Plus, Send, Square } from "lucide-react";
-import type { ClipboardEvent } from "react";
+import { useState, type ClipboardEvent } from "react";
 import {
   Button,
   IconTooltip,
@@ -17,9 +17,14 @@ import { ComposerSelectors } from "./composer-selectors";
 import { ADD_MENU_VIEW, COMPOSER_MENU } from "./sidepanel-menu-state";
 import { useChat, useComposer } from "./sidepanel-providers";
 import { SkillPickerList, useSlashSkillPicker } from "./skill-picker";
+import { insertTabMention } from "./tab-mention";
+import { tabTitle } from "./tab-display";
+import { TabMentionList } from "./tab-mention-list";
+import { useTabMentionPicker } from "./use-tab-mention-picker";
 import { useMessages } from "../../src/ui/messages";
 
 const SLASH_PICKER_ID = "slash-skill-picker";
+const MENTION_PICKER_ID = "mention-tab-picker";
 
 export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
   const t = useMessages();
@@ -33,6 +38,10 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
     setAddMenuView,
     skills,
     pickSkill,
+    availableTabs,
+    attachedTabs,
+    loadAvailableTabs,
+    attachTab,
     attachFiles,
     send,
     stop,
@@ -56,10 +65,31 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
     },
   });
 
+  const [caret, setCaret] = useState(0);
+  const mention = useTabMentionPicker({
+    input,
+    caret,
+    tabs: availableTabs,
+    loadTabs: loadAvailableTabs,
+    onPick: (tab, trigger) => {
+      const next = insertTabMention(input, trigger, tabTitle(tab, t));
+      setInput(next.text);
+      attachTab(tab);
+      setCaret(next.caret);
+      const field = composerRef.current;
+      field?.focus();
+      requestAnimationFrame(() =>
+        field?.setSelectionRange(next.caret, next.caret),
+      );
+    },
+  });
+  const picker = slash.open ? slash : mention.open ? mention : undefined;
+  const pickerId = slash.open ? SLASH_PICKER_ID : MENTION_PICKER_ID;
+
   return (
     <Popover
-      open={slash.open}
-      onOpenChange={(open) => !open && slash.dismiss()}
+      open={!!picker}
+      onOpenChange={(open) => !open && picker?.dismiss()}
     >
       <PopoverAnchor asChild>
         <div className="composer-box">
@@ -70,17 +100,21 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
             placeholder={t.sidepanel.whatDoYouWant}
             role="combobox"
             aria-autocomplete="list"
-            aria-expanded={slash.open}
-            aria-controls={slash.open ? SLASH_PICKER_ID : undefined}
+            aria-expanded={!!picker}
+            aria-controls={picker ? pickerId : undefined}
             aria-activedescendant={
-              slash.open && slash.matches.length
-                ? `${SLASH_PICKER_ID}-${slash.activeIndex}`
+              picker?.matches.length
+                ? `${pickerId}-${picker.activeIndex}`
                 : undefined
             }
-            onChange={(event) => setInput(event.target.value)}
+            onChange={(event) => {
+              setInput(event.target.value);
+              setCaret(event.target.selectionStart);
+            }}
+            onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
             onPaste={attachFromClipboard}
             onKeyDown={(event) => {
-              if (slash.onKeyDown(event)) return;
+              if (slash.onKeyDown(event) || mention.onKeyDown(event)) return;
               if (
                 event.key === "Escape" &&
                 editingMessageId &&
@@ -189,13 +223,24 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
         }}
       >
         <div className="add-context-menu">
-          <SkillPickerList
-            id={SLASH_PICKER_ID}
-            skills={slash.matches}
-            activeIndex={slash.activeIndex}
-            onHover={slash.setActiveIndex}
-            onPick={slash.pick}
-          />
+          {slash.open ? (
+            <SkillPickerList
+              id={SLASH_PICKER_ID}
+              skills={slash.matches}
+              activeIndex={slash.activeIndex}
+              onHover={slash.setActiveIndex}
+              onPick={slash.pick}
+            />
+          ) : (
+            <TabMentionList
+              id={MENTION_PICKER_ID}
+              tabs={mention.matches}
+              selectedIds={attachedTabs.map((tab) => tab.id)}
+              activeIndex={mention.activeIndex}
+              onHover={mention.setActiveIndex}
+              onPick={mention.pick}
+            />
+          )}
         </div>
       </PopoverContent>
     </Popover>

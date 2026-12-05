@@ -25,6 +25,7 @@ It turns the browser into an AI working surface: users can chat with a selected 
 - Auto-scroll that follows only when appropriate and lets users scroll away.
 - Chat history with rename, delete, import, export, and clear-all actions.
 - Context chips for tabs, files, skills, and selected page elements.
+- One chip in the composer names the model and, when it is not Default, the reasoning effort; its menu lists the models and the effort levels the selected model supports.
 - Prompt usage preview and visible tool activity.
 
 ### Agents
@@ -79,7 +80,7 @@ Where the browser lacks `declarativeNetRequest`, the setting says so and request
 
 ### Context Attachments
 
-Users can attach current tabs, choose open tabs, upload/paste files, pick skills (with "+" or by typing `/`), and select page elements. Sent messages preserve metadata for attached tabs, selected elements, uploaded attachments, and selected skills.
+Users can attach current tabs, choose open tabs (with "+" or by typing `@` in the message, which lists the open tabs, leaves the tab's name in the text and attaches it), upload/paste files, pick skills (with "+" or by typing `/`), and select page elements. Sent messages preserve metadata for attached tabs, selected elements, uploaded attachments, and selected skills.
 
 ### Page Translation
 

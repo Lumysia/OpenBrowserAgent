@@ -41,11 +41,24 @@ const panelHas = (panel, text) =>
 
 const front = (page) => page.send("Page.bringToFront");
 
-async function openRecordStart(panel) {
-  await clickElement(
-    panel,
-    `.composer-icon-button[aria-label="${t.common.add}"]`,
+const menuHas = (panel, text) =>
+  panel.call(
+    (text) =>
+      [...document.querySelectorAll(".action-list-item")].some((item) =>
+        item.textContent.includes(text),
+      ),
+    text,
   );
+
+async function openRecordStart(panel) {
+  const plus = `.composer-icon-button[aria-label="${t.common.add}"]`;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await clickElement(panel, plus);
+    const shown = await poll(() => menuHas(panel, t.teach.menu.title), 4000)
+      .then(() => true)
+      .catch(() => false);
+    if (shown) break;
+  }
   await clickElement(panel, ".action-list-item", { text: t.teach.menu.title });
   await front(panel);
   await poll(() => panelHas(panel, t.teach.start.title));

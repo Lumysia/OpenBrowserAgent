@@ -128,6 +128,8 @@ export const zhTW: LocaleMessages = {
     attachmentOnlyMessage: "請查看附件內容。",
     skillOnlyMessage: "使用所選技能。",
     noSkillsFound: "沒有符合的技能",
+    noTabsFound: "沒有符合的分頁",
+    mentionTab: "提及分頁",
     fileMetadataOnly: "僅傳送檔案資訊",
     replaceUnavailableAttachments: "替換不可用檔案",
     replaceUnavailableAttachmentsDescription:
@@ -153,7 +155,7 @@ export const zhTW: LocaleMessages = {
     selectElementPrompt: "選擇元素（按 Esc 取消）",
     selectModel: "選擇模型",
     reasoningEffort: "推理強度",
-    reasoningEffortDescription: "所選模型支援的強度檔位。",
+    modelAndEffort: "模型與推理強度",
     reasoningEffortUnknown: "未知此模型支援的檔位。可在模型的進階設定中宣告。",
     reasoningEffortDefault: "預設",
     reasoningEffortMinimal: "極低",

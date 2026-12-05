@@ -82,6 +82,8 @@ type ComposerState = {
   attachedTabs: AttachmentTab[];
   activeTabAttachable: boolean;
   showAllTabsPicker: () => void;
+  loadAvailableTabs: () => void;
+  attachTab: (tab: AttachmentTab) => void;
   toggleAttachedTab: (tab: AttachmentTab) => void;
   attachActiveTab: () => Promise<void>;
   removeAttachedTab: (tabId: number) => void;

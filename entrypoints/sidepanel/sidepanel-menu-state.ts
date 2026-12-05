@@ -1,7 +1,6 @@
 export const COMPOSER_MENU = {
   add: "add",
   model: "model",
-  reasoning: "reasoning",
   agent: "agent",
 } as const;
 

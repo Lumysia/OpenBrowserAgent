@@ -135,6 +135,8 @@ export const ptBR: LocaleMessages = {
     attachmentOnlyMessage: "Revise os arquivos anexados.",
     skillOnlyMessage: "Use a habilidade selecionada.",
     noSkillsFound: "Nenhuma habilidade encontrada",
+    noTabsFound: "Nenhuma aba encontrada",
+    mentionTab: "Mencionar uma aba",
     fileMetadataOnly: "Somente detalhes do arquivo",
     replaceUnavailableAttachments: "Substituir arquivos indisponíveis",
     replaceUnavailableAttachmentsDescription:
@@ -163,7 +165,7 @@ export const ptBR: LocaleMessages = {
     selectElementPrompt: "Selecione um elemento — Esc para cancelar",
     selectModel: "Selecionar modelo",
     reasoningEffort: "Esforço de raciocínio",
-    reasoningEffortDescription: "Níveis aceitos pelo modelo selecionado.",
+    modelAndEffort: "Modelo e esforço de raciocínio",
     reasoningEffortUnknown:
       "Os níveis deste modelo não são conhecidos. Informe-os nas configurações avançadas do modelo.",
     reasoningEffortDefault: "Padrão",
