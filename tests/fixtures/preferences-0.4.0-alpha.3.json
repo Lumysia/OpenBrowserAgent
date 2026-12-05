@@ -1,0 +1,46 @@
+{
+  "colorScheme": "system",
+  "accentColor": "pink",
+  "autoScroll": false,
+  "holidayTouches": true,
+  "autoRetry": true,
+  "maxToolSteps": 50,
+  "workingBudgetTokens": 200000,
+  "reasoningEffort": "high",
+  "helperModelId": "",
+  "smartBar": {
+    "enabled": false,
+    "trigger": "selection",
+    "siteMode": "blockList",
+    "blockedHosts": [],
+    "allowedHosts": [],
+    "disabledPageActions": [],
+    "disabledEditActions": [],
+    "modelId": ""
+  },
+  "contextMenu": {
+    "enabled": true,
+    "disabledItems": []
+  },
+  "pageTranslate": {
+    "engine": "browser",
+    "modelId": "",
+    "targetLanguage": "",
+    "display": "bilingual",
+    "translateMenus": false,
+    "videoSubtitles": false,
+    "subtitleStyle": {
+      "backgroundOpacity": 30,
+      "translationColor": "#ffffff",
+      "originalColor": "#ffffff",
+      "font": "system",
+      "scale": 100,
+      "showOriginal": true
+    },
+    "pageButton": true,
+    "pageButtonHiddenHosts": []
+  },
+  "tasksPaused": false,
+  "selectedModelId": "model-1",
+  "selectedAgentId": "general-agent"
+}

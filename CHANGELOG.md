@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- The agent is no longer told how many tool steps it has left or nudged towards one tool over another. Its instructions are about a quarter shorter, the **Max tool steps** limit stays as a hard stop but now starts at 100 instead of 50 (one still at 50 moves to 100; any other value you set is kept), the page-reading helper is described plainly instead of "call this first", a sub-agent's full answer comes back instead of a summary of it, and the built-in Fill a form and Tidy tabs skills keep their rules and drop their step-by-step choreography.
+
 ## 0.4.0-alpha.3 - 2026-12-05
 
 - The agent now sizes what it reads by the model's real context window, which comes from the model catalog when the server does not report one (Claude Sonnet 5.5 and Opus 5.5 have a million tokens, not 128,000). Pages and tool results come back in larger pieces, up to 25,000 tokens a result on a large window instead of 5,000.

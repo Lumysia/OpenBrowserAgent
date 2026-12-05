@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EXTRACT_SYSTEM, extractTool } from "../src/background/tools/page";
 
-test("extract says to use it before reading a long page and to trust it", () => {
+test("the extract description says what it does and what it cannot see, without telling the model to use it first", () => {
+  assert.match(extractTool.description, /stays out of your context/);
   assert.match(
     extractTool.description,
-    /For a few facts from a long page, call this first instead of read or snapshot: it keeps the page out of your context\./,
+    /text only, not the layout or the elements you can interact with/,
   );
-  assert.match(
+  assert.doesNotMatch(
     extractTool.description,
-    /Trust the answer and its quotes instead of reading the page again; read or snapshot only if it says the page does not answer, or you need the layout or to interact\./,
+    /call this first|Trust the answer/,
   );
 });
 
