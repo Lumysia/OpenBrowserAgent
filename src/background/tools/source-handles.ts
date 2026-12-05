@@ -6,6 +6,7 @@ const PREFIX = {
   tab: "tab:",
   artifact: "art-",
   attachment: "attachment:",
+  visited: "visited",
   skill: "skill:",
   workspace: "workspace:",
 } as const;
@@ -15,6 +16,7 @@ const RUN_TAB_SOURCE = "tab";
 export type Source =
   | { kind: "tab"; tabId?: number }
   | { kind: "artifact"; handle: string }
+  | { kind: "visited" }
   | { kind: "url"; url: string }
   | { kind: "attachment"; id: string }
   | { kind: "skill"; name: string; path: string }
@@ -42,6 +44,7 @@ export function parseSource(value: string): Source {
     return { kind: "tab", tabId: Number(rest(value, PREFIX.tab)) };
   if (value.startsWith(PREFIX.artifact))
     return { kind: "artifact", handle: value };
+  if (value === PREFIX.visited) return { kind: "visited" };
   if (/^(https?:|data:)/i.test(value)) return { kind: "url", url: value };
   if (value.startsWith(PREFIX.skill)) {
     const [name, ...path] = rest(value, PREFIX.skill).split("/");

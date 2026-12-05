@@ -111,6 +111,7 @@ export type FrameReply = {
   value: unknown;
   frameIndex: number;
   title: string;
+  description: string;
   url: string;
 };
 
@@ -178,6 +179,7 @@ function replyValue(reply: PageAgentReply | undefined, frameId: number) {
     value: reply.value,
     frameIndex: reply.frameIndex,
     title: reply.title,
+    description: reply.description,
     url: reply.url,
   };
 }
@@ -237,7 +239,7 @@ export async function callPage<T = unknown>(
   method: string,
   args: Record<string, unknown> = {},
   signal?: AbortSignal,
-): Promise<{ value: T; title: string; url: string }> {
+): Promise<{ value: T; title: string; description: string; url: string }> {
   const { tabId, frameId } = frameTarget(target);
   const [reply] = await callFrames(
     tabId,
@@ -246,7 +248,12 @@ export async function callPage<T = unknown>(
     args,
     signal,
   );
-  return { value: reply.value as T, title: reply.title, url: reply.url };
+  return {
+    value: reply.value as T,
+    title: reply.title,
+    description: reply.description,
+    url: reply.url,
+  };
 }
 
 export function callMainWorld<A extends unknown[], R>(

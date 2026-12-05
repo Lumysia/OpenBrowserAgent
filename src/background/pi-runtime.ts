@@ -43,6 +43,7 @@ export type RunSetup = Omit<
   | "addUsage"
   | "helperInputChars"
   | "limits"
+  | "visited"
   | "onEnd"
 >;
 
@@ -114,6 +115,7 @@ export async function runPiAgent(options: {
   const run: RunContext = {
     ...setup,
     chatId,
+    visited: { current: getMessageSources(messages) },
     session,
     askHelper,
     addUsage: events.addUsage,
@@ -156,7 +158,6 @@ export async function runPiAgent(options: {
         },
       }),
   });
-  const sources = { current: getMessageSources(messages) };
   let steps = 0;
   const budget = toolBudget(maxToolSteps);
   const tools = (): AgentTool[] =>
@@ -187,19 +188,14 @@ export async function runPiAgent(options: {
                 }),
               );
             postPart(CHAT_PART_STATE.inputAvailable);
-            const outcome = await runTool(
-              tool,
-              input,
-              {
-                run,
-                toolCallId,
-                messageId: events.messageId,
-                signal: toolSignal,
-                progress: (details) =>
-                  postPart(CHAT_PART_STATE.inputAvailable, details),
-              },
-              sources,
-            );
+            const outcome = await runTool(tool, input, {
+              run,
+              toolCallId,
+              messageId: events.messageId,
+              signal: toolSignal,
+              progress: (details) =>
+                postPart(CHAT_PART_STATE.inputAvailable, details),
+            });
             toolSignal?.throwIfAborted();
             const accepted = await context.acceptToolOutput({
               toolCallId,

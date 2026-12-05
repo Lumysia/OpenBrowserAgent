@@ -30,11 +30,11 @@ function pageTool(pageMs: number): ToolDefinition {
 
 function run(tool: ToolDefinition, askHelper: RunContext["askHelper"]) {
   const context = {
-    run: { askHelper } as RunContext,
+    run: { askHelper, visited: { current: [] } } as unknown as RunContext,
     toolCallId: "call",
     progress() {},
   } as ToolContext;
-  return runTool(tool, {}, context, { current: [] });
+  return runTool(tool, {}, context);
 }
 
 test("a slow helper model does not use up a page tool's time limit", async () => {
@@ -86,7 +86,6 @@ test("stopping the run stops a pending helper request", async () => {
       signal: controller.signal,
       progress() {},
     },
-    { current: [] },
   );
   await delay(20);
   controller.abort();
@@ -94,7 +93,7 @@ test("stopping the run stops a pending helper request", async () => {
   assert.equal(aborted, true);
 });
 
-test("Cite as names sources the chat already has, with their ids", async () => {
+test("pages a tool read join the visited list once, and only changes are reported", async () => {
   const tool: ToolDefinition = {
     name: "fixtureRead",
     effects: "read",
@@ -108,23 +107,24 @@ test("Cite as names sources the chat already has, with their ids", async () => {
           kind: "page" as const,
           title: `Read ${url}`,
           url,
+          snippet: "About the page",
         })),
       };
     },
   };
-  const sources = {
+  const visited = {
     current: [
       {
         id: "source_1",
         kind: "search" as const,
         title: "Search result A",
-        url: "https://a.example/",
+        url: "https://a.example/#top",
         createdAt: 1,
       },
     ],
   };
   const context = {
-    run: {} as RunContext,
+    run: { visited } as unknown as RunContext,
     toolCallId: "call",
     progress() {},
   } as ToolContext;
@@ -134,15 +134,106 @@ test("Cite as names sources the chat already has, with their ids", async () => {
       urls: ["https://a.example/", "https://b.example/", "https://a.example/"],
     },
     context,
-    sources,
   );
-  assert.equal(
-    outcome.text,
-    "Page text\nCite as: [[cite:source_1]] Search result A; [[cite:source_2]] Read https://b.example/",
+  assert.equal(outcome.text, "Page text");
+  assert.deepEqual(
+    visited.current.map((source) => [source.id, source.kind, source.url]),
+    [
+      ["source_1", "page", "https://a.example/#top"],
+      ["source_2", "page", "https://b.example/"],
+    ],
   );
   assert.deepEqual(
-    sources.current.map((source) => source.id),
+    (outcome.output._sources as Array<{ id: string }>).map(
+      (source) => source.id,
+    ),
     ["source_1", "source_2"],
+  );
+
+  const again = await runTool(
+    tool,
+    { urls: ["https://b.example/#section"] },
+    context,
+  );
+  assert.equal(again.output._sources, undefined);
+  assert.equal(visited.current.length, 2);
+});
+
+test("a result without a URL stays out of the visited list", async () => {
+  const tool: ToolDefinition = {
+    name: "fixtureFile",
+    effects: "read",
+    summary: "",
+    description: "",
+    parameters: {},
+    async execute() {
+      return {
+        text: "File text",
+        sources: [{ kind: "file" as const, title: "notes.txt" }],
+      };
+    },
+  };
+  const visited = { current: [] };
+  const outcome = await runTool(tool, {}, {
+    run: { visited } as unknown as RunContext,
+    toolCallId: "call",
+    progress() {},
+  } as ToolContext);
+  assert.deepEqual(visited.current, []);
+  assert.equal(outcome.output._sources, undefined);
+});
+
+test("pages a sub-agent visited join the parent's list under the parent's ids", async () => {
+  const tool: ToolDefinition = {
+    name: "subAgent",
+    effects: "read",
+    summary: "",
+    description: "",
+    parameters: {},
+    async execute() {
+      return {
+        text: "Sub-agent finished",
+        sources: [
+          {
+            id: "source_1",
+            kind: "page" as const,
+            title: "Child page",
+            url: "https://child.example/",
+            createdAt: 5,
+          },
+          {
+            id: "source_2",
+            kind: "page" as const,
+            title: "Shared page",
+            url: "https://shared.example/",
+            createdAt: 6,
+          },
+        ],
+      };
+    },
+  };
+  const visited = {
+    current: [
+      {
+        id: "source_1",
+        kind: "page" as const,
+        title: "Shared page",
+        url: "https://shared.example/",
+        createdAt: 1,
+      },
+    ],
+  };
+  const outcome = await runTool(tool, {}, {
+    run: { visited } as unknown as RunContext,
+    toolCallId: "call",
+    progress() {},
+  } as ToolContext);
+  assert.deepEqual(
+    visited.current.map((source) => [source.id, source.url]),
+    [
+      ["source_1", "https://shared.example/"],
+      ["source_2", "https://child.example/"],
+    ],
   );
   assert.deepEqual(
     (outcome.output._sources as Array<{ id: string }>).map(
@@ -150,16 +241,4 @@ test("Cite as names sources the chat already has, with their ids", async () => {
     ),
     ["source_2"],
   );
-
-  const again = await runTool(
-    tool,
-    { urls: ["https://a.example/"] },
-    context,
-    sources,
-  );
-  assert.equal(
-    again.text,
-    "Page text\nCite as: [[cite:source_1]] Search result A",
-  );
-  assert.equal(again.output._sources, undefined);
 });

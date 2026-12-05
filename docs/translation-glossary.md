@@ -34,6 +34,8 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | model                             | 模型               | 模型               | モデル                         | 모델                   |
 | helper model                      | 辅助模型           | 輔助模型           | 補助モデル                     | 보조 모델              |
 | working context                   | 工作上下文         | 工作上下文         | 作業コンテキスト               | 작업 컨텍스트          |
+| source                            | 来源               | 來源               | ソース                         | 출처                   |
+| search result                     | 搜索结果           | 搜尋結果           | 検索結果                       | 검색 결과              |
 | AI provider                       | AI 提供商          | AI 提供者          | AI プロバイダー                | AI 제공업체            |
 | API key                           | API Key            | API Key            | API キー                       | API 키                 |
 | base URL                          | Base URL           | Base URL           | ベース URL                     | Base URL               |

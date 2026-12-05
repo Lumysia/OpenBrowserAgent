@@ -17,7 +17,7 @@ import {
 import { submittingRef } from "./form-submit";
 import { inputPoint } from "./pointer-actions";
 import { noteCss, runEdits, type EditOp } from "./edits";
-import { mainMarkdown } from "./html-markdown";
+import { mainMarkdown, metaDescription } from "./html-markdown";
 import { markdownBlocks, pageMarkdown } from "./markdown";
 import { frameAt, framePoint, ownFrameIndex } from "./frames";
 import type { FrameSlot } from "../shared/snapshot-lines";
@@ -139,6 +139,7 @@ export type PageAgentReply =
       refCounter: number;
       frameIndex: number;
       title: string;
+      description: string;
       url: string;
     }
   | { ok: false; error: string; refError: boolean; refCounter: number };
@@ -163,6 +164,7 @@ export function installPageAgent() {
         refCounter: refCounter(),
         frameIndex: ownFrameIndex(),
         title: document.title,
+        description: metaDescription(document),
         url: location.href,
       };
     } catch (error) {

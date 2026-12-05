@@ -18,12 +18,17 @@ async function tool(
 ) {
   const definition = BUILTIN_TOOLS.find((item) => item.name === name)!;
   const context = {
-    run: { chatId: "fixture", attachments: [], tab: createRunTab("fixture") },
+    run: {
+      chatId: "fixture",
+      attachments: [],
+      tab: createRunTab("fixture"),
+      visited: { current: [] },
+    },
     toolCallId: "call",
     signal,
     progress() {},
   } as unknown as ToolContext;
-  return runTool(definition, input, context, { current: [] });
+  return runTool(definition, input, context);
 }
 
 test("pre-aborted dispatch cannot close tabs or start fetches", async () => {

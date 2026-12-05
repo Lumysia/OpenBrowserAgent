@@ -150,11 +150,9 @@ export const ptBR: LocaleMessages = {
       continue: "Continuar",
       continueMessage: "Continue de onde a resposta parou.",
     },
-    showMoreSources: plural({
-      one: "Mostrar mais {count} fonte",
-      other: "Mostrar mais {count} fontes",
-    }),
-    showFewerSources: "Mostrar menos fontes",
+    sourcesCount: plural({ other: "Fontes · {count}" }),
+    linkNotOpened: "Não foi aberta pelo agente",
+    sourceSearchResult: "Resultado de pesquisa",
     attachmentUnavailable: "Indisponível neste dispositivo",
     showMoreContext: plural({
       one: "Mostrar mais {count} item",

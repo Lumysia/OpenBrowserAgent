@@ -27,7 +27,8 @@ import {
 } from "./assistant-message-text";
 import { replyCutOff } from "../../src/shared/run-stop";
 import { UserMessageActions } from "./user-message-actions";
-import { SourceChips } from "./message-chips";
+import { linkedSources } from "./linked-sources";
+import { SourcesRow } from "./message-chips";
 import { SentContextPills } from "./sent-context-pills";
 import { ToolRun } from "./tool-fold";
 import { assistantSegments } from "./tool-runs";
@@ -94,9 +95,7 @@ export function MessageBubble({
   const assistantText = assistantMessageText(message);
   const assistantContentFallback = assistantMessageContentFallback(message);
   const runEnded = messageRunEnded(message, runStopped);
-  const displaySources = runEnded
-    ? sourcesForAssistantMessage(message, sources)
-    : [];
+  const displaySources = runEnded ? linkedSources(assistantText, sources) : [];
   const metadataAttachments = Array.isArray(
     message.metadata?.uploadedAttachments,
   )
@@ -210,7 +209,7 @@ export function MessageBubble({
       {message.role === "assistant" &&
         !outputActive &&
         !!assistantText &&
-        !!displaySources.length && <SourceChips sources={displaySources} />}
+        !!displaySources.length && <SourcesRow sources={displaySources} />}
       {cut && <RunStopNotice cut={cut} onContinue={onContinue} />}
       {message.role === "assistant" &&
         hasParts &&
@@ -291,19 +290,4 @@ function chronologicalAssistantParts(parts: NonNullable<ChatMessage["parts"]>) {
     });
     reasoningGroup = undefined;
   }
-}
-
-function sourcesForAssistantMessage(
-  message: ChatMessage,
-  sources: ChatSource[],
-) {
-  const text = assistantMessageText(message);
-  if (!text || !sources.length) return [];
-  const citedIds = Array.from(
-    text.matchAll(/\[\[cite:([\w-]+)\]\]/g),
-    (match) => match[1],
-  );
-  if (!citedIds.length) return sources;
-  const citedSet = new Set(citedIds);
-  return sources.filter((source) => citedSet.has(source.id));
 }

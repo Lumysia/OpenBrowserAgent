@@ -24,6 +24,7 @@ Chrome/Chromium builds additionally declare:
 - `sidePanel`: provide the extension side panel.
 - `tabGroups`: name and color the tab groups the agent creates with `tabs` (group, ungroup), keep a chat's group named after the chat's title while it has not been renamed by the user, and show group names in tab lists.
 - `debugger`: real mouse and keyboard input where pages ignore synthetic events (rich text editors, `trusted` or coordinate `act` steps), answering a JavaScript dialog that opened outside an `act` batch, screenshots of a tab in the background, full-page screenshots, page JavaScript (`runScript`, off by default), and developer diagnostics (network resources, device emulation). The debugger attaches only for those calls.
+- `favicon`: show a page's site icon, read from the browser's own icon cache, next to a source link in an answer and in the Sources list. Chrome shows no extra install warning for it because `tabs` and all-sites access already cover it.
 - `offscreen`: one hidden offscreen document does DOM work the service worker cannot: it turns fetched HTML into Markdown, holds the blob URLs of files the agent saves, and hosts the sandboxed page of the [code sandbox](#code-sandbox).
 
 Chromium and Firefox additionally declare:
@@ -32,7 +33,7 @@ Chromium and Firefox additionally declare:
 - `nativeMessaging`: connect to a separately installed local execution bridge, which can execute shell commands when enabled for the active agent.
 - `notifications`: a system notification when a scheduled task has a result, a watch's condition is met, a task needs the user, or a task was paused after repeated failures. Clicking it opens the run's chat in the side panel. Safari has no notifications API and does not declare it: there the toolbar button's badge and the task list show the same results.
 
-Firefox and Safari omit the Chrome-only `tabGroups`, `sidePanel` and `debugger` permissions. Firefox captures a background tab with `tabs.captureTab`; Safari can capture only the tab in front, so a screenshot shows the tab for a moment and then puts the user's tab back. Firefox uses `sidebar_action` for its sidebar. Safari also omits `search` and `nativeMessaging`; its action opens or focuses `sidepanel.html` as an extension tab.
+Firefox and Safari omit the Chrome-only `tabGroups`, `sidePanel`, `debugger` and `favicon` permissions; there a source link shows the first letter of the site name instead of its icon. Firefox captures a background tab with `tabs.captureTab`; Safari can capture only the tab in front, so a screenshot shows the tab for a moment and then puts the user's tab back. Firefox uses `sidebar_action` for its sidebar. Safari also omits `search` and `nativeMessaging`; its action opens or focuses `sidepanel.html` as an extension tab.
 
 Builds for browsers with sandboxed pages (Chrome and other Chromium browsers, Firefox) also declare one sandboxed page, `code-sandbox.html` (`sandbox.pages`), with its own CSP: `sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:` (no `unsafe-eval`, no network). See [Code sandbox](#code-sandbox).
 
