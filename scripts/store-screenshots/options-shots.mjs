@@ -19,7 +19,7 @@ export const OPTIONS_SHOTS = [
   {
     name: "agents",
     route: OPTIONS_ROUTE.agents,
-    expand: () => "general-agent",
+    trigger: "#agent-general-agent .ui-accordion-trigger",
     fit: "page",
   },
   {
@@ -101,7 +101,9 @@ export async function optionsShots(demo) {
     for (const item of OPTIONS_SHOTS) {
       await page.call((route) => (location.hash = `#${route}`), item.route);
       await delay(1200);
-      await click(page, ".ui-accordion-trigger", item.expand(demo));
+      await (item.trigger
+        ? click(page, item.trigger)
+        : click(page, ".ui-accordion-trigger", item.expand(demo)));
       await delay(1000);
       const warnings = await fitFrame(page, item.fit);
       await movePointer(page, { x: FRAME.width - 1, y: FRAME.height - 1 });

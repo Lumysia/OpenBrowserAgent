@@ -13,7 +13,7 @@ QUÉ PUEDES HACER
 
 AGENTES, HABILIDADES Y HERRAMIENTAS
 
-• Crea agentes con sus propias instrucciones, herramientas y modelo. Los agentes pueden pasar trabajo a subagentes que se ejecutan en segundo plano.
+• Crea agentes con sus propias instrucciones, herramientas y modelo. Los agentes pueden pasar trabajo a subagentes que se ejecutan en segundo plano. Para cada tipo de acción, eliges si el agente la hace sin más, te pregunta antes o no la toca.
 • Las habilidades son instrucciones reutilizables: elige una tú mismo o deja que el agente la use cuando encaje con la petición. Escribe las tuyas e impórtalas o expórtalas. O haz una tarea una vez mientras se graba y el agente la convierte en una habilidad, sin guardar lo que escribes.
 • Conecta servidores MCP para dar al agente más herramientas, como la búsqueda web.
 • Para obtener cifras exactas, el agente puede escribir código y ejecutarlo en un entorno aislado de tu dispositivo sin acceso a internet.
