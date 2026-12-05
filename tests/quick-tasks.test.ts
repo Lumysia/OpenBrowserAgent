@@ -52,11 +52,13 @@ function fixtureModel(
   modelName: string,
   host: string,
   thinkingSwitch?: ThinkingSwitch,
+  catalog?: string,
 ): ProviderModel {
   const path =
     provider === "ollama" ? "" : provider === "gemini" ? "/v1beta" : "/v1";
   return {
     provider,
+    catalog,
     apiKey: "fixture",
     modelName,
     baseUrl: `${host}${path}`,
@@ -70,6 +72,7 @@ async function quickBody(
   {
     local = false,
     thinkingSwitch = undefined as ThinkingSwitch | undefined,
+    catalog = undefined as string | undefined,
   } = {},
 ) {
   return withFixture(ok, async (fixture) => {
@@ -78,6 +81,7 @@ async function quickBody(
       modelName,
       local ? fixture.baseUrl : CLOUD,
       thinkingSwitch,
+      catalog,
     );
     const { text } = await requestQuickText(
       model,
@@ -110,12 +114,17 @@ test("catalog models get the lowest thinking level the catalog lists", async () 
   assert.equal(responses.reasoning.effort, "none");
 
   assert.deepEqual(
-    (await quickBody("openrouter", "openai/gpt-5-mini")).reasoning,
+    (
+      await quickBody("openai", "openai/gpt-5-mini", {
+        catalog: "openrouter",
+      })
+    ).reasoning,
     { effort: "minimal" },
   );
-  assert.deepEqual((await quickBody("glm", "glm-5.2")).thinking, {
-    type: "disabled",
-  });
+  assert.deepEqual(
+    (await quickBody("openai", "glm-5.2", { catalog: "zai" })).thinking,
+    { type: "disabled" },
+  );
 
   assert.deepEqual(
     (await quickBody("anthropic", "claude-sonnet-4-5")).thinking,
@@ -146,11 +155,11 @@ test("models the catalog does not know get only what their endpoint defines", as
     (await quickBody("ollama", "qwen3", { local: true })).reasoning_effort,
     "none",
   );
-  for (const provider of ["openrouter", "deepseek", "glm"] as ProviderId[]) {
-    const body = await quickBody(provider, "fixture/unknown");
-    assert.equal(body.reasoning, undefined, provider);
-    assert.equal(body.thinking, undefined, provider);
-    assert.equal(body.reasoning_effort, undefined, provider);
+  for (const catalog of ["openrouter", "deepseek", "zai"]) {
+    const body = await quickBody("openai", "fixture/unknown", { catalog });
+    assert.equal(body.reasoning, undefined, catalog);
+    assert.equal(body.thinking, undefined, catalog);
+    assert.equal(body.reasoning_effort, undefined, catalog);
   }
   assert.equal(
     (await quickBody("gemini", "gemini-unknown")).generationConfig
@@ -434,17 +443,29 @@ test("a queued batch that is aborted leaves the line", async () => {
 });
 
 test("a provider's thinking switch applies only where the form offers it", () => {
-  assert.equal(providerThinkingSwitch("openai", {}), "auto");
+  assert.equal(providerThinkingSwitch({ type: "openai" }), "auto");
   assert.equal(
-    providerThinkingSwitch("ollama", { thinkingSwitch: "chatTemplate" }),
+    providerThinkingSwitch({ type: "ollama", thinkingSwitch: "chatTemplate" }),
     "chatTemplate",
   );
   assert.equal(
-    providerThinkingSwitch("anthropic", { thinkingSwitch: "chatTemplate" }),
+    providerThinkingSwitch({
+      type: "anthropic",
+      thinkingSwitch: "chatTemplate",
+    }),
     "auto",
   );
   assert.equal(
-    providerThinkingSwitch("openai", {
+    providerThinkingSwitch({
+      type: "openai",
+      catalog: "groq",
+      thinkingSwitch: "chatTemplate",
+    }),
+    "auto",
+  );
+  assert.equal(
+    providerThinkingSwitch({
+      type: "openai",
       thinkingSwitch: "later" as ThinkingSwitch,
     }),
     "auto",

@@ -1,6 +1,6 @@
 OpenBrowserAgent intègre un agent IA dans le panneau latéral de votre navigateur. Posez des questions sur la page affichée, lancez une recherche sur le Web ou confiez-lui une tâche dans le navigateur. L’agent lit les pages, clique, saisit du texte et passe d’un onglet à l’autre, et vous suivez chaque étape.
 
-Vous apportez votre propre modèle : un fournisseur d’IA dans le cloud avec votre propre clé API, ou un modèle qui tourne sur votre ordinateur. OpenBrowserAgent ne demande aucun compte et n’a pas de serveur à lui. Votre contenu va uniquement aux services que vous configurez, et un fournisseur d’IA sur un autre serveur ne reçoit rien tant que vous ne l’avez pas accepté pour ce fournisseur. Les modèles sur votre ordinateur ou votre réseau local n’ont pas besoin d’autorisation.
+Vous apportez votre propre modèle : un fournisseur d’IA dans le cloud avec votre propre clé API (ou en vous connectant avec un abonnement que vous payez déjà), ou un modèle qui tourne sur votre ordinateur. OpenBrowserAgent ne demande aucun compte et n’a pas de serveur à lui. Votre contenu va uniquement aux services que vous configurez, et un fournisseur d’IA sur un autre serveur ne reçoit rien tant que vous ne l’avez pas accepté pour ce fournisseur. Les modèles sur votre ordinateur ou votre réseau local n’ont pas besoin d’autorisation.
 
 CE QUE VOUS POUVEZ FAIRE
 

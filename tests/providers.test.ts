@@ -12,6 +12,7 @@ import {
   providerBaseUrlPlacement,
   providerType,
 } from "../src/shared/providers";
+import { providerBaseUrlPlacement as configBaseUrlPlacement } from "../src/shared/provider-traits";
 import { reasoningRequestParams } from "../src/shared/reasoning";
 
 test("each provider type is described once, with a label and an API", () => {
@@ -56,12 +57,11 @@ test("API URLs come from the stored base URL, the type's default and its API pat
 });
 
 test("the reasoning field and quick task concurrency are properties of the type", () => {
-  assert.deepEqual(reasoningRequestParams("openrouter", "high"), {
-    reasoning: { effort: "high" },
-  });
-  assert.deepEqual(reasoningRequestParams("glm", "low"), {
+  assert.deepEqual(reasoningRequestParams("openai", "low"), {
     reasoning_effort: "low",
   });
+  assert.deepEqual(reasoningRequestParams("openai", undefined), {});
+  assert.deepEqual(reasoningRequestParams("ollama", "high"), {});
   assert.deepEqual(reasoningRequestParams("anthropic", "high"), {});
   const cloud = "https://api.example.com/v1";
   assert.equal(
@@ -79,7 +79,8 @@ test("a model Pi's catalog knows gets its inputs and limits from there", () => {
     ([, model]) => !model.input.includes("image"),
   )!;
   const known = piModel({
-    provider: "glm",
+    provider: "openai",
+    catalog: "zai",
     apiKey: "",
     baseUrl: "https://api.z.ai/api/paas/v4",
     modelName: name,
@@ -95,7 +96,7 @@ test("a model Pi's catalog knows gets its inputs and limits from there", () => {
   assert.deepEqual(unknown.input, ["text", "image"]);
 });
 
-test("a server the user names asks for its base URL first; a named service keeps its own under Advanced", () => {
+test("a server the user names asks for its base URL first; a catalog service keeps its own under Advanced", () => {
   assert.deepEqual(
     Object.fromEntries(
       PROVIDER_TYPES.map((type) => [type, providerBaseUrlPlacement(type)]),
@@ -106,16 +107,20 @@ test("a server the user names asks for its base URL first; a named service keeps
       anthropic: "main",
       ollama: "main",
       gemini: "none",
-      deepseek: "advanced",
-      openrouter: "advanced",
-      aihubmix: "advanced",
-      glm: "advanced",
-      aigateway: "advanced",
-      minimax: "advanced",
+      mistral: "advanced",
     },
   );
   for (const type of PROVIDER_TYPES)
     if (providerBaseUrlPlacement(type) === "main")
       assert.ok(providerType(type).defaultBaseUrl, type);
   assert.equal(providerType("ollama").defaultBaseUrl, "http://localhost:11434");
+  assert.equal(
+    configBaseUrlPlacement({ type: "openai", catalog: "groq" }),
+    "advanced",
+  );
+  assert.equal(
+    configBaseUrlPlacement({ type: "gemini", catalog: "google" }),
+    "none",
+  );
+  assert.equal(configBaseUrlPlacement({ type: "openai" }), "main");
 });

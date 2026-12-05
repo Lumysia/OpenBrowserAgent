@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Loader2, PlugZap } from "lucide-react";
-import { providerType, type ProviderId } from "../../src/shared/providers";
+import { providerManualModels } from "../../src/shared/provider-traits";
+import { ChevronDown, Loader2, PlugZap } from "lucide-react";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
 import {
   Button,
@@ -25,7 +25,8 @@ import {
 import { UI_STATE, stateWhen } from "../../src/ui/ui-state";
 import { ProviderConnectionFields } from "./provider-connection-fields";
 import { modelWithProviderLabel } from "./provider-drafts";
-import { ProviderTypeSelect } from "./provider-list";
+import type { ProviderChoice } from "./provider-choices";
+import { ProviderPicker } from "./provider-picker";
 import { useConnectionTest } from "./use-connection-test";
 import { useProviderDraft } from "./use-provider-draft";
 import { useProviders } from "./use-providers";
@@ -47,10 +48,11 @@ export function SetupProviderStep({
     (provider) => provider.models?.length,
   );
 
-  function pickType(type: ProviderId) {
-    if (own?.type === type) return;
+  function pick(choice: ProviderChoice) {
+    if (own && own.type === choice.type && own.catalog === choice.catalog)
+      return;
     if (own) deleteProvider(own.id);
-    onProviderId(addProvider(type));
+    onProviderId(addProvider(choice));
   }
 
   return (
@@ -67,11 +69,24 @@ export function SetupProviderStep({
       )}
       <Card>
         <CardContent className="stack setup-provider-form">
-          <ProviderTypeSelect
-            value={own?.type}
-            placeholder={s.providerPlaceholder}
-            onChange={pickType}
-          />
+          <ProviderPicker onPick={pick}>
+            <Button
+              variant="outline"
+              className="ui-combobox-trigger"
+              type="button"
+              role="combobox"
+              aria-label={t.options.providers}
+            >
+              <span>
+                {own?.label
+                  ? providerNameDisplay(own.label, t)
+                  : own
+                    ? providerTypeLabel(own.type, t)
+                    : s.providerPlaceholder}
+              </span>
+              <ChevronDown size={16} />
+            </Button>
+          </ProviderPicker>
           {own && (
             <SetupProviderForm
               key={own.id}
@@ -117,7 +132,7 @@ function SetupProviderForm({
   const testing = result.state === "testing";
   const model = draft.models?.[0];
   const canType =
-    !!providerType(draft.type).manualModels &&
+    providerManualModels(draft) &&
     (result.state === "noModels" ||
       (result.state === "failed" && result.stage === "list"));
 
@@ -125,6 +140,7 @@ function SetupProviderForm({
     <>
       <ProviderConnectionFields
         t={t}
+        providerId={providerId}
         saved={value}
         draft={draft}
         keyUnsaved={keyUnsaved}

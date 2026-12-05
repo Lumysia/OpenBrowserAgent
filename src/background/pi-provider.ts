@@ -21,12 +21,8 @@ import {
   type RequestReasoning,
 } from "../shared/reasoning";
 import { errorMessage } from "../shared/error-message";
-import { providerAuthHeader, providerType } from "../shared/providers";
-import {
-  baseUrlKey,
-  providerApiBase,
-  providerApiUrl,
-} from "../shared/provider-urls";
+import { providerAuthHeader } from "../shared/providers";
+import { providerApiUrl } from "../shared/provider-urls";
 import type { ThinkingSwitch } from "../shared/thinking-switch";
 import type { ProviderId } from "../shared/providers";
 import {
@@ -40,11 +36,15 @@ import {
   TEXT_ONLY_INSTRUCTION,
 } from "../shared/model-notes";
 import { CONTEXT_POLICY } from "./context/policy";
-import { catalogModel, knownOutputLimit } from "./model-catalog";
+import { knownOutputLimit, modelRoute } from "./model-catalog";
+import { catalogProvider } from "../shared/provider-catalog";
+import type { SignInId } from "../shared/provider-sign-in";
+import { providerRequestKey } from "../shared/sign-in/flows";
 import { knownRefusals, rememberRefusal } from "./model-limits";
 import { chatReasoning } from "./thinking-levels";
 import {
   requestThinking,
+  withoutThinkingCompat,
   thinkingFieldNames,
   withVisibleThinking,
 } from "./request-thinking";
@@ -64,6 +64,9 @@ import { delay } from "../shared/cancellation";
 
 export type ProviderModel = {
   provider: ProviderId;
+  catalog?: string;
+  providerId?: string;
+  signIn?: SignInId;
   apiKey: string;
   baseUrl: string;
   modelName: string;
@@ -82,42 +85,47 @@ function withoutInlineTools(model: Model<Api>): Model<Api> {
   } as Model<Api>;
 }
 
+const REQUEST_COMPAT: Partial<Record<Api, object>> = {
+  "anthropic-messages": {
+    supportsMidConvoSystemMessages: true,
+    supportsMidConvoToolChanges: true,
+    ...STATELESS_REQUESTS,
+  },
+  "openai-completions": {
+    supportsStore: false,
+    supportsDeveloperRole: false,
+    supportsFinishReason: true,
+    supportsStrictMode: false,
+    thinkingFormat: "openai",
+  },
+};
+
 export function piModel(model: ProviderModel): Model<Api> {
-  const { api } = providerType(model.provider);
-  const known = catalogModel(model.provider, model.modelName);
+  const { api, baseUrl, known, template } = modelRoute(model);
+  const source = known ?? template;
+  const compat = {
+    ...REQUEST_COMPAT[api],
+    ...(model.catalog && source?.api === api
+      ? withoutThinkingCompat(source.compat)
+      : undefined),
+  };
   return {
     id: model.modelName,
     name: model.modelName,
     api,
-    provider: model.provider,
-    baseUrl: providerApiBase(model.provider, model.baseUrl),
+    provider: model.catalog ?? model.provider,
+    baseUrl,
     reasoning: known?.reasoning ?? true,
     thinkingLevelMap: { off: null },
     input: known?.input ?? ["text", "image"],
-    contextWindow: model.contextLength || CONTEXT_POLICY.defaultContextWindow,
+    contextWindow:
+      model.contextLength ||
+      known?.contextWindow ||
+      CONTEXT_POLICY.defaultContextWindow,
     maxTokens: known?.maxTokens || CONTEXT_POLICY.fallbackOutputTokens,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    ...(api === "anthropic-messages"
-      ? {
-          compat: {
-            supportsMidConvoSystemMessages: true,
-            supportsMidConvoToolChanges: true,
-            ...STATELESS_REQUESTS,
-          },
-        }
-      : {}),
-    ...(api === "openai-completions"
-      ? {
-          compat: {
-            supportsStore: false,
-            supportsDeveloperRole: false,
-            supportsFinishReason: true,
-            supportsStrictMode: false,
-            thinkingFormat: "openai" as const,
-          },
-        }
-      : {}),
-  };
+    ...(Object.keys(compat).length ? { compat } : {}),
+  } as Model<Api>;
 }
 
 export function assistantMessage(model: Model<Api>): AssistantMessage {
@@ -147,8 +155,12 @@ const APIS = {
   "google-generative-ai": googleApi,
 } as const;
 
-function apiOf(model: Model<Api>) {
-  return APIS[model.api as keyof typeof APIS] || chatApi;
+function apiOf(model: Model<Api>, configuration: ProviderModel) {
+  return (
+    catalogProvider(configuration.catalog)?.pi ??
+    APIS[model.api as keyof typeof APIS] ??
+    chatApi
+  );
 }
 
 const PROVIDER_RETRIES = 3;
@@ -162,10 +174,7 @@ export function createProviderStream(
 ): StreamFn {
   const known = knownRefusals(configuration.ref);
   const quick = stored === QUICK_TASK_REASONING;
-  const outputLimit = knownOutputLimit(
-    configuration.provider,
-    configuration.modelName,
-  );
+  const outputLimit = knownOutputLimit(configuration);
   let imagesNoticed = false;
   const noticeImagesLeftOut = () => {
     if (imagesNoticed) return;
@@ -198,16 +207,17 @@ export function createProviderStream(
           ? undefined
           : requestThinking(configuration, model, reasoning);
         let thinkingFields: string[] = [];
+        const apiKey = await requestKey(configuration);
         const responses = responseRecorder(
-          model.api === "anthropic-messages"
+          model.api === "anthropic-messages" && !configuration.catalog
             ? anthropicFetch(configuration)
             : undefined,
         );
         const providerOptions = {
           ...options,
           maxTokens: options?.maxTokens ?? outputLimit,
-          apiKey: configuration.apiKey || NO_API_KEY,
-          headers: configuration.apiKey
+          apiKey: apiKey || NO_API_KEY,
+          headers: apiKey
             ? undefined
             : { [providerAuthHeader(configuration.provider)]: null },
           maxRetries: PROVIDER_RETRIES,
@@ -226,18 +236,18 @@ export function createProviderStream(
         let pendingStart:
           Extract<AssistantMessageEvent, { type: "start" }> | undefined;
         const events = !thinking
-          ? apiOf(model).stream(
+          ? apiOf(model, configuration).stream(
               model as never,
               normalizeContext({ messages }),
               providerOptions,
             )
           : thinking.visible
-            ? apiOf(model).stream(
+            ? apiOf(model, configuration).stream(
                 thinking.model as never,
                 normalizeContext({ messages }),
                 { ...providerOptions, ...thinking.visible.options },
               )
-            : apiOf(model).streamSimple(
+            : apiOf(model, configuration).streamSimple(
                 thinking.model as never,
                 normalizeContext({ messages }),
                 { ...providerOptions, reasoning: thinking.level },
@@ -322,6 +332,12 @@ export function createProviderStream(
     });
     return output;
   };
+}
+
+function requestKey({ providerId, signIn, apiKey }: ProviderModel) {
+  return providerId && signIn
+    ? providerRequestKey(providerId, { signIn, apiKey })
+    : apiKey;
 }
 
 function withEffort(

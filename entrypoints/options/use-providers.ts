@@ -3,10 +3,10 @@ import {
   createProviderConfig,
   normalizeProviderState,
 } from "../../src/shared/provider-instances";
-import type { ProviderId } from "../../src/shared/providers";
 import { storage } from "../../src/shared/storage";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
 import { useStoredState } from "../../src/ui/useStoredState";
+import type { ProviderChoice } from "./provider-choices";
 
 export function useProviders() {
   const [providerState, setProviderState] = useStoredState(storage.provider);
@@ -16,8 +16,12 @@ export function useProviders() {
     [providerState],
   );
 
-  function addProvider(type: ProviderId) {
-    const provider = createProviderConfig(type, providers || {});
+  function addProvider({ type, catalog, label, baseUrl }: ProviderChoice) {
+    const provider = createProviderConfig(
+      type,
+      providers || {},
+      catalog ? { catalog, label, baseUrl } : undefined,
+    );
     const providerId = provider.id!;
     setProviderState((previous) => ({ [providerId]: provider, ...previous }));
     return providerId;

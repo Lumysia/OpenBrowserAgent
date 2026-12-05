@@ -1,8 +1,8 @@
 import type { Messages } from "../../src/shared/i18n";
 import {
-  providerBaseUrlOptions,
-  providerType,
-} from "../../src/shared/providers";
+  providerDefaultBaseUrl,
+  providerUrlOptions,
+} from "../../src/shared/provider-traits";
 import type { ProviderConfig } from "../../src/shared/types";
 import {
   Input,
@@ -23,8 +23,7 @@ export function ProviderBaseUrl({
   value: ProviderConfig;
   onChange: (value: ProviderConfig) => void;
 }) {
-  const provider = value.type || "openai";
-  const options = providerBaseUrlOptions(provider);
+  const options = providerUrlOptions(value);
   if (options.length) {
     return (
       <Label>
@@ -52,7 +51,7 @@ export function ProviderBaseUrl({
       {t.options.baseUrl}
       <Input
         value={value.baseUrl || ""}
-        placeholder={providerType(provider).defaultBaseUrl}
+        placeholder={providerDefaultBaseUrl(value)}
         onChange={(event) =>
           onChange({ ...value, baseUrl: event.target.value })
         }

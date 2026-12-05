@@ -80,7 +80,6 @@ test(
       );
       await clickElement(setup, '[role="option"]', {
         text: t.display.providerTypes.openai,
-        exact: true,
       });
       await poll(() =>
         setup.call(() => !!document.querySelector('input[type="password"]')),

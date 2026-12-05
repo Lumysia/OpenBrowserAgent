@@ -1,4 +1,5 @@
 import { normalizeAgents } from "./agents";
+import type { ProviderCredentials } from "./sign-in/tokens";
 import { deleteChatArtifacts } from "./artifacts";
 import { getBrowserApi } from "./browser-api";
 import { chatContentKey } from "./chat-keys";
@@ -295,6 +296,11 @@ export const storage = {
     () => ({}),
     { normalize: normalizeLearnedModelLimits },
   ),
+  providerCredentials: createItem<ProviderCredentials>(
+    STORAGE_KEYS.providerCredentials,
+    () => ({}),
+  ),
+  oauthHostId: createItem<string>(STORAGE_KEYS.oauthHostId, () => ""),
 };
 
 async function forgetLimitsOfEditedModels(providers: ProviderState) {

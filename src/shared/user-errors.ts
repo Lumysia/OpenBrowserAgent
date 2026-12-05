@@ -10,6 +10,7 @@ export const USER_ERROR_CODE = {
   bridgeHostRequired: "bridgeHostRequired",
   bridgeTimeout: "bridgeTimeout",
   syncKeysLocked: "syncKeysLocked",
+  signInRequired: "signInRequired",
   teachUnscriptable: "teachUnscriptable",
   tabRecording: "tabRecording",
   teachEmpty: "teachEmpty",

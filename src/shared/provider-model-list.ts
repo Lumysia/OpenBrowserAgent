@@ -39,13 +39,26 @@ export const MODEL_LIST_MAX_PAGES = 20;
 
 const ANTHROPIC_VERSION = "2023-06-01";
 
+const LISTED_VISIBILITY = "list";
+
 const MODEL_LISTS: Record<ProviderModelList, ModelListProtocol> = {
   openai: {
     path: "/models",
     parse: (data) =>
       entries(data, "data", "models").flatMap((model) => {
-        const name = text(model, "id") || text(model, "name");
-        return name ? [{ name, contextLength: readContextLength(model) }] : [];
+        const name =
+          text(model, "id") || text(model, "slug") || text(model, "name");
+        const visibility = text(model, "visibility");
+        const label = text(model, "display_name");
+        return name && (!visibility || visibility === LISTED_VISIBILITY)
+          ? [
+              {
+                name,
+                ...(label ? { label } : {}),
+                contextLength: readContextLength(model),
+              },
+            ]
+          : [];
       }),
   },
   anthropic: {

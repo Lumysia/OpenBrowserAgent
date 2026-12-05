@@ -35,6 +35,7 @@ Turning on keys asks for a sync passphrase. API keys and MCP request headers are
 - Changing the passphrase on a device that has the key encrypts the keys again with the new one; the other devices ask for the new passphrase once. The old key is kept until a read shows the new passphrase in place.
 - Turning keys off removes the encrypted keys and the check value from the server. Every device keeps the keys it has. Turning keys on again sets a new passphrase.
 - The passphrase cannot be recovered. If you forget it, turn keys off and on again with a new one; your keys stay on each device.
+- Tokens from signing in to an AI provider with a plan (ChatGPT) are never synced, with keys on or off: they live only in the device's local storage, and the synced provider carries just a marker that it signs in, so another device shows its Sign in button. An API key OpenRouter issued at sign-in is an ordinary API key and syncs like a pasted one.
 - Clearing an API key on one device clears it on the others. An empty API key or header on a device that never had one (a provider form opened before joining) is no value at all and never replaces the account's.
 
 ## What is stored on the server

@@ -17,11 +17,13 @@ import {
   type ThinkingSwitch,
 } from "../shared/thinking-switch";
 import { providerType, type ProviderId } from "../shared/providers";
-import { catalogModel } from "./model-catalog";
+import { recordOf } from "../shared/values";
+import { knownModel, thinkingFormat } from "./model-catalog";
 import { withDeclaredLevels } from "./thinking-levels";
 
 type RequestModel = {
   provider: ProviderId;
+  catalog?: string;
   baseUrl: string;
   modelName: string;
   thinkingSwitch?: ThinkingSwitch;
@@ -37,7 +39,7 @@ type VisibleThinking = {
   summary: boolean;
 };
 
-type ThinkingFormat = NonNullable<OpenAICompletionsCompat["thinkingFormat"]>;
+type ThinkingFormat = ReturnType<typeof thinkingFormat>;
 
 const THINKING_COMPAT_KEYS = [
   "thinkingFormat",
@@ -46,6 +48,14 @@ const THINKING_COMPAT_KEYS = [
   "forceAdaptiveThinking",
   "supportsMidConvoEffort",
 ] as const;
+
+export function withoutThinkingCompat(compat: unknown) {
+  return Object.fromEntries(
+    Object.entries(recordOf(compat)).filter(
+      ([key]) => !THINKING_COMPAT_KEYS.some((thinking) => thinking === key),
+    ),
+  );
+}
 
 const CHAT_TEMPLATE_COMPAT = {
   thinkingFormat: "chat-template",
@@ -124,9 +134,9 @@ function quickThinking(
   config: RequestModel,
   model: Model<Api>,
 ): RequestThinking | undefined {
-  const known = catalogModel(config.provider, config.modelName);
+  const known = knownModel(config);
   const type = providerType(config.provider);
-  const format = type.thinkingFormat || "openai";
+  const format = thinkingFormat(config);
   if (model.api !== "openai-completions")
     return known ? lowest(fromCatalog(model, known, format, true)) : undefined;
   switch (config.thinkingSwitch || THINKING_SWITCH.auto) {
@@ -163,11 +173,12 @@ export function requestThinking(
   reasoning: RequestReasoning | undefined,
 ): RequestThinking | undefined {
   if (reasoning === QUICK_TASK_REASONING) return quickThinking(config, model);
-  if (model.api === "openai-completions") return undefined;
-  const known = catalogModel(config.provider, config.modelName);
-  const format = providerType(config.provider).thinkingFormat || "openai";
+  const known = knownModel(config);
+  const format = thinkingFormat(config);
   const effort =
     reasoning && reasoning !== REASONING_DEFAULT ? reasoning : undefined;
+  if (model.api === "openai-completions" && !(config.catalog && effort))
+    return undefined;
   const base = known ? fromCatalog(model, known, format, !!effort) : model;
   if (effort)
     return {

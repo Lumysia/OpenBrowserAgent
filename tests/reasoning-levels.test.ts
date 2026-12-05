@@ -105,7 +105,8 @@ test("preferences written by 0.3.0 keep their effort and read as a level of any 
 
 test("a quick request keeps its own marker, a chat request gets the effective level", () => {
   const config: LeveledModel = {
-    provider: "deepseek",
+    provider: "openai",
+    catalog: "deepseek",
     modelName: "deepseek-v4-pro",
   };
   const model = piModel({ ...config, apiKey: "", baseUrl: "" });

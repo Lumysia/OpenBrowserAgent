@@ -9,6 +9,7 @@ import { modelRef } from "../shared/model-limits";
 import { assertProviderConsent } from "../shared/provider-consent";
 import { providerThinkingSwitch } from "../shared/thinking-switch";
 import { providerBaseUrl } from "../shared/provider-urls";
+import { withCatalogBaseUrl } from "../shared/provider-catalog";
 import { storage } from "../shared/storage";
 import { NO_SYNC_BACKEND_ID } from "../shared/sync-backends";
 import { providerKeyLocked, syncKeysLocked } from "../shared/sync-keys-lock";
@@ -16,16 +17,20 @@ import type { ProviderConfig } from "../shared/types";
 import { USER_ERROR_CODE, UserError } from "../shared/user-errors";
 
 export function providerModel(choice: ModelChoice): ProviderModel {
-  const { providerId, provider: config, model } = choice;
+  const { providerId, model } = choice;
+  const config = withCatalogBaseUrl(choice.provider);
   assertProviderConsent(providerId, config);
   const provider = config.type || "openai";
   return {
     provider,
+    catalog: config.catalog,
+    providerId,
+    signIn: config.signIn,
     apiKey: config.apiKey || "",
     baseUrl: providerBaseUrl(provider, config.baseUrl),
     modelName: model.name || model.id,
     contextLength: model.contextLength,
-    thinkingSwitch: providerThinkingSwitch(provider, config),
+    thinkingSwitch: providerThinkingSwitch(config),
     thinkingLevels: model.thinkingLevels,
     ref: modelRef(choice),
   };

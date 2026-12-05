@@ -13,10 +13,11 @@ import {
   type ReasoningEffort,
   type RequestReasoning,
 } from "../shared/reasoning";
-import { catalogModel } from "./model-catalog";
+import { knownModel } from "./model-catalog";
 
 export type LeveledModel = {
   provider: ProviderId;
+  catalog?: string;
   modelName: string;
   thinkingLevels?: readonly ThinkingLevel[];
 };
@@ -46,7 +47,7 @@ export function levelsModel(
   model: Model<Api>,
 ): Model<Api> | undefined {
   const declared = readThinkingLevels(config.thinkingLevels);
-  const known = catalogModel(config.provider, config.modelName);
+  const known = knownModel(config);
   if (declared.length) return withDeclaredLevels(known ?? model, declared);
   return known?.reasoning ? known : undefined;
 }

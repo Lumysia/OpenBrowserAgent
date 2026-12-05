@@ -16,8 +16,12 @@ type Handler = Parameters<typeof providerFixture>[0];
 const ok: Handler = (request, response) =>
   reply(response, request.protocol, { text: "OK" });
 
+type Target = ProviderId | { provider: ProviderId; catalog: string };
+
+const DEEPSEEK: Target = { provider: "openai", catalog: "deepseek" };
+
 async function requests(
-  provider: ProviderId,
+  target: Target,
   modelName: string,
   effort: ReasoningEffort,
   handle: Handler = ok,
@@ -26,8 +30,13 @@ async function requests(
 ): Promise<FixtureRequest[]> {
   const fixture = await providerFixture(handle);
   try {
+    const { provider, catalog } =
+      typeof target === "string"
+        ? { provider: target, catalog: undefined }
+        : target;
     const model: ProviderModel = {
       provider,
+      catalog,
       apiKey: "fixture",
       modelName,
       baseUrl: `${fixture.baseUrl}${provider === "gemini" ? "/v1beta" : "/v1"}`,
@@ -150,8 +159,7 @@ test("a stored effort the model lacks is sent as the nearest level it has", asyn
     ["xhigh", "max"],
   ] as const)
     assert.equal(
-      (await first("deepseek", "deepseek-v4-pro", stored)).body
-        .reasoning_effort,
+      (await first(DEEPSEEK, "deepseek-v4-pro", stored)).body.reasoning_effort,
       sent,
       stored,
     );

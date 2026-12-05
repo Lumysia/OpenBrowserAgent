@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { catalogProvider } from "../../src/shared/provider-catalog";
+import { providerManualModels } from "../../src/shared/provider-traits";
 import { Cpu, Loader2, Plus, Server, Trash2 } from "lucide-react";
 import { formatCount, getMessages } from "../../src/shared/i18n";
 import { providerHasConsent } from "../../src/shared/provider-consent";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
-import { providerType } from "../../src/shared/providers";
 import {
   AccordionContent,
   AccordionItem,
@@ -71,7 +72,7 @@ export function ProviderAccordion({
   const models = draft.models || [];
   const provider = draft.type || "openai";
   const t = getMessages(language);
-  const canAddManualModel = !!providerType(provider).manualModels;
+  const canAddManualModel = providerManualModels(draft);
   const selectableFetchedModels = fetchedModels
     .filter((model) => !models.some((candidate) => candidate.id === model.id))
     .filter((model) =>
@@ -162,7 +163,7 @@ export function ProviderAccordion({
             : providerTypeLabel(provider, t)}
         </span>
         <span className="provider-summary">
-          <Badge>{providerTypeLabel(provider, t)}</Badge>
+          {!value.catalog && <Badge>{providerTypeLabel(provider, t)}</Badge>}
           <Badge>{formatCount(t.display.counts.models, models.length)}</Badge>
           {!providerHasConsent(value) && (
             <Badge className="status-error-badge">
@@ -183,7 +184,10 @@ export function ProviderAccordion({
               {t.options.providerName}
               <Input
                 value={draft.label ?? ""}
-                placeholder={providerTypeLabel(provider, t)}
+                placeholder={
+                  catalogProvider(draft.catalog)?.name ??
+                  providerTypeLabel(provider, t)
+                }
                 onChange={(event) =>
                   setDraft(renameProviderDraft(draft, event.target.value))
                 }
@@ -191,6 +195,7 @@ export function ProviderAccordion({
             </Label>
             <ProviderConnectionFields
               t={t}
+              providerId={providerId}
               saved={value}
               draft={draft}
               keyUnsaved={keyUnsaved}

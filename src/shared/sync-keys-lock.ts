@@ -10,8 +10,13 @@ export function syncKeysLocked(
 }
 
 export function providerKeyLocked(
-  provider: Pick<ProviderConfig, "type" | "apiKey">,
+  provider: Pick<ProviderConfig, "type" | "apiKey" | "signIn">,
   keysLocked: boolean,
 ) {
-  return keysLocked && !providerType(provider.type).keyless && !provider.apiKey;
+  return (
+    keysLocked &&
+    !providerType(provider.type).keyless &&
+    !provider.signIn &&
+    !provider.apiKey
+  );
 }

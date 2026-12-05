@@ -60,6 +60,8 @@ export const displayPtBR: DisplayMessages = {
     bridgeNotFound: "Esta ponte de execução não existe mais.",
     bridgeHostRequired: "Informe o nome do host de mensagens nativas.",
     bridgeTimeout: "A ponte de execução não respondeu a tempo.",
+    signInRequired:
+      "Entre de novo neste provedor de IA em “Configurações” → “Provedores de IA”.",
     syncKeysLocked:
       "Suas chaves de API estão sincronizadas, mas bloqueadas. Digite sua frase secreta de sincronização em Configurações → Sincronização.",
     teachUnscriptable: "Esta página não pode ser gravada.",

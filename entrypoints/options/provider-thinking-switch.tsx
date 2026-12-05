@@ -6,7 +6,6 @@ import {
   type ThinkingSwitch,
 } from "../../src/shared/thinking-switch";
 import type { ProviderConfig } from "../../src/shared/types";
-import type { ProviderId } from "../../src/shared/providers";
 import {
   Label,
   Select,
@@ -27,22 +26,20 @@ function optionLabel(t: Messages, value: ThinkingSwitch) {
 
 export function ProviderThinkingSwitch({
   t,
-  provider,
   value,
   onChange,
 }: {
   t: Messages;
-  provider: ProviderId;
   value: ProviderConfig;
   onChange: (value: ProviderConfig) => void;
 }) {
-  if (!hasThinkingSwitch(provider)) return null;
+  if (!hasThinkingSwitch(value)) return null;
   return (
     <>
       <Label>
         {t.options.thinkingSwitch}
         <Select
-          value={providerThinkingSwitch(provider, value)}
+          value={providerThinkingSwitch(value)}
           onValueChange={(thinkingSwitch) =>
             onChange({
               ...value,

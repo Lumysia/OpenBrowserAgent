@@ -1,6 +1,7 @@
 import { plural } from "../plural";
 import { contextMenuKo } from "./context-menu/ko";
 import { providerConsentKo } from "./provider-consent/ko";
+import { providerSignInKo } from "./provider-sign-in/ko";
 import { displayKo } from "./display/ko";
 import { pageTranslateKo } from "./page-translate/ko";
 import { pageToolsKo } from "./page-tools/ko";
@@ -573,6 +574,7 @@ export const ko: LocaleMessages = {
   contextMenu: contextMenuKo,
   downloads: downloadsKo,
   providerConsent: providerConsentKo,
+  providerSignIn: providerSignInKo,
   sync: syncKo,
   themes: themesKo,
   display: displayKo,
