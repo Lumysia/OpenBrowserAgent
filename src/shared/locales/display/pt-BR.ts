@@ -185,5 +185,116 @@ export const displayPtBR: DisplayMessages = {
         other: "{count} outras etapas",
       }),
     },
+    runFailed: plural({ one: "{count} com falha", other: "{count} com falha" }),
+    runSummary: {
+      tabs: plural({
+        one: "abas gerenciadas {count} vez",
+        other: "abas gerenciadas {count} vezes",
+      }),
+      snapshot: plural({
+        one: "estrutura da página lida {count} vez",
+        other: "estrutura da página lida {count} vezes",
+      }),
+      find: plural({
+        one: "{count} busca na página",
+        other: "{count} buscas em páginas",
+      }),
+      read: plural({
+        one: "{count} fonte lida",
+        other: "{count} fontes lidas",
+      }),
+      extract: plural({
+        one: "{count} resposta extraída",
+        other: "{count} respostas extraídas",
+      }),
+      act: plural({
+        one: "{count} ação na página",
+        other: "{count} ações na página",
+      }),
+      editPage: plural({
+        one: "{count} edição da página",
+        other: "{count} edições da página",
+      }),
+      webSearch: plural({
+        one: "{count} pesquisa na web",
+        other: "{count} pesquisas na web",
+      }),
+      screenshot: plural({
+        one: "{count} captura de tela",
+        other: "{count} capturas de tela",
+      }),
+      ask: plural({
+        one: "{count} pergunta feita",
+        other: "{count} perguntas feitas",
+      }),
+      toolSearch: plural({
+        one: "ferramentas carregadas {count} vez",
+        other: "ferramentas carregadas {count} vezes",
+      }),
+      downloads: plural({
+        one: "downloads gerenciados {count} vez",
+        other: "downloads gerenciados {count} vezes",
+      }),
+      skills: plural({
+        one: "habilidades usadas {count} vez",
+        other: "habilidades usadas {count} vezes",
+      }),
+      workspace: plural({
+        one: "espaço de trabalho usado {count} vez",
+        other: "espaço de trabalho usado {count} vezes",
+      }),
+      chatHistory: plural({
+        one: "histórico de conversas lido {count} vez",
+        other: "histórico de conversas lido {count} vezes",
+      }),
+      subAgent: plural({
+        one: "{count} subagente executado",
+        other: "{count} subagentes executados",
+      }),
+      mcpServers: plural({
+        one: "servidores MCP gerenciados {count} vez",
+        other: "servidores MCP gerenciados {count} vezes",
+      }),
+      localCommand: plural({
+        one: "{count} comando local executado",
+        other: "{count} comandos locais executados",
+      }),
+      localBridges: plural({
+        one: "pontes de execução gerenciadas {count} vez",
+        other: "pontes de execução gerenciadas {count} vezes",
+      }),
+      generateImage: plural({
+        one: "{count} imagem gerada",
+        other: "{count} imagens geradas",
+      }),
+      runScript: plural({
+        one: "{count} script executado",
+        other: "{count} scripts executados",
+      }),
+      runCode: plural({
+        one: "código executado {count} vez",
+        other: "código executado {count} vezes",
+      }),
+      devtools: plural({
+        one: "diagnóstico realizado {count} vez",
+        other: "diagnóstico realizado {count} vezes",
+      }),
+      tasks: plural({
+        one: "tarefas gerenciadas {count} vez",
+        other: "tarefas gerenciadas {count} vezes",
+      }),
+      taskResult: plural({
+        one: "{count} resultado informado",
+        other: "{count} resultados informados",
+      }),
+      skillCheck: plural({
+        one: "{count} verificação informada",
+        other: "{count} verificações informadas",
+      }),
+      other: plural({
+        one: "{count} ferramenta usada",
+        other: "{count} ferramentas usadas",
+      }),
+    },
   },
 };

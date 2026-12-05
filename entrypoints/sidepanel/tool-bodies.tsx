@@ -1,7 +1,12 @@
 import { CornerDownRight } from "lucide-react";
 import type { ComponentType } from "react";
 import { TOOL_NAME } from "../../src/shared/tool-names";
-import type { ChatPart, QuestionToolAnswer } from "../../src/shared/types";
+import { DOWNLOAD_ACTION, downloadRecords } from "../../src/shared/downloads";
+import {
+  CHAT_PART_STATE,
+  type ChatPart,
+  type QuestionToolAnswer,
+} from "../../src/shared/types";
 import { Button } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 import { UI_STATE, stateWhen } from "../../src/ui/ui-state";
@@ -23,20 +28,28 @@ type ToolBodyProps = {
 };
 
 type ToolCardKind = {
-  Body: ComponentType<ToolBodyProps>;
+  Body?: ComponentType<ToolBodyProps>;
   below?: boolean;
   replacesDescription?: boolean;
   waiting?: (part: ChatPart, runEnded: boolean) => boolean;
+  pinned?: (part: ChatPart, runEnded: boolean) => boolean;
 };
 
 const output = (part: ChatPart) =>
   (part.output || {}) as Record<string, unknown>;
+
+const always = () => true;
+
+const settled = (part: ChatPart) =>
+  part.state === CHAT_PART_STATE.outputAvailable ||
+  part.state === CHAT_PART_STATE.outputError;
 
 export const TOOL_CARD_KINDS: Partial<Record<string, ToolCardKind>> = {
   [TOOL_NAME.generateImage]: {
     Body: ({ part, loading }) => (
       <GeneratedImage output={output(part)} loading={loading} />
     ),
+    pinned: always,
   },
   [TOOL_NAME.screenshot]: {
     Body: ({ part }) => <CapturedTabImage output={output(part)} />,
@@ -51,8 +64,21 @@ export const TOOL_CARD_KINDS: Partial<Record<string, ToolCardKind>> = {
     ),
     replacesDescription: true,
     waiting: isQuestionPending,
+    pinned: always,
   },
-  [TOOL_NAME.subAgent]: { Body: SubAgentBody, below: true },
+  [TOOL_NAME.subAgent]: {
+    Body: SubAgentBody,
+    below: true,
+    pinned: (part, runEnded) => !runEnded && !settled(part),
+  },
+  [TOOL_NAME.downloads]: {
+    pinned: (part) =>
+      output(part).action !== DOWNLOAD_ACTION.list &&
+      downloadRecords(part.output).length > 0,
+  },
+  [TOOL_NAME.tasks]: {
+    pinned: (part) => output(part).waitingForOk === true,
+  },
 };
 
 function SubAgentBody({

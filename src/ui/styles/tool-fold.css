@@ -1,0 +1,173 @@
+.tool-fold-trigger {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 32px;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-align: start;
+  white-space: normal;
+}
+[data-scheme="dark"] .tool-fold-trigger {
+  color: color-mix(in oklab, var(--foreground) 76%, var(--muted-foreground));
+}
+.tool-fold-trigger:hover {
+  background: color-mix(in oklab, var(--accent-softer) 40%, transparent);
+}
+.tool-fold-trigger:focus-visible {
+  outline-offset: -2px;
+}
+.tool-fold-trigger .ui-accordion-chevron {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+  opacity: 0.56;
+  transition:
+    rotate var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+.tool-fold-trigger:is(:hover, :focus-visible, [aria-expanded="true"])
+  .ui-accordion-chevron {
+  opacity: 1;
+}
+.ui-collapsible-trigger[aria-expanded="true"] .ui-accordion-chevron {
+  rotate: 180deg;
+}
+
+.tool-fold-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.tool-fold-title {
+  min-width: 0;
+  max-width: 100%;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-fold-description {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.tool-fold-description:empty {
+  display: none;
+}
+.tool-fold-trigger[aria-expanded="true"] .tool-fold-description {
+  opacity: 0;
+}
+.tool-fold-row[data-state="error"] .tool-fold-description {
+  color: var(--destructive);
+}
+
+.tool-run .tool-fold-text {
+  align-items: center;
+}
+.tool-run .tool-fold-title {
+  flex: 0 1 auto;
+  display: -webkit-box;
+  line-height: 1.4;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tool-run-failed {
+  color: var(--destructive);
+}
+.tool-run-failed::after {
+  content: " · ";
+  color: var(--muted-foreground);
+}
+.tool-run-icons {
+  flex: none;
+  display: inline-flex;
+}
+.tool-run-icons .tool-icon {
+  background: color-mix(in oklab, var(--accent-softer) 34%, var(--background));
+}
+.tool-run-icons .tool-icon + .tool-icon {
+  margin-inline-start: -5px;
+  box-shadow: 0 0 0 1.5px var(--background);
+}
+
+.tool-run-list {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 2px 0 0 6px;
+  padding-inline-start: 8px;
+  border-left: 1px solid
+    color-mix(in oklab, var(--accent-strong) 18%, var(--border));
+}
+.tool-fold-row {
+  min-width: 0;
+}
+.tool-run-live {
+  --enter-y: 4px;
+  border-left-color: color-mix(
+    in oklab,
+    var(--accent-strong) 30%,
+    var(--border)
+  );
+}
+.tool-run-live .tool-fold-row {
+  animation: enter var(--duration-base) var(--ease-out) backwards;
+}
+.tool-run-list .tool-fold-trigger {
+  min-height: 28px;
+  padding-block: 2px;
+}
+.tool-run-list .tool-icon {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+}
+.tool-run-list .tool-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tool-fold-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-1);
+  margin-block: 2px var(--space-2);
+}
+.tool-fold-detail > .tool-detail-content > :first-child {
+  margin-top: var(--space-1);
+}
+.tool-fold-json.ui-button-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--muted-foreground);
+}
+.tool-fold-json svg {
+  width: 14px;
+  height: 14px;
+}
+.tool-fold-reasoning {
+  max-height: 260px;
+  overflow: auto;
+  padding-block: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}

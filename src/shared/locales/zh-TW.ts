@@ -133,6 +133,7 @@ export const zhTW: LocaleMessages = {
     resendWithoutMissingFiles: "不含遺失的檔案重新傳送",
     resendMessage: "重新傳送",
     forkChat: "分叉對話",
+    toolRawData: "原始資料",
     runStop: {
       length: "回覆被截斷：已達輸出上限",
       aborted: "已停止",

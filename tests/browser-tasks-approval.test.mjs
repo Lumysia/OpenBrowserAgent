@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { TOOL_NAME } from "../src/shared/tool-names.ts";
-import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
+import { BROWSER_TEST_TIMEOUT, openToolRuns } from "./browser-harness.mjs";
 import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 import {
@@ -68,7 +68,10 @@ test(
         isTaskRun(request.body),
       );
       assert.equal(taskRuns.length, 1);
-      await poll(async () => (await chatText(panel)).includes("Price watch"));
+      await poll(async () => {
+        await openToolRuns(panel);
+        return (await chatText(panel)).includes("Price watch");
+      });
       const text = await chatText(panel);
       assert.ok(!text.includes(t.tasks.status.needsOk));
       assert.ok(!text.includes(t.tasks.approval.allow));
@@ -154,6 +157,7 @@ test(
       assert.ok(results.every((text) => !/"waitingForOk":true/.test(text)));
       const steps = t.display.toolSteps.actions;
       await poll(async () => {
+        await openToolRuns(panel);
         const text = await chatText(panel);
         return [steps.list, steps.update, steps.delete, "Evening news"].every(
           (part) => text.includes(part),

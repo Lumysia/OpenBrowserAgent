@@ -133,6 +133,7 @@ export const zhCN: LocaleMessages = {
     resendWithoutMissingFiles: "不带缺失文件重发",
     resendMessage: "重发",
     forkChat: "分叉对话",
+    toolRawData: "原始数据",
     runStop: {
       length: "回复被截断：已达输出上限",
       aborted: "已停止",

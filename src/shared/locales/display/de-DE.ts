@@ -193,5 +193,119 @@ export const displayDeDE: DisplayMessages = {
         other: "{count} weitere Schritte ausgeführt",
       }),
     },
+    runFailed: plural({
+      one: "{count} fehlgeschlagen",
+      other: "{count} fehlgeschlagen",
+    }),
+    runSummary: {
+      tabs: plural({
+        one: "Tabs {count}-mal verwaltet",
+        other: "Tabs {count}-mal verwaltet",
+      }),
+      snapshot: plural({
+        one: "Seitenstruktur {count}-mal gelesen",
+        other: "Seitenstruktur {count}-mal gelesen",
+      }),
+      find: plural({
+        one: "Seite {count}-mal durchsucht",
+        other: "Seiten {count}-mal durchsucht",
+      }),
+      read: plural({
+        one: "{count} Quelle gelesen",
+        other: "{count} Quellen gelesen",
+      }),
+      extract: plural({
+        one: "{count} Antwort extrahiert",
+        other: "{count} Antworten extrahiert",
+      }),
+      act: plural({
+        one: "{count}-mal mit der Seite interagiert",
+        other: "{count}-mal mit der Seite interagiert",
+      }),
+      editPage: plural({
+        one: "Seite {count}-mal bearbeitet",
+        other: "Seite {count}-mal bearbeitet",
+      }),
+      webSearch: plural({
+        one: "{count}-mal im Web gesucht",
+        other: "{count}-mal im Web gesucht",
+      }),
+      screenshot: plural({
+        one: "{count} Screenshot erstellt",
+        other: "{count} Screenshots erstellt",
+      }),
+      ask: plural({
+        one: "{count} Frage gestellt",
+        other: "{count} Fragen gestellt",
+      }),
+      toolSearch: plural({
+        one: "Tools {count}-mal geladen",
+        other: "Tools {count}-mal geladen",
+      }),
+      downloads: plural({
+        one: "Downloads {count}-mal verwaltet",
+        other: "Downloads {count}-mal verwaltet",
+      }),
+      skills: plural({
+        one: "Skills {count}-mal verwendet",
+        other: "Skills {count}-mal verwendet",
+      }),
+      workspace: plural({
+        one: "Arbeitsbereich {count}-mal verwendet",
+        other: "Arbeitsbereich {count}-mal verwendet",
+      }),
+      chatHistory: plural({
+        one: "Chatverlauf {count}-mal gelesen",
+        other: "Chatverlauf {count}-mal gelesen",
+      }),
+      subAgent: plural({
+        one: "{count} Subagent ausgeführt",
+        other: "{count} Subagenten ausgeführt",
+      }),
+      mcpServers: plural({
+        one: "MCP-Server {count}-mal verwaltet",
+        other: "MCP-Server {count}-mal verwaltet",
+      }),
+      localCommand: plural({
+        one: "{count} lokalen Befehl ausgeführt",
+        other: "{count} lokale Befehle ausgeführt",
+      }),
+      localBridges: plural({
+        one: "Ausführungs-Bridges {count}-mal verwaltet",
+        other: "Ausführungs-Bridges {count}-mal verwaltet",
+      }),
+      generateImage: plural({
+        one: "{count} Bild generiert",
+        other: "{count} Bilder generiert",
+      }),
+      runScript: plural({
+        one: "{count} Skript ausgeführt",
+        other: "{count} Skripte ausgeführt",
+      }),
+      runCode: plural({
+        one: "Code {count}-mal ausgeführt",
+        other: "Code {count}-mal ausgeführt",
+      }),
+      devtools: plural({
+        one: "Diagnose {count}-mal ausgeführt",
+        other: "Diagnose {count}-mal ausgeführt",
+      }),
+      tasks: plural({
+        one: "Aufgaben {count}-mal verwaltet",
+        other: "Aufgaben {count}-mal verwaltet",
+      }),
+      taskResult: plural({
+        one: "{count} Ergebnis gemeldet",
+        other: "{count} Ergebnisse gemeldet",
+      }),
+      skillCheck: plural({
+        one: "{count} Prüfergebnis gemeldet",
+        other: "{count} Prüfergebnisse gemeldet",
+      }),
+      other: plural({
+        one: "{count} Tool aufgerufen",
+        other: "{count} Tools aufgerufen",
+      }),
+    },
   },
 };

@@ -140,6 +140,7 @@ export const ptBR: LocaleMessages = {
     resendWithoutMissingFiles: "Reenviar sem arquivos ausentes",
     resendMessage: "Reenviar",
     forkChat: "Ramificar conversa",
+    toolRawData: "Dados brutos",
     runStop: {
       length: "A resposta foi cortada: limite de saída",
       aborted: "Interrompida",

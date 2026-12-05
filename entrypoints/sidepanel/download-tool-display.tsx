@@ -165,21 +165,20 @@ function useFilesOnDevice(records: DownloadRecord[]) {
   return present;
 }
 
+export function savedDownloads(output: unknown) {
+  if ((output as ToolRecord | undefined)?.action === DOWNLOAD_ACTION.list)
+    return [];
+  return downloadRecords(output).filter(
+    (record) =>
+      !!record.path &&
+      record.status !== DOWNLOAD_STATUS.failed &&
+      record.status !== DOWNLOAD_STATUS.canceled,
+  );
+}
+
 export function DownloadReferences({ output }: { output: unknown }) {
   const t = useMessages();
-  const action = (output as ToolRecord | undefined)?.action;
-  const records = useMemo(
-    () =>
-      action === DOWNLOAD_ACTION.list
-        ? []
-        : downloadRecords(output).filter(
-            (record) =>
-              !!record.path &&
-              record.status !== DOWNLOAD_STATUS.failed &&
-              record.status !== DOWNLOAD_STATUS.canceled,
-          ),
-    [action, output],
-  );
+  const records = useMemo(() => savedDownloads(output), [output]);
   const present = useFilesOnDevice(records);
   const shown = records.filter((record) => present.includes(record.id));
   if (!shown.length) return null;

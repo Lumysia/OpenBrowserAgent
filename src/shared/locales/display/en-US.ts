@@ -191,6 +191,117 @@ export const displayEnUS = {
         other: "ran {count} other steps",
       }),
     },
+    runFailed: plural({ one: "{count} failed", other: "{count} failed" }),
+    runSummary: {
+      tabs: plural({
+        one: "managed tabs {count} time",
+        other: "managed tabs {count} times",
+      }),
+      snapshot: plural({
+        one: "read the page structure {count} time",
+        other: "read the page structure {count} times",
+      }),
+      find: plural({
+        one: "searched a page {count} time",
+        other: "searched pages {count} times",
+      }),
+      read: plural({
+        one: "read {count} source",
+        other: "read {count} sources",
+      }),
+      extract: plural({
+        one: "extracted {count} answer",
+        other: "extracted {count} answers",
+      }),
+      act: plural({
+        one: "acted on the page {count} time",
+        other: "acted on the page {count} times",
+      }),
+      editPage: plural({
+        one: "edited the page {count} time",
+        other: "edited the page {count} times",
+      }),
+      webSearch: plural({
+        one: "searched the web {count} time",
+        other: "searched the web {count} times",
+      }),
+      screenshot: plural({
+        one: "took {count} screenshot",
+        other: "took {count} screenshots",
+      }),
+      ask: plural({
+        one: "asked {count} question",
+        other: "asked {count} questions",
+      }),
+      toolSearch: plural({
+        one: "loaded tools {count} time",
+        other: "loaded tools {count} times",
+      }),
+      downloads: plural({
+        one: "managed downloads {count} time",
+        other: "managed downloads {count} times",
+      }),
+      skills: plural({
+        one: "used skills {count} time",
+        other: "used skills {count} times",
+      }),
+      workspace: plural({
+        one: "used the workspace {count} time",
+        other: "used the workspace {count} times",
+      }),
+      chatHistory: plural({
+        one: "read chat history {count} time",
+        other: "read chat history {count} times",
+      }),
+      subAgent: plural({
+        one: "ran {count} sub-agent",
+        other: "ran {count} sub-agents",
+      }),
+      mcpServers: plural({
+        one: "managed MCP servers {count} time",
+        other: "managed MCP servers {count} times",
+      }),
+      localCommand: plural({
+        one: "ran {count} local command",
+        other: "ran {count} local commands",
+      }),
+      localBridges: plural({
+        one: "managed execution bridges {count} time",
+        other: "managed execution bridges {count} times",
+      }),
+      generateImage: plural({
+        one: "generated {count} image",
+        other: "generated {count} images",
+      }),
+      runScript: plural({
+        one: "ran {count} script",
+        other: "ran {count} scripts",
+      }),
+      runCode: plural({
+        one: "ran code {count} time",
+        other: "ran code {count} times",
+      }),
+      devtools: plural({
+        one: "ran diagnostics {count} time",
+        other: "ran diagnostics {count} times",
+      }),
+      tasks: plural({
+        one: "managed tasks {count} time",
+        other: "managed tasks {count} times",
+      }),
+      taskResult: plural({
+        one: "reported {count} outcome",
+        other: "reported {count} outcomes",
+      }),
+      skillCheck: plural({
+        one: "reported {count} check",
+        other: "reported {count} checks",
+      }),
+      other: plural({
+        one: "called {count} tool",
+        other: "called {count} tools",
+      }),
+    },
   },
 };
 
