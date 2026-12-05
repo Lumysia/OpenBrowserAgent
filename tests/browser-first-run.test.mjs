@@ -6,7 +6,7 @@ import { getMessages } from "../src/shared/i18n.ts";
 import { TOOLBAR_MENU_PAGE } from "../src/shared/side-panel.ts";
 import { SETUP_PATH_STEPS } from "../src/shared/setup-steps.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
-import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
+import { BROWSER_TEST_TIMEOUT, setupStepSaved } from "./browser-harness.mjs";
 import { clickElement, pressKey, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 import { providerFixture, reply } from "./provider-fixtures.ts";
@@ -301,13 +301,7 @@ test(
       await clickForward(setup);
       await atStep(setup, t.setup.providerTitle);
       assert.equal(await forward(setup), t.setup.skipStep);
-      await poll(() =>
-        setup.call(
-          async (key) =>
-            (await chrome.storage.session.get(key))[key]?.step === "provider",
-          STORAGE_KEYS.setupProgress,
-        ),
-      );
+      await poll(() => setupStepSaved(setup, "provider"));
 
       const page = await browser.open("about:blank");
       const closeTab = async (url) => {

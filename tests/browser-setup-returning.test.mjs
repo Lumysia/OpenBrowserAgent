@@ -4,7 +4,7 @@ import { OPTIONS_HASH } from "../src/shared/config.ts";
 import { getMessages } from "../src/shared/i18n.ts";
 import { SETUP_PATH_STEPS } from "../src/shared/setup-steps.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
-import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
+import { BROWSER_TEST_TIMEOUT, setupStepSaved } from "./browser-harness.mjs";
 import { clickElement, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 import { webDavServer } from "./webdav-server.mjs";
@@ -98,6 +98,7 @@ test(
         false,
       );
 
+      await poll(() => setupStepSaved(setup, "sync"));
       await setup.send("Page.reload");
       setup = await browser.attach((url) => url === setupUrl);
       await atStep(setup, t.setup.syncTitle);

@@ -40,6 +40,13 @@ export function setPreferences(page, change) {
   );
 }
 
+export const setupStepSaved = (page, step) =>
+  page.call(
+    async ({ key, step }) =>
+      (await chrome.storage.session.get(key))[key]?.step === step,
+    { key: STORAGE_KEYS.setupProgress, step },
+  );
+
 export async function startExtension({
   handle = (_request, response) => response.writeHead(404).end(),
   storage,
