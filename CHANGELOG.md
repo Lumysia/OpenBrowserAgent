@@ -4,6 +4,10 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.4 - 2026-12-05
+
+- Skills can be pinned to where you use them. On the smart bar, Explain (on page text) and Improve writing and Fix spelling & grammar (in text fields) are now skills pinned by default, and any skill of yours can be pinned there too: it runs on the selected text with the smart bar's model and shows the result in the same card, with Replace and Insert in a text field. In the right-click menu, Summarize (the page, the selected text or a linked page) is a pinned skill and others can join it, running in the side panel. A new chat can show pinned skills as buttons (Summarize by default). Settings → Smart bar, Right-click menu and Skills each list what is pinned, with a picker to add more; the on/off switches for Ask, Translate, AI search and Copy stay. Your earlier choices carry over: Explain, Improve writing and Fix spelling & grammar that you had switched off stay unpinned, and so does Summarize if you had switched off both of its old menu items.
+
 ## 0.4.0-alpha.3 - 2026-12-05
 
 - The agent now sizes what it reads by the model's real context window, which comes from the model catalog when the server does not report one (Claude Sonnet 5.5 and Opus 5.5 have a million tokens, not 128,000). Pages and tool results come back in larger pieces, up to 25,000 tokens a result on a large window instead of 5,000.
@@ -31,8 +35,6 @@ What changed in each release. The release workflow publishes the section for the
 - An agent's settings list a few capabilities instead of thirteen tool switches: read pages and the web, operate the browser, skills, sub-agents and images, connected tools, commands on this computer, chats, tasks and servers, and on Chrome developer diagnostics and page JavaScript. Each is Allow or Off, and connected tools and commands on this computer can also be **Ask**: the agent then shows the whole call and waits for your Allow once or Don't allow before each use, even by a tool that says it only reads, and a sub-agent keeps the parent's Ask. A task or other run on its own never gets an Ask capability. Agents you already made keep exactly the tools they had; a row that is only partly on says so until you set it.
 
 - A new agent no longer shows its id as a badge or a description borrowed from the Browse agent, and the agent button in the composer shows only when there is more than one agent.
-
-- Skills can be pinned to where you use them. On the smart bar, Explain (on page text) and Improve writing and Fix spelling & grammar (in text fields) are now skills pinned by default, and any skill of yours can be pinned there too: it runs on the selected text with the smart bar's model and shows the result in the same card, with Replace and Insert in a text field. In the right-click menu, Summarize (the page, the selected text or a linked page) is a pinned skill and others can join it, running in the side panel. A new chat can show pinned skills as buttons (Summarize by default). Settings → Smart bar, Right-click menu and Skills each list what is pinned, with a picker to add more; the on/off switches for Ask, Translate, AI search and Copy stay. Your earlier choices carry over: Explain, Improve writing and Fix spelling & grammar that you had switched off stay unpinned, and so does Summarize if you had switched off both of its old menu items.
 
 - A reasoning effort you pick for an Ollama model with levels you declared is now sent to it, the same as for other OpenAI-compatible servers.
 
