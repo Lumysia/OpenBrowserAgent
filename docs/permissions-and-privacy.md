@@ -117,7 +117,7 @@ Depending on user action and the selected agent's tool groups, requests may incl
 - Selected element metadata such as tag name, text, input value, truncated HTML, image URL, and image data URL when captured.
 - Uploaded text files as text.
 - Uploaded images as image input when read by the agent; other binary files are described by name and size only.
-- Tool results and MCP results, including page text and the fast model's requests when it is used for page extraction, sub-agent summaries, or context compaction.
+- Tool results and MCP results, including page text and the fast model's requests when it is used for page extraction or context compaction.
 - Generated image prompts and optional reference attachments.
 
 ## Page Translation
