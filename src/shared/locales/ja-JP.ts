@@ -133,6 +133,9 @@ export const jaJP: LocaleMessages = {
     skillOnlyMessage: "選択したスキルを使ってください。",
     noSkillsFound: "一致するスキルはありません",
     noTabsFound: "一致するタブはありません",
+    approvalQuestion: "{name}を許可しますか？",
+    approvalAllow: "今回だけ許可",
+    approvalDeny: "許可しない",
     mentionTab: "タブをメンション",
     fileMetadataOnly: "ファイル情報のみ",
     replaceUnavailableAttachments: "利用できないファイルを置き換え",
@@ -302,45 +305,55 @@ export const jaJP: LocaleMessages = {
     agentModel: "モデル",
     agentTools: "ツール",
     agentToolsDescription:
-      "このエージェントが使えるものを選びます。追加ツールは必要なときだけ読み込まれます。",
+      "このエージェントにできることを選びます。「確認」にすると、使うたびに確認します。",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "ページとウェブを読む",
+        description:
+          "ページ内容の読み取り・検索・抽出、スクリーンショット、ウェブ検索。",
+      },
+      browser: {
+        label: "ブラウザーを操作",
+        description:
+          "タブの管理、クリック、入力、ページの編集、ファイルの保存。",
+      },
+      skillsAndImages: {
+        label: "スキル、サブエージェント、画像",
+        description: "スキルの利用、サブエージェントへの委任、画像の生成。",
+      },
+      connectedTools: {
+        label: "接続済みツール",
+        description: "接続した MCP サーバーのツールを使います。",
+      },
+      localCommands: {
+        label: "このコンピューターのコマンド",
+        description: "ローカル実行ブリッジ経由でコマンドを実行します。",
+      },
+      manage: {
+        label: "チャット、タスク、サーバー",
+        description:
+          "保存したチャットの検索、タスクのスケジュール、MCP サーバーの追加。",
+      },
+      devtools: {
+        label: "開発者診断",
+        description:
+          "ネットワークとコンソールの記録、ネットワークリソース、デバイスエミュレーション。",
+      },
+      scripts: {
+        label: "ページ JavaScript",
+        description: "ページで任意の JavaScript を実行します。既定ではオフ。",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "許可",
+      ask: "確認",
+      off: "オフ",
+      mixed: "一部オン",
+    },
     builtinAgentToolsDescription:
       "組み込みエージェントのツールは参照用で、編集できません。",
     agentWorkspaceToggle: "専用ワークスペース",
     agentWorkspaceToggleDescription: "チャットをまたいで残るファイルとメモリ。",
-    agentToolGroups: {
-      pages: "ページを読む",
-      browser: "ブラウザーを操作",
-      web: "ウェブ検索",
-      images: "画像を生成",
-      skills: "スキル",
-      history: "チャット履歴",
-      subAgents: "サブエージェント",
-      mcp: "MCP ツール",
-      mcpServers: "MCP サーバー",
-      localExecution: "ローカルコマンド",
-      scripts: "ページ JavaScript",
-      devtools: "開発者診断",
-      tasks: "スケジュールタスク",
-    },
-    agentToolGroupDescriptions: {
-      pages: "ページ構造の取得、検索、読み取り、抽出、スクリーンショット。",
-      browser:
-        "タブの管理、クリック、入力、ページ編集、ファイルのエクスポート。",
-      web: "既定の検索エンジンでウェブを検索します。",
-      images: "画像の作成と編集（「AI プロバイダー」で有効にした場合）。",
-      skills: "有効なスキルを使い、作成や改善を行います。",
-      history: "保存済みチャットの検索、読み取り、削除。",
-      subAgents: "別のチャットで動くエージェントにタスクを委任します。",
-      mcp: "接続済み MCP サーバーのツールを使います。",
-      mcpServers: "MCP サーバーを追加、テスト、削除します。",
-      localExecution:
-        "実行ブリッジ経由で、このコンピューター上でコマンドを実行します。",
-      scripts: "ページで任意の JavaScript を実行します。既定ではオフ。",
-      devtools:
-        "ネットワークとコンソールの記録、ネットワークリソース、デバイスエミュレーション。",
-      tasks:
-        "スケジュールタスクとページの監視を作成、変更、実行、一時停止、削除します。エージェントが設定したものはあなたの許可を待ちます。",
-    },
     deleteAgent: "エージェントを削除",
     agentWorkspace: "エージェントワークスペース",
     agentWorkspaceDescription:

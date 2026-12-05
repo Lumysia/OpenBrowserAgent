@@ -1,4 +1,6 @@
+import { ASK_AGENT_ID, RETIRED_ASK_AGENT } from "./agents";
 import { getBrowserApi } from "./browser-api";
+import { getMessages } from "./i18n";
 import { normalizeMcpServers } from "./mcp";
 import { mcpServerFromPreset, MCP_SERVER_PRESETS } from "./mcp-presets";
 import { chooseChatModel, chooseImageModel } from "./model-choice";
@@ -31,6 +33,30 @@ async function imageModelIsTheSwitch() {
           : undefined,
     };
   });
+}
+
+export async function askAgentBecomesCustom() {
+  const [preferences, tasks, agents] = await Promise.all([
+    storage.preferences.get(),
+    storage.tasks.get(),
+    storage.agents.get(),
+  ]);
+  const bound =
+    preferences.selectedAgentId === ASK_AGENT_ID ||
+    tasks.some((task) => task.agentId === ASK_AGENT_ID);
+  if (!bound || agents.some((agent) => agent.id === ASK_AGENT_ID)) return;
+  const t = getMessages(await storage.language.get());
+  const now = Date.now();
+  await storage.agents.update((current) => [
+    ...current,
+    {
+      ...RETIRED_ASK_AGENT,
+      name: t.words.ask,
+      description: t.sidepanel.askDescription,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
 }
 
 const MIGRATIONS: readonly Migration[] = [
@@ -69,6 +95,11 @@ const MIGRATIONS: readonly Migration[] = [
     id: "image-model-is-the-switch",
     until: "0.2.0-beta.16",
     run: imageModelIsTheSwitch,
+  },
+  {
+    id: "ask-agent-becomes-custom",
+    until: "0.5.0",
+    run: askAgentBecomesCustom,
   },
 ];
 

@@ -131,6 +131,9 @@ export const ko: LocaleMessages = {
     skillOnlyMessage: "선택한 스킬을 사용해 주세요.",
     noSkillsFound: "일치하는 스킬이 없습니다",
     noTabsFound: "일치하는 탭이 없습니다",
+    approvalQuestion: "{name}을(를) 허용할까요?",
+    approvalAllow: "이번만 허용",
+    approvalDeny: "허용 안 함",
     mentionTab: "탭 멘션",
     fileMetadataOnly: "파일 정보만",
     replaceUnavailableAttachments: "사용할 수 없는 파일 교체",
@@ -272,43 +275,52 @@ export const ko: LocaleMessages = {
     agentModel: "모델",
     agentTools: "도구",
     agentToolsDescription:
-      "이 에이전트가 사용할 수 있는 항목을 고릅니다. 추가 도구는 필요할 때만 불러옵니다.",
+      "이 에이전트가 할 수 있는 일을 고릅니다. '확인'으로 두면 사용할 때마다 확인합니다.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "페이지 및 웹 읽기",
+        description: "페이지 내용 읽기·검색·추출, 스크린샷, 웹 검색.",
+      },
+      browser: {
+        label: "브라우저 조작",
+        description: "탭 관리, 클릭, 입력, 페이지 편집, 파일 저장.",
+      },
+      skillsAndImages: {
+        label: "스킬, 하위 에이전트, 이미지",
+        description: "스킬 사용, 하위 에이전트에 위임, 이미지 생성.",
+      },
+      connectedTools: {
+        label: "연결된 도구",
+        description: "연결된 MCP 서버의 도구를 사용합니다.",
+      },
+      localCommands: {
+        label: "이 컴퓨터의 명령",
+        description: "로컬 실행 브리지를 통해 명령을 실행합니다.",
+      },
+      manage: {
+        label: "채팅, 작업, 서버",
+        description: "저장된 채팅 검색, 작업 예약, MCP 서버 추가.",
+      },
+      devtools: {
+        label: "개발자 진단",
+        description: "네트워크와 콘솔 기록, 네트워크 리소스, 기기 에뮬레이션.",
+      },
+      scripts: {
+        label: "페이지 JavaScript",
+        description:
+          "페이지에서 사용자 지정 JavaScript를 실행합니다. 기본적으로 꺼져 있습니다.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "허용",
+      ask: "확인",
+      off: "끔",
+      mixed: "일부 켜짐",
+    },
     builtinAgentToolsDescription:
       "내장 에이전트 도구는 참고용이며 편집할 수 없습니다.",
     agentWorkspaceToggle: "전용 워크스페이스",
     agentWorkspaceToggleDescription: "채팅이 바뀌어도 유지되는 파일과 메모리.",
-    agentToolGroups: {
-      pages: "페이지 읽기",
-      browser: "브라우저 조작",
-      web: "웹 검색",
-      images: "이미지 생성",
-      skills: "스킬",
-      history: "채팅 기록",
-      subAgents: "하위 에이전트",
-      mcp: "MCP 도구",
-      mcpServers: "MCP 서버",
-      localExecution: "로컬 명령",
-      scripts: "페이지 JavaScript",
-      devtools: "개발자 진단",
-      tasks: "예약 작업",
-    },
-    agentToolGroupDescriptions: {
-      pages: "페이지 스냅샷, 찾기, 읽기, 콘텐츠 추출, 스크린샷.",
-      browser: "탭 관리, 클릭, 입력, 페이지 편집, 파일 내보내기.",
-      web: "기본 검색 엔진으로 웹을 검색합니다.",
-      images: "이미지 생성 및 편집(AI 제공업체 설정에서 활성화한 경우).",
-      skills: "활성화된 스킬을 사용하고 만들거나 개선합니다.",
-      history: "저장된 채팅 검색, 읽기, 삭제.",
-      subAgents: "별도 채팅에서 실행되는 에이전트에 작업을 위임합니다.",
-      mcp: "연결된 MCP 서버의 도구를 사용합니다.",
-      mcpServers: "MCP 서버를 추가, 테스트, 삭제합니다.",
-      localExecution: "실행 브리지를 통해 이 컴퓨터에서 명령을 실행합니다.",
-      scripts:
-        "페이지에서 사용자 지정 JavaScript를 실행합니다. 기본적으로 꺼져 있습니다.",
-      devtools: "네트워크와 콘솔 기록, 네트워크 리소스, 기기 에뮬레이션.",
-      tasks:
-        "예약 작업과 페이지 감시를 만들고, 바꾸고, 실행하고, 일시 중지하고, 삭제합니다. 에이전트가 설정한 것은 사용자의 허용을 기다립니다.",
-    },
     deleteAgent: "에이전트 삭제",
     agentWorkspace: "에이전트 워크스페이스",
     agentWorkspaceDescription:

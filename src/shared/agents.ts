@@ -19,7 +19,27 @@ export const TOOL_GROUPS = [
 
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
-export const DEBUGGER_TOOL_GROUPS: ToolGroup[] = ["scripts", "devtools"];
+export type Capability = {
+  id: string;
+  groups: ToolGroup[];
+  ask?: boolean;
+  needsDebugger?: boolean;
+};
+
+export const CAPABILITIES: readonly Capability[] = [
+  { id: "pagesAndWeb", groups: ["pages", "web"] },
+  { id: "browser", groups: ["browser"] },
+  { id: "skillsAndImages", groups: ["skills", "subAgents", "images"] },
+  { id: "connectedTools", groups: ["mcp"], ask: true },
+  { id: "localCommands", groups: ["localExecution"], ask: true },
+  { id: "manage", groups: ["history", "tasks", "mcpServers"] },
+  { id: "devtools", groups: ["devtools"], needsDebugger: true },
+  { id: "scripts", groups: ["scripts"], needsDebugger: true },
+];
+
+const ASK_TOOL_GROUPS = CAPABILITIES.filter((item) => item.ask).flatMap(
+  (item) => item.groups,
+);
 
 export const PAGE_TOOL_GROUPS: ToolGroup[] = ["pages", "browser", "web"];
 
@@ -52,7 +72,7 @@ export const DEFAULT_AGENT: Agent = {
   updatedAt: 0,
 };
 
-export const ASK_AGENT: Agent = {
+export const RETIRED_ASK_AGENT: Agent = {
   id: ASK_AGENT_ID,
   name: "Ask",
   description: "Ask questions about web pages",
@@ -62,12 +82,11 @@ export const ASK_AGENT: Agent = {
   toolGroups: ["pages", "web", "images", "skills"],
   workspace: false,
   actUnattended: false,
-  builtin: true,
   createdAt: 0,
   updatedAt: 0,
 };
 
-export const BUILTIN_AGENTS = [DEFAULT_AGENT, ASK_AGENT];
+export const BUILTIN_AGENTS = [DEFAULT_AGENT];
 
 const CUSTOM_AGENT_TOOL_GROUPS = TOOL_GROUPS.filter(
   (group) => group !== "scripts",
@@ -91,7 +110,12 @@ export function createAgentDraft(name: string): Agent {
 
 export function normalizeAgents(value: Agent[] | undefined) {
   const agents = Array.isArray(value)
-    ? value.filter((agent) => !!agent?.id && typeof agent.name === "string")
+    ? value.filter(
+        (agent) =>
+          !!agent?.id &&
+          typeof agent.name === "string" &&
+          !(agent.id === ASK_AGENT_ID && agent.builtin),
+      )
     : [];
   const existingIds = new Set(agents.map((agent) => agent.id));
   return [
@@ -109,14 +133,25 @@ export function normalizeAgents(value: Agent[] | undefined) {
   ];
 }
 
+function askGroupsOf(agent: Agent) {
+  const asked = ASK_TOOL_GROUPS.filter(
+    (group) =>
+      Array.isArray(agent.askGroups) && agent.askGroups.includes(group),
+  );
+  return asked.length ? asked : undefined;
+}
+
 function normalizeAgent(agent: Agent): Agent {
+  const askGroups = askGroupsOf(agent);
   return {
     ...agent,
     name: agent.name.trim() || DEFAULT_AGENT.name,
     prompt: typeof agent.prompt === "string" ? agent.prompt : "",
-    toolGroups: Array.isArray(agent.toolGroups)
+    toolGroups: (Array.isArray(agent.toolGroups)
       ? TOOL_GROUPS.filter((group) => agent.toolGroups.includes(group))
-      : [...CUSTOM_AGENT_TOOL_GROUPS],
+      : [...CUSTOM_AGENT_TOOL_GROUPS]
+    ).filter((group) => !askGroups?.includes(group)),
+    askGroups,
     modelId: agent.modelId || undefined,
     workspace: agent.workspace !== false,
     actUnattended: agent.actUnattended === true,
@@ -125,10 +160,15 @@ function normalizeAgent(agent: Agent): Agent {
   };
 }
 
+export function findAgent(agents: Agent[] | undefined, agentId?: string) {
+  const found = normalizeAgents(agents).find((agent) => agent.id === agentId);
+  return found ?? (agentId === ASK_AGENT_ID ? RETIRED_ASK_AGENT : undefined);
+}
+
 export function resolveAgent(agents: Agent[] | undefined, agentId?: string) {
   const normalized = normalizeAgents(agents);
   return (
-    normalized.find((agent) => agent.id === agentId) ||
+    findAgent(normalized, agentId) ||
     normalized.find((agent) => agent.id === DEFAULT_AGENT_ID) ||
     normalized[0]
   );
@@ -143,5 +183,24 @@ export function mayActUnattended(agent: Agent) {
 }
 
 export function hasToolGroup(agent: Agent, group: ToolGroup) {
-  return agent.toolGroups.includes(group);
+  return agent.toolGroups.includes(group) || !!agent.askGroups?.includes(group);
+}
+
+export function inheritApproval(child: Agent, parent: Agent): Agent {
+  const inherited = (parent.askGroups ?? []).filter((group) =>
+    hasToolGroup(child, group),
+  );
+  if (!inherited.length) return child;
+  return {
+    ...child,
+    toolGroups: child.toolGroups.filter((group) => !inherited.includes(group)),
+    askGroups: [...new Set([...(child.askGroups ?? []), ...inherited])],
+  };
+}
+
+export function needsApproval(
+  agent: Agent | undefined,
+  group: ToolGroup | undefined,
+) {
+  return !!group && !!agent?.askGroups?.includes(group);
 }

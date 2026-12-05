@@ -1,6 +1,6 @@
 import { Brain } from "lucide-react";
 import type { ReactNode } from "react";
-import { DEFAULT_AGENT_ID } from "../../src/shared/agents";
+import { resolveAgent } from "../../src/shared/agents";
 import type { Messages } from "../../src/shared/i18n";
 import {
   modelIdParts,
@@ -44,10 +44,10 @@ export function ComposerSelectors() {
     useComposer();
   const choose = (patch: Partial<Preferences>) =>
     setPreferences((previous) => ({ ...previous, ...patch }));
-  const selectedAgent =
-    agents.find((agent) => agent.id === preferences?.selectedAgentId) ||
-    agents.find((agent) => agent.id === DEFAULT_AGENT_ID) ||
-    agents[0];
+  const selectedAgent = resolveAgent(agents, preferences?.selectedAgentId);
+  const listedAgents = agents.some((agent) => agent.id === selectedAgent.id)
+    ? agents
+    : [...agents, selectedAgent];
   const { levels, effort } = useModelReasoning(
     preferences?.reasoningEffort,
     [selectedAgent?.modelId, preferences?.selectedModelId],
@@ -135,7 +135,7 @@ export function ComposerSelectors() {
           </>
         )}
       </SelectorPopover>
-      {agents.length > 1 && (
+      {listedAgents.length > 1 && (
         <SelectorPopover
           menu={COMPOSER_MENU.agent}
           kind="agent"
@@ -146,7 +146,7 @@ export function ComposerSelectors() {
         >
           {(close) => (
             <div className="agent-menu">
-              {agents.map((agent) => (
+              {listedAgents.map((agent) => (
                 <ActionListItem
                   key={agent.id}
                   className="agent-menu-item"

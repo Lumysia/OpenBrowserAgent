@@ -88,6 +88,7 @@ export type Agent = {
   icon?: AgentIconId;
   prompt: string;
   toolGroups: ToolGroup[];
+  askGroups?: ToolGroup[];
   modelId?: string;
   workspace: boolean;
   actUnattended?: boolean;

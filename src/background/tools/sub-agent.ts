@@ -1,5 +1,9 @@
 import { trimmedString } from "../../shared/values";
-import { normalizeAgents, resolveAgent } from "../../shared/agents";
+import {
+  inheritApproval,
+  normalizeAgents,
+  resolveAgent,
+} from "../../shared/agents";
 import { storage } from "../../shared/storage";
 import { TOOL_NAME } from "../../shared/tool-names";
 import { runSubAgentChat } from "../sub-agent-run";
@@ -35,11 +39,12 @@ export const subAgentTool: ToolDefinition = {
     if (!task) return fail("task is required.");
     const agents = normalizeAgents(await storage.agents.get());
     const wanted = trimmedString(input.agent).toLowerCase();
-    const agent = wanted
+    const chosen = wanted
       ? agents.find(
           (item) => item.id === wanted || item.name.toLowerCase() === wanted,
         )
       : resolveAgent(agents, run.agent.id);
+    const agent = chosen && inheritApproval(chosen, run.agent);
     if (!agent)
       return fail(
         `No agent "${input.agent}". Agents: ${agents.map((item) => item.name).join(", ")}.`,

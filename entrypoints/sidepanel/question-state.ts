@@ -70,3 +70,19 @@ export function questionToolSubmittedAnswers(
     ];
   });
 }
+
+export function approvalQuestions(part: ChatPart) {
+  const found = (part.output as { approvalQuestions?: unknown } | undefined)
+    ?.approvalQuestions;
+  return questionToolQuestions({ questions: found });
+}
+
+export function isApprovalPending(part: ChatPart, runEnded: boolean) {
+  return (
+    !runEnded &&
+    part.state === CHAT_PART_STATE.inputAvailable &&
+    (part.output as { awaitingApproval?: unknown } | undefined)
+      ?.awaitingApproval === true &&
+    approvalQuestions(part).length > 0
+  );
+}

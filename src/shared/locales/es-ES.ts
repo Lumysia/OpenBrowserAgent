@@ -136,6 +136,9 @@ export const esES: LocaleMessages = {
     skillOnlyMessage: "Usa la habilidad seleccionada.",
     noSkillsFound: "No hay habilidades que coincidan",
     noTabsFound: "No hay pestañas que coincidan",
+    approvalQuestion: "¿Permitir {name}?",
+    approvalAllow: "Permitir una vez",
+    approvalDeny: "No permitir",
     mentionTab: "Mencionar una pestaña",
     fileMetadataOnly: "Solo detalles del archivo",
     replaceUnavailableAttachments: "Reemplazar archivos no disponibles",
@@ -324,50 +327,58 @@ export const esES: LocaleMessages = {
     agentModel: "Modelo",
     agentTools: "Herramientas",
     agentToolsDescription:
-      "Elige qué puede usar este agente. Las herramientas adicionales se cargan solo cuando hacen falta.",
+      "Elige qué puede hacer este agente. Con «Preguntar», confirmas cada uso.",
+    agentCapabilityRows: {
+      pagesAndWeb: {
+        label: "Leer páginas y la web",
+        description:
+          "Leer, buscar y extraer el contenido de las páginas, hacer capturas y buscar en la web.",
+      },
+      browser: {
+        label: "Manejar el navegador",
+        description:
+          "Gestionar pestañas, hacer clic, escribir, editar páginas y guardar archivos.",
+      },
+      skillsAndImages: {
+        label: "Habilidades, subagentes e imágenes",
+        description:
+          "Usar habilidades, delegar en subagentes y crear imágenes.",
+      },
+      connectedTools: {
+        label: "Herramientas conectadas",
+        description: "Usar las herramientas de los servidores MCP conectados.",
+      },
+      localCommands: {
+        label: "Comandos en este ordenador",
+        description: "Ejecutar comandos mediante un puente de ejecución local.",
+      },
+      manage: {
+        label: "Chats, tareas y servidores",
+        description:
+          "Buscar en los chats guardados, programar tareas y añadir servidores MCP.",
+      },
+      devtools: {
+        label: "Diagnóstico para desarrolladores",
+        description:
+          "Registro de red y consola, recursos de red y emulación de dispositivos.",
+      },
+      scripts: {
+        label: "JavaScript de página",
+        description:
+          "Ejecutar JavaScript personalizado en las páginas. Desactivado de forma predeterminada.",
+      },
+    },
+    agentCapabilityStates: {
+      allow: "Permitir",
+      ask: "Preguntar",
+      off: "Desactivada",
+      mixed: "Algunas activas",
+    },
     builtinAgentToolsDescription:
       "Las herramientas de los agentes integrados se muestran como referencia y no se pueden editar.",
     agentWorkspaceToggle: "Espacio de trabajo privado",
     agentWorkspaceToggleDescription:
       "Archivos y memoria que se conservan entre chats.",
-    agentToolGroups: {
-      pages: "Leer páginas",
-      browser: "Manejar el navegador",
-      web: "Búsqueda web",
-      images: "Generar imágenes",
-      skills: "Habilidades",
-      history: "Historial de chats",
-      subAgents: "Subagentes",
-      mcp: "Herramientas MCP",
-      mcpServers: "Servidores MCP",
-      localExecution: "Comandos locales",
-      scripts: "JavaScript de página",
-      devtools: "Diagnóstico para desarrolladores",
-      tasks: "Tareas programadas",
-    },
-    agentToolGroupDescriptions: {
-      pages:
-        "Capturar la estructura, buscar, leer y extraer contenido de páginas; capturas de pantalla.",
-      browser:
-        "Gestionar pestañas, hacer clic, escribir y editar páginas, exportar archivos.",
-      web: "Buscar en la web con el buscador predeterminado.",
-      images:
-        "Crear y editar imágenes (si está activado en Proveedores de IA).",
-      skills: "Usar las habilidades activadas y crearlas o mejorarlas.",
-      history: "Buscar, leer y eliminar chats guardados.",
-      subAgents:
-        "Delegar tareas a agentes que se ejecutan en sus propios chats.",
-      mcp: "Usar las herramientas de los servidores MCP conectados.",
-      mcpServers: "Añadir, probar y eliminar servidores MCP.",
-      localExecution:
-        "Ejecutar comandos en este equipo mediante un puente de ejecución.",
-      scripts:
-        "Ejecutar JavaScript personalizado en las páginas. Desactivado de forma predeterminada.",
-      devtools:
-        "Registro de red y consola, recursos de red y emulación de dispositivos.",
-      tasks:
-        "Crear, cambiar, ejecutar, pausar y eliminar tareas programadas y vigilancias de páginas. Lo que configura el agente espera tu aprobación.",
-    },
     deleteAgent: "Eliminar agente",
     agentWorkspace: "Espacio de trabajo del agente",
     agentWorkspaceDescription:

@@ -162,7 +162,7 @@ export function askShot(demo) {
   const { ask } = demo;
   return chatShot({
     demo,
-    agentId: "ask-agent",
+    agentId: "general-agent",
     page: "article",
     prompt: ask.prompt,
     waitFor: lastLine(ask.answer),

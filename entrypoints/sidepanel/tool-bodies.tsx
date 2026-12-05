@@ -11,7 +11,11 @@ import { Button } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 import { UI_STATE, stateWhen } from "../../src/ui/ui-state";
 import { CapturedTabImage, GeneratedImage } from "./tool-media";
-import { isQuestionPending } from "./question-state";
+import {
+  approvalQuestions,
+  isApprovalPending,
+  isQuestionPending,
+} from "./question-state";
 import { QuestionToolForm } from "./tool-question-form";
 
 type ToolBodyProps = {
@@ -27,7 +31,7 @@ type ToolBodyProps = {
   ) => void;
 };
 
-type ToolCardKind = {
+export type ToolCardKind = {
   Body?: ComponentType<ToolBodyProps>;
   below?: boolean;
   replacesDescription?: boolean;
@@ -43,6 +47,18 @@ const always = () => true;
 const settled = (part: ChatPart) =>
   part.state === CHAT_PART_STATE.outputAvailable ||
   part.state === CHAT_PART_STATE.outputError;
+
+export const APPROVAL_CARD_KIND: ToolCardKind = {
+  Body: ({ part, waiting, onAnswerQuestion }) => (
+    <QuestionToolForm
+      part={{ ...part, input: { questions: approvalQuestions(part) } }}
+      active={waiting}
+      onSubmit={(answers) => onAnswerQuestion?.(part.id, answers)}
+    />
+  ),
+  waiting: isApprovalPending,
+  pinned: isApprovalPending,
+};
 
 export const TOOL_CARD_KINDS: Partial<Record<string, ToolCardKind>> = {
   [TOOL_NAME.generateImage]: {

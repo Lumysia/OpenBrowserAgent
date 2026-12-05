@@ -18,7 +18,6 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Badge,
   Label,
   SettingsSummary,
   SettingsPageHeader,
@@ -214,7 +213,6 @@ export function AgentsPage() {
                 <SettingsSummary
                   icon={<AgentIcon agent={agent} size={18} />}
                   title={agentDisplayName(agent, t)}
-                  badges={<Badge title={agent.id}>{agent.id}</Badge>}
                   description={`${description}${
                     builtin
                       ? `${description ? " · " : ""}${t.options.builtinAgentBadge}`
@@ -237,7 +235,6 @@ export function AgentsPage() {
                     <CommitInput
                       value={builtin ? description : agent.description || ""}
                       disabled={builtin}
-                      placeholder={t.options.defaultAgentSummary}
                       onCommit={(description) =>
                         updateAgent(agent.id, { description })
                       }

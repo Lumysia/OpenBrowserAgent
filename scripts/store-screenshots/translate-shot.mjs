@@ -137,7 +137,7 @@ export async function translateShot(demo) {
   });
   const chromium = await launch(demo.locale);
   try {
-    await seedChat(chromium, fixture, demo, "ask-agent", {
+    await seedChat(chromium, fixture, demo, "general-agent", {
       pageTranslate: { engine: PAGE_TRANSLATE_ENGINE.model },
     });
     const tab = await openDemo(

@@ -276,7 +276,10 @@ export function TaskFormView({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {agents.map((item) => (
+            {(agents.some((item) => item.id === agent.id)
+              ? agents
+              : [...agents, agent]
+            ).map((item) => (
               <SelectItem key={item.id} value={item.id}>
                 {agentDisplayName(item, t)}
               </SelectItem>

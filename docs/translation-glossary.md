@@ -27,7 +27,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | chat history                      | 对话历史           | 對話紀錄           | チャット履歴                   | 채팅 기록              |
 | agent                             | 智能体             | 智慧體             | エージェント                   | 에이전트               |
 | sub-agent                         | 子智能体           | 子智慧體           | サブエージェント               | 하위 에이전트          |
-| Browse / Ask (built-in agents)    | 浏览 / 询问        | 瀏覽 / 詢問        | ブラウズ / 質問                | 탐색 / 질문            |
+| Browse (built-in agent)           | 浏览               | 瀏覽               | ブラウズ                       | 탐색                   |
 | … (or compatible) (provider type) | …（或兼容）        | …（或相容）        | …（または互換）                | …(또는 호환)           |
 | side panel                        | 侧边栏             | 側邊欄             | サイドパネル                   | 사이드 패널            |
 | smart bar                         | 智能工具栏         | 智慧工具列         | スマートバー                   | 스마트 바              |
@@ -87,7 +87,7 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | chat history                      | historique des discussions        | Chatverlauf                 | historial de chats                    | histórico de conversas           |
 | agent                             | agent                             | Agent                       | agente                                | agente                           |
 | sub-agent                         | sous-agent                        | Subagent                    | subagente                             | subagente                        |
-| Browse / Ask (built-in agents)    | Naviguer / Demander               | Browsen / Fragen stellen    | Navegar / Preguntar                   | Navegar / Perguntar              |
+| Browse (built-in agent)           | Naviguer                          | Browsen                     | Navegar                               | Navegar                          |
 | … (or compatible) (provider type) | … (ou compatible)                 | … (oder kompatibel)         | … (o compatible)                      | … (ou compatível)                |
 | side panel                        | panneau latéral                   | Seitenleiste                | panel lateral                         | painel lateral                   |
 | smart bar                         | barre intelligente                | Smart Bar                   | barra inteligente                     | barra inteligente                |
@@ -148,6 +148,8 @@ The AI provider form's **thinking switch** chooses how the smart bar and page tr
 The composer's one **model and reasoning effort** chip shows the model name, then the effort when it is not Default; its menu lists the models, and below them the levels the selected model supports. A model's Advanced settings hold its **reasoning levels**. Reasoning effort: 推理强度 / 推理強度 / 推論強度 / 추론 강도 / Effort de raisonnement / Reasoning-Aufwand / Esfuerzo de razonamiento / Esforço de raciocínio. Reasoning levels: 推理强度档位 / 推理強度檔位 / 推論レベル / 추론 단계 / Niveaux de raisonnement / Reasoning-Stufen / Niveles de razonamiento / Níveis de raciocínio. The level names run Default, Minimal, Low, Medium, High, Extra high, Max: 默认 · 极低 · 低 · 中 · 高 · 超高 · 最高 / 預設 · 極低 · 低 · 中 · 高 · 超高 · 最高 / 既定 · 最小 · 低 · 中 · 高 · 超高 · 最大 / 기본값 · 최소 · 낮음 · 중간 · 높음 · 매우 높음 · 최대 / Par défaut · Minimal · Faible · Moyen · Élevé · Très élevé · Maximal / Standard · Minimal · Niedrig · Mittel · Hoch · Sehr hoch · Maximal / Predeterminado · Mínimo · Bajo · Medio · Alto · Muy alto · Máximo / Padrão · Mínimo · Baixo · Médio · Alto · Muito alto · Máximo.
 
 Typing `@` in the composer lists the open tabs so that one can be **mentioned** in the message and added as context: 提及 / 提及 / メンション / 멘션 / mentionner / erwähnen / mencionar / mencionar.
+
+An agent's **capabilities** are each **Allow** (允许 / 允許 / 許可 / 허용 / Autoriser / Erlauben / Permitir / Permitir), **Ask** (询问 / 詢問 / 確認 / 확인 / Demander / Fragen / Preguntar / Perguntar) or **Off** (关闭 / 關閉 / オフ / 끔 / Désactivée / Aus / Desactivada / Desativada); Ask means the user confirms each use (**Allow once** / **Don't allow** in the confirmation card).
 
 Scheduled tasks are **tasks** in the side panel's task list; a task that checks a page is a **watch** (监视 / 監看 / 監視 / 감시 / surveillance / Beobachtung / vigilancia / monitoramento). The agent permission **Act on its own** is about runs nobody watches; its off state is described as runs that "only look" (只查看 / 只查看 / 見るだけ / 보기만 / se contentent de regarder / sehen nur nach / solo miran / só observam). A task's own switch **Only look in this task** (此任务只查看 / 此任務只查看 / このタスクでは見るだけ / 이 작업은 보기만 함 / Se contenter de regarder dans cette tâche / In dieser Aufgabe nur nachsehen / Solo mirar en esta tarea / Só observar nesta tarefa) keeps that task's runs to reading even when its agent may act. A task waiting for the user's OK on a device (come by sync) is **Needs your OK** (需要你允许 / 需要你允許 / 許可が必要 / 허용 필요 / Attend votre accord / Braucht Ihr OK / Necesita tu aprobación / Precisa da sua aprovação) with the actions **Allow** (允许 / 允許 / 許可 / 허용 / Autoriser / Erlauben / Permitir / Permitir) and **Discard** (放弃 / 捨棄 / 取り消す / 취소 / Annuler / Verwerfen / Descartar / Descartar). The agent's tool group is **Scheduled tasks** (定时任务 / 排程任務 / スケジュールタスク / 예약 작업 / Tâches planifiées / Geplante Aufgaben / Tareas programadas / Tarefas programadas). A run's result **Answered** (仅回答 / 僅回答 / 回答のみ / 답변만 함 / Répondu / Beantwortet / Respondió / Respondeu) is a run that gave an answer without saying whether it has something to report: it is shown in the list, never notified.
 
@@ -445,7 +447,7 @@ Strings live in `src/shared/locales/teach/`. The user **records a skill** by doi
 
 **French.** Address people as _vous_. Use the typographic apostrophe ’ and a regular space before `: ; ? !`, as the rest of the file does. "Prompt" stays as _prompt_; _Instructions_ is the label for an agent's own instructions.
 
-**German.** Always _Sie_, never _du_. The Ask agent is _Fragen stellen_, so it does not read as the noun "questions"; the act tool step is _Mit der Seite interagiert_. Skill and Tool stay in English, matching the English UI and the SKILL.md file. Compounds take a hyphen when one part is English or an acronym (MCP-Server, Smart-Bar-Modell, Sync-Backend).
+**German.** Always _Sie_, never _du_. The act tool step is _Mit der Seite interagiert_. Skill and Tool stay in English, matching the English UI and the SKILL.md file. Compounds take a hyphen when one part is English or an acronym (MCP-Server, Smart-Bar-Modell, Sync-Backend).
 
 **Spanish.** Spain Spanish with _tú_. Use _añadir_ (not _agregar_), _eliminar_ for delete, _quitar_ for removing an item from a message or list, and the present perfect for things that just happened (_ha fallado_). A zip archive is a _paquete_, so it is not confused with _archivo_ (file).
 

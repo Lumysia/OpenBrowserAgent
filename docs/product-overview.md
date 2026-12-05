@@ -9,8 +9,8 @@ It turns the browser into an AI working surface: users can chat with a selected 
 - Ask questions about the active page or attached tabs.
 - Research topics with page context, tools, MCP servers, and links to the pages an answer relied on.
 - Use the Browse agent to read pages, navigate tabs, click, type, edit pages, download, and automate browser tasks.
-- Use the Ask agent for focused page Q&A: it reads pages but does not operate the browser.
-- Create custom agents with their own instructions, tool groups, model, icon, and an optional workspace with memory.
+- Make an agent that only reads pages for focused page Q&A: turn its browser capability off.
+- Create custom agents with their own instructions, capabilities, model, icon, and an optional workspace with memory.
 - Create/import reusable skills for repeatable workflows, or record one by doing the task once (teach mode).
 - Schedule tasks for later or on a schedule, and watch pages for a change you describe, with a notification when there is something to tell.
 - Configure model providers, chat models, image models, sync preferences, MCP servers, and UI settings.
@@ -30,12 +30,13 @@ It turns the browser into an AI working surface: users can chat with a selected 
 
 ### Agents
 
-- Built-in Browse agent for browser automation and broader tool usage.
-- Built-in Ask agent for page-focused questions.
-- Every agent has the same shape: instructions, tool groups, an optional model, and an optional private workspace (files plus MEMORY.md and USER.md). Browse and Ask are built-in presets.
+- One built-in agent, Browse, for browser automation and broader tool usage.
+- Every agent has the same shape: instructions, capabilities, an optional model, and an optional private workspace (files plus MEMORY.md and USER.md). Browse is a built-in preset.
+- Capabilities are a short list: read pages and the web, operate the browser, skills, sub-agents and images, connected tools, commands on this computer, chats, tasks and servers, and on Chrome developer tools and page JavaScript. Each is Allow or Off; connected tools and commands on this computer can also be Ask, which asks the user to confirm every use that can change something. A task or other run on its own never gets an Ask capability.
+- The agent button in the composer appears only when more than one agent exists.
 - Agents can delegate tasks to sub-agents, which run in the background (also with the side panel closed) in their own linked chats.
 - Agent ZIP import/export.
-- Built-in agents are read-only; custom agents are user-editable.
+- The built-in agent is read-only; custom agents are user-editable. Earlier versions also had a built-in Ask agent: a chat, task or setting that used it keeps a read-only agent named Ask, and nothing that used it gains a capability.
 
 ### Skills
 

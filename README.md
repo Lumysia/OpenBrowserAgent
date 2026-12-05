@@ -20,7 +20,7 @@ You bring your own model, from a cloud provider with your own API key or running
 
 ### Let the agent work in the browser
 
-- The built-in **Browse** agent reads pages, opens and switches tabs, clicks, types, fills in forms, picks options, scrolls and edits pages in place. The **Ask** agent reads pages but never operates the browser.
+- The built-in **Browse** agent reads pages, opens and switches tabs, clicks, types, fills in forms, picks options, scrolls and edits pages in place. Agents you make can be limited to what you choose, for example reading pages only.
 - It notices what changed after each step, takes screenshots (also of one element, enlarged), searches inside long pages and files, reads PDF and Office documents, runs web searches, and downloads or saves files for you.
 - For exact numbers it can write JavaScript and run it in a sandbox on your device that has no network access.
 - In Chrome it can record a tab's failed requests and console errors while you reproduce a problem, with credentials removed before the model sees them.
@@ -85,7 +85,7 @@ You bring your own model, from a cloud provider with your own API key or running
     <td width="50%"><strong>Page translation</strong><br><img src="store/screenshots/en-US/screenshot-3-translate.png" alt="A Japanese article with the English translation under each paragraph" width="100%"></td>
   </tr>
   <tr>
-    <td width="50%"><strong>Agents</strong><br><img src="store/screenshots/en-US/screenshot-4-agents.png" alt="Agent settings with the Browse and Ask agents" width="100%"></td>
+    <td width="50%"><strong>Agents</strong><br><img src="store/screenshots/en-US/screenshot-4-agents.png" alt="Agent settings with the Browse agent and its capabilities" width="100%"></td>
     <td width="50%"><strong>AI providers and models</strong><br><img src="store/screenshots/en-US/screenshot-5-providers.png" alt="AI provider settings with a provider's connection and models" width="100%"></td>
   </tr>
 </table>
