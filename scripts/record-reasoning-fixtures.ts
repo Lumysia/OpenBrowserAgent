@@ -3,7 +3,8 @@ import { Agent } from "@earendil-works/pi-agent-core";
 import { createProviderStream, piModel } from "../src/background/pi-provider";
 import { isProviderId } from "../src/shared/providers";
 import {
-  REASONING_EFFORT,
+  REASONING_DEFAULT,
+  isThinkingLevel,
   type ReasoningEffort,
 } from "../src/shared/reasoning";
 import {
@@ -12,7 +13,7 @@ import {
   type ReasoningRecording,
 } from "../tests/reasoning-scenario";
 
-const [provider, baseUrl, modelName, effort = REASONING_EFFORT.default, name] =
+const [provider, baseUrl, modelName, effort = REASONING_DEFAULT, name] =
   process.argv.slice(2);
 const apiKey = process.env.OBA_LIVE_API_KEY;
 if (!isProviderId(provider) || !baseUrl || !modelName || !apiKey) {
@@ -21,7 +22,13 @@ if (!isProviderId(provider) || !baseUrl || !modelName || !apiKey) {
   );
   process.exit(1);
 }
-const config = { provider, apiKey, baseUrl, modelName };
+const config = {
+  provider,
+  apiKey,
+  baseUrl,
+  modelName,
+  thinkingLevels: isThinkingLevel(effort) ? [effort] : [],
+};
 
 const OPAQUE_KEYS = new Set([
   "encrypted_content",

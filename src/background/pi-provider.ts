@@ -5,6 +5,7 @@ import type {
   Message,
   AssistantMessage,
   AssistantMessageEvent,
+  ThinkingLevel,
 } from "@earendil-works/pi-ai";
 import * as chatApi from "@earendil-works/pi-ai/api/openai-completions";
 import * as responsesApi from "@earendil-works/pi-ai/api/openai-responses";
@@ -15,6 +16,7 @@ import { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-s
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import {
   QUICK_TASK_REASONING,
+  isThinkingLevel,
   reasoningRequestParams,
   type RequestReasoning,
 } from "../shared/reasoning";
@@ -40,6 +42,7 @@ import {
 import { CONTEXT_POLICY } from "./context/policy";
 import { catalogModel, knownOutputLimit } from "./model-catalog";
 import { knownRefusals, rememberRefusal } from "./model-limits";
+import { chatReasoning } from "./thinking-levels";
 import {
   requestThinking,
   thinkingFieldNames,
@@ -66,8 +69,18 @@ export type ProviderModel = {
   modelName: string;
   contextLength?: number;
   thinkingSwitch?: ThinkingSwitch;
+  thinkingLevels?: readonly ThinkingLevel[];
   ref?: ModelRef;
 };
+
+const STATELESS_REQUESTS = { supportsMessageThreads: false } as const;
+
+function withoutInlineTools(model: Model<Api>): Model<Api> {
+  return {
+    ...model,
+    compat: model.api === "anthropic-messages" ? STATELESS_REQUESTS : undefined,
+  } as Model<Api>;
+}
 
 export function piModel(model: ProviderModel): Model<Api> {
   const { api } = providerType(model.provider);
@@ -89,6 +102,7 @@ export function piModel(model: ProviderModel): Model<Api> {
           compat: {
             supportsMidConvoSystemMessages: true,
             supportsMidConvoToolChanges: true,
+            ...STATELESS_REQUESTS,
           },
         }
       : {}),
@@ -143,11 +157,11 @@ const NO_API_KEY = "local-no-key";
 
 export function createProviderStream(
   configuration: ProviderModel,
-  reasoning?: RequestReasoning,
+  stored?: RequestReasoning,
   onImageRejected?: () => void,
 ): StreamFn {
   const known = knownRefusals(configuration.ref);
-  const quick = reasoning === QUICK_TASK_REASONING;
+  const quick = stored === QUICK_TASK_REASONING;
   const outputLimit = knownOutputLimit(
     configuration.provider,
     configuration.modelName,
@@ -163,6 +177,7 @@ export function createProviderStream(
     const reply = replyEvents(output);
     let resends = 0;
     let model = requested;
+    const reasoning = chatReasoning(configuration, requested, stored);
     const start = async () => {
       const refuses = await known;
       const learn = async (refusal: ModelRefusal) => {
@@ -170,7 +185,7 @@ export function createProviderStream(
         await rememberRefusal(configuration.ref, refusal);
       };
       if (refuses.has(MODEL_REFUSAL.inlineTools))
-        model = { ...model, compat: undefined };
+        model = withoutInlineTools(model);
       const thinkingRefusal = quick
         ? MODEL_REFUSAL.quickThinking
         : MODEL_REFUSAL.thinking;
@@ -266,7 +281,7 @@ export function createProviderStream(
             rejectsField(rejection, [INLINE_TOOLS_REJECTION])
           ) {
             await learn(MODEL_REFUSAL.inlineTools);
-            model = { ...model, compat: undefined };
+            model = withoutInlineTools(model);
             return run(messages, canRetry);
           }
           if (
@@ -312,11 +327,11 @@ export function createProviderStream(
 function withEffort(
   payload: unknown,
   provider: ProviderId,
-  reasoning: RequestReasoning | undefined,
+  reasoning: RequestReasoning,
 ) {
   const params = reasoningRequestParams(
     provider,
-    reasoning === QUICK_TASK_REASONING ? undefined : reasoning,
+    isThinkingLevel(reasoning) ? reasoning : undefined,
   );
   return Object.keys(params).length
     ? { ...(payload as object), ...params }

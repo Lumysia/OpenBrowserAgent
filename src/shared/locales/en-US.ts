@@ -162,11 +162,16 @@ export const enUS = {
     selectElementPrompt: "Select an element — press Esc to cancel",
     selectModel: "Select model",
     reasoningEffort: "Reasoning effort",
-    reasoningEffortDescription: "For supported reasoning models only.",
+    reasoningEffortDescription: "Levels the selected model supports.",
+    reasoningEffortUnknown:
+      "No levels known for this model. Declare them under the model's Advanced settings.",
     reasoningEffortDefault: "Default",
+    reasoningEffortMinimal: "Minimal",
     reasoningEffortLow: "Low",
     reasoningEffortMedium: "Medium",
     reasoningEffortHigh: "High",
+    reasoningEffortXhigh: "Extra high",
+    reasoningEffortMax: "Max",
     noModelsConfigured: "No models configured",
     askDescription: "Ask questions about web pages",
     send: "Send",
@@ -468,6 +473,9 @@ export const enUS = {
     modelContextLengthAuto: "Auto",
     modelContextLengthDescription:
       "Tokens available to this model. Leave blank to use the provider-reported value, when available.",
+    modelReasoningLevels: "Reasoning levels",
+    modelReasoningLevelsDescription:
+      "Levels this model accepts. Leave all off to use the model catalog; models it does not list offer Default only.",
     noModelsAddedYet: "No models added yet.",
     skillsDescription:
       "Create reusable browser skills that you or the agent can choose for a message.",

@@ -186,7 +186,10 @@ test("the provider's thinking switch overrides the automatic choice", async () =
 
 test("chat keeps the user's effort; quick fields only on quick requests", async () => {
   await withFixture(ok, async (fixture) => {
-    const model = fixtureModel("openai", "fixture", fixture.baseUrl);
+    const model: ProviderModel = {
+      ...fixtureModel("openai", "fixture", fixture.baseUrl),
+      thinkingLevels: ["low", "medium", "high"],
+    };
     await requestText(model, { prompt: "Hi" }, { reasoning: "high" });
     await requestText(model, { prompt: "Hi" });
     assert.equal(fixture.requests[0].body.reasoning_effort, "high");

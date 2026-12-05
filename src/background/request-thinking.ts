@@ -8,7 +8,8 @@ import { getSupportedThinkingLevels } from "@earendil-works/pi-ai/models";
 import { isLocalEndpoint } from "../shared/provider-consent";
 import {
   QUICK_TASK_REASONING,
-  REASONING_EFFORT,
+  REASONING_DEFAULT,
+  readThinkingLevels,
   type RequestReasoning,
 } from "../shared/reasoning";
 import {
@@ -17,12 +18,14 @@ import {
 } from "../shared/thinking-switch";
 import { providerType, type ProviderId } from "../shared/providers";
 import { catalogModel } from "./model-catalog";
+import { withDeclaredLevels } from "./thinking-levels";
 
 type RequestModel = {
   provider: ProviderId;
   baseUrl: string;
   modelName: string;
   thinkingSwitch?: ThinkingSwitch;
+  thinkingLevels?: readonly ThinkingLevel[];
 };
 
 export type RequestThinking =
@@ -56,6 +59,8 @@ const EFFORT_NONE = {
 } as const;
 
 const ENCRYPTED_REASONING = "reasoning.encrypted_content";
+
+const CONFIGURATION_UPDATE = "configuration_update";
 
 function lowestLevel(model: Model<Api>): ThinkingLevel | undefined {
   const level = getSupportedThinkingLevels(model)[0];
@@ -162,9 +167,16 @@ export function requestThinking(
   const known = catalogModel(config.provider, config.modelName);
   const format = providerType(config.provider).thinkingFormat || "openai";
   const effort =
-    reasoning && reasoning !== REASONING_EFFORT.default ? reasoning : undefined;
+    reasoning && reasoning !== REASONING_DEFAULT ? reasoning : undefined;
   const base = known ? fromCatalog(model, known, format, !!effort) : model;
-  if (effort) return { model: base, level: effort };
+  if (effort)
+    return {
+      model: withDeclaredLevels(
+        base,
+        readThinkingLevels(config.thinkingLevels),
+      ),
+      level: effort,
+    };
   return { model: base, visible: visibleThinking(base) };
 }
 
@@ -220,11 +232,22 @@ function nestedNames(value: unknown): string[] {
   ]);
 }
 
+function sendsConfigurationUpdate(api: Api, payload: unknown) {
+  const input = api === "openai-responses" && at(payload, ["input"]);
+  return (
+    Array.isArray(input) &&
+    input.some((item) => at(item, ["type"]) === CONFIGURATION_UPDATE)
+  );
+}
+
 export function thinkingFieldNames(api: Api, payload: unknown): string[] {
-  return (THINKING_FIELDS[api] || []).flatMap((path) => {
+  const fields = (THINKING_FIELDS[api] || []).flatMap((path) => {
     const value = at(payload, path);
     return value === undefined
       ? []
       : [path[path.length - 1], ...nestedNames(value)];
   });
+  return sendsConfigurationUpdate(api, payload)
+    ? [...fields, CONFIGURATION_UPDATE]
+    : fields;
 }

@@ -4,6 +4,7 @@ import { Agent } from "@earendil-works/pi-agent-core";
 import { createProviderStream, piModel } from "../src/background/pi-provider";
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import type { ProviderId } from "../src/shared/providers";
+import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import { providerFixture, reply, toolResults } from "./provider-fixtures";
 
 for (const provider of [
@@ -33,6 +34,7 @@ for (const provider of [
         apiKey: "fixture-key",
         modelName: "fixture",
         baseUrl: `${fixture.baseUrl}${provider === "ollama" ? "" : provider === "gemini" ? "/v1beta" : "/v1"}`,
+        thinkingLevels: ["low", "medium", "high"] as ThinkingLevel[],
       };
       const agent = new Agent({
         streamFn: createProviderStream(config, "high"),

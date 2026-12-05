@@ -8,6 +8,7 @@ import {
   applyPart,
   streamPartFromChunk,
 } from "../src/shared/chat-stream-parts";
+import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import type { ChatPart } from "../src/shared/types";
 import { providerFixture, type FixtureRequest } from "./provider-fixtures";
 import {
@@ -31,8 +32,14 @@ const CASES: Case[] = [
   {
     fixture: "openai-responses",
     asks: ({ body }) => {
-      assert.deepEqual(body.reasoning, { effort: "high", summary: "auto" });
+      assert.equal(body.reasoning.summary, "auto");
       assert.deepEqual(body.include, ["reasoning.encrypted_content"]);
+      assert.deepEqual(
+        body.input.filter(
+          (item: { type: string }) => item.type === "configuration_update",
+        ),
+        [{ type: "configuration_update", reasoning: { effort: "high" } }],
+      );
     },
     replays: /"type":"reasoning".*"encrypted_content":"[^"]+/,
   },
@@ -86,6 +93,7 @@ async function replay(name: string) {
       apiKey: "fixture-key",
       modelName: recorded.model,
       baseUrl: `${fixture.baseUrl}${recorded.provider === "gemini" ? "/v1beta" : "/v1"}`,
+      thinkingLevels: ["low", "medium", "high"] as ThinkingLevel[],
     };
     let parts: ChatPart[] = [];
     let partsBeforeResult = -1;

@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- The reasoning effort menu now lists the levels the selected model supports, taken from the model catalog, instead of a fixed Low, Medium and High, so models with Minimal, Extra high or Max levels can use them. A model the catalog doesn't know offers only Default; for such a model, pick the levels it accepts under **Advanced** in its row in AI providers. A choice you made before stays stored, and a model that lacks it uses the nearest level it has.
+
 - When an MCP tool fails on a page of a site you have open in the browser, the agent is told the tool runs on the server's side without your sign-in, and that reading the page with the browser tools uses your own session.
 
 - Results from MCP tools are now shown to the agent as readable text instead of escaped JSON, and the pages they list become sources the agent can cite, whichever MCP server returned them. Listing MCP servers shows each tool's name and one line instead of every parameter schema; the agent can ask for one tool's full schema.

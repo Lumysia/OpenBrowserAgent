@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { requestText, type ProviderModel } from "../src/background/pi-provider";
 import type { ProviderId } from "../src/shared/providers";
+import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import type { ReasoningEffort } from "../src/shared/reasoning";
 import { installChrome } from "./fake-chrome";
 import {
@@ -21,6 +22,7 @@ async function requests(
   effort: ReasoningEffort,
   handle: Handler = ok,
   ref?: ProviderModel["ref"],
+  thinkingLevels?: ThinkingLevel[],
 ): Promise<FixtureRequest[]> {
   const fixture = await providerFixture(handle);
   try {
@@ -30,6 +32,7 @@ async function requests(
       modelName,
       baseUrl: `${fixture.baseUrl}${provider === "gemini" ? "/v1beta" : "/v1"}`,
       ref,
+      thinkingLevels,
     };
     await requestText(model, { prompt: "Hi" }, { reasoning: effort });
     return fixture.requests;
@@ -40,6 +43,8 @@ async function requests(
 
 const first = async (...args: Parameters<typeof requests>) =>
   (await requests(...args))[0];
+
+const DECLARED: ThinkingLevel[] = ["low", "medium", "high"];
 
 test("at the default effort, a request asks only to see the model's own thinking", async () => {
   assert.deepEqual(
@@ -70,7 +75,14 @@ test("the user's effort reaches every API in its own fields", async () => {
   });
   assert.deepEqual(adaptive.body.output_config, { effort: "medium" });
 
-  const budget = await first("anthropic", "fixture", "high");
+  const budget = await first(
+    "anthropic",
+    "fixture",
+    "high",
+    ok,
+    undefined,
+    DECLARED,
+  );
   assert.equal(budget.body.thinking.type, "enabled");
   assert.ok(budget.body.thinking.budget_tokens > 0);
   assert.match(String(budget.headers["anthropic-beta"]), /interleaved/);
@@ -79,7 +91,9 @@ test("the user's effort reaches every API in its own fields", async () => {
     .generationConfig.thinkingConfig;
   assert.deepEqual(gemini, { includeThoughts: true, thinkingLevel: "LOW" });
 
-  const responses = (await first("openai-responses", "fixture", "low")).body;
+  const responses = (
+    await first("openai-responses", "fixture", "low", ok, undefined, DECLARED)
+  ).body;
   assert.deepEqual(responses.reasoning, { effort: "low", summary: "auto" });
   assert.deepEqual(responses.include, ["reasoning.encrypted_content"]);
 });
@@ -106,4 +120,66 @@ test("a 400 naming a thinking field retries once without them, and is remembered
   const later = await requests("gemini", "fixture", "default", handle, ref);
   assert.equal(later.length, 1);
   assert.equal(later[0].body.generationConfig?.thinkingConfig, undefined);
+});
+
+test("a model with no known levels is asked nothing for the stored effort", async () => {
+  const anthropic = await first("anthropic", "fixture", "high");
+  assert.equal(anthropic.body.thinking, undefined);
+  assert.equal(anthropic.body.output_config, undefined);
+  const gemini = await first("gemini", "fixture", "high");
+  assert.deepEqual(gemini.body.generationConfig.thinkingConfig, {
+    includeThoughts: true,
+  });
+  const responses = await first("openai-responses", "fixture", "high");
+  assert.deepEqual(responses.body.reasoning, { summary: "auto" });
+  assert.equal(
+    responses.body.input.some(
+      (item: { type: string }) => item.type === "configuration_update",
+    ),
+    false,
+  );
+  const chat = await first("openai", "fixture", "high");
+  assert.equal(chat.body.reasoning_effort, undefined);
+});
+
+test("a stored effort the model lacks is sent as the nearest level it has", async () => {
+  for (const [stored, sent] of [
+    ["low", "high"],
+    ["medium", "high"],
+    ["high", "high"],
+    ["xhigh", "max"],
+  ] as const)
+    assert.equal(
+      (await first("deepseek", "deepseek-v4-pro", stored)).body
+        .reasoning_effort,
+      sent,
+      stored,
+    );
+  const responses = (await first("openai-responses", "gpt-6.1-sol", "minimal"))
+    .body;
+  assert.deepEqual(
+    responses.input.filter(
+      (item: { type: string }) => item.type === "configuration_update",
+    ),
+    [{ type: "configuration_update", reasoning: { effort: "low" } }],
+  );
+});
+
+test("levels declared for a model are the only ones sent", async () => {
+  const declared: ThinkingLevel[] = ["low", "xhigh"];
+  const request = await first(
+    "openai-responses",
+    "fixture",
+    "high",
+    ok,
+    undefined,
+    declared,
+  );
+  assert.deepEqual(
+    request.body.input.filter(
+      (item: { type: string }) => item.type === "configuration_update",
+    ),
+    [],
+  );
+  assert.equal(request.body.reasoning.effort, "xhigh");
 });
