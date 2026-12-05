@@ -21,7 +21,6 @@ export const runScriptTool: ToolDefinition = {
   name: TOOL_NAME.runScript,
   effects: "act",
   group: "scripts",
-  onDemand: true,
   boundedOutput: true,
   available,
   summary: "Run JavaScript in a page",
@@ -81,7 +80,6 @@ export const devtoolsTool: ToolDefinition = {
     },
   },
   group: "devtools",
-  onDemand: true,
   available,
   summary: "Network and console recording, resources, device emulation",
   description:

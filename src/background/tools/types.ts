@@ -111,7 +111,7 @@ export function mayChange(run: Pick<RunContext, "unattended">) {
 export type ToolDefinition = {
   name: string;
   group?: ToolGroup;
-  onDemand?: boolean;
+  deferrable?: boolean;
   summary: string;
   description: string;
   parameters: JsonSchema;

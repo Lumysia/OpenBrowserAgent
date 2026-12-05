@@ -16,7 +16,6 @@ test("runCode computes, stops, isolates and saves files", async (t) => {
 
     await t.test("a CSV sum round-trips through the workspace", async () => {
       const texts = await fixture.run([
-        { name: "toolSearch", args: { names: ["runCode", "workspace"] } },
         {
           name: "workspace",
           args: { action: "write", path: "data.csv", content: CSV },
@@ -35,11 +34,11 @@ writeFile("out/total.txt", "total=" + total);
         },
         { name: "read", args: { source: "workspace:out/total.txt" } },
       ]);
-      assert.match(texts[2], /\[The code ran in \d+ ms\]/);
-      assert.match(texts[2], /Output:\nrows 3/);
-      assert.match(texts[2], /Result: \{"total":49\.75,"label":"fruit"\}/);
-      assert.match(texts[2], /Wrote workspace:out\/total\.txt \(11 chars\)/);
-      assert.match(texts[3], /total=49\.75/);
+      assert.match(texts[1], /\[The code ran in \d+ ms\]/);
+      assert.match(texts[1], /Output:\nrows 3/);
+      assert.match(texts[1], /Result: \{"total":49\.75,"label":"fruit"\}/);
+      assert.match(texts[1], /Wrote workspace:out\/total\.txt \(11 chars\)/);
+      assert.match(texts[2], /total=49\.75/);
       const outputs = await fixture.outputs();
       const run = outputs.find((item) => item.name === "runCode").output;
       assert.deepEqual(run.files, [{ path: "out/total.txt", chars: 11 }]);
@@ -49,8 +48,7 @@ writeFile("out/total.txt", "total=" + total);
 
     await t.test("an infinite loop stops at its deadline", async () => {
       const started = Date.now();
-      const [, loop, after] = await fixture.run([
-        { name: "toolSearch", args: { names: ["runCode"] } },
+      const [loop, after] = await fixture.run([
         { name: "runCode", args: { code: "while (true) {}", timeoutMs: 500 } },
         { name: "runCode", args: { code: "6 * 7" } },
       ]);
@@ -68,8 +66,7 @@ writeFile("out/total.txt", "total=" + total);
     await t.test(
       "the code sees no network, DOM or extension APIs",
       async () => {
-        const [, probe] = await fixture.run([
-          { name: "toolSearch", args: { names: ["runCode"] } },
+        const [probe] = await fixture.run([
           {
             name: "runCode",
             args: {
@@ -87,8 +84,7 @@ writeFile("out/total.txt", "total=" + total);
     await t.test(
       "Intl comes from the browser: time zones and locales work",
       async () => {
-        const [, formatted] = await fixture.run([
-          { name: "toolSearch", args: { names: ["runCode"] } },
+        const [formatted] = await fixture.run([
           {
             name: "runCode",
             args: {
@@ -110,8 +106,7 @@ writeFile("out/total.txt", "total=" + total);
     );
 
     await t.test("a too-large allocation fails cleanly", async () => {
-      const [, big, after] = await fixture.run([
-        { name: "toolSearch", args: { names: ["runCode"] } },
+      const [big, after] = await fixture.run([
         { name: "runCode", args: { code: `"x".repeat(2 ** 29).length` } },
         { name: "runCode", args: { code: `"still " + "working"` } },
       ]);
@@ -127,8 +122,7 @@ writeFile("out/total.txt", "total=" + total);
     await t.test(
       "a huge result and a too-large file are cut inside the run",
       async () => {
-        const [, big, file] = await fixture.run([
-          { name: "toolSearch", args: { names: ["runCode"] } },
+        const [big, file] = await fixture.run([
           { name: "runCode", args: { code: `"x".repeat(50_000_000)` } },
           {
             name: "runCode",

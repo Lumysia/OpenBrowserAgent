@@ -307,7 +307,6 @@ export const downloadsTool: ToolDefinition = {
   name: TOOL_NAME.downloads,
   effects: "act",
   group: "browser",
-  onDemand: true,
   timeoutMs: (MAX_WAIT_SECONDS + 60) * 1000,
   summary:
     "Download files from URLs, save text or files you have to the user's device, and check, wait for, cancel or retry downloads",

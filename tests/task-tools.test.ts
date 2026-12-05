@@ -75,10 +75,8 @@ function setup(readOnly?: boolean, agent = ALL_GROUPS_AGENT): ToolSetup {
   };
 }
 
-const names = (toolSet: ReturnType<typeof createToolSet>) => [
-  ...toolSet.base().map((tool) => tool.name),
-  ...toolSet.onDemand.map((tool) => tool.name),
-];
+const names = (toolSet: ReturnType<typeof createToolSet>) =>
+  toolSet.declared().map((tool) => tool.name);
 
 test("every tool declares what its calls change", () => {
   for (const tool of BUILTIN_TOOLS)

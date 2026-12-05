@@ -1,4 +1,10 @@
 import { hasToolGroup } from "../../shared/agents";
+import {
+  clampWorkingBudget,
+  ESTIMATED_CHARS_PER_TOKEN,
+  MCP_DEFER_BUDGET_SHARE,
+  MCP_DEFER_TOOL_COUNT,
+} from "../../shared/config";
 import { TOOL_NAME } from "../../shared/tool-names";
 import { actTool } from "./act";
 import { askTool } from "./ask";
@@ -64,8 +70,10 @@ export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
       const reading = readingTool(tool);
       return reading ? [reading] : [];
     });
-  const core = allowed.filter((tool) => !tool.onDemand);
-  const onDemand = allowed.filter((tool) => tool.onDemand);
+  const deferrable = allowed.filter((tool) => tool.deferrable);
+  const defer = shouldDefer(deferrable, setup);
+  const core = allowed.filter((tool) => !defer || !tool.deferrable);
+  const onDemand = defer ? deferrable : [];
   const loadedTools: ToolDefinition[] = [];
 
   function load(names: string[], query: string) {
@@ -88,7 +96,7 @@ export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
       ? `Load more tools by name and/or a search query, then call them in your next step. Loadable:\n${loadable
           .map((tool) => `- ${tool.name}: ${tool.summary}`)
           .join("\n")}`
-      : "Load more tools by name and/or a search query. Every on-demand tool is loaded already; call them directly.",
+      : "Load more tools by name and/or a search query. Every deferred tool is loaded already; call them directly.",
     parameters: schema({
       names: { type: "array", items: { type: "string" } },
       query: { type: "string" },
@@ -153,6 +161,23 @@ export function createToolSet(setup: ToolSetup, loaded: string[] = []) {
       loadedTools.find((tool) => tool.name === name),
     onDemand,
   };
+}
+
+function shouldDefer(tools: ToolDefinition[], setup: ToolSetup) {
+  if (!tools.length) return false;
+  if (tools.length > MCP_DEFER_TOOL_COUNT) return true;
+  const chars = tools.reduce(
+    (sum, tool) =>
+      sum +
+      JSON.stringify({
+        name: tool.name,
+        description: tool.description,
+        parameters: tool.parameters,
+      }).length,
+    0,
+  );
+  const budget = clampWorkingBudget(setup.preferences?.workingBudgetTokens);
+  return chars / ESTIMATED_CHARS_PER_TOKEN > budget * MCP_DEFER_BUDGET_SHARE;
 }
 
 export function readingTool(tool: ToolDefinition): ToolDefinition | undefined {

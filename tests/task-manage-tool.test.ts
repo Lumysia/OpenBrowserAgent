@@ -322,7 +322,9 @@ test("the task tool belongs to the tasks group: Browse has it, Ask does not, tas
       ...(unattended
         ? { unattended: { readOnly: false, needsUser() {}, report() {} } }
         : {}),
-    }).onDemand.map((tool) => tool.name);
+    })
+      .declared()
+      .map((tool) => tool.name);
   assert.ok(names(DEFAULT_AGENT).includes(TOOL_NAME.tasks));
   assert.ok(names(AGENT).includes(TOOL_NAME.tasks));
   assert.ok(!names(ASK_AGENT).includes(TOOL_NAME.tasks));

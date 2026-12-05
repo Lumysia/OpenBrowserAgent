@@ -20,7 +20,6 @@ const ACTIONS = ["list", ...WRITE_ACTIONS, "search"];
 export const workspaceTool: ToolDefinition = {
   name: TOOL_NAME.workspace,
   effects: { byAction: { list: "read", search: "read" } },
-  onDemand: true,
   available: (run) => !!run.workspace,
   summary: "Edit the agent's files and memory (MEMORY.md, USER.md, notes)",
   description:

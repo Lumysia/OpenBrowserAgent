@@ -35,7 +35,6 @@ test(
       pages: { "/item": pricePage(42) },
       model: scriptedModel(
         [
-          { name: TOOL_NAME.toolSearch, args: { names: [TOOL_NAME.tasks] } },
           () => ({
             name: TOOL_NAME.tasks,
             args: {
@@ -101,7 +100,6 @@ test(
     const session = await startTaskExtension({
       model: scriptedModel(
         [
-          { name: TOOL_NAME.toolSearch, args: { names: [TOOL_NAME.tasks] } },
           { name: TOOL_NAME.tasks, args: { action: "list" } },
           {
             name: TOOL_NAME.tasks,

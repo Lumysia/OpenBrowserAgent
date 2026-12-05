@@ -64,9 +64,7 @@ export function outsideToolSetup(
 export function outsideTools(setup: ToolSetup) {
   const toolSet = createToolSet(setup);
   return OUTSIDE_AGENT_TOOLS.flatMap((name) => {
-    const tool =
-      toolSet.find(name) ||
-      toolSet.onDemand.find((candidate) => candidate.name === name);
+    const tool = toolSet.find(name);
     return tool ? [tool] : [];
   });
 }

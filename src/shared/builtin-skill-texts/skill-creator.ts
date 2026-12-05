@@ -34,7 +34,7 @@ Ask (\`ask\`) only for what is missing: what the skill does, when it should be u
 
 ## Save
 
-- Load the \`skills\` tool with \`toolSearch\`. \`create\` takes name, description and content (the body). \`write\` or \`patch\` change a skill or add files; changing a built-in skill saves the user's own copy.
+- Use the \`skills\` tool. \`create\` takes name, description and content (the body). \`write\` or \`patch\` change a skill or add files; changing a built-in skill saves the user's own copy.
 - Template: \`skill:skill-creator/references/skill-template.md\`.
 
 ## Check

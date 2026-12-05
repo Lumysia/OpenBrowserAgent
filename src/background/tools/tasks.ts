@@ -56,7 +56,6 @@ export const tasksTool: ToolDefinition = {
   name: TOOL_NAME.tasks,
   group: "tasks",
   effects: { byAction: { list: "read", get: "read" } },
-  onDemand: true,
   available: (setup) => setup.depth === 0 && !setup.unattended,
   summary:
     "List, create, change, run, pause or delete scheduled tasks and page watches",

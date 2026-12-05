@@ -26,7 +26,6 @@ export const localCommandTool: ToolDefinition = {
   name: TOOL_NAME.localCommand,
   effects: "act",
   group: "localExecution",
-  onDemand: true,
   summary: "Run shell commands on the user's computer through a local bridge",
   description:
     "Run shell commands on the user's computer through a configured, tested local execution bridge. run (default): wait for the command to finish (stopping the chat cancels it). start: run it in the background (dev servers, long jobs) and get a taskId; it keeps running until it ends or is cancelled. status (taskId, offset): state and the output that arrived after offset. cancel (taskId).",
@@ -128,7 +127,6 @@ export const localBridgesTool: ToolDefinition = {
   name: TOOL_NAME.localBridges,
   effects: "act",
   group: "localExecution",
-  onDemand: true,
   summary: "Set up and test local execution bridges",
   description:
     "Manage local execution bridges: list, status, add, update, test, delete. Read skill:local-execution-bridge-setup before setting one up.",

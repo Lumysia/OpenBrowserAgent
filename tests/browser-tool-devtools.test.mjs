@@ -114,7 +114,6 @@ test(
           args: { tabId, steps: [{ action: "wait", text: "All done" }] },
         };
         const steps = [
-          { name: "toolSearch", args: { names: ["devtools"] } },
           { name: "devtools", args: { action: "capture", tabId } },
           { name: "tabs", args: { action: "reload", tabId } },
           wait,
@@ -142,7 +141,7 @@ test(
           return { text: "Fixture complete." };
         });
         const detail = texts.at(-1);
-        assert.match(texts[1], /"being debugged" bar/);
+        assert.match(texts[0], /"being debugged" bar/);
         assert.equal(
           captured.match(/POST \S+\/api\/login → 500 Internal Server Error/g)
             ?.length,
@@ -183,7 +182,6 @@ test(
         const userAgent = () => fixture.evaluate(tabId, "navigator.userAgent");
         const original = await userAgent();
         await fixture.run([
-          { name: "toolSearch", args: { names: ["devtools"] } },
           {
             name: "devtools",
             args: { action: "emulate", tabId, userAgent: "Fixture/1.0" },
@@ -197,7 +195,6 @@ test(
         assert.equal(await userAgent(), "Fixture/1.0");
         assert.equal(await attached(), true);
         await fixture.run([
-          { name: "toolSearch", args: { names: ["devtools"] } },
           { name: "devtools", args: { action: "capture", tabId } },
           { name: "devtools", args: { action: "reset", tabId } },
         ]);
