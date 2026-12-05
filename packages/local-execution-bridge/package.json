@@ -4,6 +4,11 @@
   "description": "Native Messaging local execution bridge for OpenBrowserAgent.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lumysia/OpenBrowserAgent.git",
+    "directory": "packages/local-execution-bridge"
+  },
   "bin": {
     "openbrowseragent-local-execution-bridge": "bin/cli.mjs"
   },
