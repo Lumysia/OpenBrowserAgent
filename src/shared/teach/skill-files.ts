@@ -8,7 +8,7 @@ import {
   uniqueSkillName,
   withSkillMetadata,
 } from "../skills";
-import type { Skill, SkillFile, SkillInvokeMode } from "../types";
+import type { Skill, SkillFile } from "../types";
 import { pageTextOf } from "./page-text";
 import { isSecretStep } from "./secret-fields";
 import { fieldLabel } from "./transcript";
@@ -26,68 +26,6 @@ const DEMONSTRATION_FORMAT = "openbrowseragent-demonstration/1";
 const FALLBACK_NAME = "recorded-task";
 
 export const RECORDED_SKILL_SOURCE = "demonstration";
-
-export const RECORDED_SKILL_STATUS = {
-  draft: "draft",
-  verified: "verified",
-} as const;
-
-export type RecordedSkillStatus =
-  (typeof RECORDED_SKILL_STATUS)[keyof typeof RECORDED_SKILL_STATUS];
-
-export type RecordedSkillInfo = {
-  status: RecordedSkillStatus;
-  origin: string;
-  recordedAt: string;
-};
-
-export function recordedSkillInfo(skill: Skill): RecordedSkillInfo | undefined {
-  const metadata = getSkillMetadata(skill);
-  if (metadata.source !== RECORDED_SKILL_SOURCE) return undefined;
-  return {
-    status:
-      metadata.status === RECORDED_SKILL_STATUS.verified
-        ? RECORDED_SKILL_STATUS.verified
-        : RECORDED_SKILL_STATUS.draft,
-    origin: metadata.origin || "",
-    recordedAt: metadata.recordedAt || "",
-  };
-}
-
-const CODE_OWNED_METADATA = ["source", "status"] as const;
-
-const demonstrationFileOf = (skill: Skill) =>
-  skill.files.find((file) => file.path === DEMONSTRATION_PATH)?.content;
-
-export function guardSkillEdit(
-  before: Skill | undefined,
-  after: Skill,
-  now = Date.now(),
-): Skill {
-  const incoming = getSkillMetadata(after);
-  const kept = before ? getSkillMetadata(before) : incoming;
-  const owned = Object.fromEntries(
-    CODE_OWNED_METADATA.map((key) => [key, kept[key] || ""]),
-  );
-  const stale = before
-    ? recordedSkillInfo(before)?.status === RECORDED_SKILL_STATUS.verified &&
-      (getSkillBody(before) !== getSkillBody(after) ||
-        demonstrationFileOf(before) !== demonstrationFileOf(after))
-    : owned.status === RECORDED_SKILL_STATUS.verified;
-  if (stale) owned.status = RECORDED_SKILL_STATUS.draft;
-  const unchanged = CODE_OWNED_METADATA.every(
-    (key) => (incoming[key] || "") === owned[key],
-  );
-  return unchanged ? after : withSkillMetadata(after, owned, now);
-}
-
-export function withRecordedStatus(
-  skill: Skill,
-  status: RecordedSkillStatus,
-  now = Date.now(),
-) {
-  return withSkillMetadata(skill, { status }, now);
-}
 
 const isFence = (line: string) => /^```[\w-]*$/.test(line.trim());
 const isRule = (line: string) => line.trim() === "---";
@@ -231,7 +169,6 @@ export function buildRecordedSkill({
             source: RECORDED_SKILL_SOURCE,
             origin: originOf(session.startUrl),
             recordedAt: new Date(session.startedAt).toISOString(),
-            status: RECORDED_SKILL_STATUS.draft,
           },
         ),
         encoding: "utf-8",
@@ -241,15 +178,6 @@ export function buildRecordedSkill({
     createdAt: now,
     updatedAt: now,
   };
-}
-
-export const RECORDED_SKILL_INVOKE: SkillInvokeMode = "manual";
-
-export function offersAutomaticUse(skill: Skill, invoke: SkillInvokeMode) {
-  return (
-    invoke === RECORDED_SKILL_INVOKE &&
-    recordedSkillInfo(skill)?.status === RECORDED_SKILL_STATUS.verified
-  );
 }
 
 export type Demonstration = { startUrl: string; steps: TeachStep[] };

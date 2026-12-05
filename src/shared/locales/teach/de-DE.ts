@@ -93,34 +93,24 @@ export const teachDeDE: TeachLocaleMessages = {
     instructions: "Anweisungen, denen der Agent folgt",
     stored:
       "Wird als Skill mit seinen Schritten gespeichert: welches Element auf welcher Seite. Ihre Eingaben werden nicht gespeichert. Er wird wie Ihre anderen Skills synchronisiert.",
-    check: "Speichern und prüfen",
-    checkHint:
-      "Führt den Skill einmal in einem neuen Tab aus und fragt Sie vor dem letzten Schritt",
-    draft: "Überspringen, als Entwurf speichern",
+    save: "Speichern",
+    tryNow: "Speichern und ausprobieren",
+    tryNowHint:
+      "Speichert den Skill, führt ihn einmal in einem neuen Tab aus und fragt Sie vor dem letzten Schritt",
   },
-  check: {
-    message: "Aufgezeichneten Skill {name} prüfen",
-    passed: "Prüfung bestanden: {name} ist geprüft.",
-    auto: "Agent darf ihn automatisch verwenden",
-    autoOn: "Der Agent verwendet {name} jetzt, wenn eine Anfrage passt.",
-    diverged: "Die Prüfung verlief bei Schritt {step} anders.",
-    divergedNoStep: "Die Prüfung verlief anders.",
-    fix: "Schritte korrigieren",
-    fixMessage: "Schritte von {name} anhand dieser Prüfung korrigieren",
-    recordAgain: "Ab hier neu aufzeichnen",
-    keepDraft: "Als Entwurf speichern",
-    done: "Fertig",
+  tryNow: {
+    message: "Aufgezeichneten Skill {name} ausprobieren",
     submit: "Absenden",
     dontSubmit: "Nicht absenden",
   },
-  status: {
-    recorded: "Aufgezeichnet",
-    draft: "Entwurf",
-    verified: "Geprüft",
+  saved: {
+    title: "Gespeichert als {name}",
+    description:
+      "Der Agent kann ihn einsetzen, wann immer er passt. Das lässt sich in den Einstellungen unter Skills ändern.",
+    dismiss: "OK",
   },
   skillsHint:
     "Um einen Skill aufzuzeichnen, öffnen Sie die Seitenleiste auf der Seite, auf der die Aufgabe beginnt, und wählen Sie + → „Skill aufzeichnen“.",
-  checkAgain: "Erneut prüfen",
   tool: {
     skillCheck: {
       running: "Melde das Prüfergebnis",

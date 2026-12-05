@@ -15,7 +15,6 @@ import {
   skillTooLarge,
 } from "../../shared/skills";
 import { SKILL_MAX_CHARS } from "../../shared/config";
-import { guardSkillEdit } from "../../shared/teach/skill-files";
 import { TOOL_NAME } from "../../shared/tool-names";
 import type { Skill } from "../../shared/types";
 import { fail, ok, schema, type ToolDefinition } from "./types";
@@ -56,14 +55,11 @@ export const skillsTool: ToolDefinition = {
       const content = String(input.content ?? "").trim();
       if (!content)
         return fail("content (the SKILL.md instructions) is required.");
-      const skill = guardSkillEdit(
-        undefined,
-        createSkillPackage({
-          name,
-          description: trimmedString(input.description),
-          instruction: content,
-        }),
-      );
+      const skill = createSkillPackage({
+        name,
+        description: trimmedString(input.description),
+        instruction: content,
+      });
       if (skillTooLarge(skill)) return fail(TOO_LARGE);
       await storage.skills.update((skills) => [...skills, skill]);
       run.skills.push(skill);
@@ -100,27 +96,22 @@ export const skillsTool: ToolDefinition = {
     const meta = parseSkillFrontmatter(
       path === SKILL_ENTRY_PATH ? content : "",
     );
-    const edit = (skill: Skill): Skill =>
-      guardSkillEdit(
-        skill,
+    const edit = (skill: Skill): Skill => ({
+      ...skill,
+      ...(meta.name ? { name: normalizeSkillName(meta.name) } : {}),
+      ...(meta.description ? { description: meta.description } : {}),
+      files: [
+        ...skill.files.filter((item) => item.path !== path),
         {
-          ...skill,
-          ...(meta.name ? { name: normalizeSkillName(meta.name) } : {}),
-          ...(meta.description ? { description: meta.description } : {}),
-          files: [
-            ...skill.files.filter((item) => item.path !== path),
-            {
-              path,
-              kind: file?.kind || skillFileKind(path),
-              encoding: file?.encoding || "utf-8",
-              content,
-              updatedAt: now,
-            },
-          ],
+          path,
+          kind: file?.kind || skillFileKind(path),
+          encoding: file?.encoding || "utf-8",
+          content,
           updatedAt: now,
         },
-        now,
-      );
+      ],
+      updatedAt: now,
+    });
     if (skillTooLarge(edit(existing))) return fail(TOO_LARGE);
     const next = customized
       ? edit(customized)

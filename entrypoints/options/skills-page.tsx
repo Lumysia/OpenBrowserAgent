@@ -1,13 +1,3 @@
-import {
-  RECORDED_SKILL_STATUS,
-  recordedSkillInfo,
-} from "../../src/shared/teach/skill-files";
-import {
-  leaveSidePanelHandoff,
-  SIDE_PANEL_TASK,
-} from "../../src/shared/side-panel-handoff";
-import { openSidePanelIn } from "../../src/shared/side-panel";
-import { useCurrentWindowId } from "../../src/ui/use-current-window-id";
 import { useRef, useState, type ReactNode } from "react";
 import {
   AlertCircle,
@@ -63,7 +53,6 @@ import {
 import { storage } from "../../src/shared/storage";
 import { useStoredState } from "../../src/ui/useStoredState";
 import { importSkillZip } from "./skill-import";
-import { guardSkillEdit } from "../../src/shared/teach/skill-files";
 import { importErrorDetail } from "./import-errors";
 import { useTransient } from "../../src/ui/use-transient";
 import { useLocale, useMessages } from "../../src/ui/messages";
@@ -80,7 +69,6 @@ export function SkillsPage() {
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const windowId = useCurrentWindowId();
 
   if (!entries) return null;
   const t = useMessages();
@@ -98,7 +86,7 @@ export function SkillsPage() {
     setImporting(true);
     setImportError("");
     try {
-      addSkill(guardSkillEdit(undefined, await importSkillZip(file)));
+      addSkill(await importSkillZip(file));
     } catch (error) {
       setImportError(importErrorDetail(error, t));
     } finally {
@@ -115,21 +103,9 @@ export function SkillsPage() {
     const draft = draftFor(skill);
     if (skillTooLarge(draft)) return;
     setSkills((items) =>
-      items.map((item) =>
-        item.id === skill.id ? guardSkillEdit(item, draft) : item,
-      ),
+      items.map((item) => (item.id === skill.id ? draft : item)),
     );
     showSaved(skill.id);
-  }
-
-  function checkAgain(skill: Skill) {
-    openSidePanelIn(windowId).catch((error: unknown) =>
-      console.warn("Failed to open the side panel", error),
-    );
-    void leaveSidePanelHandoff(
-      { task: SIDE_PANEL_TASK.checkSkill, skillId: skill.id },
-      { windowId },
-    );
   }
 
   function customize(builtin: Skill) {
@@ -273,10 +249,6 @@ export function SkillsPage() {
                     )
                   }
                   onDelete={() => deleteSkill(entry)}
-                  {...(recordedSkillInfo(skill)?.status ===
-                  RECORDED_SKILL_STATUS.draft
-                    ? { onCheck: () => checkAgain(skill) }
-                    : {})}
                 />
               )}
             </SkillItem>
@@ -302,7 +274,6 @@ function SkillItem({
   const locale = useLocale();
   const { skill, source, invoke } = entry;
   const { name } = skillDisplay(skill, t);
-  const recorded = recordedSkillInfo(draft);
   const filesNotSynced = useNotSyncedHere(SKILL_FILES);
   const checks =
     source === "builtin" || (filesNotSynced && !draft.files.length)
@@ -328,11 +299,6 @@ function SkillItem({
                   {source === "builtin"
                     ? t.options.builtinSkillBadge
                     : t.options.overrideSkillBadge}
-                </Badge>
-              )}
-              {recorded && (
-                <Badge>
-                  {t.teach.status.recorded} · {t.teach.status[recorded.status]}
                 </Badge>
               )}
               {source !== "builtin" && (

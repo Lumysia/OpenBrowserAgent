@@ -88,7 +88,7 @@ export const displayEnUS = {
     teachEmpty: "Nothing was recorded. Do the task on the page, then stop.",
     teachNoInstructions: "The model wrote no instructions. Try again.",
     teachGone: "This recording is no longer there.",
-    teachCheckTab: "The tab for the check could not be opened.",
+    teachTryTab: "The tab for the skill could not be opened.",
     teachBusy: "Another recording is open. Save or discard it first.",
     teachTabBusy:
       "The agent is working in this tab. Wait until it is done, then record.",

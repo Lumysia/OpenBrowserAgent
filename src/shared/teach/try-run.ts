@@ -3,19 +3,19 @@ import { TOOL_NAME } from "../tool-names";
 import type { Messages } from "../i18n";
 import type { ChatMessage, QuestionToolQuestion } from "../types";
 
-export type SkillCheckMetadata = { skillId: string };
+export type TryRunMetadata = { skillId: string };
 
-export function skillCheckOf(
+export function tryRunOf(
   message: ChatMessage | undefined,
-): SkillCheckMetadata | undefined {
-  const value = message?.metadata?.skillCheck as
-    Partial<SkillCheckMetadata> | undefined;
+): TryRunMetadata | undefined {
+  const value = message?.metadata?.tryRun as
+    Partial<TryRunMetadata> | undefined;
   return typeof value?.skillId === "string" && value.skillId
     ? { skillId: value.skillId }
     : undefined;
 }
 
-export function skillCheckInstruction({
+export function tryRunInstruction({
   name,
   tabId,
   replyLanguage,
@@ -25,10 +25,10 @@ export function skillCheckInstruction({
   replyLanguage: string;
 }) {
   return [
-    `Check the recorded skill "${name}" (its instructions are below): do the task once in tab ${tabId}, following its steps as written, to see that they work.`,
+    `Try the recorded skill "${name}" (its instructions are below) now: do the task once in tab ${tabId}, following its steps as written.`,
     `First ask the user (${TOOL_NAME.ask}) for the inputs the skill needs, in one question. Never ask for the value of a sensitive input (a password, code or card number): when you reach that field, ask the user to fill it on the page themselves or let the browser fill it, and go on when they say it is done.`,
     `Before a final submit, purchase, send or delete, stop and ask the user to confirm (${TOOL_NAME.ask}). If they do not, stop there. ${TOOL_NAME.act} refuses a step that submits a form until the user chose to submit in an ${TOOL_NAME.ask} question with confirmSubmit set to the ref it names.`,
-    `Use the skill's "Check it worked" section. Then call ${TOOL_NAME.skillCheck} once with how it went, and tell the user briefly.`,
+    `Use the skill's "Check it worked" section, then tell the user briefly how it went and, if the page differed from the skill at some step, which step.`,
     `Reply in ${languageName(replyLanguage)}.`,
   ].join("\n");
 }
@@ -41,8 +41,8 @@ export function withConfirmSubmitOptions(
   return {
     ...question,
     options: [
-      { label: t.teach.check.submit, description: "" },
-      { label: t.teach.check.dontSubmit, description: "" },
+      { label: t.teach.tryNow.submit, description: "" },
+      { label: t.teach.tryNow.dontSubmit, description: "" },
     ],
     multiple: false,
     custom: false,
@@ -50,5 +50,5 @@ export function withConfirmSubmitOptions(
 }
 
 export function confirmsSubmit(answers: string[], t: Pick<Messages, "teach">) {
-  return answers.length === 1 && answers[0] === t.teach.check.submit;
+  return answers.length === 1 && answers[0] === t.teach.tryNow.submit;
 }

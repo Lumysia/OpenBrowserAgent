@@ -85,33 +85,22 @@ export const teachZhTW: TeachLocaleMessages = {
     instructions: "智慧體將遵循的說明",
     stored:
       "將儲存為技能，包含其步驟：在哪個頁面用了哪個控制項。不會儲存你輸入的內容。它會像其他技能一樣同步。",
-    check: "儲存並檢查",
-    checkHint: "在新分頁中執行一次技能，最後一步前會先問你",
-    draft: "略過，儲存為草稿",
+    save: "儲存",
+    tryNow: "儲存並試用",
+    tryNowHint: "儲存技能，在新分頁中執行一次，最後一步前會先詢問你",
   },
-  check: {
-    message: "檢查錄製的技能 {name}",
-    passed: "檢查通過：{name} 已驗證。",
-    auto: "讓智慧體自動使用",
-    autoOn: "智慧體現在會在請求合適時使用 {name}。",
-    diverged: "檢查在第 {step} 步出現了不同。",
-    divergedNoStep: "檢查過程出現了不同。",
-    fix: "修正步驟",
-    fixMessage: "根據這次檢查修正 {name} 的步驟",
-    recordAgain: "從這裡重新錄製",
-    keepDraft: "儲存為草稿",
-    done: "完成",
+  tryNow: {
+    message: "試用錄製的技能 {name}",
     submit: "送出",
     dontSubmit: "不送出",
   },
-  status: {
-    recorded: "已錄製",
-    draft: "草稿",
-    verified: "已驗證",
+  saved: {
+    title: "已儲存為 {name}",
+    description: "代理會在合適時使用它。你可以在「設定」的「技能」中變更。",
+    dismiss: "確定",
   },
   skillsHint:
     "要錄製技能，請在任務開始的頁面開啟側邊欄，然後選擇「+」→「錄製技能」。",
-  checkAgain: "再次檢查",
   tool: {
     skillCheck: { running: "正在回報檢查結果", done: "回報了檢查結果" },
   },

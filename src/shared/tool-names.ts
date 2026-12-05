@@ -24,7 +24,6 @@ export const TOOL_NAME = {
   devtools: "devtools",
   tasks: "tasks",
   taskResult: "taskResult",
-  skillCheck: "skillCheck",
 } as const;
 
 export type ToolName = (typeof TOOL_NAME)[keyof typeof TOOL_NAME];

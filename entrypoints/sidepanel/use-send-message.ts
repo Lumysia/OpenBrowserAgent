@@ -166,7 +166,7 @@ export function useSendMessage(state: {
         skills: slash ? addSkill(sentSkills, slash.skill) : sentSkills,
         instruction:
           sendRequest?.instruction ?? messageInstruction(options.resendMessage),
-        skillCheck: sendRequest?.skillCheck,
+        tryRun: sendRequest?.tryRun,
       });
       state.storeSentAttachments({
         chatId: nextChat.id,

@@ -8,7 +8,6 @@ export const SIDE_PANEL_TASK = {
   skill: "skill",
   openChat: "openChat",
   openTasks: "openTasks",
-  checkSkill: "checkSkill",
 } as const;
 
 export type SidePanelTask =
@@ -29,8 +28,7 @@ export type SidePanelHandoffRequest =
       linkUrl?: string;
     }
   | { task: typeof SIDE_PANEL_TASK.openChat; chatId: string }
-  | { task: typeof SIDE_PANEL_TASK.openTasks }
-  | { task: typeof SIDE_PANEL_TASK.checkSkill; skillId: string };
+  | { task: typeof SIDE_PANEL_TASK.openTasks };
 
 export type SidePanelHandoff = SidePanelHandoffRequest & {
   id: string;
@@ -81,11 +79,6 @@ export function readSidePanelHandoff(
   if (
     handoff.task === SIDE_PANEL_TASK.openChat &&
     typeof handoff.chatId !== "string"
-  )
-    return undefined;
-  if (
-    handoff.task === SIDE_PANEL_TASK.checkSkill &&
-    typeof handoff.skillId !== "string"
   )
     return undefined;
   return handoff as SidePanelHandoff;

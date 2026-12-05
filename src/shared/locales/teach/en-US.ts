@@ -89,34 +89,24 @@ export const teachEnUS = {
     instructions: "Instructions the agent will follow",
     stored:
       "Saved as a skill with its steps: which control on which page. What you typed is not stored. It syncs like your other skills.",
-    check: "Save and check",
-    checkHint:
-      "Runs the skill once in a new tab and asks you before the final step",
-    draft: "Skip, save as draft",
+    save: "Save",
+    tryNow: "Save and try it now",
+    tryNowHint:
+      "Saves the skill, runs it once in a new tab and asks you before the final step",
   },
-  check: {
-    message: "Check the recorded skill {name}",
-    passed: "Check passed: {name} is verified.",
-    auto: "Let the agent use it automatically",
-    autoOn: "The agent now uses {name} when a request fits.",
-    diverged: "The check went differently at step {step}.",
-    divergedNoStep: "The check went differently.",
-    fix: "Fix the steps",
-    fixMessage: "Fix the steps of {name} from this check",
-    recordAgain: "Record again from here",
-    keepDraft: "Save as draft",
-    done: "Done",
+  tryNow: {
+    message: "Try the recorded skill {name}",
     submit: "Submit",
     dontSubmit: "Don't submit",
   },
-  status: {
-    recorded: "Recorded",
-    draft: "Draft",
-    verified: "Verified",
+  saved: {
+    title: "Saved as {name}",
+    description:
+      "The agent can use it whenever it fits. You can change that in Settings, under Skills.",
+    dismiss: "OK",
   },
   skillsHint:
     "To record a skill, open the side panel on the page where the task starts and choose + → Record a skill.",
-  checkAgain: "Check again",
   tool: {
     skillCheck: { running: "Reporting the check", done: "Reported the check" },
   },

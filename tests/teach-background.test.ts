@@ -1,20 +1,15 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { saveRecording } from "../src/background/teach/save";
+import { openTryTab, saveRecording } from "../src/background/teach/save";
 import { writeDraft } from "../src/background/teach/writer";
 import { getMessages } from "../src/shared/i18n";
 import { failureError } from "../src/shared/runtime-messages";
 import { userErrorText } from "../src/shared/user-errors";
-import {
-  resolveSkillCatalog,
-  setSkillInvokeMode,
-} from "../src/shared/skill-catalog";
+import { resolveSkillCatalog } from "../src/shared/skill-catalog";
+import { getSkillMetadata } from "../src/shared/skills";
 import { storage } from "../src/shared/storage";
 import { teachSessions } from "../src/shared/teach/records";
-import {
-  buildRecordedSkill,
-  withRecordedStatus,
-} from "../src/shared/teach/skill-files";
+import { buildRecordedSkill } from "../src/shared/teach/skill-files";
 import type { TeachSession } from "../src/shared/teach/types";
 import { setupTeach } from "../src/background/teach";
 import { startRecording } from "../src/background/teach/recorder";
@@ -99,33 +94,45 @@ const settled = (check: () => Promise<boolean>) =>
     throw new Error("timed out");
   })();
 
-test("a redone skill is saved as a draft that is used only when picked", async () => {
-  const earlier = withRecordedStatus(
-    buildRecordedSkill({
-      session: session(),
-      draft: { name: "submit-form", description: "Submits.", body: "Old" },
-      existingNames: [],
-    }),
-    "verified",
-  );
-  await storage.skills.replace([earlier]);
-  await storage.skillSettings.replace(
-    setSkillInvokeMode({}, earlier.id, "auto"),
-  );
-  await teachSessions.set({
-    7: session({ redo: { skillId: earlier.id, fromStep: 1 } }),
-  });
-  await saveRecording({
+test("a saved recording is a new skill the agent may use on its own, with no status", async () => {
+  await teachSessions.set({ 7: session() });
+  const saved = await saveRecording({
     tabId: 7,
     name: "submit-form",
-    description: "x",
+    description: "Submits.",
     body: "## Steps",
   });
   const [entry] = resolveSkillCatalog(
     await storage.skills.get(),
     await storage.skillSettings.get(),
-  ).filter((item) => item.skill.id === earlier.id);
-  assert.equal(entry.invoke, "manual");
+  ).filter((item) => item.skill.id === saved.skillId);
+  assert.equal(entry.invoke, "auto");
+  assert.equal(getSkillMetadata(entry.skill).status, undefined);
+  assert.equal(getSkillMetadata(entry.skill).source, "demonstration");
+  assert.deepEqual(await teachSessions.get(), {});
+});
+
+test("a try-out needs a saved recording, or the side panel is told so by code", async () => {
+  await storage.skills.replace([]);
+  await assert.rejects(
+    openTryTab("missing"),
+    (error: { code?: string }) => error.code === "teachGone",
+  );
+  const plain = buildRecordedSkill({
+    session: session(),
+    draft: { name: "plain", description: "d", body: "b" },
+    existingNames: [],
+  });
+  await storage.skills.replace([
+    {
+      ...plain,
+      files: plain.files.filter((file) => !file.path.endsWith(".json")),
+    },
+  ]);
+  await assert.rejects(
+    openTryTab(plain.id),
+    (error: { code?: string }) => error.code === "teachGone",
+  );
 });
 
 test("teach errors reach the side panel as codes it shows in the UI language", async () => {

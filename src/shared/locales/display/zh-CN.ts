@@ -77,7 +77,7 @@ export const displayZhCN: DisplayMessages = {
     teachEmpty: "没有录制到任何内容。请先在页面上完成任务，再停止。",
     teachNoInstructions: "模型没有写出任何说明。请重试。",
     teachGone: "此录制已不存在。",
-    teachCheckTab: "无法打开用于检查的标签页。",
+    teachTryTab: "无法打开技能所需的标签页。",
     teachBusy: "另一个录制尚未完成。请先保存或丢弃它。",
     teachTabBusy: "智能体正在这个标签页中工作。请等它完成后再录制。",
   },

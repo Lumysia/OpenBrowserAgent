@@ -16,7 +16,7 @@ export const USER_ERROR_CODE = {
   teachEmpty: "teachEmpty",
   teachNoInstructions: "teachNoInstructions",
   teachGone: "teachGone",
-  teachCheckTab: "teachCheckTab",
+  teachTryTab: "teachTryTab",
   teachBusy: "teachBusy",
   teachTabBusy: "teachTabBusy",
 } as const;

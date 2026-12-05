@@ -45,7 +45,7 @@ It turns the browser into an AI working surface: users can chat with a selected 
 - Each skill is Auto (agents see its name and description and read the full skill when a request fits), Manual (used only when the user picks it) or Off.
 - In the side panel, typing `/` at the start of the message or opening "+" → Skills picks a skill for that message: the agent follows it for the request typed after it.
 - Skills support import/export, duplication, editing and validation. The Options page warns when the Auto skills' descriptions get long.
-- **Teach mode** ("+" → Record a skill): the user does a task once while the side panel lists each step; on Stop the chat model writes an ordinary skill (`SKILL.md` plus `references/demonstration.json`, the steps' targets as hints, never typed values), the user reviews its name and description, and a check run in a new tab marks it verified. Recorded skills start as Manual; after a passed check the side panel offers Auto. See [Record a skill](skills.md#record-a-skill).
+- **Teach mode** ("+" → Record a skill): the user does a task once while the side panel lists each step; on Stop the chat model writes an ordinary skill (`SKILL.md` plus `references/demonstration.json`, the steps' targets as hints, never typed values), the user reviews its name and description and saves it, optionally running it once in a new tab with "Save and try it now". A saved skill is on Auto. See [Record a skill](skills.md#record-a-skill).
 
 ### Browser Tools
 

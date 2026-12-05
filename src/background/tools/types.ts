@@ -32,7 +32,7 @@ export type UnattendedRun = {
   report?(outcome: TaskOutcome): void;
 };
 
-export type SkillCheckRun = { skillId: string; confirmedSubmits: Set<string> };
+export type TryRun = { skillId: string; confirmedSubmits: Set<string> };
 
 export type TaskOutcome = {
   outcome: "report" | "nothing" | "met" | "notMet";
@@ -53,7 +53,7 @@ export type RunContext = {
   parentChatId?: string;
   tab: RunTab;
   unattended?: UnattendedRun;
-  skillCheck?: SkillCheckRun;
+  tryRun?: TryRun;
   storeArtifact(label: string, text: string): Promise<string>;
   readArtifact(
     handle: string,
@@ -79,7 +79,6 @@ export type ToolSetup = Pick<
   | "depth"
   | "workspace"
   | "unattended"
-  | "skillCheck"
 >;
 
 export function ownerChat(run: Pick<RunContext, "chatId" | "parentChatId">) {

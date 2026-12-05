@@ -1,19 +1,14 @@
 import { getBrowserApi } from "../../shared/browser-api";
-import {
-  resolveSkillCatalog,
-  setSkillInvokeMode,
-} from "../../shared/skill-catalog";
+import { resolveSkillCatalog } from "../../shared/skill-catalog";
 import { storage } from "../../shared/storage";
 import { USER_ERROR_CODE, UserError } from "../../shared/user-errors";
 import { sessionOfTab, teachSessions } from "../../shared/teach/records";
 import {
   buildRecordedSkill,
   demonstrationOf,
-  RECORDED_SKILL_INVOKE,
 } from "../../shared/teach/skill-files";
 import type { TeachSave, TeachSaved } from "../../shared/teach/messages";
-import { TEACH_STATE, type TeachSession } from "../../shared/teach/types";
-import type { Skill } from "../../shared/types";
+import { TEACH_STATE } from "../../shared/teach/types";
 import { waitTabComplete } from "../tools/tabs";
 import { updateSession } from "./recorder";
 
@@ -33,42 +28,20 @@ export async function saveRecording({
     storage.skills.get(),
     storage.skillSettings.get(),
   ]);
-  const redone = session.redo
-    ? userSkills.find((skill) => skill.id === session.redo?.skillId)
-    : undefined;
-  const existingNames = resolveSkillCatalog(userSkills, settings)
-    .filter((entry) => entry.skill.id !== redone?.id)
-    .map((entry) => entry.skill.name);
-  const skill = buildRecordedSkill({
+  const existingNames = resolveSkillCatalog(userSkills, settings).map(
+    (entry) => entry.skill.name,
+  );
+  const saved = buildRecordedSkill({
     session,
     draft: { name, description, body },
     existingNames,
-    ...(redone ? { id: redone.id } : {}),
   });
-  const saved: Skill = redone
-    ? { ...skill, createdAt: redone.createdAt }
-    : skill;
-  await storage.skills.update((skills) =>
-    redone
-      ? skills.map((item) => (item.id === saved.id ? saved : item))
-      : [...skills, saved],
-  );
-  await storage.skillSettings.update((current) =>
-    setSkillInvokeMode(current, saved.id, RECORDED_SKILL_INVOKE),
-  );
+  await storage.skills.update((skills) => [...skills, saved]);
   await updateSession(tabId, () => undefined);
   return { skillId: saved.id, name: saved.name };
 }
 
-export async function redoSteps(redo: NonNullable<TeachSession["redo"]>) {
-  const skill = (await storage.skills.get()).find(
-    (item) => item.id === redo.skillId,
-  );
-  const demonstration = skill ? demonstrationOf(skill) : undefined;
-  return demonstration?.steps.slice(0, Math.max(0, redo.fromStep - 1)) || [];
-}
-
-export async function openCheckTab(skillId: string) {
+export async function openTryTab(skillId: string) {
   const skill = (await storage.skills.get()).find(
     (item) => item.id === skillId,
   );
@@ -84,7 +57,7 @@ export async function openCheckTab(skillId: string) {
   const tab = await getBrowserApi().tabs.create({ url: start, active: true });
   if (tab.id === undefined)
     throw new UserError(
-      USER_ERROR_CODE.teachCheckTab,
+      USER_ERROR_CODE.teachTryTab,
       "The tab could not be opened.",
     );
   await waitTabComplete(tab.id);

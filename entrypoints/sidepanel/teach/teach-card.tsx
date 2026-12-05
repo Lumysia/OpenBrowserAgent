@@ -1,13 +1,13 @@
-import { CircleAlert, CircleDot, PenLine } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDot, PenLine } from "lucide-react";
 import { useId, useState } from "react";
 import { failureError } from "../../../src/shared/runtime-messages";
 import { TEACH_MESSAGE } from "../../../src/shared/teach/messages";
 import { TEACH_STATE } from "../../../src/shared/teach/types";
+import { formatMessage } from "../../../src/shared/text";
 import { userErrorText } from "../../../src/shared/user-errors";
 import { Button, Feedback, Input, Label } from "../../../src/ui/components";
 import { useMessages } from "../../../src/ui/messages";
 import { useChat, useComposer } from "../sidepanel-providers";
-import { TeachCheckCard } from "./teach-check-card";
 import { TeachRecordingCard } from "./teach-recording-card";
 import { TeachSaveCard } from "./teach-save-card";
 import type { TeachController, TeachStartTarget } from "./use-teach";
@@ -16,7 +16,7 @@ export function TeachCard() {
   const { teach } = useComposer();
   const { streaming } = useChat();
   const t = useMessages();
-  const { session, starting, check } = teach;
+  const { session, starting } = teach;
   if (starting) return <TeachStartCard target={starting} teach={teach} />;
   if (
     session?.state === TEACH_STATE.recording ||
@@ -43,9 +43,29 @@ export function TeachCard() {
         teach={teach}
       />
     );
-  if (check && !streaming)
-    return <TeachCheckCard check={check} teach={teach} disabled={streaming} />;
+  if (teach.saved) return <TeachSavedCard teach={teach} />;
   return null;
+}
+
+function TeachSavedCard({ teach }: { teach: TeachController }) {
+  const t = useMessages();
+  return (
+    <div className="composer-card teach-card" role="status">
+      <div className="composer-card-header">
+        <strong>
+          <CircleCheck size={15} aria-hidden="true" />
+          {formatMessage(t.teach.saved.title, { name: teach.saved })}
+        </strong>
+        <small>{t.teach.saved.description}</small>
+      </div>
+      {teach.error && <Feedback error>{teach.error}</Feedback>}
+      <div className="composer-card-actions">
+        <Button size="sm" onClick={teach.dismissSaved}>
+          {t.teach.saved.dismiss}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function TeachStartCard({

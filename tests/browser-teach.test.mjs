@@ -138,13 +138,9 @@ function checkStep(body, done) {
         ],
       },
     }),
-    () => ({
-      name: TOOL_NAME.skillCheck,
-      args: { passed: true, summary: "The account was created." },
-    }),
   ];
   const step = steps[done];
-  if (!step) return { text: "The check passed: the account was created." };
+  if (!step) return { text: "The skill worked: the account was created." };
   return { calls: [{ id: `check_${done}`, ...step(toolText(body)) }] };
 }
 
@@ -153,7 +149,7 @@ function model(body) {
   if (system.includes("Skill from a recorded demonstration"))
     return { text: SKILL_MD };
   if (system.includes("concise chat titles")) return { text: "Teach" };
-  if (userText(body).includes("Check the recorded skill"))
+  if (userText(body).includes("Try the recorded skill"))
     return checkStep(
       body,
       body.messages.filter((message) => message.role === "tool").length,
@@ -181,7 +177,7 @@ const storedText = (page) =>
   );
 
 test(
-  "teach mode records a demonstration, writes and checks a skill, and keeps no typed value",
+  "teach mode records a demonstration, writes a skill, tries it, and keeps no typed value",
   { timeout: BROWSER_TEST_TIMEOUT * 3 },
   async () => {
     const session = await startTaskExtension({
@@ -278,7 +274,7 @@ test(
       assert.match(JSON.stringify(writeRequest.body), /secret value withheld/);
 
       await clickElement(panel, ".teach-card button", {
-        text: t.teach.save.check,
+        text: t.teach.save.tryNow,
         exact: true,
       });
       const check = await browser.attach((url) => url.endsWith("/form"));
@@ -304,7 +300,7 @@ test(
       await clickElement(panel, ".tool-question-stack button[type=submit]");
 
       await poll(() =>
-        panelHas(panel, ".tool-question-option", t.teach.check.submit),
+        panelHas(panel, ".tool-question-option", t.teach.tryNow.submit),
       );
       assert.equal(await check.call(() => location.pathname), "/form");
       assert.equal(
@@ -313,12 +309,12 @@ test(
       );
       const refusal = fixture.requests.some((request) =>
         JSON.stringify(request.body).includes(
-          "this is a check run: ask the user first",
+          "this is a try-out of a recorded skill: ask the user first",
         ),
       );
       assert.ok(refusal, "act refused the unconfirmed submit");
       await clickElement(panel, ".tool-question-option", {
-        text: t.teach.check.submit,
+        text: t.teach.tryNow.submit,
         exact: true,
       });
       await clickElement(panel, ".tool-question-stack button[type=submit]");
@@ -326,24 +322,21 @@ test(
         check.call(() => location.pathname === "/done").catch(() => false),
       );
 
-      await poll(() => panelHas(panel, ".teach-card", t.teach.check.auto));
+      await poll(() =>
+        panelHas(
+          panel,
+          ".message",
+          "The skill worked: the account was created.",
+        ),
+      );
       const skills = await storageValue(options, STORAGE_KEYS.skills);
       const skill = skills.find((item) => item.name === SKILL_NAME);
       assert.ok(skill, "the skill is stored");
-      assert.match(skill.files[0].content, /status: "verified"/);
+      assert.doesNotMatch(skill.files[0].content, /status:/);
       assert.match(skill.files[0].content, /source: "demonstration"/);
       assert.match(skill.files[0].content, /Edited on the card\./);
       const settings = await storageValue(options, STORAGE_KEYS.skillSettings);
-      assert.equal(settings[skill.id]?.invoke, "manual");
-      await clickElement(panel, ".teach-card button", {
-        text: t.teach.check.auto,
-      });
-      await poll(
-        async () =>
-          (await storageValue(options, STORAGE_KEYS.skillSettings))[
-            skill.id
-          ] === undefined,
-      );
+      assert.equal(settings?.[skill.id], undefined);
       const sessions = await options.call(
         async (key) => (await chrome.storage.session.get(key))[key],
         STORAGE_KEYS.teachSessions,

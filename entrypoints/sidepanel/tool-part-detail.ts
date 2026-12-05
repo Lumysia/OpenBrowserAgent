@@ -154,7 +154,6 @@ const DETAILS: Record<
           output.waitingForOk === true ? t.tasks.status.needsOk : "",
         ]),
   [TOOL_NAME.taskResult]: (input) => stringValue(input.summary),
-  [TOOL_NAME.skillCheck]: (input) => stringValue(input.summary),
 };
 
 const OUTCOMES: Record<

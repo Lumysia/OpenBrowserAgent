@@ -90,34 +90,24 @@ export const teachEsES: TeachLocaleMessages = {
     instructions: "Instrucciones que seguirá el agente",
     stored:
       "Se guarda como habilidad con sus pasos: qué control en qué página. Lo que escribiste no se guarda. Se sincroniza como tus otras habilidades.",
-    check: "Guardar y comprobar",
-    checkHint:
-      "Ejecuta la habilidad una vez en una pestaña nueva y te pregunta antes del último paso",
-    draft: "Omitir, guardar como borrador",
+    save: "Guardar",
+    tryNow: "Guardar y probar",
+    tryNowHint:
+      "Guarda la habilidad, la ejecuta una vez en una pestaña nueva y te pregunta antes del último paso",
   },
-  check: {
-    message: "Comprobar la habilidad grabada {name}",
-    passed: "Comprobación superada: {name} está verificada.",
-    auto: "Dejar que el agente la use automáticamente",
-    autoOn: "El agente ahora usa {name} cuando una petición encaja.",
-    diverged: "La comprobación fue distinta en el paso {step}.",
-    divergedNoStep: "La comprobación fue distinta.",
-    fix: "Corregir los pasos",
-    fixMessage: "Corregir los pasos de {name} según esta comprobación",
-    recordAgain: "Volver a grabar desde aquí",
-    keepDraft: "Guardar como borrador",
-    done: "Listo",
+  tryNow: {
+    message: "Probar la habilidad grabada {name}",
     submit: "Enviar",
     dontSubmit: "No enviar",
   },
-  status: {
-    recorded: "Grabada",
-    draft: "Borrador",
-    verified: "Verificada",
+  saved: {
+    title: "Guardada como {name}",
+    description:
+      "El agente puede usarla cuando encaje. Puedes cambiarlo en Configuración, en Habilidades.",
+    dismiss: "OK",
   },
   skillsHint:
     "Para grabar una habilidad, abre el panel lateral en la página donde empieza la tarea y elige + → Grabar una habilidad.",
-  checkAgain: "Comprobar de nuevo",
   tool: {
     skillCheck: {
       running: "Informando de la comprobación",

@@ -90,34 +90,24 @@ export const teachPtBR: TeachLocaleMessages = {
     instructions: "Instruções que o agente vai seguir",
     stored:
       "Salva como habilidade com suas etapas: qual controle em qual página. O que você digitou não é armazenado. Ela sincroniza como suas outras habilidades.",
-    check: "Salvar e verificar",
-    checkHint:
-      "Executa a habilidade uma vez em uma nova guia e pergunta a você antes da última etapa",
-    draft: "Pular, salvar como rascunho",
+    save: "Salvar",
+    tryNow: "Salvar e testar",
+    tryNowHint:
+      "Salva a habilidade, executa uma vez em uma nova guia e pergunta a você antes da última etapa",
   },
-  check: {
-    message: "Verificar a habilidade gravada {name}",
-    passed: "Verificação aprovada: {name} está verificada.",
-    auto: "Deixar o agente usá-la automaticamente",
-    autoOn: "O agente agora usa {name} quando um pedido combina.",
-    diverged: "A verificação foi diferente na etapa {step}.",
-    divergedNoStep: "A verificação foi diferente.",
-    fix: "Corrigir as etapas",
-    fixMessage: "Corrigir as etapas de {name} com base nesta verificação",
-    recordAgain: "Gravar de novo a partir daqui",
-    keepDraft: "Salvar como rascunho",
-    done: "Concluído",
+  tryNow: {
+    message: "Testar a habilidade gravada {name}",
     submit: "Enviar",
     dontSubmit: "Não enviar",
   },
-  status: {
-    recorded: "Gravada",
-    draft: "Rascunho",
-    verified: "Verificada",
+  saved: {
+    title: "Salva como {name}",
+    description:
+      "O agente pode usá-la sempre que fizer sentido. Você pode mudar isso em Configurações, em Habilidades.",
+    dismiss: "OK",
   },
   skillsHint:
     "Para gravar uma habilidade, abra o painel lateral na página onde a tarefa começa e escolha + → Gravar uma habilidade.",
-  checkAgain: "Verificar de novo",
   tool: {
     skillCheck: {
       running: "Informando a verificação",

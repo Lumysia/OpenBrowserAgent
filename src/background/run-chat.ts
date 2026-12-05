@@ -31,13 +31,9 @@ import type { StreamSession } from "./stream-sessions";
 import { createSystemPrompt } from "./system-prompt";
 import { withTurnContext } from "./turn-context";
 import { createToolSet } from "./tools/registry";
-import { skillCheckOf } from "../shared/teach/check";
+import { tryRunOf } from "../shared/teach/try-run";
 import { refuseRecordingTab } from "./teach/guard";
-import type {
-  SkillCheckRun,
-  ToolDefinition,
-  UnattendedRun,
-} from "./tools/types";
+import type { TryRun, ToolDefinition, UnattendedRun } from "./tools/types";
 
 export type UnattendedRequest = Omit<UnattendedRun, "readOnly"> & {
   readOnly?: boolean;
@@ -51,7 +47,7 @@ type RunRequest = {
   parentChatId?: string;
   tabId?: number;
   unattended?: UnattendedRequest;
-  skillCheck?: SkillCheckRun;
+  tryRun?: TryRun;
 };
 
 function unattendedRun(
@@ -115,7 +111,7 @@ async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
     parentChatId: request.parentChatId,
     tab,
     unattended: unattendedRun(request.unattended, resolved, approvals),
-    ...(request.skillCheck ? { skillCheck: request.skillCheck } : {}),
+    ...(request.tryRun ? { tryRun: request.tryRun } : {}),
   };
   const tested = normalizeLocalExecutionBridges(bridges).filter(
     isLocalExecutionBridgeTested,
@@ -157,12 +153,12 @@ export async function runChat(
     ? await handedRunTab(session.chatId, request.tabId)
     : await startRunTab(session.chatId, request.messages.at(-1), request.tabId);
   await refuseRecordingTab(start?.id);
-  const skillCheck = skillCheckOf(request.messages.at(-1));
+  const tryRun = tryRunOf(request.messages.at(-1));
   const prepared = await prepareRun(
-    skillCheck
+    tryRun
       ? {
           ...request,
-          skillCheck: { ...skillCheck, confirmedSubmits: new Set() },
+          tryRun: { ...tryRun, confirmedSubmits: new Set() },
         }
       : request,
     tab,

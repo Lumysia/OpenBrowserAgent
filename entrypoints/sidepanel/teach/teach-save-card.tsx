@@ -29,9 +29,9 @@ export function TeachSaveCard({
   const [body, setBody] = useState(session.draft.body);
   const [busy, setBusy] = useState(false);
   const draft = { name: normalizeSkillName(name), description, body };
-  const save = async (check: boolean) => {
+  const save = async (thenTry: boolean) => {
     setBusy(true);
-    await teach.save(session.tabId, draft, check);
+    await teach.save(session.tabId, draft, thenTry);
     setBusy(false);
   };
   return (
@@ -92,15 +92,15 @@ export function TeachSaveCard({
           disabled={busy || !draft.name}
           onClick={() => void save(false)}
         >
-          {words.draft}
+          {words.save}
         </Button>
         <Button
           size="sm"
-          title={words.checkHint}
+          title={words.tryNowHint}
           disabled={busy || !draft.name}
           onClick={() => void save(true)}
         >
-          {words.check}
+          {words.tryNow}
         </Button>
       </div>
     </div>

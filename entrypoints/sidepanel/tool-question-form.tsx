@@ -21,7 +21,7 @@ import {
   questionToolQuestions,
   questionToolSubmittedAnswers,
 } from "./question-state";
-import { withConfirmSubmitOptions } from "../../src/shared/teach/check";
+import { withConfirmSubmitOptions } from "../../src/shared/teach/try-run";
 
 export function QuestionToolForm({
   part,

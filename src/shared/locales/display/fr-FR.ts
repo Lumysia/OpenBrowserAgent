@@ -91,7 +91,7 @@ export const displayFrFR: DisplayMessages = {
       "Rien n’a été enregistré. Faites la tâche sur la page, puis arrêtez.",
     teachNoInstructions: "Le modèle n’a écrit aucune instruction. Réessayez.",
     teachGone: "Cet enregistrement n’existe plus.",
-    teachCheckTab: "L’onglet de la vérification n’a pas pu être ouvert.",
+    teachTryTab: "L’onglet de la compétence n’a pas pu être ouvert.",
     teachBusy:
       "Un autre enregistrement est ouvert. Enregistrez-le ou supprimez-le d’abord.",
     teachTabBusy:
