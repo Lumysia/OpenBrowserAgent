@@ -219,6 +219,12 @@ test("a long turn replays every result in full and hands each to the context eng
   );
 });
 
+test("a run without tools hands nothing to the context engine", () => {
+  const restored: RestoredOutput[] = [];
+  render(chat(), false, restored);
+  assert.deepEqual(restored, []);
+});
+
 test("unfinished calls get a result, and runs without tools replay text", () => {
   const stopped = chat();
   stopped[1].parts = [

@@ -124,6 +124,7 @@ export function createContextEngine(options: ContextEngineOptions) {
       const tokens = estimateMessageTokens(message);
       if (
         !droppedImages.has(message.toolCallId) &&
+        !masks.has(message.toolCallId) &&
         message.content.some((part) => part.type === "image")
       )
         images.push({

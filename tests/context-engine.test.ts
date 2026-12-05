@@ -174,6 +174,70 @@ test("a replayed output is masked to the same stub in every run, so the request 
   assert.deepEqual(await replayedRun(), await replayedRun());
 });
 
+test("an output is masked to the same stub live and when a later run replays it", async () => {
+  const cases = [
+    { name: "plain", text: page(1, 9_000), shown: undefined, note: "" },
+    {
+      name: "with a step note",
+      text: page(2, 9_000),
+      shown: undefined,
+      note: "\n\n[3 tool steps left]",
+    },
+    { name: "truncated", text: page(3, 60_000), shown: undefined, note: "" },
+  ];
+  const stubs = async (replay: boolean) => {
+    const { engine, messages, turn } = run();
+    const kept: string[] = [];
+    for (const [index, item] of cases.entries()) {
+      const id = `call-case-${index}`;
+      const input = { tabId: 7, case: item.name };
+      const shown = await (replay ? run().engine : engine).acceptToolOutput({
+        toolCallId: id,
+        toolName: "snapshot",
+        input,
+        text: item.text,
+        repeatable: false,
+      });
+      const text = `${shown.text}${item.note}`;
+      if (replay)
+        engine.restoreToolOutput({
+          toolCallId: id,
+          toolName: "snapshot",
+          input,
+          text,
+          artifact: shown.artifact,
+        });
+      messages.push(
+        {
+          ...assistantMessage(model),
+          content: [
+            { type: "toolCall", id, name: "snapshot", arguments: input },
+          ],
+        },
+        {
+          role: "toolResult",
+          toolCallId: id,
+          toolName: "snapshot",
+          content: [{ type: "text", text }],
+          isError: false,
+          timestamp: 0,
+        },
+      );
+      kept.push(id);
+    }
+    for (let index = 0; index < 6; index++) await turn(page(index));
+    return (await engine.transform(messages))
+      .filter(
+        (message) =>
+          message.role === "toolResult" && kept.includes(message.toolCallId),
+      )
+      .map(resultText);
+  };
+  const live = await stubs(false);
+  assert.ok(live.every((text) => text.startsWith("[Older output masked")));
+  assert.deepEqual(await stubs(true), live);
+});
+
 test("the request prefix stays byte-identical between turns", async () => {
   const { engine, messages, turn } = run();
   let previous: AgentMessage[] = [];
@@ -289,7 +353,7 @@ test("every screenshot of the latest parallel batch reaches the model", async ()
   assert.equal(imageCount(await engine.transform(messages)), 3);
 });
 
-test("a batch of five screenshots all reach the model, and the next batch removes them but the newest three", async () => {
+test("a batch of five screenshots all reach the model, even with older ones to drop", async () => {
   const { engine, messages, turn } = run();
   for (let shot = 1; shot <= 8; shot++)
     await turn(`shot ${shot}`, {}, "", "screenshot", true);
