@@ -212,9 +212,18 @@ test("saving needs content or a source, and the list marks the chat's own", asyn
   const list = await tool({ action: "list" });
   assert.match(
     list.text,
-    /^2 most recent downloads:\n#\d+ user\.pdf \(not started by you\): completed[^\n]*\n#\d+ plan\.md: completed/,
+    /^1 downloads in this chat, newest first\. Pass all: true[^\n]*\n#\d+ plan\.md: completed/,
   );
-  assert.equal(list.output.count, 2);
+  assert.doesNotMatch(list.text, /user\.pdf/);
+  assert.equal(list.output.count, 1);
+  const everything = await tool({ action: "list", all: true });
+  assert.match(
+    everything.text,
+    /^2 most recent downloads in the browser[^\n]*\n#\d+ user\.pdf \(not started by you\): completed[^\n]*\n#\d+ plan\.md: completed/,
+  );
+  assert.equal(everything.output.count, 2);
+  const other = await tool({ action: "list" }, { chatId: "chat-b" });
+  assert.match(other.text, /^No downloads in this chat\. Pass all: true/);
   assert.match((await tool({ action: "save" })).text, /Pass content/);
   assert.match(
     (await tool({ action: "save", source: "https://x.test/a.pdf" })).text,
@@ -233,6 +242,34 @@ test("saving needs content or a source, and the list marks the chat's own", asyn
     (await tool({ action: "explode" })).text,
     /action must be one of/,
   );
+});
+
+test("a listing keeps this chat's downloads and shortens their URLs", async () => {
+  const browser = downloadsBrowser();
+  const signed = `https://bucket.test/exports/q3.csv?X-Amz-Signature=${"a".repeat(240)}&X-Amz-Date=1`;
+  const first = tool({ action: "download", url: signed, timeoutSeconds: 5 });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const id = [...browser.items.keys()].at(-1)!;
+  browser.update(id, {
+    filename: "/d/q3.csv",
+    state: "complete",
+    fileSize: 9,
+    mime: "text/csv",
+  });
+  assert.match((await first).text, /q3\.csv\?X-Amz-Signature=a+/);
+  browser.add({ filename: "/d/old.pdf", state: "complete", exists: false });
+  const list = await tool({ action: "list" });
+  assert.match(
+    list.text,
+    /#\d+ q3\.csv: completed[^\n]* From https:\/\/bucket\.test\/exports\/q3\.csv\?…\./,
+  );
+  assert.doesNotMatch(list.text, /X-Amz|old\.pdf|use read with its URL/);
+  const all = await tool({ action: "list", all: true });
+  assert.match(
+    all.text,
+    /old\.pdf \(not started by you\): completed, but the file has since been moved or deleted/,
+  );
+  assert.doesNotMatch(all.text, /X-Amz/);
 });
 
 test("without a downloads API every action says so instead of failing", async () => {

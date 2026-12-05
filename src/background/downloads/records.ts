@@ -10,6 +10,7 @@ import { baseName, nameFromUrl } from "./filenames";
 
 export const CHOOSING_LOCATION_AFTER_MS = 1500;
 const URL_MAX_CHARS = 300;
+const LISTED_URL_MAX_CHARS = 90;
 const HTML_EXTENSION = /^(x?html?|mhtml?|shtml|php|aspx?|jsp)$/;
 
 const DOWNLOAD_WARNING = {
@@ -93,6 +94,22 @@ function shortUrl(url: string | undefined) {
   return url.length > URL_MAX_CHARS ? `${url.slice(0, URL_MAX_CHARS)}…` : url;
 }
 
+function listedUrl(url: string) {
+  try {
+    const { origin, pathname, search, hash } = new URL(url);
+    const path = `${origin}${pathname}`;
+    const cut =
+      path.length > LISTED_URL_MAX_CHARS
+        ? `${path.slice(0, LISTED_URL_MAX_CHARS)}…`
+        : path;
+    return search || hash ? `${cut}?…` : cut;
+  } catch {
+    return url.length > LISTED_URL_MAX_CHARS
+      ? `${url.slice(0, LISTED_URL_MAX_CHARS)}…`
+      : url;
+  }
+}
+
 const positive = (value: number | undefined) =>
   value !== undefined && value > 0 ? value : undefined;
 
@@ -173,10 +190,14 @@ const WARNING: Record<string, string> = {
     "Warning: the server sent a web page (text/html), not the file; it is probably a sign-in, error or landing page. Check it with read on the URL, or open the URL in a tab",
 };
 
-export function downloadLine(record: DownloadRecord) {
+export function downloadLine(
+  record: DownloadRecord,
+  options: { brief?: boolean } = {},
+) {
+  const show = options.brief ? listedUrl : (url: string) => url;
   const from =
     record.url && !/^(blob|data):/.test(record.url)
-      ? ` From ${record.finalUrl ? `${record.url} (redirected to ${record.finalUrl})` : record.url}.`
+      ? ` From ${record.finalUrl ? `${show(record.url)} (redirected to ${show(record.finalUrl)})` : show(record.url)}.`
       : "";
   const warning = record.warning ? ` ${WARNING[record.warning]}.` : "";
   return `#${record.id} ${record.name}${record.mine ? "" : " (not started by you)"}: ${DETAIL[record.status](record)}.${warning}${from}`;

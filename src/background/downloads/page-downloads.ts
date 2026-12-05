@@ -41,6 +41,6 @@ export function startedDownloadLines(
   if (!records.length) return [];
   return [
     `Started ${records.length === 1 ? "a download" : `${records.length} downloads`}:`,
-    ...records.map(downloadLine),
+    ...records.map((record) => downloadLine(record)),
   ];
 }

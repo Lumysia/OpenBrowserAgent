@@ -18,6 +18,7 @@ import { tabImagesZip } from "../downloads/images";
 import { downloadLine } from "../downloads/records";
 import { saveFile, startDownload } from "../downloads/start";
 import {
+  chatRecords,
   claimDownload,
   downloadOwner,
   downloadsApi,
@@ -54,6 +55,16 @@ function seconds(value: unknown, fallback: number) {
   );
 }
 
+function listHeading(count: number, all: boolean) {
+  if (all)
+    return count
+      ? `${count} most recent downloads in the browser, including ones the user or other chats started:`
+      : "No downloads found.";
+  return count
+    ? `${count} downloads in this chat, newest first. Pass all: true for every recent download in the browser. URLs are shortened; wait with a download's id shows its full URL.`
+    : "No downloads in this chat. Pass all: true to list the browser's recent downloads.";
+}
+
 function idArg(value: unknown) {
   const id = Number(value);
   return Number.isInteger(id) && id >= 0 ? id : undefined;
@@ -63,20 +74,26 @@ async function outcome(
   run: RunContext,
   action: string,
   records: DownloadRecord[],
-  lines: string[] = [],
-  extra: Record<string, unknown> = {},
+  options: {
+    lines?: string[];
+    extra?: Record<string, unknown>;
+    brief?: boolean;
+  } = {},
 ): Promise<ToolResult> {
+  const { lines = [], extra = {}, brief = false } = options;
   await markSeen(run, records);
-  const readable = records.some(
-    (record) =>
-      record.status === DOWNLOAD_STATUS.completed &&
-      !record.warning &&
-      /^https?:/.test(record.url || ""),
-  );
+  const readable =
+    !brief &&
+    records.some(
+      (record) =>
+        record.status === DOWNLOAD_STATUS.completed &&
+        !record.warning &&
+        /^https?:/.test(record.url || ""),
+    );
   return {
     text: [
       ...lines,
-      ...records.map(downloadLine),
+      ...records.map((record) => downloadLine(record, { brief })),
       ...(readable
         ? ["To read a downloaded file's content, use read with its URL."]
         : []),
@@ -100,7 +117,7 @@ async function started(
     signal,
   );
   if (!record) return fail(`Download ${id} disappeared from the browser.`);
-  return outcome(run, action, [record], [], extra);
+  return outcome(run, action, [record], { extra });
 }
 
 async function save(
@@ -192,28 +209,27 @@ const ACTIONS: Record<
   },
   async [DOWNLOAD_ACTION.list](input, run) {
     const query = trimmedString(input.query);
+    const all = input.all === true;
     const limit = clampInt(input.limit, {
       fallback: LIST_LIMIT,
       min: 1,
       max: MAX_LIST_LIMIT,
     });
-    const items = await downloadsApi().search({
-      orderBy: ["-startTime"],
-      limit,
-      ...(query ? { query: [query] } : {}),
+    const records = all
+      ? await recordsFor(
+          run,
+          await downloadsApi().search({
+            orderBy: ["-startTime"],
+            limit,
+            ...(query ? { query: [query] } : {}),
+          }),
+        )
+      : await chatRecords(run, { query, limit });
+    return outcome(run, DOWNLOAD_ACTION.list, records, {
+      lines: [listHeading(records.length, all)],
+      extra: { count: records.length, all },
+      brief: true,
     });
-    const records = await recordsFor(run, items);
-    return outcome(
-      run,
-      DOWNLOAD_ACTION.list,
-      records,
-      [
-        records.length
-          ? `${records.length} most recent downloads:`
-          : "No downloads found.",
-      ],
-      { count: records.length },
-    );
   },
   async [DOWNLOAD_ACTION.wait](input, run, signal) {
     const timeout = seconds(input.timeoutSeconds, WAIT_SECONDS);
@@ -222,14 +238,11 @@ const ACTIONS: Record<
     if (id === undefined) {
       const item = await unseenDownload(run, timeout, signal);
       if (!item)
-        return outcome(
-          run,
-          DOWNLOAD_ACTION.wait,
-          [],
-          [
+        return outcome(run, DOWNLOAD_ACTION.wait, [], {
+          lines: [
             `No download started within ${timeout / 1000} s. If a click should have started one, check the page (it may need another step or show an error), or download the file's URL directly.`,
           ],
-        );
+        });
       id = item.id;
       if (!(await downloadOwner(id))?.chat)
         await claimDownload(run, id, { url: item.url });
@@ -247,12 +260,9 @@ const ACTIONS: Record<
     const { record, error } = await ownRecord(run, input);
     if (error) return error;
     if (isFinishedDownload(record.status))
-      return outcome(
-        run,
-        DOWNLOAD_ACTION.cancel,
-        [record],
-        ["Nothing to cancel: it already ended."],
-      );
+      return outcome(run, DOWNLOAD_ACTION.cancel, [record], {
+        lines: ["Nothing to cancel: it already ended."],
+      });
     await downloadsApi().cancel(record.id);
     const after = (await findRecord(run, record.id)) || record;
     return outcome(run, DOWNLOAD_ACTION.cancel, [after]);
@@ -263,23 +273,17 @@ const ACTIONS: Record<
     const api = downloadsApi();
     const [item] = await api.search({ id: record.id });
     if (record.status === DOWNLOAD_STATUS.completed)
-      return outcome(
-        run,
-        DOWNLOAD_ACTION.retry,
-        [record],
-        ["Nothing to retry: it completed."],
-      );
+      return outcome(run, DOWNLOAD_ACTION.retry, [record], {
+        lines: ["Nothing to retry: it completed."],
+      });
     if (item?.canResume) {
       await api.resume(record.id);
       return started(run, DOWNLOAD_ACTION.retry, record.id, input, signal);
     }
     if (!isFinishedDownload(record.status))
-      return outcome(
-        run,
-        DOWNLOAD_ACTION.retry,
-        [record],
-        ["It is still running; wait for it, or cancel it first."],
-      );
+      return outcome(run, DOWNLOAD_ACTION.retry, [record], {
+        lines: ["It is still running; wait for it, or cancel it first."],
+      });
     const entry = await downloadOwner(record.id);
     const url = entry?.url || item?.url || "";
     if (!/^https?:/i.test(url))
@@ -311,7 +315,7 @@ export const downloadsTool: ToolDefinition = {
 - download: url (http/https; the browser's cookies apply, redirects are followed). Without filename the server's name is kept. Use this when you know the file's URL; a PDF that opens in a tab is not saved until you download its URL.
 - save: a file from content you write (filename with extension; encoding base64 for bytes) or from source: ${SAVE_SOURCES_HELP} (also generated images).
 - images: the tab's images as a zip.
-- list: recent downloads (query filters by name or URL).
+- list: this chat's downloads, newest first (all: true for every recent download in the browser; query filters by name or URL). URLs are shortened.
 - wait: by id; without id, the latest download a click started that you have not seen finish, or the next one to start (click with act first, then wait).
 - cancel, retry: a download you started (retry resumes or starts it again).
 filename and folder are relative to the Downloads folder. Started downloads are waited on for timeoutSeconds (default ${START_WAIT_SECONDS}; wait: ${WAIT_SECONDS}).`,
@@ -332,6 +336,10 @@ filename and folder are relative to the Downloads folder. Started downloads are 
       id: { type: "number", description: "A download id from a result." },
       query: { type: "string" },
       limit: { type: "number" },
+      all: {
+        type: "boolean",
+        description: "list: include downloads this chat did not start.",
+      },
       timeoutSeconds: { type: "number" },
     },
     ["action"],
