@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- When code the agent runs takes longer than its time limit, the agent is now told it ran over the limit and how to allow more time, instead of seeing an internal "interrupted" error. Code can also use `structuredClone` to copy data.
+
 - The agent's list of downloads now shows what it downloaded in the current chat, with shortened links, instead of everything the browser has ever downloaded. It can still list all recent downloads when you ask.
 
 ## 0.3.0 - 2026-11-21

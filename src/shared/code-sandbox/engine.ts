@@ -22,6 +22,7 @@ import {
 } from "./protocol";
 import { guestString, type Budget } from "./guest-string";
 import { installIntl } from "./intl-bridge";
+import { STRUCTURED_CLONE_SOURCE } from "./structured-clone";
 
 const PRELUDE = `(function (write, read, save, inputJson) {
   "use strict";
@@ -205,6 +206,14 @@ function install(
   };
   for (const handle of [pair, prelude, write, read, save, input])
     handle.dispose();
+  context
+    .unwrapResult(
+      context.evalCode(STRUCTURED_CLONE_SOURCE, "structured-clone.js", {
+        type: "global",
+        strict: true,
+      }),
+    )
+    .dispose();
   installIntl(context);
   return report;
 }

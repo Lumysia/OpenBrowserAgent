@@ -265,6 +265,7 @@ test("the model is told where the output was cut, with the real limit", () => {
       durationMs: 5,
     },
     { written: [{ path: "out/a.txt", chars: 3 }], failed: [] },
+    CODE_RUN_LIMITS.defaultTimeoutMs,
   );
   assert.ok(
     text.startsWith(
@@ -274,4 +275,80 @@ test("the model is told where the output was cut, with the real limit", () => {
   assert.match(text, /\nOutput:\nx{10}\nResult: "y"/);
   assert.ok(!text.includes("${"));
   assert.match(text, /Wrote workspace:out\/a\.txt \(3 chars\)\./);
+});
+
+test("a timed-out run says it ran over the limit and how to raise it", () => {
+  const stopped = run("while (true) {}", { timeoutMs: 300 });
+  const text = runCodeText(stopped, { written: [], failed: [] }, 10_000);
+  assert.match(text, /^\[The code was stopped after \d+ ms\]/);
+  assert.match(
+    text,
+    /Error: It ran over its 10 s time limit and was stopped\./,
+  );
+  assert.match(text, /pass timeoutMs \(up to 30000\)/);
+  assert.match(text, /Stopped at:/);
+  assert.doesNotMatch(text, /InternalError: interrupted/);
+  const longest = runCodeText(stopped, { written: [], failed: [] }, 30_000);
+  assert.match(longest, /30 s time limit/);
+  assert.match(longest, /longest a run may take/);
+  assert.doesNotMatch(longest, /pass timeoutMs/);
+  const memory = runCodeText(
+    run(`"x".repeat(2 ** 29).length`),
+    { written: [], failed: [] },
+    10_000,
+  );
+  assert.match(memory, /InternalError: out of memory[\s\S]*more than 128 MB/);
+});
+
+test("structuredClone copies data and refuses what cannot be cloned", () => {
+  const value = (code: string) => run(code).value;
+  assert.equal(value("typeof structuredClone"), '"function"');
+  assert.equal(
+    value(`const a = { n: 1, d: new Date(5), r: /x/gi, list: [1, [2]], m: new Map([[1, { z: 2 }]]), s: new Set([1, 2]), big: 10n === 10n };
+      const b = structuredClone(a);
+      b.list[1].push(3); b.m.get(1).z = 9;
+      JSON.stringify([a.list, a.m.get(1).z, b.d instanceof Date, b.d.getTime(), b.r.flags, [...b.s], b.m !== a.m])`),
+    '"[[1,[2]],2,true,5,\\"gi\\",[1,2],true]"',
+  );
+  assert.equal(
+    value(
+      `const a = { name: "loop" }; a.self = a; const b = structuredClone(a); String(b.self === b && b !== a)`,
+    ),
+    '"true"',
+  );
+  assert.equal(
+    value(
+      `const bytes = new Uint8Array([1, 2, 3]); const copy = structuredClone(bytes); copy[0] = 9; [bytes[0], copy[0], copy instanceof Uint8Array].join()`,
+    ),
+    '"1,9,true"',
+  );
+  assert.equal(
+    value(
+      `const e = structuredClone(new RangeError("bad")); [e instanceof RangeError, e.message].join()`,
+    ),
+    '"true,bad"',
+  );
+  assert.equal(
+    value(
+      `structuredClone(new (class Point { constructor() { this.x = 1 } })()).constructor === Object`,
+    ),
+    "true",
+  );
+  assert.equal(
+    value(
+      `try { structuredClone({ f() {} }) } catch (error) { error.name + ": " + error.message }`,
+    ),
+    '"DataCloneError: A function could not be cloned."',
+  );
+  assert.equal(
+    value(`try { structuredClone(Symbol("s")) } catch (error) { error.name }`),
+    '"DataCloneError"',
+  );
+  assert.equal(
+    value(
+      `try { structuredClone(new WeakMap()) } catch (error) { error.message }`,
+    ),
+    '"A WeakMap could not be cloned."',
+  );
+  assert.equal(value(`structuredClone(undefined) === undefined`), "true");
 });

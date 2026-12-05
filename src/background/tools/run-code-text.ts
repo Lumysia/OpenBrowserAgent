@@ -1,5 +1,12 @@
-import type { CodeRunResult } from "../../shared/code-sandbox/protocol";
-import { CODE_RUN_LIMITS } from "../../shared/config";
+import {
+  CODE_RUN_STOP,
+  type CodeRunResult,
+} from "../../shared/code-sandbox/protocol";
+import {
+  BYTES_PER_MIB,
+  CODE_RUN_LIMITS,
+  MS_PER_SECOND,
+} from "../../shared/config";
 import { workspaceSource } from "./source-handles";
 
 export type SavedFiles = {
@@ -9,16 +16,50 @@ export type SavedFiles = {
 
 const CUT_NOTE = `[Output cut: a run returns at most ${CODE_RUN_LIMITS.outputMaxChars} characters of output, result and error together.]`;
 
-export function runCodeText(result: CodeRunResult, saved: SavedFiles) {
-  const head = result.error
-    ? `[The code failed after ${result.durationMs} ms]`
-    : `[The code ran in ${result.durationMs} ms]`;
+function seconds(ms: number) {
+  return Number((ms / MS_PER_SECOND).toFixed(1));
+}
+
+function timeoutError(error: string, timeoutMs: number) {
+  const where = error.split("\n").slice(1).join("\n");
+  const advice =
+    timeoutMs < CODE_RUN_LIMITS.maxTimeoutMs
+      ? `If the work needs longer, pass timeoutMs (up to ${CODE_RUN_LIMITS.maxTimeoutMs}); otherwise make it do less.`
+      : `That is the longest a run may take: make the code do less work, for example by looping over less data per call.`;
+  return [
+    `It ran over its ${seconds(timeoutMs)} s time limit and was stopped. ${advice}`,
+    where && `Stopped at:\n${where}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function failureText(result: CodeRunResult, timeoutMs: number) {
+  if (!result.error) return undefined;
+  if (result.stopped === CODE_RUN_STOP.timeout)
+    return timeoutError(result.error, timeoutMs);
+  if (result.stopped === CODE_RUN_STOP.memory)
+    return `${result.error}\nThe code used more than ${CODE_RUN_LIMITS.memoryBytes / BYTES_PER_MIB} MB of memory and was stopped: handle the data in smaller pieces.`;
+  return result.error;
+}
+
+export function runCodeText(
+  result: CodeRunResult,
+  saved: SavedFiles,
+  timeoutMs: number,
+) {
+  const head = !result.error
+    ? `[The code ran in ${result.durationMs} ms]`
+    : result.stopped === CODE_RUN_STOP.timeout
+      ? `[The code was stopped after ${result.durationMs} ms]`
+      : `[The code failed after ${result.durationMs} ms]`;
+  const error = failureText(result, timeoutMs);
   return [
     head,
     result.outputTruncated && CUT_NOTE,
     result.output && `Output:\n${result.output}`,
     result.value !== undefined && `Result: ${result.value}`,
-    result.error && `Error: ${result.error}`,
+    error && `Error: ${error}`,
     ...saved.written.map(
       (file) => `Wrote ${workspaceSource(file.path)} (${file.chars} chars).`,
     ),
