@@ -1,4 +1,5 @@
 import { HEADING_TAGS } from "../shared/dom-vocabulary";
+import type { FrameSlot, Line } from "../shared/snapshot-lines";
 import { compact } from "../shared/text";
 import {
   children,
@@ -14,9 +15,9 @@ import {
   nameOf,
   roleOf,
 } from "./dom";
+import { frameSlot } from "./frames";
 import { nameSourceNote } from "./guessed-name";
 import { refFor } from "./refs";
-import { shownFieldValue } from "./secret-field";
 
 import {
   controlLine,
@@ -26,15 +27,10 @@ import {
   type SnapshotOptions,
 } from "./snapshot-controls";
 
-export type Line = { depth: number; text: string };
-
 const NAME_MAX = 100;
-const VALUE_MAX = 80;
 const BLOCK_TEXT_MAX = 2_000;
 const CELL_TEXT_MAX = 200;
-const SELECT_OPTIONS_SHOWN = 8;
 const VIEWPORT_MARGIN = 80;
-const TEXT_FIELD_ROLES = new Set(["textbox", "searchbox", "spinbutton"]);
 const TEXT_ROLES = new Set([
   "paragraph",
   "listitem",
@@ -54,9 +50,9 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
   let chars = 0;
   const limit = options.maxChars ?? Infinity;
   const full = () => chars > limit;
-  const push = (depth: number, text: string) => {
+  const push = (depth: number, text: string, frame?: FrameSlot) => {
     if (full()) return;
-    lines.push({ depth, text });
+    lines.push(frame ? { depth, text, frame } : { depth, text });
     chars += text.length + depth * 2 + 3;
   };
   const visible = (element: Element) =>
@@ -121,7 +117,8 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
       return;
     }
     if (role === "iframe") {
-      push(depth, frameLine(element as HTMLIFrameElement));
+      const frame = element as HTMLIFrameElement;
+      push(depth, frameLine(frame), frameSlot(frame));
       return;
     }
     if (role === "video" || role === "audio") {
@@ -221,22 +218,7 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
 function frameLine(frame: HTMLIFrameElement) {
   const name = nameOf(frame, "iframe");
   const url = frame.getAttribute("src") ? frame.src : "";
-  return `- iframe${name ? ` "${clip(name, NAME_MAX)}"` : ""}${url ? ` ${url}` : ""} (content not included${url ? "; open its URL in a tab to read it" : ""})`;
-}
-
-export function renderLines({
-  lines,
-  truncated,
-}: {
-  lines: Line[];
-  truncated?: boolean;
-}) {
-  const text = lines
-    .map((line) => `${"  ".repeat(line.depth)}${line.text}`)
-    .join("\n");
-  return truncated
-    ? `${text}\n[Snapshot cut at ${text.length} characters: the rest is missing. Use find, or snapshot ref= on a later part.]`
-    : text;
+  return `- iframe${name ? ` "${clip(name, NAME_MAX)}"` : ""}${url ? ` ${url}` : ""}`;
 }
 
 function inlineText(
@@ -323,7 +305,12 @@ function hasBlockContent(element: Element): boolean {
   for (const child of children(element)) {
     if (!(child instanceof Element) || isHidden(child)) continue;
     const role = roleOf(child);
-    if (role === "heading" || CONTAINER_ROLES.has(role)) return true;
+    if (
+      role === "heading" ||
+      CONTAINER_ROLES.has(role) ||
+      OWN_LINE_ROLES.has(role)
+    )
+      return true;
     if (child.localName === "table") return true;
     if (isBlock(child)) return true;
     if (!isInteractive(child, role) && hasBlockContent(child)) return true;

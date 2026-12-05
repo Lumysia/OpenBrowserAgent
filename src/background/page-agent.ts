@@ -6,6 +6,7 @@ import { PAGE_SCRIPT } from "../shared/page-scripts";
 import { withLock } from "../shared/locks";
 import { sessionRecord } from "../shared/session-record";
 import { STORAGE_KEYS } from "../shared/storage-keys";
+import { TOP_FRAME_ID } from "../shared/page-refs";
 import type { PageAgentReply } from "../page";
 import type { RunTab } from "./run-tab";
 
@@ -14,13 +15,13 @@ const CALL_TIMEOUT_MS = 30_000;
 
 export class PageError extends Error {}
 
-const refFloor = sessionRecord<number>(STORAGE_KEYS.pageRefFloor, () => 0);
+const floorStore = sessionRecord<number>(STORAGE_KEYS.pageRefFloor, () => 0);
 const REF_FLOOR_LOCK = "page-ref-floor";
 const blockedTabs = new Set<number>();
 
 async function raiseFloor(value: number | undefined) {
   if (!value) return;
-  await refFloor
+  await floorStore
     .update((floor) => Math.max(Number(floor) || 0, value))
     .catch(() => undefined);
 }
@@ -57,6 +58,10 @@ function pageErrorFrom(tabId: number, error: unknown) {
     return new PageError(unreadable(tabId));
   if (/no tab with id/i.test(message))
     return new PageError(`Tab ${tabId} was closed.`);
+  if (/no frame with id/i.test(message))
+    return new PageError(
+      `That frame of tab ${tabId} is gone: the page removed or reloaded it.`,
+    );
   return new PageError(message);
 }
 
@@ -93,58 +98,155 @@ function inTabOrder<T>(tabId: number, task: () => Promise<T>): Promise<T> {
   return withLock(`page-tab:${tabId}`, task);
 }
 
-export function callPage<T = unknown>(
+export type PageTarget = number | { tabId: number; frameId: number };
+
+export type FrameCall = {
+  frameId: number;
+  optional: boolean;
+  args?: Record<string, unknown>;
+};
+
+export type FrameReply = {
+  frameId: number;
+  value: unknown;
+  frameIndex: number;
+  title: string;
+  url: string;
+};
+
+const frameTarget = (target: PageTarget) =>
+  typeof target === "number"
+    ? { tabId: target, frameId: TOP_FRAME_ID }
+    : target;
+
+function injectAgent(tabId: number, frameId: number) {
+  return () =>
+    getBrowserApi().scripting.executeScript({
+      target: { tabId, frameIds: [frameId] },
+      files: [PAGE_SCRIPT.pageAgent],
+    });
+}
+
+function invokeAgent(
   tabId: number,
+  frameId: number,
+  method: string,
+  args: Record<string, unknown>,
+) {
+  return async () => {
+    const [result] = await getBrowserApi().scripting.executeScript({
+      target: { tabId, frameIds: [frameId] },
+      func: (name: string, values: Record<string, unknown>) =>
+        (
+          globalThis as unknown as {
+            __obaPageAgent: (
+              name: string,
+              values: Record<string, unknown>,
+            ) => unknown;
+          }
+        ).__obaPageAgent(name, values),
+      args: [method, { ...args, frameId }],
+    });
+    return result?.result as PageAgentReply | undefined;
+  };
+}
+
+function inFrame<T>(
+  tabId: number,
+  frame: FrameCall,
+  call: () => Promise<T>,
+  ms: number,
+  signal?: AbortSignal,
+): Promise<T | undefined> {
+  if (!frame.optional) return bounded(tabId, call, ms, signal);
+  return withCancellationTimeout(call, ms, "frame timeout", signal).catch(
+    () => {
+      signal?.throwIfAborted();
+      return undefined;
+    },
+  );
+}
+
+function replyValue(reply: PageAgentReply | undefined, frameId: number) {
+  if (!reply)
+    throw new PageError(
+      "The page did not answer; it may still be loading. Try again.",
+    );
+  if (!reply.ok) throw new PageError(reply.error);
+  return {
+    frameId,
+    value: reply.value,
+    frameIndex: reply.frameIndex,
+    title: reply.title,
+    url: reply.url,
+  };
+}
+
+export function callFrames(
+  tabId: number,
+  frames: FrameCall[],
+  method: string,
+  args: Record<string, unknown> = {},
+  signal?: AbortSignal,
+): Promise<FrameReply[]> {
+  return inTabOrder(tabId, async () => {
+    signal?.throwIfAborted();
+    const injected = await Promise.all(
+      frames.map((frame) =>
+        inFrame(
+          tabId,
+          frame,
+          injectAgent(tabId, frame.frameId),
+          INJECT_TIMEOUT_MS,
+          signal,
+        ),
+      ),
+    );
+    const ready = frames.filter((_, index) => injected[index]);
+    return withLock(REF_FLOOR_LOCK, async () => {
+      const refFloor = Number(await floorStore.get()) || 0;
+      const values = { ...args, refFloor };
+      const replies = await Promise.all(
+        ready.map((frame) =>
+          inFrame(
+            tabId,
+            frame,
+            invokeAgent(tabId, frame.frameId, method, {
+              ...values,
+              ...frame.args,
+            }),
+            CALL_TIMEOUT_MS,
+            signal,
+          ),
+        ),
+      );
+      await raiseFloor(
+        Math.max(0, ...replies.map((reply) => reply?.refCounter || 0)),
+      );
+      return ready.flatMap((frame, index) => {
+        const reply = replies[index];
+        if (frame.optional && !reply?.ok) return [];
+        return [replyValue(reply, frame.frameId)];
+      });
+    });
+  });
+}
+
+export async function callPage<T = unknown>(
+  target: PageTarget,
   method: string,
   args: Record<string, unknown> = {},
   signal?: AbortSignal,
 ): Promise<{ value: T; title: string; url: string }> {
-  return inTabOrder(tabId, async () => {
-    signal?.throwIfAborted();
-    const api = getBrowserApi();
-    await bounded(
-      tabId,
-      () =>
-        api.scripting.executeScript({
-          target: { tabId },
-          files: [PAGE_SCRIPT.pageAgent],
-        }),
-      INJECT_TIMEOUT_MS,
-      signal,
-    );
-    const reply = await withLock(REF_FLOOR_LOCK, async () => {
-      const floor = Number(await refFloor.get()) || 0;
-      return bounded(
-        tabId,
-        async () => {
-          const [result] = await api.scripting.executeScript({
-            target: { tabId },
-            func: (name: string, values: Record<string, unknown>) =>
-              (
-                globalThis as unknown as {
-                  __obaPageAgent: (
-                    name: string,
-                    values: Record<string, unknown>,
-                  ) => unknown;
-                }
-              ).__obaPageAgent(name, values),
-            args: [method, { ...args, refFloor: floor }],
-          });
-          const value = result?.result as PageAgentReply | undefined;
-          await raiseFloor(value?.refCounter);
-          return value;
-        },
-        CALL_TIMEOUT_MS,
-        signal,
-      );
-    });
-    if (!reply)
-      throw new PageError(
-        "The page did not answer; it may still be loading. Try again.",
-      );
-    if (!reply.ok) throw new PageError(reply.error);
-    return { value: reply.value as T, title: reply.title, url: reply.url };
-  });
+  const { tabId, frameId } = frameTarget(target);
+  const [reply] = await callFrames(
+    tabId,
+    [{ frameId, optional: false }],
+    method,
+    args,
+    signal,
+  );
+  return { value: reply.value as T, title: reply.title, url: reply.url };
 }
 
 export function callMainWorld<A extends unknown[], R>(
@@ -152,14 +254,14 @@ export function callMainWorld<A extends unknown[], R>(
   func: (...args: A) => R,
   args: A,
   signal?: AbortSignal,
-): Promise<R> {
+): Promise<R[]> {
   return inTabOrder(tabId, async () => {
     signal?.throwIfAborted();
-    const [result] = await bounded(
+    const results = await bounded(
       tabId,
       () =>
         getBrowserApi().scripting.executeScript({
-          target: { tabId },
+          target: { tabId, allFrames: true },
           world: "MAIN",
           func,
           args,
@@ -167,7 +269,7 @@ export function callMainWorld<A extends unknown[], R>(
       INJECT_TIMEOUT_MS,
       signal,
     );
-    return result?.result as R;
+    return results.map((result) => result.result as R);
   });
 }
 

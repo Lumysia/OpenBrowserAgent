@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchLines } from "../src/page/search";
+import { matchLines } from "../src/shared/line-search";
 
 const lines = [
   "text [e1]: TEST_TOKEN TEST_TOKEN",

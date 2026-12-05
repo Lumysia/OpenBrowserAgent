@@ -5,12 +5,8 @@ import { clip } from "./dom";
 import { parseKeyChord } from "../shared/keys";
 import { click, drag, hover } from "./pointer-actions";
 import { scroll } from "./scrolling";
-import {
-  FILE_PICKER_REFUSAL,
-  upload,
-  withoutFilePicker,
-  type UploadFile,
-} from "./file-inputs";
+import { FILE_PICKER_REFUSAL } from "../shared/file-picker";
+import { upload, withoutFilePicker, type UploadFile } from "./file-inputs";
 import { isFileInput } from "./snapshot-controls";
 import { RefError, resolveRef } from "./refs";
 import { shownFieldValue } from "./secret-field";

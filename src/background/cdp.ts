@@ -6,7 +6,7 @@ export type CdpSend = (
 ) => Promise<Record<string, any>>;
 
 type Debuggee = chrome.debugger.Debuggee;
-export type CdpHold = "emulation" | "capture";
+export type CdpHold = "emulation" | "capture" | "picker";
 type Retained = {
   target: Debuggee;
   onDetach: (source: Debuggee) => void;

@@ -1,4 +1,5 @@
 import { HEADING_SELECTOR } from "../shared/dom-vocabulary";
+import { frameOfRef, refPrefix, TOP_FRAME_ID } from "../shared/page-refs";
 import { containerOf } from "./container";
 import {
   clip,
@@ -15,6 +16,7 @@ type Entry = { element: WeakRef<Element>; meaning?: Meaning };
 const byRef = new Map<string, Entry>();
 const byElement = new WeakMap<Element, string>();
 let counter = 0;
+let frameId = TOP_FRAME_ID;
 let notes: string[] = [];
 
 const NAME_MAX = 60;
@@ -25,6 +27,11 @@ export class RefError extends Error {}
 export function raiseFloor(floor: unknown) {
   const value = Number(floor);
   if (Number.isFinite(value) && value > counter) counter = Math.trunc(value);
+}
+
+export function setRefFrame(value: unknown) {
+  const id = Number(value);
+  if (Number.isInteger(id) && id >= 0) frameId = id;
 }
 
 export function refCounter() {
@@ -42,7 +49,7 @@ function meaningOf(element: Element): Meaning | undefined {
 export function refFor(element: Element) {
   const existing = byElement.get(element);
   if (existing) return existing;
-  const ref = `e${++counter}`;
+  const ref = `${refPrefix(frameId)}e${++counter}`;
   byElement.set(element, ref);
   byRef.set(ref, {
     element: new WeakRef(element),
@@ -108,6 +115,8 @@ export function resolveRef(value: unknown): Element {
     return selected;
   }
   const entry = byRef.get(ref);
+  if (!entry && frameOfRef(ref) !== frameId)
+    throw new RefError(`Ref ${ref} belongs to another frame of this page.`);
   if (!entry)
     throw new RefError(
       `Ref ${ref} is not on this page: the page navigated or reloaded, or the ref is from another tab. Take a new snapshot and use its refs.`,
