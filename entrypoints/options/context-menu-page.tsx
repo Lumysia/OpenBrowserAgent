@@ -49,7 +49,7 @@ export function ContextMenuPage() {
     <div className="stack">
       <SettingsPageHeader
         icon={<MousePointerClick />}
-        title={s.settingsTitle}
+        title={t.settings.rightClick}
         description={s.settingsDescription}
       />
       <SettingSwitchCard

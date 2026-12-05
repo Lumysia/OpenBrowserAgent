@@ -26,8 +26,6 @@ import { SetupPathStep } from "./setup-path-step";
 import { SetupProviderStep } from "./setup-provider-step";
 import { SETUP_STEP_HEADINGS } from "./setup-step-headings";
 import { SetupSyncStep } from "./setup-sync-step";
-import { TranslateIntoSection } from "./translate-into";
-import { UiLanguageSection } from "./ui-language-section";
 import { useOpenSidePanel } from "./use-open-side-panel";
 import type { SetupBusyReport } from "./use-setup-busy";
 import { useSetupProgress } from "./use-setup-progress";
@@ -104,12 +102,6 @@ export function SetupWizard() {
     if (next) goTo(next);
   };
   const bodies: Record<SetupStep, ReactNode> = {
-    language: (
-      <>
-        <UiLanguageSection />
-        <TranslateIntoSection />
-      </>
-    ),
     path: (
       <SetupPathStep
         path={progress.path}

@@ -67,8 +67,6 @@ test(
         (key) => chrome.storage.local.set({ [key]: "en-US" }),
         STORAGE_KEYS.language,
       );
-      await atStep(setup, t.setup.languageTitle);
-      await clickElement(setup, ".setup-forward");
       await atStep(setup, t.setup.pathTitle);
 
       await newUserProviderStep(setup);

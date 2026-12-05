@@ -99,7 +99,7 @@ test(
           (await page.call(() => location.hash)) === OPTIONS_HASH.contextMenu,
       );
       await poll(async () =>
-        (await texts(page, "h1")).includes(t.contextMenu.settingsTitle),
+        (await texts(page, "h1")).includes(t.settings.rightClick),
       );
 
       await clickElement(page, SUB_PAGES, { text: t.options.skills });

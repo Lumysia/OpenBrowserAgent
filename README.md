@@ -51,7 +51,7 @@ You bring your own model, from a cloud provider with your own API key or running
 
 - The toolbar button opens a small menu for the current site: translate the page, turn the smart bar on for the site, translate the video's subtitles, choose the "Translate into" language, or open the side panel. Ctrl+Shift+Y (Command+Shift+Y on macOS) opens the side panel directly.
 - The right-click menu can ask about or summarize the page, translate the page, a selection or a video's subtitles, search the web, summarize a linked page and copy the page as Markdown. Each item can be turned off.
-- A guided setup on install covers languages, an AI provider, what to add to web pages and keyboard shortcuts, or connects sync if you already use OpenBrowserAgent on another device.
+- A guided setup on install covers an AI provider, what to add to web pages and keyboard shortcuts, or connects sync if you already use OpenBrowserAgent on another device.
 
 ### Extend it with skills, MCP and local tools
 

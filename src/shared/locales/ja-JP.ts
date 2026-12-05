@@ -510,7 +510,6 @@ export const jaJP: LocaleMessages = {
     saveFile: "ファイルを保存",
     deleteFile: "ファイルを削除",
     updatedAt: "更新日時",
-    skillSize: "スキルサイズ",
     skillCheck: {
       entry: { ok: "SKILL.md があります", failed: "SKILL.md がありません" },
       name: {
@@ -537,9 +536,9 @@ export const jaJP: LocaleMessages = {
       manual: { label: "手動", hint: "/ または + で選んだときだけ使います" },
       off: { label: "オフ", hint: "使いません" },
     },
-    skillListOverBudget: "スキル一覧が長すぎます",
-    skillListOverBudgetDescription:
-      "「自動」スキルの説明が {chars}/{limit} 文字を使っています。あまり使わないスキルを「手動」にするか、説明を短くしてください。",
+    tooManyAutoSkills: "自動のスキルが多すぎます",
+    tooManyAutoSkillsDescription:
+      "「自動」のスキルが {limit} 個を超えており、エージェントはリクエストごとに長い一覧を読むことになります。あまり使わないスキルを「手動」または「オフ」にしてください。",
     languageDescription: "拡張機能の UI で使用する言語を選択します。",
     colorScheme: "配色",
     colorSchemeDescription:

@@ -265,10 +265,6 @@ export function validateSkill(skill: Skill) {
   ];
 }
 
-export function skillPackageBytes(skill: Skill) {
-  return new TextEncoder().encode(JSON.stringify(normalizeSkill(skill))).length;
-}
-
 export function normalizeSkillName(value: string) {
   return value
     .toLowerCase()

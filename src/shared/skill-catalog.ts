@@ -1,5 +1,5 @@
 import { BUILTIN_SKILLS } from "./builtin-skills";
-import { SKILL_DESCRIPTION_MAX_CHARS, SKILL_LISTING_MAX_CHARS } from "./config";
+import { SKILL_DESCRIPTION_MAX_CHARS, SKILL_LISTED_MAX } from "./config";
 import { copySkill, normalizeSkillName } from "./skills";
 import type { Skill, SkillInvokeMode, SkillSettings } from "./types";
 
@@ -110,6 +110,10 @@ export function forgetSkillSettings(settings: SkillSettings, id: string) {
   return next;
 }
 
+export function listedSkillsOverLimit(entries: SkillEntry[]) {
+  return listedSkills(entries).length > SKILL_LISTED_MAX;
+}
+
 export function skillListingLine(skill: Skill) {
   const description = skill.description.replace(/\s+/g, " ").trim();
   return `- ${skill.name}: ${
@@ -117,9 +121,4 @@ export function skillListingLine(skill: Skill) {
       ? `${description.slice(0, SKILL_DESCRIPTION_MAX_CHARS - 1).trimEnd()}…`
       : description
   }`;
-}
-
-export function skillListingSize(skills: Skill[]) {
-  const chars = skills.map(skillListingLine).join("\n").length;
-  return { chars, overBudget: chars > SKILL_LISTING_MAX_CHARS };
 }

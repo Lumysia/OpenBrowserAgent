@@ -7,17 +7,15 @@ import { skillsTool } from "../src/background/tools/skills";
 import type { ToolContext } from "../src/background/tools/types";
 import { DEFAULT_AGENT } from "../src/shared/agents";
 import { BUILTIN_SKILLS } from "../src/shared/builtin-skills";
-import {
-  SKILL_DESCRIPTION_MAX_CHARS,
-  SKILL_LISTING_MAX_CHARS,
-} from "../src/shared/config";
+import { SKILL_DESCRIPTION_MAX_CHARS } from "../src/shared/config";
 import {
   availableSkills,
   listedSkills,
+  listedSkillsOverLimit,
   resolveSkillCatalog,
   setSkillInvokeMode,
   skillListingLine,
-  skillListingSize,
+  type SkillEntry,
 } from "../src/shared/skill-catalog";
 import {
   createSkillPackage,
@@ -196,28 +194,45 @@ test("a manual skill is left out of the prompt but works when picked", () => {
   );
 });
 
-test("long descriptions are cut and an over-budget list is reported", () => {
+test("descriptions reach the prompt up to the 1,024 characters of the specification, and not beyond", () => {
+  assert.equal(SKILL_DESCRIPTION_MAX_CHARS, 1_024);
+  const whole = createSkillPackage({
+    name: "whole",
+    description: "x".repeat(1_024),
+  });
   const long = createSkillPackage({
     name: "long",
-    description: "x".repeat(SKILL_DESCRIPTION_MAX_CHARS * 2),
+    description: "y".repeat(1_025),
   });
-  assert.ok(skillListingLine(long).length < SKILL_DESCRIPTION_MAX_CHARS + 20);
-  assert.equal(skillListingSize(BUILTIN_SKILLS).overBudget, false);
+  assert.equal(skillListingLine(whole), `- whole: ${"x".repeat(1_024)}`);
+  assert.equal(skillListingLine(long), `- long: ${"y".repeat(1_023)}…`);
   const many = Array.from({ length: 40 }, (_, index) =>
     createSkillPackage({
       name: `skill-${index}`,
-      description: "y".repeat(SKILL_DESCRIPTION_MAX_CHARS),
+      description: "z".repeat(SKILL_DESCRIPTION_MAX_CHARS),
     }),
   );
-  const size = skillListingSize(many);
-  assert.ok(size.chars > SKILL_LISTING_MAX_CHARS);
-  assert.equal(size.overBudget, true);
   const system = createSystemPrompt({
     agent: DEFAULT_AGENT,
     skills: many,
     bridges: 0,
   });
   assert.match(system, /skill-39/);
+  assert.ok(system.includes("z".repeat(SKILL_DESCRIPTION_MAX_CHARS)));
+});
+
+test("a warning shows only past 100 skills on Auto", () => {
+  const entries = (count: number): SkillEntry[] =>
+    Array.from({ length: count }, (_, index) => ({
+      skill: createSkillPackage({
+        name: `skill-${index}`,
+        description: "Does a thing",
+      }),
+      source: "user",
+      invoke: "auto",
+    }));
+  assert.equal(listedSkillsOverLimit(entries(100)), false);
+  assert.equal(listedSkillsOverLimit(entries(101)), true);
 });
 
 test("the slash picker filters skills and the rest of the text is the request", () => {

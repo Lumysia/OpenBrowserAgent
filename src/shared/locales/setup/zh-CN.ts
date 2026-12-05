@@ -7,7 +7,6 @@ export const setupZhCN: SetupMessages = {
   progressLabel: "设置步骤",
   progressStep: "第 {current} 步，共 {total} 步：{step}",
   steps: {
-    language: "语言",
     path: "开始方式",
     provider: "AI 提供商",
     pages: "网页功能",
@@ -19,9 +18,6 @@ export const setupZhCN: SetupMessages = {
   back: "上一步",
   next: "下一步",
   skipStep: "跳过",
-  languageTitle: "选择语言",
-  languageDescription:
-    "扩展程序的界面语言，以及网页翻译成的语言。大多数人保持默认即可。",
   pathTitle: "以前用过 OpenBrowserAgent 吗？",
   pathDescription:
     "如果你在另一台设备上使用它，同步会把你的 AI 提供商、智能体和对话带到这里。",

@@ -25,7 +25,6 @@ import { storage } from "../../src/shared/storage";
 import type { McpServerConfig } from "../../src/shared/types";
 import {
   Accordion,
-  Badge,
   Button,
   CardDescription,
   EmptyState,
@@ -208,7 +207,6 @@ export function McpPage() {
               <SettingsSummary
                 icon={<Plug size={18} />}
                 title={server.name || t.options.newMcpServer}
-                badges={<Badge title={server.id}>{server.id}</Badge>}
                 description={
                   mcpServerDescription(server, t) ||
                   server.url ||

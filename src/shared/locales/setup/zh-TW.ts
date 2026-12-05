@@ -7,7 +7,6 @@ export const setupZhTW: SetupMessages = {
   progressLabel: "設定步驟",
   progressStep: "第 {current} 步，共 {total} 步：{step}",
   steps: {
-    language: "語言",
     path: "開始方式",
     provider: "AI 提供者",
     pages: "網頁功能",
@@ -19,9 +18,6 @@ export const setupZhTW: SetupMessages = {
   back: "上一步",
   next: "下一步",
   skipStep: "略過",
-  languageTitle: "選擇語言",
-  languageDescription:
-    "擴充功能的介面語言，以及網頁翻譯成的語言。大多數人保留預設即可。",
   pathTitle: "以前用過 OpenBrowserAgent 嗎？",
   pathDescription:
     "如果你在另一台裝置上使用它，同步會把你的 AI 提供者、智慧體和對話帶到這裡。",

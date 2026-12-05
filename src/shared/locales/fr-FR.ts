@@ -537,7 +537,6 @@ export const frFR: LocaleMessages = {
     saveFile: "Enregistrer le fichier",
     deleteFile: "Supprimer le fichier",
     updatedAt: "Mis à jour",
-    skillSize: "Taille de la compétence",
     skillCheck: {
       entry: { ok: "SKILL.md existe", failed: "SKILL.md est manquant" },
       name: {
@@ -571,9 +570,9 @@ export const frFR: LocaleMessages = {
       },
       off: { label: "Désactivée", hint: "Jamais utilisée" },
     },
-    skillListOverBudget: "La liste des compétences est longue",
-    skillListOverBudgetDescription:
-      "Les descriptions des compétences Auto occupent {chars} caractères sur {limit}. Passez les moins utiles en Manuelle ou raccourcissez-les.",
+    tooManyAutoSkills: "Beaucoup de compétences sont en Auto",
+    tooManyAutoSkillsDescription:
+      "Plus de {limit} compétences sont en Auto : l’agent lit une très longue liste avant chaque requête. Passez les moins utiles en Manuelle ou Désactivée.",
     languageDescription: "Choisissez la langue de l’interface de l’extension.",
     colorScheme: "Palette de couleurs",
     colorSchemeDescription:

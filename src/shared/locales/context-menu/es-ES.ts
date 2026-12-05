@@ -17,7 +17,6 @@ export const contextMenuEsES: ContextMenuLocaleMessages = {
     "No se ha podido copiar al portapapeles. Haz clic en la página y vuelve a intentarlo.",
   copyUnavailable:
     "No se puede copiar esta página: el navegador no permite que las extensiones la lean.",
-  settingsTitle: "Menú contextual",
   settingsDescription:
     "Acciones de OpenBrowserAgent en el menú que se abre al hacer clic derecho en una página.",
   enable: "Mostrar en el menú contextual",

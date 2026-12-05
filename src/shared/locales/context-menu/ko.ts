@@ -17,7 +17,6 @@ export const contextMenuKo: ContextMenuLocaleMessages = {
     "클립보드에 복사하지 못했습니다. 페이지를 클릭한 후 다시 시도하세요.",
   copyUnavailable:
     "이 페이지는 복사할 수 없습니다. 브라우저가 확장 프로그램의 읽기를 허용하지 않습니다.",
-  settingsTitle: "컨텍스트 메뉴",
   settingsDescription:
     "페이지를 마우스 오른쪽 버튼으로 클릭할 때 메뉴에 표시되는 OpenBrowserAgent 작업입니다.",
   enable: "컨텍스트 메뉴에 표시",

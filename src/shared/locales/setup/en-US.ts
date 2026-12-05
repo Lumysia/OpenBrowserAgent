@@ -7,7 +7,6 @@ export const setupEnUS = {
   progressLabel: "Setup steps",
   progressStep: "Step {current} of {total}: {step}",
   steps: {
-    language: "Language",
     path: "New or returning",
     provider: "AI provider",
     pages: "On web pages",
@@ -19,9 +18,6 @@ export const setupEnUS = {
   back: "Back",
   next: "Next",
   skipStep: "Skip",
-  languageTitle: "Choose your languages",
-  languageDescription:
-    "The extension’s language, and the language pages are translated into. Most people keep both as they are.",
   pathTitle: "Have you used OpenBrowserAgent before?",
   pathDescription:
     "If you use it on another device, sync brings your AI providers, agents and chats here.",

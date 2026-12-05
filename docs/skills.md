@@ -47,11 +47,11 @@ If you sync with a device that still runs OpenBrowserAgent 0.2.0, editing a reco
 Open **Settings → Agents & skills → Skills**. For each skill you can choose:
 
 - **Auto**: the agent uses it when a request fits (the default).
-- **Manual**: only when you pick it with `/` or "+". Manual skills are not listed to the agent, which keeps requests a little smaller.
+- **Manual**: only when you pick it with `/` or "+". The agent does not see Manual skills on its own.
 - **Off**: never used.
 
 Built-in skills can't be edited. **Customize** makes your own copy with the same name, which replaces the built-in until you delete it; **Revert to built-in** deletes the copy.
 
 You can also create skills, import `.zip` or `.skill` packages and download skills there. In a chat, ask the agent to "save what we just did as a skill" to turn a finished task into one.
 
-If the descriptions of your Auto skills get long, the Skills page shows a warning: set skills you rarely need to Manual, or shorten their descriptions.
+A skill description may be up to 1,024 characters, the limit of the SKILL.md format, and the agent sees all of it. With more than 100 skills on Auto the Skills page shows a warning: set the ones you rarely need to Manual or Off.

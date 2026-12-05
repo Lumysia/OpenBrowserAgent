@@ -17,16 +17,15 @@ import {
   FileText,
   Plus,
 } from "lucide-react";
-import { SKILL_LISTING_MAX_CHARS } from "../../src/shared/config";
+import { SKILL_LISTED_MAX } from "../../src/shared/config";
 import { type Messages } from "../../src/shared/i18n";
 import {
   customizeBuiltinSkill,
   forgetSkillSettings,
   inheritSkillSettings,
-  listedSkills,
+  listedSkillsOverLimit,
   setSkillInvokeMode,
   SKILL_INVOKE_MODES,
-  skillListingSize,
   type SkillEntry,
 } from "../../src/shared/skill-catalog";
 import {
@@ -34,11 +33,10 @@ import {
   duplicateSkill,
   normalizeSkill,
   normalizeSkillName,
-  skillPackageBytes,
   skillTooLarge,
   validateSkill,
 } from "../../src/shared/skills";
-import { formatBytes, formatDateTime } from "../../src/shared/format";
+import { formatDateTime } from "../../src/shared/format";
 import type { Skill, SkillInvokeMode } from "../../src/shared/types";
 import {
   Accordion,
@@ -76,7 +74,6 @@ export function SkillsPage() {
 
   if (!entries) return null;
   const t = useMessages();
-  const listing = skillListingSize(listedSkills(entries));
 
   function addSkill(skill: Skill) {
     setSkills((items) => [...items, skill]);
@@ -185,12 +182,13 @@ export function SkillsPage() {
           </>
         }
       />
-      {listing.overBudget && (
+      {listedSkillsOverLimit(entries) && (
         <Notice
-          title={t.options.skillListOverBudget}
-          description={t.options.skillListOverBudgetDescription
-            .replace("{chars}", String(listing.chars))
-            .replace("{limit}", String(SKILL_LISTING_MAX_CHARS))}
+          title={t.options.tooManyAutoSkills}
+          description={t.options.tooManyAutoSkillsDescription.replace(
+            "{limit}",
+            String(SKILL_LISTED_MAX),
+          )}
         />
       )}
       {importError && (
@@ -311,10 +309,6 @@ function SkillItem({
                   {formatSkillDate(locale, draft.updatedAt)}
                 </Badge>
               )}
-              <Badge>
-                {t.options.skillSize}:{" "}
-                {formatBytes(locale, skillPackageBytes(draft), "kb")}
-              </Badge>
             </span>
           </span>
           {!!checks.length && (

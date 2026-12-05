@@ -7,7 +7,6 @@ export const setupFrFR: SetupMessages = {
   progressLabel: "Étapes de configuration",
   progressStep: "Étape {current} sur {total} : {step}",
   steps: {
-    language: "Langue",
     path: "Nouveau ou habitué",
     provider: "Fournisseur d’IA",
     pages: "Sur les pages",
@@ -19,9 +18,6 @@ export const setupFrFR: SetupMessages = {
   back: "Retour",
   next: "Suivant",
   skipStep: "Passer",
-  languageTitle: "Choisissez vos langues",
-  languageDescription:
-    "La langue de l’extension et celle dans laquelle les pages sont traduites. La plupart des gens gardent les deux telles quelles.",
   pathTitle: "Avez-vous déjà utilisé OpenBrowserAgent ?",
   pathDescription:
     "Si vous l’utilisez sur un autre appareil, la synchronisation apporte ici vos fournisseurs d’IA, vos agents et vos discussions.",

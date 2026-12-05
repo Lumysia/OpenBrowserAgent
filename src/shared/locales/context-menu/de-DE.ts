@@ -17,7 +17,6 @@ export const contextMenuDeDE: ContextMenuLocaleMessages = {
     "Kopieren in die Zwischenablage fehlgeschlagen. Klicken Sie auf die Seite und versuchen Sie es erneut.",
   copyUnavailable:
     "Diese Seite kann nicht kopiert werden: Der Browser lässt Erweiterungen sie nicht lesen.",
-  settingsTitle: "Kontextmenü",
   settingsDescription:
     "OpenBrowserAgent-Aktionen im Menü, das sich beim Rechtsklick auf eine Seite öffnet.",
   enable: "Im Kontextmenü anzeigen",

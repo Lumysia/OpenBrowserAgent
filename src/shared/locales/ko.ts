@@ -474,7 +474,6 @@ export const ko: LocaleMessages = {
     saveFile: "파일 저장",
     deleteFile: "파일 삭제",
     updatedAt: "수정일",
-    skillSize: "스킬 크기",
     skillCheck: {
       entry: { ok: "SKILL.md가 있습니다", failed: "SKILL.md가 없습니다" },
       name: {
@@ -501,9 +500,9 @@ export const ko: LocaleMessages = {
       manual: { label: "수동", hint: "/ 또는 +로 선택할 때만 사용합니다" },
       off: { label: "끔", hint: "사용하지 않습니다" },
     },
-    skillListOverBudget: "스킬 목록이 너무 깁니다",
-    skillListOverBudgetDescription:
-      "자동 스킬 설명이 {chars}/{limit}자를 차지합니다. 자주 쓰지 않는 스킬은 수동으로 바꾸거나 설명을 줄이세요.",
+    tooManyAutoSkills: "자동 스킬이 많습니다",
+    tooManyAutoSkillsDescription:
+      "자동 스킬이 {limit}개를 넘어서 에이전트가 요청마다 긴 목록을 읽어야 합니다. 자주 쓰지 않는 스킬은 수동 또는 끔으로 바꾸세요.",
     languageDescription: "확장 프로그램 UI에 사용할 언어를 선택하세요.",
     colorScheme: "색상 구성",
     colorSchemeDescription:

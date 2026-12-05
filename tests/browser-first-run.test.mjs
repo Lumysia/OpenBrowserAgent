@@ -7,7 +7,7 @@ import { TOOLBAR_MENU_PAGE } from "../src/shared/side-panel.ts";
 import { SETUP_PATH_STEPS } from "../src/shared/setup-steps.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { BROWSER_TEST_TIMEOUT, setupStepSaved } from "./browser-harness.mjs";
-import { clickElement, pressKey, typeText } from "./cdp-input.mjs";
+import { clickElement, typeText } from "./cdp-input.mjs";
 import { launchExtension, poll } from "./chromium.mjs";
 import { providerFixture, reply } from "./provider-fixtures.ts";
 
@@ -68,7 +68,7 @@ async function openedSetup(session) {
     (key) => chrome.storage.local.set({ [key]: "en-US" }),
     STORAGE_KEYS.language,
   );
-  await atStep(setup, t.setup.languageTitle);
+  await atStep(setup, t.setup.pathTitle);
   return setup;
 }
 
@@ -97,7 +97,7 @@ async function launch(
 }
 
 test(
-  "first run: language, a compatible AI provider with its Base URL, page switches, then the side panel",
+  "first run: a compatible AI provider with its Base URL, page switches, then the side panel",
   { timeout: BROWSER_TEST_TIMEOUT },
   async () => {
     const session = await launch((request, response) => {
@@ -123,25 +123,12 @@ test(
         false,
       );
 
-      const de = getMessages("de-DE");
-      await choose(setup, t.common.language, "Deutsch");
-      await atStep(setup, de.setup.languageTitle);
-      await setup.call(
-        (key) => chrome.storage.local.set({ [key]: "en-US" }),
-        STORAGE_KEYS.language,
-      );
-      await atStep(setup, t.setup.languageTitle);
-
-      await setup.call(() => document.querySelector(".setup-step h1").focus());
-      await pressKey(setup, "Enter");
-      await atStep(setup, t.setup.pathTitle);
+      await clickElement(setup, ".ui-choice-card", { text: t.setup.pathNew });
+      await atStep(setup, t.setup.providerTitle);
       assert.equal(
         await setup.call(() => document.activeElement?.id),
         "setup-step",
       );
-
-      await clickElement(setup, ".ui-choice-card", { text: t.setup.pathNew });
-      await atStep(setup, t.setup.providerTitle);
       assert.equal(await forward(setup), t.setup.skipStep);
       assert.equal(
         await setup.call(() => !!document.querySelector(".sync-join-form")),
@@ -297,8 +284,6 @@ test(
         );
       assert.equal(await menuIsPopup(), false);
       assert.equal(await panelOpensItself(), false);
-      await clickForward(setup);
-      await atStep(setup, t.setup.pathTitle);
       assert.equal(await forward(setup), t.setup.skipStep);
       await clickForward(setup);
       await atStep(setup, t.setup.providerTitle);
@@ -374,7 +359,7 @@ test(
       const general = await browser.open(extensionUrl("options.html"));
       await clickElement(general, "button", { text: t.setup.runAgain });
       await setup.send("Page.bringToFront");
-      await atStep(setup, t.setup.languageTitle);
+      await atStep(setup, t.setup.pathTitle);
       assert.equal(
         (await browser.targets()).filter((target) => target.url === setupUrl)
           .length,
@@ -382,11 +367,7 @@ test(
       );
 
       await closeTab(panelUrl);
-      for (const title of [
-        t.setup.pathTitle,
-        t.setup.providerTitle,
-        t.setup.pagesTitle,
-      ]) {
+      for (const title of [t.setup.providerTitle, t.setup.pagesTitle]) {
         await clickForward(setup);
         await atStep(setup, title);
       }

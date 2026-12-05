@@ -121,8 +121,6 @@ test(
           (key) => chrome.storage.local.set({ [key]: "en-US" }),
           STORAGE_KEYS.language,
         );
-        await atStep(setup, t.setup.languageTitle);
-        await clickElement(setup, ".setup-forward", { text: t.setup.next });
         await atStep(setup, t.setup.pathTitle);
         await clickElement(setup, ".ui-choice-card", {
           text: t.setup.pathReturning,
@@ -144,7 +142,6 @@ test(
         await clickElement(setup, "button", { text: t.setup.connect });
         await atStep(setup, t.setup.passphraseTitle, 30000);
         assert.deepEqual(await stepDots(setup), [
-          "complete",
           "complete",
           "complete",
           "current",

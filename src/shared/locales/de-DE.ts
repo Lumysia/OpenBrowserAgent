@@ -537,7 +537,6 @@ export const deDE: LocaleMessages = {
     saveFile: "Datei speichern",
     deleteFile: "Datei löschen",
     updatedAt: "Aktualisiert",
-    skillSize: "Skill-Größe",
     skillCheck: {
       entry: { ok: "SKILL.md vorhanden", failed: "SKILL.md fehlt" },
       name: {
@@ -574,9 +573,9 @@ export const deDE: LocaleMessages = {
       },
       off: { label: "Aus", hint: "Wird nie verwendet" },
     },
-    skillListOverBudget: "Die Skill-Liste ist lang",
-    skillListOverBudgetDescription:
-      "Beschreibungen automatischer Skills belegen {chars} von {limit} Zeichen. Stellen Sie selten genutzte Skills auf „Manuell“ oder kürzen Sie sie.",
+    tooManyAutoSkills: "Viele Skills stehen auf Automatisch",
+    tooManyAutoSkillsDescription:
+      "Mehr als {limit} Skills stehen auf „Automatisch“, daher liest der Agent vor jeder Anfrage eine sehr lange Liste. Stellen Sie selten genutzte Skills auf „Manuell“ oder „Aus“.",
     languageDescription: "Wählen Sie die Sprache der Erweiterungsoberfläche.",
     colorScheme: "Farbschema",
     colorSchemeDescription:
