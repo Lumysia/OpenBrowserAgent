@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Saving a page's images as a zip no longer opens a Save As dialog on pages with a long title. File names the agent saves are now kept short enough for the browser to accept them without asking where to save, and are cut between characters, not through one.
+
 - A scheduled task can now be set to **Only look in this task**, in its form or by the agent. Its runs only read, search and report, so it starts without waiting for you to allow its agent to act. When a task does wait for your OK, the agent now says whether the task or its agent is waiting and where to click **Allow**, instead of blaming another device.
 
 - When code the agent runs takes longer than its time limit, the agent is now told it ran over the limit and how to allow more time, instead of seeing an internal "interrupted" error. Code can also use `structuredClone` to copy data.

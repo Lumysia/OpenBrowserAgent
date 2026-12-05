@@ -4,6 +4,7 @@ import { fileFromContent } from "../src/background/downloads/content";
 import {
   safeDownloadPath,
   safeSegment,
+  segmentWithSuffix,
   withExtension,
 } from "../src/background/downloads/filenames";
 import {
@@ -12,6 +13,7 @@ import {
   downloadRecord,
 } from "../src/background/downloads/records";
 import { DOWNLOAD_STATUS } from "../src/shared/downloads";
+import { utf8Length } from "../src/shared/text-limit";
 import { getMessages } from "../src/shared/i18n";
 import { downloadsDetail } from "../entrypoints/sidepanel/download-tool-display";
 import { toolDisplay } from "../entrypoints/sidepanel/tool-part-detail";
@@ -44,6 +46,26 @@ test("file names stay inside the Downloads folder and are valid everywhere", () 
   const long = safeSegment(`${"x".repeat(300)}.xlsx`);
   assert.equal(long.length, 120);
   assert.ok(long.endsWith(".xlsx"));
+  const cjk = safeSegment(`${"尾号6251的运单查询".repeat(20)}_images.zip`);
+  assert.ok(utf8Length(cjk) <= 200, `${utf8Length(cjk)} bytes`);
+  assert.ok(cjk.endsWith(".zip"));
+  assert.ok(cjk.length > 40);
+  const family = safeSegment(`${"👨‍👩‍👧".repeat(30)}.zip`);
+  assert.ok(utf8Length(family) <= 200);
+  assert.match(family, /^(👨‍👩‍👧)+\.zip$/u);
+  assert.equal(safeSegment(`${"x".repeat(199)}.zip`).length, 120);
+  const zipName = segmentWithSuffix(
+    "查找尾号6251的运单".repeat(30),
+    "_images.zip",
+  );
+  assert.ok(utf8Length(zipName) <= 200);
+  assert.ok(
+    zipName.endsWith("的运单_images.zip") || zipName.endsWith("_images.zip"),
+  );
+  assert.equal(
+    segmentWithSuffix("The Internet", "_images.zip"),
+    "The Internet_images.zip",
+  );
   assert.equal(withExtension("report", "text/csv"), "report.csv");
   assert.equal(withExtension("report", "text/x-unknown"), "report.txt");
   assert.equal(withExtension("report.md", "text/csv"), "report.md");
