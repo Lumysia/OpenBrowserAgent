@@ -4,7 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
-- The agent now sizes what it reads and remembers by the model's real context window, which comes from the model catalog when the server does not report one (Claude Sonnet 5.5 and Opus 5.5 have a million tokens, not 128,000). Pages and tool results come back in larger pieces, up to 25,000 tokens a result on a large window instead of 5,000, earlier turns of a chat are remembered in full instead of cut to a line each, and screenshots stay in view until the chat needs the room. A new setting, **Working context** under Settings → General → Chat behaviour (200,000 tokens by default), caps how much of a long chat the agent keeps in view before it sets old tool output aside and summarizes.
+- The agent now sizes what it reads by the model's real context window, which comes from the model catalog when the server does not report one (Claude Sonnet 5.5 and Opus 5.5 have a million tokens, not 128,000). Pages and tool results come back in larger pieces, up to 25,000 tokens a result on a large window instead of 5,000.
+- Earlier turns of a chat are remembered in full instead of cut to a line per result, and screenshots stay in view until the chat needs the room. A new setting, **Working context** under Settings → General → Chat behaviour (200,000 tokens by default), caps how much of a long chat the agent keeps in view before it sets old tool output aside and summarizes.
 
 - A reasoning effort you pick for an Ollama model with levels you declared is now sent to it, the same as for other OpenAI-compatible servers.
 

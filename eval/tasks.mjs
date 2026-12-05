@@ -263,11 +263,14 @@ export const TASKS = [
     prompt:
       "Work out the exact total of the Amount column for the rows in the category Fuel on this page, and save those rows as fuel.csv in my Downloads.",
     check({ answer, runs }) {
-      const used = Object.keys(runs.at(-1).toolCalls);
+      const { toolCalls, toolInputs } = runs.at(-1);
       const facts = {
         total: answer.replace(/,/g, "").includes(ledgerTotal("Fuel")),
-        code: used.includes("runCode"),
-        saved: used.includes("downloads"),
+        code: "runCode" in toolCalls,
+        saved: toolInputs.some(
+          ({ name, input }) =>
+            name === "downloads" && /fuel\.csv$/.test(String(input?.filename)),
+        ),
       };
       return result(Object.values(facts).every(Boolean), facts);
     },

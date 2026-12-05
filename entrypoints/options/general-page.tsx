@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   CalendarClock,
   CirclePause,
@@ -45,6 +46,7 @@ import { UiLanguageSection } from "./ui-language-section";
 export function GeneralPage() {
   const [language] = useStoredState(storage.language);
   const [preferences, setPreferences] = useStoredState(storage.preferences);
+  const [workingBudgetDraft, setWorkingBudgetDraft] = useState<string>();
   const t = getMessages(language);
 
   if (!preferences) return null;
@@ -211,19 +213,25 @@ export function GeneralPage() {
               aria-label={t.options.workingBudget}
               type="number"
               min={MIN_WORKING_BUDGET_TOKENS / TOKENS_PER_THOUSAND}
-              step={8}
-              value={String(
-                (preferences.workingBudgetTokens ??
-                  DEFAULT_WORKING_BUDGET_TOKENS) / TOKENS_PER_THOUSAND,
-              )}
-              onChange={(event) =>
-                setPreferences((previous) => ({
-                  ...previous,
-                  workingBudgetTokens: parseWorkingBudget(
-                    event.currentTarget.value,
-                  ),
-                }))
+              step={1}
+              value={
+                workingBudgetDraft ??
+                String(
+                  (preferences.workingBudgetTokens ??
+                    DEFAULT_WORKING_BUDGET_TOKENS) / TOKENS_PER_THOUSAND,
+                )
               }
+              onBlur={() => setWorkingBudgetDraft(undefined)}
+              onChange={(event) => {
+                const draft = event.currentTarget.value;
+                setWorkingBudgetDraft(draft);
+                const tokens = Math.trunc(Number(draft)) * TOKENS_PER_THOUSAND;
+                if (tokens >= MIN_WORKING_BUDGET_TOKENS)
+                  setPreferences((previous) => ({
+                    ...previous,
+                    workingBudgetTokens: tokens,
+                  }));
+              }}
             />
             <small className="muted">
               {t.options.workingBudgetDescription}
@@ -233,13 +241,6 @@ export function GeneralPage() {
       </Accordion>
     </div>
   );
-}
-
-function parseWorkingBudget(value: string) {
-  const thousands = Math.trunc(Number(value));
-  return Number.isFinite(thousands) && thousands > 0
-    ? thousands * TOKENS_PER_THOUSAND
-    : DEFAULT_WORKING_BUDGET_TOKENS;
 }
 
 function parseMaxToolSteps(value: string) {

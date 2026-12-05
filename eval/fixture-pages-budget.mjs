@@ -4,14 +4,18 @@ export const REPORT_FIGURE = "4,812";
 
 export function reportPage() {
   const next = random(11);
-  const districts = ["Southern", "Eastern", "Western", "Central"];
+  const districts = new Map([
+    [5, "Southern"],
+    [16, "Eastern"],
+    [27, "Western"],
+    [38, "Central"],
+  ]);
   const paragraphs = Array.from({ length: 70 }, (_, index) => {
     if (index === 52)
       return `<p>In 1911 the Northern District used ${REPORT_FIGURE} litres of lamp oil across its eleven stations. ${filler(next, 3)}</p>`;
-    if (index % 11 === 5) {
-      const district = districts[(index / 11) | 0];
+    const district = districts.get(index);
+    if (district)
       return `<p>In 1911 the ${district} District used ${3000 + Math.floor(next() * 1500)} litres of lamp oil. ${filler(next, 4)}</p>`;
-    }
     return `<p>${filler(next, 6)}</p>`;
   });
   return layout(

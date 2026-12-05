@@ -1,3 +1,5 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { SKILL_ENTRY_PATH } from "../../shared/skills";
 
 const PREFIX = {
@@ -21,6 +23,8 @@ export type Source =
 export const tabSource = (tabId: number) => `${PREFIX.tab}${tabId}`;
 export const newArtifactHandle = () =>
   `${PREFIX.artifact}${crypto.randomUUID().slice(0, 8)}`;
+export const stableArtifactHandle = (...parts: string[]) =>
+  `${PREFIX.artifact}${bytesToHex(sha256(utf8ToBytes(parts.join("\0")))).slice(0, 8)}`;
 export const attachmentSource = (id: string) => `${PREFIX.attachment}${id}`;
 export const skillSource = (name: string, path?: string) =>
   `${PREFIX.skill}${name}${path ? `/${path}` : ""}`;

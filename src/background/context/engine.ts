@@ -101,7 +101,7 @@ export function createContextEngine(options: ContextEngineOptions) {
     const candidates: Extract<AgentMessage, { role: "toolResult" }>[] = [];
     const oldCalls = new Set<string>();
     const argCandidates: Array<{ id: string; args: ToolCallArguments }> = [];
-    const imageResults: Array<{ id: string; tokens: number }> = [];
+    const images: Array<{ id: string; tokens: number; latest: boolean }> = [];
     let recent = 0;
     let maskable = 0;
     for (let index = messages.length - 1; index >= 0; index--) {
@@ -126,7 +126,11 @@ export function createContextEngine(options: ContextEngineOptions) {
         !droppedImages.has(message.toolCallId) &&
         message.content.some((part) => part.type === "image")
       )
-        imageResults.push({ id: message.toolCallId, tokens });
+        images.push({
+          id: message.toolCallId,
+          tokens,
+          latest: index > latestBatch,
+        });
       recent += tokens;
       if (index > latestBatch || recent <= limits.protectRecentTokens) continue;
       if (index < (compaction?.covered || 0)) break;
@@ -137,8 +141,16 @@ export function createContextEngine(options: ContextEngineOptions) {
       candidates.push(message);
       maskable += tokens;
     }
-    const droppable = imageResults.slice(CONTEXT_POLICY.imagesKept);
-    maskable += droppable.reduce((sum, { tokens }) => sum + tokens, 0);
+    const keptOlder = Math.max(
+      0,
+      CONTEXT_POLICY.imagesKept - images.filter((image) => image.latest).length,
+    );
+    const droppable = images.filter((image) => !image.latest).slice(keptOlder);
+    const candidateIds = new Set(candidates.map((item) => item.toolCallId));
+    maskable += droppable.reduce(
+      (sum, { id, tokens }) => sum + (candidateIds.has(id) ? 0 : tokens),
+      0,
+    );
     if (maskable < limits.maskBatchTokens) return;
     for (const { id } of droppable) droppedImages.add(id);
     for (const { id, args } of argCandidates)

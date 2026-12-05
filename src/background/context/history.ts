@@ -203,13 +203,14 @@ function replayedResults(calls: ChatPart[], options: HistoryOptions) {
   const results = new Map<string, { text: string; isError: boolean }>();
   for (const call of calls) {
     const result = toolModelResult(call);
-    options.restoreOutput({
-      toolCallId: call.id,
-      toolName: toolName(call),
-      input: callInput(call),
-      text: result.text,
-      artifact: result.artifact,
-    });
+    if (options.tools)
+      options.restoreOutput({
+        toolCallId: call.id,
+        toolName: toolName(call),
+        input: callInput(call),
+        text: result.text,
+        artifact: result.artifact,
+      });
     results.set(call.id, {
       text: result.image ? `${result.text}\n${DROPPED_IMAGE}` : result.text,
       isError: result.isError,

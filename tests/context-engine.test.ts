@@ -128,10 +128,9 @@ test("the newest results are never masked and masked results stay retrievable", 
   assert.ok(stored.endsWith(page(0).slice(0, 17_000)));
 });
 
-test("outputs replayed from earlier turns are masked like this run's, with the first line as a gist", async () => {
+async function replayedRun() {
   const { engine, messages, turn } = run();
-  const earlier = ["call-old-1", "call-old-2"];
-  for (const id of earlier) {
+  for (const id of ["call-old-1", "call-old-2"]) {
     const text = `Tab 7: Messenger ${id}\n${page(9, 8_000)}`;
     engine.restoreToolOutput({
       toolCallId: id,
@@ -158,13 +157,21 @@ test("outputs replayed from earlier turns are masked like this run's, with the f
   }
   for (let index = 0; index < 6; index++) await turn(page(index));
   const view = await engine.transform(messages);
-  const masked = view
+  return view
     .filter((message) => message.role === "toolResult")
     .map(resultText)
     .filter((text) => text.startsWith("[Older output masked"));
+}
+
+test("outputs replayed from earlier turns are masked like this run's, with the first line as a gist", async () => {
+  const masked = await replayedRun();
   assert.ok(masked.length >= 2);
   assert.match(masked[0], /Tab 7: Messenger call-old-1/);
   assert.match(masked[0], /the full output is "art-[0-9a-f]{8}"/);
+});
+
+test("a replayed output is masked to the same stub in every run, so the request prefix holds between turns", async () => {
+  assert.deepEqual(await replayedRun(), await replayedRun());
 });
 
 test("the request prefix stays byte-identical between turns", async () => {
@@ -280,6 +287,37 @@ test("every screenshot of the latest parallel batch reaches the model", async ()
       timestamp: 0,
     });
   assert.equal(imageCount(await engine.transform(messages)), 3);
+});
+
+test("a batch of five screenshots all reach the model, and the next batch removes them but the newest three", async () => {
+  const { engine, messages, turn } = run();
+  for (let shot = 1; shot <= 8; shot++)
+    await turn(`shot ${shot}`, {}, "", "screenshot", true);
+  messages.push({
+    ...assistantMessage(model),
+    content: [1, 2, 3, 4, 5].map((tabId) => ({
+      type: "toolCall" as const,
+      id: `wide-${tabId}`,
+      name: "screenshot",
+      arguments: { tabId },
+    })),
+  });
+  for (const tabId of [1, 2, 3, 4, 5])
+    messages.push({
+      role: "toolResult",
+      toolCallId: `wide-${tabId}`,
+      toolName: "screenshot",
+      content: [
+        { type: "text", text: `Tab ${tabId}` },
+        { type: "image", data: "AA==", mimeType: "image/png" },
+      ],
+      isError: false,
+      timestamp: 0,
+    });
+  const view = await engine.transform(messages);
+  const latest = view.slice(-5);
+  assert.equal(imageCount(latest), 5);
+  assert.equal(imageCount(view), 5);
 });
 
 test("old editPage arguments shrink with the masking batch, newer ones stay", async () => {

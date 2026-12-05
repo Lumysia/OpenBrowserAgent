@@ -11,5 +11,5 @@ export function answerSources(answer) {
 
 export function citedSources(answer) {
   const { cites, links } = answerSources(answer);
-  return cites + links;
+  return Math.max(cites, links);
 }
