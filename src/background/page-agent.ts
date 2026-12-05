@@ -170,3 +170,20 @@ export function callMainWorld<A extends unknown[], R>(
     return result?.result as R;
   });
 }
+
+export async function tabCharacterSet(
+  tabId: number,
+  signal?: AbortSignal,
+): Promise<string | undefined> {
+  const [result] = await bounded(
+    tabId,
+    () =>
+      getBrowserApi().scripting.executeScript({
+        target: { tabId },
+        func: () => document.characterSet,
+      }),
+    INJECT_TIMEOUT_MS,
+    signal,
+  );
+  return typeof result?.result === "string" ? result.result : undefined;
+}

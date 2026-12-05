@@ -1,5 +1,5 @@
 import { trimmedString } from "../../shared/values";
-import { textSlice } from "../tools/read";
+import { textSlice } from "../tools/read-text";
 import { fail, ok, type ToolContext, type ToolResult } from "../tools/types";
 import {
   captureEntryDetail,
@@ -25,8 +25,17 @@ export const CAPTURE_PARAMETERS = {
   },
   all: {
     type: "boolean",
+    description: "captured: list loaded files and every console level too.",
+  },
+  types: {
+    type: "array",
+    items: { type: "string" },
     description:
-      "captured: list successful requests and every console level too.",
+      "captured: only requests of these types, like fetch, xhr, document or script.",
+  },
+  match: {
+    type: "string",
+    description: "captured: only entries whose URL or message has this text.",
   },
   clear: { type: "boolean", description: "captured: then start over." },
   stop: { type: "boolean", description: "captured: then stop recording." },
@@ -64,6 +73,10 @@ export async function runCaptureAction(
   if (action === "captured") {
     const summary = await capturedSummary(tabId, {
       all: input.all === true,
+      types: Array.isArray(input.types)
+        ? input.types.map((type) => String(type).trim().toLowerCase())
+        : [],
+      match: trimmedString(input.match),
       clear: input.clear === true,
       stop: input.stop === true,
     });

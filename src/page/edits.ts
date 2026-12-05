@@ -1,42 +1,21 @@
 import { errorMessage } from "../shared/error-message";
 import { compact } from "../shared/text";
+import {
+  keepAttribute,
+  keepNodes,
+  keepPlace,
+  recordCss,
+  recordUndo,
+  undoAll,
+} from "./edit-journal";
+import {
+  checkAttribute,
+  checkTag,
+  SAFE_TAGS,
+  sanitizeMarkup,
+  URL_ATTRIBUTES,
+} from "./edit-markup";
 import { refFor, resolveRef } from "./refs";
-
-const SAFE_TAGS = new Set(
-  `a abbr address article aside b bdi bdo blockquote br button caption cite code col colgroup data dd del details dfn div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hr i img input ins kbd label legend li main mark nav ol option p pre q rp rt ruby s samp section select small span strong sub summary sup table tbody td textarea tfoot th thead time tr u ul var wbr`.split(
-    " ",
-  ),
-);
-const SAFE_ATTRIBUTES = new Set(
-  `alt checked cite class colspan datetime dir disabled for headers height hidden href id lang loading name open placeholder readonly rel reversed role rowspan scope selected span src srcset start style tabindex target title type value width`.split(
-    " ",
-  ),
-);
-const URL_ATTRIBUTES = new Set(["href", "src", "srcset", "cite"]);
-
-function checkTag(tag: string) {
-  if (!SAFE_TAGS.has(tag.toLowerCase()))
-    throw new Error(
-      `<${tag}> is not allowed in edits (no script, frames, embedded objects or custom elements). Use plain HTML such as div, p, span, a, img, table or list elements.`,
-    );
-}
-
-function checkAttribute(name: string, value: string) {
-  const key = name.toLowerCase();
-  if (!SAFE_ATTRIBUTES.has(key) && !/^(aria|data)-[a-z0-9-]+$/.test(key))
-    throw new Error(
-      `Attribute ${name} is not allowed in edits (no event handlers or script).`,
-    );
-  const plain = value.replace(/[\s\u0000-\u001f]/g, "").toLowerCase();
-  if (/(java|vb|live)script:/.test(plain))
-    throw new Error(`Attribute ${name} cannot hold a script URL.`);
-  if (
-    URL_ATTRIBUTES.has(key) &&
-    plain.includes("data:") &&
-    !/^data:image\//.test(plain)
-  )
-    throw new Error(`Attribute ${name} cannot hold a data URL.`);
-}
 
 export type EditOp = {
   op: string;
@@ -52,36 +31,59 @@ export type EditOp = {
 type EditResult = {
   applied: number;
   inserted: string[];
+  removed: string[];
+  reverted: number;
+  revertedCss: string[];
   error?: string;
 };
 
 export function runEdits(ops: EditOp[]): EditResult {
-  const inserted: string[] = [];
+  const result: EditResult = {
+    applied: 0,
+    inserted: [],
+    removed: [],
+    reverted: 0,
+    revertedCss: [],
+  };
   for (const [index, op] of ops.entries()) {
     try {
-      const ref = apply(op);
-      if (ref) inserted.push(ref);
+      apply(op, result);
+      result.applied++;
     } catch (error) {
-      const message = errorMessage(error);
       return {
-        applied: index,
-        inserted,
-        error: `Edit ${index + 1} (${op.op}${op.ref ? ` ${op.ref}` : ""}) failed: ${message}`,
+        ...result,
+        error: `Edit ${index + 1} (${op.op}${op.ref ? ` ${op.ref}` : ""}) failed: ${errorMessage(error)}`,
       };
     }
   }
-  return { applied: ops.length, inserted };
+  return result;
 }
 
-function apply(op: EditOp): string | undefined {
+export function noteCss(css: string) {
+  recordCss(css);
+}
+
+function apply(op: EditOp, result: EditResult) {
+  if (op.op === "revert") {
+    const { undone, css } = undoAll();
+    result.reverted += undone;
+    result.revertedCss.push(...css);
+    return;
+  }
   const element = resolveRef(op.ref);
   switch (op.op) {
     case "setText":
+      recordUndo(keepNodes(element));
       setText(element, op.text ?? "");
       return;
-    case "insert":
-      return refFor(insert(element, op));
+    case "insert": {
+      const node = insert(element, op, result.removed);
+      recordUndo(() => node.remove());
+      result.inserted.push(refFor(node));
+      return;
+    }
     case "remove":
+      recordUndo(keepPlace(element));
       element.remove();
       return;
     case "setAttribute": {
@@ -89,22 +91,27 @@ function apply(op: EditOp): string | undefined {
       if (!name) throw new Error("name is required.");
       checkAttribute(name, op.value ?? "");
       if (URL_ATTRIBUTES.has(name.toLowerCase())) checkTag(element.localName);
+      recordUndo(keepAttribute(element, name));
       element.setAttribute(name, op.value ?? "");
       return;
     }
-    case "removeAttribute":
-      element.removeAttribute((op.name || "").trim());
+    case "removeAttribute": {
+      const name = (op.name || "").trim();
+      recordUndo(keepAttribute(element, name));
+      element.removeAttribute(name);
       return;
+    }
     case "style":
       if (!(element instanceof HTMLElement || element instanceof SVGElement))
         throw new Error("This element has no inline style.");
+      recordUndo(keepAttribute(element, "style"));
       element.style.cssText = [element.style.cssText, op.value || ""]
         .filter(Boolean)
         .join("; ");
       return;
     default:
       throw new Error(
-        `Unknown op "${op.op}". Use setText, insert, remove, setAttribute, removeAttribute, style or css.`,
+        `Unknown op "${op.op}". Use setText, insert, remove, setAttribute, removeAttribute, style, css or revert.`,
       );
   }
 }
@@ -129,6 +136,8 @@ function setText(element: Element, text: string) {
       child = undefined;
     }
     if (!child || !element.contains(child) || child === element) continue;
+    recordUndo(keepPlace(child));
+    recordUndo(keepNodes(child));
     if (match.index! > last)
       nodes.push(document.createTextNode(text.slice(last, match.index)));
     child.textContent = match[1];
@@ -139,14 +148,22 @@ function setText(element: Element, text: string) {
   element.replaceChildren(...nodes);
 }
 
-function insert(element: Element, op: EditOp) {
+function insert(element: Element, op: EditOp, removed: string[]) {
   const position = op.position || "after";
   const sibling = position === "before" || position === "after";
   let node: Element;
   if (op.html) {
     const template = document.createElement("template");
     template.innerHTML = op.html;
-    checkMarkup(template.content);
+    const stripped = sanitizeMarkup(template.content);
+    removed.push(...stripped);
+    if (
+      !template.content.children.length &&
+      !compact(template.content.textContent)
+    )
+      throw new Error(
+        `Nothing is left to insert after removing ${stripped.join(", ")}.`,
+      );
     const tag = op.tag || "div";
     checkTag(tag);
     const wrapper = document.createElement(tag);
@@ -184,16 +201,4 @@ function textOutside(wrapper: Element) {
     .filter((child) => child.nodeType === Node.TEXT_NODE)
     .map((child) => child.textContent)
     .join("");
-}
-
-function checkMarkup(root: DocumentFragment) {
-  for (const element of Array.from(root.querySelectorAll("*"))) {
-    if (element.namespaceURI !== "http://www.w3.org/1999/xhtml")
-      throw new Error(
-        `<${element.localName}> is not allowed in edits (no SVG or MathML markup).`,
-      );
-    checkTag(element.localName);
-    for (const { name, value } of Array.from(element.attributes))
-      checkAttribute(name, value);
-  }
 }

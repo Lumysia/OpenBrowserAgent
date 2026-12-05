@@ -37,3 +37,31 @@ test("find returns at most `limit` lines but counts them all", () => {
   assert.equal(result.matches.length, 1);
   assert.deepEqual([result.matchingLines, result.occurrences], [2, 3]);
 });
+
+test("find matches page text and names, not role words or refs", () => {
+  const snapshot = [
+    "- main [e1]:",
+    '- region "Orders" [e2]:',
+    "- heading [e3] h2: Shipped",
+    "- list [e4] (12 items):",
+    '- text [e5]: Track [link "details" e6] or [Order 77](e7 https://shop.test/o/77)',
+    "- file input [e8] no file chosen",
+  ];
+  const words = matchLines(snapshot, "/\\w{4,}/", 30);
+  assert.deepEqual(words.matches, [
+    '- region "Orders" [e2]:',
+    "- heading [e3] h2: Shipped",
+    '- text [e5]: Track [link "details" e6] or [Order 77](e7 https://shop.test/o/77)',
+    "- file input [e8] no file chosen",
+  ]);
+  assert.equal(matchLines(snapshot, "/\\d+/", 30).occurrences, 2);
+  assert.equal(matchLines(snapshot, "list", 30).matchingLines, 0);
+  assert.equal(matchLines(snapshot, "Order 77", 30).matchingLines, 1);
+});
+
+test("find shows long lines around the match", () => {
+  const long = `- text [e1]: ${"a".repeat(1000)} needle ${"b".repeat(1000)}`;
+  const [shown] = matchLines([long], "needle", 30).matches;
+  assert.ok(shown.length < 400, String(shown.length));
+  assert.match(shown, /^- text \[e1\]: …a+ needle b+…$/);
+});

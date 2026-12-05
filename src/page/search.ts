@@ -1,11 +1,30 @@
 import { queryPattern } from "../shared/text";
+import { resolveRef } from "./refs";
 import { snapshotLines } from "./snapshot";
 
 const LINE_WINDOW = 300;
 const PREFIX_MAX_CHARS = 40;
 
-export function findLines(query: string, limit: number) {
-  const { lines } = snapshotLines(document.body, { mode: "all" });
+const STRUCTURE = [
+  /^\s*- (?:file input|[\w-]+)/g,
+  /(?<=\[e\d+\] )h[1-6](?=:)/g,
+  /\[e\d+\]/g,
+  /\(\d+ (?:items|rows)\)/g,
+  /(?<=\[)(?:file input|[\w-]+)(?= "| e\d+[\] ]| \(no alt\))/g,
+  /(?<= )e\d+(?=[\] ])/g,
+  /(?<=\]\()e\d+/g,
+];
+
+export function contentOf(line: string) {
+  let content = line;
+  for (const pattern of STRUCTURE)
+    content = content.replace(pattern, (token) => " ".repeat(token.length));
+  return content;
+}
+
+export function findLines(query: string, limit: number, ref?: string) {
+  const root = ref ? resolveRef(ref) : document.body;
+  const { lines } = snapshotLines(root, { mode: "all", textMax: Infinity });
   return matchLines(
     lines.map((line) => line.text),
     query,
@@ -19,7 +38,7 @@ export function matchLines(lines: string[], query: string, limit: number) {
   let matchingLines = 0;
   let occurrences = 0;
   for (const text of lines) {
-    const { index, count } = matcher(text);
+    const { index, count } = matcher(contentOf(text));
     if (index < 0) continue;
     matchingLines++;
     occurrences += count;

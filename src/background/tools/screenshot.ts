@@ -48,7 +48,8 @@ export const screenshotTool: ToolDefinition = {
     },
     region: {
       type: "object",
-      description: "Only this part of the viewport, in CSS pixels.",
+      description:
+        "Only this part of the viewport, in CSS pixels; clipped to the viewport.",
       properties: {
         x: { type: "number" },
         y: { type: "number" },
@@ -71,8 +72,9 @@ export const screenshotTool: ToolDefinition = {
     const capture = await visibleShot(tab, showTab, signal);
     if (!capture) return fail(NO_BACKGROUND_CAPTURE);
     const { image, note } = capture;
+    const scale = await viewportScale(tab.id, image, signal);
     return {
-      text: `Screenshot of tab ${tab.id} (${tab.title || tab.url}) attached.${note ? ` ${note}` : ""}`,
+      text: `Screenshot of tab ${tab.id} (${tab.title || tab.url}) attached${scale}.${note ? ` ${note}` : ""}`,
       details: {
         tabId: tab.id,
         title: tab.title,
@@ -216,6 +218,28 @@ async function fullPageShot(
 }
 
 type Viewport = { width: number; height: number };
+
+async function viewportScale(
+  tabId: number,
+  image: string,
+  signal?: AbortSignal,
+) {
+  try {
+    const { value } = await callPage<{ viewport: Viewport }>(
+      tabId,
+      "box",
+      {},
+      signal,
+    );
+    const { width, height } = value.viewport;
+    const scale = Math.round(((await imageWidth(image)) / width) * 100) / 100;
+    if (scale === 1) return `: viewport ${width}x${height} CSS px, at 1x`;
+    return `: viewport ${width}x${height} CSS px, at ${scale}x. Image point (a, b) is viewport point (a/${scale}, b/${scale}), for act x,y`;
+  } catch {
+    signal?.throwIfAborted();
+    return "";
+  }
+}
 
 async function croppedShot(
   tab: Tab,

@@ -238,6 +238,10 @@ test(
             { name: "snapshot", args: { tabId } },
           ]);
           const intro = ref(snapshot, "paragraph");
+          const original = await evaluate(
+            tabId,
+            "document.querySelector('#intro').innerHTML",
+          );
           const link = snapshot.match(/\[documentation\]\((e\d+)\)/)[1];
           const note = snapshot.match(/\[\[1\]\]\((e\d+)\)/)[1];
           const edit = (edits) => ({
@@ -288,10 +292,19 @@ test(
               { op: "setAttribute", ref: link, name: "onclick", value: "1" },
             ]),
           ]);
-          const [edited, ...refused] = results;
+          const [edited, scriptTag, scriptHtml, handler, svg, ...refused] =
+            results;
           assert.match(edited, /Applied 2 of 2 edits/);
           assert.match(edited, /Inserted: e\d+/);
-          for (const text of refused)
+          assert.match(
+            handler,
+            /Applied 1 of 1 edits[\s\S]*Removed from the inserted HTML: onerror on <img>\./,
+          );
+          assert.match(
+            svg,
+            /Applied 0 of 1 edits[\s\S]*Nothing is left to insert after removing <svg>\./,
+          );
+          for (const text of [scriptTag, scriptHtml, ...refused])
             assert.match(
               text,
               /Applied 0 of 1 edits[\s\S]*(is not allowed|cannot hold a script URL)/,
@@ -310,6 +323,15 @@ test(
               true,
               0,
             ],
+          );
+          const [reverted] = await fixture.run([edit([{ op: "revert" }])]);
+          assert.match(reverted, /Undid \d+ earlier edits\./);
+          assert.deepEqual(
+            await evaluate(
+              tabId,
+              "[document.querySelector('#intro').innerHTML, document.querySelectorAll('[data-oba-inserted]').length]",
+            ),
+            [original, 0],
           );
         },
       );

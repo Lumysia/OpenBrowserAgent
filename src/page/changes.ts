@@ -1,7 +1,13 @@
 import { describe } from "./step-result";
 import { CONTROL_CANDIDATES, isHidden, isInteractive } from "./dom";
 import { renderLines, snapshotLines } from "./snapshot";
-import { beginTexts, textChanges, type PageTexts } from "./text-changes";
+import {
+  beginTexts,
+  changedSinceBegin,
+  settle,
+  textChanges,
+  type PageTexts,
+} from "./text-changes";
 
 let baseline:
   | {
@@ -18,7 +24,13 @@ const DIALOG_SNAPSHOT = { mode: "page", itemCap: 20, maxChars: 2_000 } as const;
 const HEIGHT_CHANGE_PX = 40;
 const LINE_MAX_CHARS = 300;
 const GONE_NAMED = 5;
-const NEW_LISTED = 15;
+
+export type ChangeLimits = { controls: number; texts: number };
+
+export const CHANGE_LIMITS = {
+  whole: { controls: 15, texts: 8 },
+  step: { controls: 5, texts: 4 },
+} as const;
 
 function visibleControls() {
   return new Set(
@@ -53,9 +65,27 @@ export function beginChanges() {
   };
 }
 
-export function collectChanges() {
+export async function stepChanges(limits: ChangeLimits) {
+  await settle();
+  const changes = collectChanges(limits);
+  beginChanges();
+  return changes;
+}
+
+export async function settledChanges(limits: ChangeLimits) {
+  await settle();
+  return collectChanges(limits);
+}
+
+export function collectChanges(limits: ChangeLimits = CHANGE_LIMITS.whole) {
   if (!baseline)
-    return { lines: [] as string[], notes: [] as string[], fresh: true };
+    return {
+      lines: [] as string[],
+      notes: [] as string[],
+      fresh: true,
+      mutated: false,
+    };
+  const mutated = changedSinceBegin();
   const before = baseline;
   baseline = undefined;
   const lines: string[] = [];
@@ -81,20 +111,22 @@ export function collectChanges() {
   );
   if (added.length) {
     lines.push(`New in view (${added.length}):`);
-    for (const element of added.slice(0, NEW_LISTED))
+    for (const element of added.slice(0, limits.controls))
       lines.push(
         ...snapshotLines(element, { mode: "page", maxChars: LINE_MAX_CHARS })
           .lines.slice(0, 1)
           .map((line) => line.text),
       );
-    if (added.length > NEW_LISTED)
-      lines.push(`- … ${added.length - NEW_LISTED} more (take a snapshot)`);
+    if (added.length > limits.controls)
+      lines.push(
+        `- … ${added.length - limits.controls} more (take a snapshot)`,
+      );
   }
   if (removed.length)
     lines.push(
       `Gone (${removed.length}): ${removed.slice(0, GONE_NAMED).map(describe).join(", ")}${removed.length > GONE_NAMED ? ", …" : ""}`,
     );
-  const text = textChanges(before.texts, opened);
+  const text = textChanges(before.texts, opened, limits.texts);
   lines.push(...text.lines);
   const notes: string[] = [];
   const active = document.activeElement;
@@ -103,5 +135,5 @@ export function collectChanges() {
       `Focused: ${snapshotLines(active, { mode: "page", maxChars: LINE_MAX_CHARS }).lines[0]?.text.slice(2) || describe(active)}`,
     );
   notes.push(...text.ticking);
-  return { lines, notes, fresh: false };
+  return { lines, notes, fresh: false, mutated };
 }

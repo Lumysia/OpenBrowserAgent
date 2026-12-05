@@ -67,6 +67,7 @@ const context = (run: Record<string, unknown>) =>
 test("read searches stored outputs, workspace files, attachments, skills and URLs", async () => {
   const run = {
     agent: { toolGroups: ["pages", "browser"] },
+    tab: { id: undefined },
     readArtifact: async (handle: string) =>
       handle === "art-1" ? { label: "runScript", text: LOG } : undefined,
     workspace: {

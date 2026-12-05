@@ -108,10 +108,13 @@ test(
             /Text changed:\n- text: Score: 1 \(was: Score: 0\)/,
           );
           assert.doesNotMatch(scored, /^- timer/m);
-          assert.match(scored, /Ticking: timer: Time left \d+/);
+          assert.match(
+            scored,
+            /Changing on its own, not counted as an effect: timer: Time left \d+/,
+          );
           assert.match(
             idle,
-            /No visible change in the viewport, and no navigation\.[^]*\nTicking: timer: Time left \d+$/,
+            /had no effect: nothing on the page changed\.[^]*\nChanging on its own, not counted as an effect: timer: Time left \d+$/,
           );
         },
       );
@@ -248,7 +251,7 @@ test(
           const [pending] = await fixture.run([click('button "Slow"')]);
           assert.match(
             pending,
-            /Navigating to http:\/\/\S+\/slow, still loading\. Take a snapshot when it has loaded/,
+            /Navigating to http:\/\/\S+\/slow, still loading\. Refs from before will be gone/,
           );
           const back = await open("/nav");
           const [again] = await fixture.run([
@@ -265,7 +268,7 @@ test(
           ]);
           assert.match(
             quick,
-            /New page: Quick \| http:\/\/\S+\/quick\. Refs from before are gone: take a snapshot\./,
+            /New page: Quick \| http:\/\/\S+\/quick\. Refs from before are gone\./,
           );
           for (const text of [route, pending, quick])
             assert.doesNotMatch(text, /No visible change/);

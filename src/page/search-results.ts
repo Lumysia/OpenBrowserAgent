@@ -32,7 +32,22 @@ type Candidate = { link: HTMLAnchorElement; url: string; title?: Title };
 
 export function searchResults(limit: number): SearchResult[] {
   const candidates = outboundLinks();
-  const records = resultBlocks(candidates);
+  for (const records of [
+    ...resultBlocks(candidates),
+    headingBlocks(candidates),
+    linkBlocks(candidates),
+  ]) {
+    const results = readRecords(records, candidates, limit);
+    if (results.length) return results;
+  }
+  return [];
+}
+
+function readRecords(
+  records: Element[],
+  candidates: Candidate[],
+  limit: number,
+) {
   const results: SearchResult[] = [];
   const seen = new Set<string>();
   for (const record of records) {
@@ -185,17 +200,33 @@ function resultBlocks(candidates: Candidate[]) {
       groups.set(key, group);
     }
   }
-  let best: { score: number[]; items: Element[] } | undefined;
+  const ranked: { score: number[]; items: Element[] }[] = [];
   for (const group of groups.values()) {
     const items = listed(alike(Array.from(group.items)));
     if (!items.length) continue;
     const described = items.filter(
       (item) => snippetOf(item, "").length >= SNIPPET_MIN,
     ).length;
-    const score = [described, items.length, -group.depth];
-    if (!best || isGreater(score, best.score)) best = { score, items };
+    ranked.push({ score: [described, items.length, -group.depth], items });
   }
-  return best ? best.items : headingBlocks(candidates);
+  return ranked
+    .sort((a, b) =>
+      isGreater(a.score, b.score) ? -1 : isGreater(b.score, a.score) ? 1 : 0,
+    )
+    .map(({ items }) => items);
+}
+
+function linkBlocks(candidates: Candidate[]) {
+  return candidates
+    .filter(({ title }) => title)
+    .map(({ link }) => {
+      let block: Element = link;
+      while (!isBlock(block) && block.parentElement)
+        block = block.parentElement;
+      return block.parentElement && block === link
+        ? block.parentElement
+        : block;
+    });
 }
 
 function headingBlocks(candidates: Candidate[]) {

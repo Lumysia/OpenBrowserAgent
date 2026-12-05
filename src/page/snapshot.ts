@@ -8,6 +8,7 @@ import {
   inViewport,
   isBlock,
   isHidden,
+  isClippedAway,
   isInteractive,
   namedFrom,
   nameOf,
@@ -17,14 +18,13 @@ import { nameSourceNote } from "./guessed-name";
 import { refFor } from "./refs";
 import { shownFieldValue } from "./secret-field";
 
-type SnapshotMode = "viewport" | "page" | "all";
-
-type SnapshotOptions = {
-  mode: SnapshotMode;
-  itemCap?: number;
-  urls?: boolean;
-  maxChars?: number;
-};
+import {
+  controlLine,
+  controlStates,
+  isFileInput,
+  quotedName,
+  type SnapshotOptions,
+} from "./snapshot-controls";
 
 export type Line = { depth: number; text: string };
 
@@ -63,7 +63,8 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
     !isHidden(element) &&
     (options.mode !== "viewport" || inViewport(element, VIEWPORT_MARGIN));
 
-  const inline = (node: Node, max = BLOCK_TEXT_MAX): string =>
+  const textMax = options.textMax ?? BLOCK_TEXT_MAX;
+  const inline = (node: Node, max = textMax): string =>
     clip(compact(inlineText(node, options)), max);
 
   function visitChildren(parent: Element, depth: number) {
@@ -72,7 +73,7 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
       const text = compact(
         run.map((node) => inlineText(node, options)).join(""),
       );
-      if (text) push(depth, `- text: ${clip(text, BLOCK_TEXT_MAX)}`);
+      if (text) push(depth, `- text: ${clip(text, textMax)}`);
       run = [];
     };
     for (const child of children(parent)) {
@@ -83,6 +84,8 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
       }
       if (!(child instanceof Element)) continue;
       if (isHidden(child)) continue;
+      if (options.mode === "viewport" && !inViewport(child, VIEWPORT_MARGIN))
+        continue;
       if (isInlineNode(child)) {
         run.push(child);
         continue;
@@ -97,7 +100,8 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
     if (full() || !visible(element)) return;
     const role = roleOf(element);
     if (isInteractive(element, role) && role !== "listbox") {
-      push(depth, controlLine(element, role, options));
+      if (!isClippedAway(element))
+        push(depth, controlLine(element, role, options));
       return;
     }
     if (role === "heading") {
@@ -108,11 +112,11 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
       return;
     }
     if (role === "img") {
-      const name = nameOf(element, role);
-      if (name)
+      const name = iconName(element);
+      if (name || isUnnamedPicture(element))
         push(
           depth,
-          `- img "${clip(name, NAME_MAX)}"${options.urls && element instanceof HTMLImageElement ? ` ${element.currentSrc || element.src}` : ""}`,
+          `- img${name ? ` "${clip(name, NAME_MAX)}"` : " (no alt)"} [${refFor(element)}]${options.urls && element instanceof HTMLImageElement ? ` ${element.currentSrc || element.src}` : ""}`,
         );
       return;
     }
@@ -143,7 +147,8 @@ export function snapshotLines(root: Element, options: SnapshotOptions) {
     }
     const control = soleControl(element);
     if (control) {
-      push(depth, controlLine(control, roleOf(control), options));
+      if (!isClippedAway(control))
+        push(depth, controlLine(control, roleOf(control), options));
       return;
     }
     const text = inline(element);
@@ -234,102 +239,6 @@ export function renderLines({
     : text;
 }
 
-function controlLine(element: Element, role: string, options: SnapshotOptions) {
-  const parts = [`- ${role}${quotedName(element, role)} [${refFor(element)}]`];
-  const states = controlStates(element, role, options);
-  if (states) parts.push(states);
-  return parts.join(" ");
-}
-
-function quotedName(element: Element, role: string) {
-  const named = namedFrom(element, role);
-  return named.name
-    ? ` "${clip(named.name, NAME_MAX)}"${nameSourceNote(named)}`
-    : "";
-}
-
-function controlStates(
-  element: Element,
-  role: string,
-  options: SnapshotOptions,
-) {
-  const states: string[] = [];
-  const attr = (name: string) => element.getAttribute(name);
-  if (element instanceof HTMLSelectElement) {
-    const selected = Array.from(element.selectedOptions)
-      .map((option) => compact(option.text))
-      .join(", ");
-    states.push(
-      `value="${clip(shownFieldValue(element, selected), VALUE_MAX)}"`,
-    );
-    const all = Array.from(element.options).map((option) =>
-      compact(option.text),
-    );
-    const shown =
-      options.mode === "all" ? all : all.slice(0, SELECT_OPTIONS_SHOWN);
-    states.push(
-      `options(${all.length}): ${shown.join(", ")}${shown.length < all.length ? ", …" : ""}`,
-    );
-  } else if (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement
-  ) {
-    const type = element instanceof HTMLInputElement ? element.type : "text";
-    if (type === "checkbox" || type === "radio")
-      states.push(
-        (element as HTMLInputElement).checked ? "checked" : "unchecked",
-      );
-    else if (!["button", "submit", "reset", "image", "file"].includes(type))
-      states.push(
-        `value="${clip(shownFieldValue(element, element.value), VALUE_MAX)}"`,
-      );
-    if (type !== "text" && type !== "textarea" && role === "textbox")
-      states.push(`type=${type}`);
-  } else if (role === "textbox" && (element as HTMLElement).isContentEditable) {
-    states.push(
-      `value="${clip(shownFieldValue(element, compact((element as HTMLElement).innerText)), VALUE_MAX)}"`,
-    );
-  }
-  const checked = attr("aria-checked");
-  if (checked && !(element instanceof HTMLInputElement))
-    states.push(
-      checked === "true"
-        ? "checked"
-        : checked === "mixed"
-          ? "mixed"
-          : "unchecked",
-    );
-  if (attr("aria-pressed") === "true") states.push("pressed");
-  if (attr("aria-selected") === "true") states.push("selected");
-  const expanded = attr("aria-expanded");
-  if (expanded) states.push(`expanded=${expanded}`);
-  if (
-    element instanceof HTMLDetailsElement ||
-    element.parentElement instanceof HTMLDetailsElement
-  )
-    if (element.localName === "summary")
-      states.push(
-        `expanded=${(element.parentElement as HTMLDetailsElement).open}`,
-      );
-  if (
-    (element as HTMLButtonElement).disabled ||
-    attr("aria-disabled") === "true"
-  )
-    states.push("disabled");
-  const field = element as Partial<HTMLInputElement>;
-  if (
-    (TEXT_FIELD_ROLES.has(role) && field.readOnly === true) ||
-    attr("aria-readonly") === "true"
-  )
-    states.push("readonly");
-  if (field.required === true || attr("aria-required") === "true")
-    states.push("required");
-  if (attr("aria-invalid") === "true") states.push("invalid");
-  if (options.urls && element instanceof HTMLAnchorElement && element.href)
-    states.push(`→ ${element.href}`);
-  return states.join(" ");
-}
-
 function inlineText(
   node: Node,
   options: Pick<SnapshotOptions, "urls">,
@@ -348,16 +257,47 @@ function inlineText(
       : "";
   }
   if (isInteractive(node, role) && role !== "clickable") {
+    if (isClippedAway(node)) return "";
     const states = controlStates(node, role, {
       mode: "page",
       urls: options.urls,
     });
-    return ` [${role}${quotedName(node, role)} ${refFor(node)}${states ? ` ${states}` : ""}] `;
+    return ` [${isFileInput(node) ? "file input" : role}${quotedName(node, role)} ${refFor(node)}${states ? ` ${states}` : ""}] `;
   }
-  if (role === "img" || node.localName === "svg") return "";
+  if (role === "img" || node.localName === "svg") {
+    const name = iconName(node);
+    if (name) return ` [img "${clip(name, NAME_MAX)}"] `;
+    return isUnnamedPicture(node) ? ` [img (no alt) ${refFor(node)}] ` : "";
+  }
   const parts = children(node).map((child) => inlineText(child, options));
   const block = isBlockish(node) ? " " : "";
   return `${block}${parts.join("")}${block}`;
+}
+
+const PICTURE_MIN_PX = 32;
+
+function isUnnamedPicture(element: Element) {
+  if (element.getAttribute("alt") === "") return false;
+  const { width, height } = element.getBoundingClientRect();
+  return width >= PICTURE_MIN_PX && height >= PICTURE_MIN_PX;
+}
+
+function iconName(element: Element) {
+  const own = nameOf(element, "img");
+  if (own || element.localName !== "svg") return own;
+  const title = element.querySelector(":scope > title")?.textContent;
+  if (compact(title)) return compact(title);
+  const use = element.querySelector("use");
+  const id = (
+    use?.getAttribute("href") ||
+    use?.getAttribute("xlink:href") ||
+    ""
+  ).match(/^#(.+)$/)?.[1];
+  const symbol = id ? document.getElementById(id) : null;
+  return compact(
+    symbol?.getAttribute("aria-label") ||
+      symbol?.querySelector("title")?.textContent,
+  );
 }
 
 function isBlockish(element: Element) {

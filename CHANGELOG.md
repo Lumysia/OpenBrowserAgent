@@ -18,6 +18,21 @@ What changed in each release. The release workflow publishes the section for the
 
 - The agent's list of downloads now shows what it downloaded in the current chat, with shortened links, instead of everything the browser has ever downloaded. It can still list all recent downloads when you ask.
 
+- The agent reads data and text from sites that don't use UTF-8 (for example Chinese sites in GBK) without garbled characters: it follows the site's declared character set, falls back to the one an open page of the same site uses, and can be told the right one when nothing declares it.
+- The agent can read several pages or data URLs in one step, so looking up many orders or items on one site takes far fewer steps.
+- When the agent does several things on a page in one go, it now sees what each step changed, for example which pop-up appeared after hovering over which order, and it waits for pop-ups that load their content.
+- The agent is told plainly when a click or key press had no effect, instead of taking a rotating banner or ticker on the page for a reaction. Picking an option in a list counts as done.
+- Key presses carry the key codes that older pages listen for (Escape, F5 and the like), and Control or Command can be chosen by the system.
+- The agent can hover, scroll and drag at a point on a screenshot, and scrolling moves the part of the page that actually scrolls and says when it reached the end.
+- The agent no longer sees menu items that are folded away or faded out (such as a closed account menu's "Log out"), so it can't click them by mistake. It does see pictures without a description, which it can hover over, and icons that have a name.
+- When a page can't be opened in a tab (for example a `data:` or `chrome:` address) or the browser stays on the old page, the agent is told so instead of being shown the old page as if it had loaded.
+- Web search falls back to other parts of a result page when its main list can't be read, so a page with an AI answer or a different layout on top still gives results.
+- The network recorder lists the data requests a page makes (fetch and XHR) alongside failures, can be filtered by request type or address, merges repeated console warnings into one line, and also records tabs the page opens.
+- Searching a page can be limited to one part of it, matches only the page's text rather than the agent's own markup, and shows long lines around the match.
+- Page edits made by the agent can be undone in one step, and unsafe parts of inserted HTML (such as event handlers) are dropped and named instead of failing the whole batch.
+- Screenshots say how image pixels map to page coordinates, so clicking at a point seen on a high-resolution screenshot lands in the right place.
+- File upload fields show as such, and the agent fills them with a file from the chat, the agent's workspace or a page, instead of opening the file picker on your screen.
+
 ## 0.3.0 - 2026-11-21
 
 0.3.0 is the third public release of OpenBrowserAgent, after 4 test pre-releases. It adds scheduled tasks and page watches and lets you teach the agent a skill by showing it once. Each pre-release's own notes are in [CHANGELOG.md](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md): [alpha.1](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha1---2026-10-21), [alpha.2](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha2---2026-10-21), [alpha.3](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha3---2026-11-16) and [alpha.4](https://github.com/Lumysia/OpenBrowserAgent/blob/main/CHANGELOG.md#030-alpha4---2026-11-16).
