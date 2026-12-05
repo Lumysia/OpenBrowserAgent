@@ -7,8 +7,14 @@ import {
 import type { Messages } from "../shared/i18n";
 import type { Agent, ChatMeta } from "../shared/types";
 
+function isRetiredAsk(agent: Agent) {
+  return agent.id === ASK_AGENT_ID && !agent.createdAt;
+}
+
 export function agentDisplayName(agent: Agent, t: Messages) {
-  return agentDisplayNameById(agent.id, agent.name, t);
+  return isRetiredAsk(agent)
+    ? t.words.ask
+    : agentDisplayNameById(agent.id, agent.name, t);
 }
 
 function agentDisplayNameById(
@@ -64,7 +70,7 @@ export function chatDisplayTitle(chat: ChatMeta | undefined, t: Messages) {
 }
 
 export function agentDisplayDescription(agent: Agent, t: Messages) {
-  if (agent.id === ASK_AGENT_ID) return t.sidepanel.askDescription;
+  if (isRetiredAsk(agent)) return t.sidepanel.askDescription;
   if (agent.id === DEFAULT_AGENT_ID)
     return agent.description || t.options.defaultAgentSummary;
   return agent.description || "";

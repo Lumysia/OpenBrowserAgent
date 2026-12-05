@@ -320,6 +320,15 @@ export const enUS = {
         label: "Chats, tasks and servers",
         description: "Search saved chats, schedule tasks and add MCP servers.",
       },
+      devtools: {
+        label: "Developer diagnostics",
+        description:
+          "Network and console recording, network resources and device emulation.",
+      },
+      scripts: {
+        label: "Page JavaScript",
+        description: "Run custom JavaScript in pages. Off by default.",
+      },
     },
     agentCapabilityStates: {
       allow: "Allow",
@@ -332,39 +341,6 @@ export const enUS = {
     agentWorkspaceToggle: "Private workspace",
     agentWorkspaceToggleDescription:
       "Files and memory that persist across chats.",
-    agentToolGroups: {
-      pages: "Read pages",
-      browser: "Operate the browser",
-      web: "Web search",
-      images: "Generate images",
-      skills: "Skills",
-      history: "Chat history",
-      subAgents: "Sub-agents",
-      mcp: "MCP tools",
-      mcpServers: "MCP servers",
-      localExecution: "Local commands",
-      scripts: "Page JavaScript",
-      devtools: "Developer diagnostics",
-      tasks: "Scheduled tasks",
-    },
-    agentToolGroupDescriptions: {
-      pages: "Snapshot, find, read and extract page content; screenshots.",
-      browser: "Manage tabs, click, type and edit pages, export files.",
-      web: "Search the web with the default search engine.",
-      images: "Create and edit images (when enabled in AI providers).",
-      skills: "Use enabled skills and create or improve them.",
-      history: "Search, read and delete saved chats.",
-      subAgents: "Delegate tasks to agents that run in their own chats.",
-      mcp: "Use the tools of connected MCP servers.",
-      mcpServers: "Add, test and delete MCP servers.",
-      localExecution:
-        "Run commands on this computer through an execution bridge.",
-      scripts: "Run custom JavaScript in pages. Off by default.",
-      devtools:
-        "Network and console recording, network resources and device emulation.",
-      tasks:
-        "Create, change, run, pause and delete scheduled tasks and page watches. What the agent sets up waits for your OK.",
-    },
     deleteAgent: "Delete agent",
     agentWorkspace: "Agent workspace",
     agentWorkspaceDescription:

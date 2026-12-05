@@ -350,6 +350,16 @@ export const deDE: LocaleMessages = {
         description:
           "Gespeicherte Chats durchsuchen, Aufgaben planen und MCP-Server hinzufügen.",
       },
+      devtools: {
+        label: "Entwicklerdiagnose",
+        description:
+          "Netzwerk- und Konsolenaufzeichnung, Netzwerkressourcen und Geräteemulation.",
+      },
+      scripts: {
+        label: "Seiten-JavaScript",
+        description:
+          "Eigenes JavaScript in Seiten ausführen. Standardmäßig aus.",
+      },
     },
     agentCapabilityStates: {
       allow: "Erlauben",
@@ -362,41 +372,6 @@ export const deDE: LocaleMessages = {
     agentWorkspaceToggle: "Privater Arbeitsbereich",
     agentWorkspaceToggleDescription:
       "Dateien und Gedächtnis, die über Chats hinweg bleiben.",
-    agentToolGroups: {
-      pages: "Seiten lesen",
-      browser: "Browser bedienen",
-      web: "Websuche",
-      images: "Bilder generieren",
-      skills: "Skills",
-      history: "Chatverlauf",
-      subAgents: "Subagenten",
-      mcp: "MCP-Tools",
-      mcpServers: "MCP-Server",
-      localExecution: "Lokale Befehle",
-      scripts: "Seiten-JavaScript",
-      devtools: "Entwicklerdiagnose",
-      tasks: "Geplante Aufgaben",
-    },
-    agentToolGroupDescriptions: {
-      pages: "Seitenstruktur, Suche, Lesen und Extrahieren; Screenshots.",
-      browser:
-        "Tabs verwalten, klicken, Text eingeben, Seiten bearbeiten, Dateien exportieren.",
-      web: "Mit der Standardsuchmaschine im Web suchen.",
-      images:
-        "Bilder generieren und bearbeiten (wenn unter „KI-Anbieter“ aktiviert).",
-      skills: "Aktivierte Skills nutzen, erstellen und verbessern.",
-      history: "Gespeicherte Chats suchen, lesen und löschen.",
-      subAgents: "Aufgaben an Agenten in eigenen Chats delegieren.",
-      mcp: "Tools verbundener MCP-Server verwenden.",
-      mcpServers: "MCP-Server hinzufügen, testen und löschen.",
-      localExecution:
-        "Befehle über eine Ausführungs-Bridge auf diesem Computer ausführen.",
-      scripts: "Eigenes JavaScript in Seiten ausführen. Standardmäßig aus.",
-      devtools:
-        "Netzwerk- und Konsolenaufzeichnung, Netzwerkressourcen und Geräteemulation.",
-      tasks:
-        "Geplante Aufgaben und Beobachtungen von Seiten erstellen, ändern, ausführen, pausieren und löschen. Was der Agent einrichtet, wartet auf Ihr OK.",
-    },
     deleteAgent: "Agent löschen",
     agentWorkspace: "Arbeitsbereich des Agenten",
     agentWorkspaceDescription:

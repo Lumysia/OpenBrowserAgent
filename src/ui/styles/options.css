@@ -350,6 +350,12 @@
 .agent-capability-row {
   grid-column: 1 / -1;
 }
+@media (max-width: 560px) {
+  .agent-capability-row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
 .agent-tool-label {
   min-width: 0;
   display: grid;

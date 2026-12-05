@@ -1,5 +1,12 @@
-import { TOOL_GROUPS, type ToolGroup } from "./agents";
+import {
+  CAPABILITIES,
+  TOOL_GROUPS,
+  type Capability,
+  type ToolGroup,
+} from "./agents";
 import type { Agent } from "./types";
+
+export { CAPABILITIES, type Capability };
 
 export const CAPABILITY_STATE = {
   allow: "allow",
@@ -10,24 +17,6 @@ export const CAPABILITY_STATE = {
 
 export type CapabilityState =
   (typeof CAPABILITY_STATE)[keyof typeof CAPABILITY_STATE];
-
-export type Capability = {
-  id: string;
-  groups: ToolGroup[];
-  ask?: boolean;
-  needsDebugger?: boolean;
-};
-
-export const CAPABILITIES: readonly Capability[] = [
-  { id: "pagesAndWeb", groups: ["pages", "web"] },
-  { id: "browser", groups: ["browser"] },
-  { id: "skillsAndImages", groups: ["skills", "subAgents", "images"] },
-  { id: "connectedTools", groups: ["mcp"], ask: true },
-  { id: "localCommands", groups: ["localExecution"], ask: true },
-  { id: "manage", groups: ["history", "tasks", "mcpServers"] },
-  { id: "devtools", groups: ["devtools"], needsDebugger: true },
-  { id: "scripts", groups: ["scripts"], needsDebugger: true },
-];
 
 export function capabilityState(
   agent: Agent,

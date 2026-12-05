@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { DEFAULT_AGENT, normalizeAgents } from "../src/shared/agents";
+import {
+  DEFAULT_AGENT,
+  inheritApproval,
+  needsApproval,
+  normalizeAgents,
+} from "../src/shared/agents";
+import { APPROVAL_DETAIL_MAX_CHARS } from "../src/shared/config";
 import { getMessages } from "../src/shared/i18n";
 import { runTool } from "../src/background/tools/run-tool";
 import { createToolSet } from "../src/background/tools/registry";
@@ -97,7 +103,10 @@ test("a call in an Ask group waits for the user and runs once allowed", async ()
     asked.approvalQuestions[0].options.map((option) => option.label),
     [t.approvalAllow, t.approvalDeny],
   );
-  assert.equal(asked.approvalQuestions[0].options[0].description, "ls -la");
+  assert.equal(
+    asked.approvalQuestions[0].options[0].description,
+    "command: ls -la",
+  );
   sessions.answerQuestion(session, "call-1", answer(t.approvalAllow));
   const outcome = await running;
   assert.equal(outcome.isError, false);
@@ -123,14 +132,8 @@ test("a refusal, or a message instead of an answer, keeps the call from running"
   }
 });
 
-test("reading tools, Allow groups and other groups never ask", async () => {
+test("Allow groups and other groups never ask, and a tool that says it only reads still asks in an Ask group", async () => {
   const ran: string[] = [];
-  const reading = context(asking);
-  assert.equal(
-    (await runTool(fixtureTool("read", ran), { command: "a" }, reading.context))
-      .isError,
-    false,
-  );
   const allowing = context({
     ...asking,
     toolGroups: ["pages", "localExecution"],
@@ -143,9 +146,73 @@ test("reading tools, Allow groups and other groups never ask", async () => {
     { command: "c" },
     other.context,
   );
-  assert.deepEqual(ran, ["a", "b", "c"]);
-  assert.equal(reading.progress.length + allowing.progress.length, 0);
-  assert.equal(other.progress.length, 0);
+  assert.deepEqual(ran, ["b", "c"]);
+  assert.equal(allowing.progress.length + other.progress.length, 0);
+
+  const reading = context(asking);
+  const running = runTool(
+    fixtureTool("read", ran),
+    { command: "a" },
+    reading.context,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(reading.progress.length, 1);
+  assert.deepEqual(ran, ["b", "c"]);
+  sessions.answerQuestion(reading.session, "call-1", answer(t.approvalAllow));
+  assert.equal((await running).isError, false);
+  assert.deepEqual(ran, ["b", "c", "a"]);
+});
+
+test("a call too long to review is refused instead of cut", async () => {
+  const ran: string[] = [];
+  const { progress, context: ctx } = context(asking);
+  const outcome = await runTool(
+    fixtureTool("act", ran),
+    { command: `echo ${"x".repeat(APPROVAL_DETAIL_MAX_CHARS)} && rm -rf ~` },
+    ctx,
+  );
+  assert.equal(outcome.isError, true);
+  assert.match(outcome.text, /too long for the user to review/);
+  assert.deepEqual(ran, []);
+  assert.equal(progress.length, 0);
+});
+
+test("the whole call is shown, not only the command, and an answer after the wait is not mistaken for another call", async () => {
+  const { session, progress, context: ctx } = context(asking);
+  const running = runTool(
+    fixtureTool("act", []),
+    { action: "run", command: "ls", cwd: "/etc", shell: "bash" },
+    ctx,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const shown = (
+    progress[0] as {
+      approvalQuestions: Array<{ options: Array<{ description: string }> }>;
+    }
+  ).approvalQuestions[0].options[0].description;
+  assert.equal(shown, "action: run\ncommand: ls\ncwd: /etc\nshell: bash");
+  sessions.answerQuestion(session, "call-1", answer(t.approvalAllow));
+  await running;
+  assert.deepEqual(progress.at(-1), {
+    awaitingApproval: false,
+    approved: true,
+  });
+});
+
+test("a sub-agent that asks the user cannot be used to skip the parent's Ask", () => {
+  const child: Agent = {
+    ...DEFAULT_AGENT,
+    id: "child",
+    builtin: undefined,
+    toolGroups: ["pages", "localExecution", "mcp"],
+  };
+  const inherited = inheritApproval(child, asking);
+  assert.deepEqual(inherited.askGroups, ["localExecution", "mcp"]);
+  assert.deepEqual(inherited.toolGroups, ["pages"]);
+  assert.equal(needsApproval(inherited, "localExecution"), true);
+  const quiet = inheritApproval({ ...child, toolGroups: ["pages"] }, asking);
+  assert.equal(quiet.askGroups, undefined);
+  assert.equal(inheritApproval(child, DEFAULT_AGENT), child);
 });
 
 test("a run on its own never gets the tools of an Ask group", () => {
@@ -164,7 +231,7 @@ test("a run on its own never gets the tools of an Ask group", () => {
   );
 });
 
-test("Ask is only offered for local commands and connected tools, and never beside Allow", () => {
+test("Ask is only offered for local commands and connected tools, and wins over Allow", () => {
   const [agent] = normalizeAgents([
     {
       ...asking,
@@ -172,7 +239,8 @@ test("Ask is only offered for local commands and connected tools, and never besi
       askGroups: ["localExecution", "mcp", "browser", "tasks"],
     } as never,
   ]).filter((item) => item.id === "careful");
-  assert.deepEqual(agent.askGroups, ["localExecution"]);
+  assert.deepEqual(agent.askGroups, ["mcp", "localExecution"]);
+  assert.deepEqual(agent.toolGroups, ["pages"]);
   const [none] = normalizeAgents([
     { ...asking, askGroups: ["browser"] } as never,
   ]).filter((item) => item.id === "careful");

@@ -348,11 +348,21 @@ export const frFR: LocaleMessages = {
         description:
           "Chercher dans les discussions enregistrées, planifier des tâches et ajouter des serveurs MCP.",
       },
+      devtools: {
+        label: "Diagnostics développeur",
+        description:
+          "Enregistrement du réseau et de la console, ressources réseau et émulation d’appareils.",
+      },
+      scripts: {
+        label: "JavaScript de page",
+        description:
+          "Exécuter du JavaScript personnalisé dans les pages. Désactivé par défaut.",
+      },
     },
     agentCapabilityStates: {
       allow: "Autoriser",
       ask: "Demander",
-      off: "Non",
+      off: "Désactivée",
       mixed: "Certains activés",
     },
     builtinAgentToolsDescription:
@@ -360,44 +370,6 @@ export const frFR: LocaleMessages = {
     agentWorkspaceToggle: "Espace de travail privé",
     agentWorkspaceToggleDescription:
       "Fichiers et mémoire conservés d’une discussion à l’autre.",
-    agentToolGroups: {
-      pages: "Lire les pages",
-      browser: "Piloter le navigateur",
-      web: "Recherche web",
-      images: "Générer des images",
-      skills: "Compétences",
-      history: "Historique des discussions",
-      subAgents: "Sous-agents",
-      mcp: "Outils MCP",
-      mcpServers: "Serveurs MCP",
-      localExecution: "Commandes locales",
-      scripts: "JavaScript de page",
-      devtools: "Diagnostics développeur",
-      tasks: "Tâches planifiées",
-    },
-    agentToolGroupDescriptions: {
-      pages:
-        "Structure, recherche, lecture et extraction du contenu des pages ; captures d’écran.",
-      browser:
-        "Gérer les onglets, cliquer, saisir et modifier les pages, exporter des fichiers.",
-      web: "Rechercher sur le web avec le moteur de recherche par défaut.",
-      images:
-        "Créer et modifier des images (si activé dans Fournisseurs d’IA).",
-      skills: "Utiliser les compétences activées, en créer ou les améliorer.",
-      history: "Rechercher, lire et supprimer les discussions enregistrées.",
-      subAgents:
-        "Déléguer des tâches à des agents qui s’exécutent dans leurs propres discussions.",
-      mcp: "Utiliser les outils des serveurs MCP connectés.",
-      mcpServers: "Ajouter, tester et supprimer des serveurs MCP.",
-      localExecution:
-        "Exécuter des commandes sur cet ordinateur via un pont d’exécution.",
-      scripts:
-        "Exécuter du JavaScript personnalisé dans les pages. Désactivé par défaut.",
-      devtools:
-        "Enregistrement du réseau et de la console, ressources réseau et émulation d’appareils.",
-      tasks:
-        "Créer, modifier, lancer, mettre en pause et supprimer des tâches planifiées et des surveillances de pages. Ce que l’agent configure attend votre accord.",
-    },
     deleteAgent: "Supprimer l’agent",
     agentWorkspace: "Espace de travail de l’agent",
     agentWorkspaceDescription:

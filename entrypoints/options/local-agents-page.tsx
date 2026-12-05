@@ -234,8 +234,8 @@ function LocalAgentRow({
           <CardDescription>{l.accessDescription}</CardDescription>
           <SettingSwitch
             variant="field"
-            title={t.options.agentToolGroups.scripts}
-            description={t.options.agentToolGroupDescriptions.scripts}
+            title={t.options.agentCapabilityRows.scripts.label}
+            description={t.options.agentCapabilityRows.scripts.description}
             checked={entry.scripts}
             onChange={(scripts) => update({ scripts })}
           />

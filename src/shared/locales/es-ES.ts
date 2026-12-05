@@ -357,11 +357,21 @@ export const esES: LocaleMessages = {
         description:
           "Buscar en los chats guardados, programar tareas y añadir servidores MCP.",
       },
+      devtools: {
+        label: "Diagnóstico para desarrolladores",
+        description:
+          "Registro de red y consola, recursos de red y emulación de dispositivos.",
+      },
+      scripts: {
+        label: "JavaScript de página",
+        description:
+          "Ejecutar JavaScript personalizado en las páginas. Desactivado de forma predeterminada.",
+      },
     },
     agentCapabilityStates: {
       allow: "Permitir",
       ask: "Preguntar",
-      off: "No",
+      off: "Desactivada",
       mixed: "Algunas activas",
     },
     builtinAgentToolsDescription:
@@ -369,44 +379,6 @@ export const esES: LocaleMessages = {
     agentWorkspaceToggle: "Espacio de trabajo privado",
     agentWorkspaceToggleDescription:
       "Archivos y memoria que se conservan entre chats.",
-    agentToolGroups: {
-      pages: "Leer páginas",
-      browser: "Manejar el navegador",
-      web: "Búsqueda web",
-      images: "Generar imágenes",
-      skills: "Habilidades",
-      history: "Historial de chats",
-      subAgents: "Subagentes",
-      mcp: "Herramientas MCP",
-      mcpServers: "Servidores MCP",
-      localExecution: "Comandos locales",
-      scripts: "JavaScript de página",
-      devtools: "Diagnóstico para desarrolladores",
-      tasks: "Tareas programadas",
-    },
-    agentToolGroupDescriptions: {
-      pages:
-        "Capturar la estructura, buscar, leer y extraer contenido de páginas; capturas de pantalla.",
-      browser:
-        "Gestionar pestañas, hacer clic, escribir y editar páginas, exportar archivos.",
-      web: "Buscar en la web con el buscador predeterminado.",
-      images:
-        "Crear y editar imágenes (si está activado en Proveedores de IA).",
-      skills: "Usar las habilidades activadas y crearlas o mejorarlas.",
-      history: "Buscar, leer y eliminar chats guardados.",
-      subAgents:
-        "Delegar tareas a agentes que se ejecutan en sus propios chats.",
-      mcp: "Usar las herramientas de los servidores MCP conectados.",
-      mcpServers: "Añadir, probar y eliminar servidores MCP.",
-      localExecution:
-        "Ejecutar comandos en este equipo mediante un puente de ejecución.",
-      scripts:
-        "Ejecutar JavaScript personalizado en las páginas. Desactivado de forma predeterminada.",
-      devtools:
-        "Registro de red y consola, recursos de red y emulación de dispositivos.",
-      tasks:
-        "Crear, cambiar, ejecutar, pausar y eliminar tareas programadas y vigilancias de páginas. Lo que configura el agente espera tu aprobación.",
-    },
     deleteAgent: "Eliminar agente",
     agentWorkspace: "Espacio de trabajo del agente",
     agentWorkspaceDescription:

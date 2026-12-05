@@ -1,4 +1,8 @@
-import { mayActUnattended, normalizeAgents } from "../../shared/agents";
+import {
+  findAgent,
+  mayActUnattended,
+  normalizeAgents,
+} from "../../shared/agents";
 import { storage } from "../../shared/storage";
 import {
   createTask,
@@ -99,9 +103,7 @@ function summary(task: ScheduledTask, view: Snapshot) {
     id: task.id,
     title: task.title,
     schedule: describeTrigger(task.trigger),
-    agent:
-      view.agents.find((agent) => agent.id === task.agentId)?.name ??
-      task.agentId,
+    agent: findAgent(view.agents, task.agentId)?.name ?? task.agentId,
     device: view.deviceName(task.deviceId),
     thisDevice: task.deviceId === view.context.deviceId,
     enabled: task.enabled,
@@ -275,7 +277,7 @@ export async function updateTaskAction(input: Input): Promise<Outcome> {
 async function changedResult(task: ScheduledTask): Promise<Outcome> {
   const view = await snapshot();
   const now = summary(task, view);
-  const agent = view.agents.find((item) => item.id === task.agentId);
+  const agent = findAgent(view.agents, task.agentId);
   return {
     success: true,
     taskId: task.id,

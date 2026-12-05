@@ -19,9 +19,27 @@ export const TOOL_GROUPS = [
 
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
-export const ASK_TOOL_GROUPS: ToolGroup[] = ["mcp", "localExecution"];
+export type Capability = {
+  id: string;
+  groups: ToolGroup[];
+  ask?: boolean;
+  needsDebugger?: boolean;
+};
 
-export const DEBUGGER_TOOL_GROUPS: ToolGroup[] = ["scripts", "devtools"];
+export const CAPABILITIES: readonly Capability[] = [
+  { id: "pagesAndWeb", groups: ["pages", "web"] },
+  { id: "browser", groups: ["browser"] },
+  { id: "skillsAndImages", groups: ["skills", "subAgents", "images"] },
+  { id: "connectedTools", groups: ["mcp"], ask: true },
+  { id: "localCommands", groups: ["localExecution"], ask: true },
+  { id: "manage", groups: ["history", "tasks", "mcpServers"] },
+  { id: "devtools", groups: ["devtools"], needsDebugger: true },
+  { id: "scripts", groups: ["scripts"], needsDebugger: true },
+];
+
+const ASK_TOOL_GROUPS = CAPABILITIES.filter((item) => item.ask).flatMap(
+  (item) => item.groups,
+);
 
 export const PAGE_TOOL_GROUPS: ToolGroup[] = ["pages", "browser", "web"];
 
@@ -118,22 +136,22 @@ export function normalizeAgents(value: Agent[] | undefined) {
 function askGroupsOf(agent: Agent) {
   const asked = ASK_TOOL_GROUPS.filter(
     (group) =>
-      Array.isArray(agent.askGroups) &&
-      agent.askGroups.includes(group) &&
-      !(Array.isArray(agent.toolGroups) && agent.toolGroups.includes(group)),
+      Array.isArray(agent.askGroups) && agent.askGroups.includes(group),
   );
   return asked.length ? asked : undefined;
 }
 
 function normalizeAgent(agent: Agent): Agent {
+  const askGroups = askGroupsOf(agent);
   return {
     ...agent,
     name: agent.name.trim() || DEFAULT_AGENT.name,
     prompt: typeof agent.prompt === "string" ? agent.prompt : "",
-    toolGroups: Array.isArray(agent.toolGroups)
+    toolGroups: (Array.isArray(agent.toolGroups)
       ? TOOL_GROUPS.filter((group) => agent.toolGroups.includes(group))
-      : [...CUSTOM_AGENT_TOOL_GROUPS],
-    askGroups: askGroupsOf(agent),
+      : [...CUSTOM_AGENT_TOOL_GROUPS]
+    ).filter((group) => !askGroups?.includes(group)),
+    askGroups,
     modelId: agent.modelId || undefined,
     workspace: agent.workspace !== false,
     actUnattended: agent.actUnattended === true,
@@ -166,6 +184,18 @@ export function mayActUnattended(agent: Agent) {
 
 export function hasToolGroup(agent: Agent, group: ToolGroup) {
   return agent.toolGroups.includes(group) || !!agent.askGroups?.includes(group);
+}
+
+export function inheritApproval(child: Agent, parent: Agent): Agent {
+  const inherited = (parent.askGroups ?? []).filter((group) =>
+    hasToolGroup(child, group),
+  );
+  if (!inherited.length) return child;
+  return {
+    ...child,
+    toolGroups: child.toolGroups.filter((group) => !inherited.includes(group)),
+    askGroups: [...new Set([...(child.askGroups ?? []), ...inherited])],
+  };
 }
 
 export function needsApproval(

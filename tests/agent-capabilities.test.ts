@@ -1,3 +1,5 @@
+import JSZip from "jszip";
+import { importAgentZip } from "../entrypoints/options/workspace-import";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -98,4 +100,34 @@ test("Ask survives a save and a reload, and an old version that ignores it sees 
   assert.deepEqual(reloaded.askGroups, ["localExecution"]);
   assert.ok(!reloaded.toolGroups.includes("localExecution"));
   assert.equal(needsApproval(DEFAULT_AGENT, "localExecution"), false);
+});
+
+test("an agent archive keeps what the agent asks about", async () => {
+  const zip = new JSZip();
+  zip.file(
+    "agent.json",
+    JSON.stringify({
+      name: "Careful",
+      prompt: "",
+      toolGroups: ["pages"],
+      askGroups: ["localExecution"],
+      workspace: false,
+    }),
+  );
+  const file = new File(
+    [await zip.generateAsync({ type: "arraybuffer" })],
+    "agent.zip",
+  );
+  const { agent } = await importAgentZip(file);
+  assert.deepEqual(agent.askGroups, ["localExecution"]);
+  assert.deepEqual(agent.toolGroups, ["pages"]);
+  const plain = new JSZip();
+  plain.file(
+    "agent.json",
+    JSON.stringify({ name: "Plain", toolGroups: ["pages"] }),
+  );
+  const imported = await importAgentZip(
+    new File([await plain.generateAsync({ type: "arraybuffer" })], "a.zip"),
+  );
+  assert.equal(imported.agent.askGroups, undefined);
 });

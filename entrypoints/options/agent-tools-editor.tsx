@@ -136,15 +136,10 @@ function CapabilityRow({
 }) {
   const t = useMessages();
   const state = capabilityState(agent, capability);
-  const rows = t.options.agentCapabilityRows as Record<
-    string,
-    { label: string; description: string } | undefined
-  >;
-  const group = capability.groups[0];
-  const text = rows[capability.id] ?? {
-    label: t.options.agentToolGroups[group],
-    description: t.options.agentToolGroupDescriptions[group],
-  };
+  const text =
+    t.options.agentCapabilityRows[
+      capability.id as keyof typeof t.options.agentCapabilityRows
+    ];
   const states = t.options.agentCapabilityStates;
   const choices = [
     CAPABILITY_STATE.allow,

@@ -40,7 +40,13 @@ type AgentZipImport = {
 
 type AgentZipManifest = Pick<
   Agent,
-  "name" | "description" | "icon" | "prompt" | "toolGroups" | "workspace"
+  | "name"
+  | "description"
+  | "icon"
+  | "prompt"
+  | "toolGroups"
+  | "askGroups"
+  | "workspace"
 >;
 
 export async function importAgentZip(file: File): Promise<AgentZipImport> {
@@ -75,6 +81,9 @@ export async function importAgentZip(file: File): Promise<AgentZipImport> {
       icon: manifest.icon,
       prompt: typeof manifest.prompt === "string" ? manifest.prompt : "",
       toolGroups: manifest.toolGroups,
+      ...(isToolGroupList(manifest.askGroups)
+        ? { askGroups: manifest.askGroups }
+        : {}),
       workspace: manifest.workspace !== false,
       createdAt: now,
       updatedAt: now,
@@ -99,6 +108,7 @@ export async function downloadAgentZip(
     icon: agent.icon,
     prompt: agent.prompt,
     toolGroups: agent.toolGroups,
+    ...(agent.askGroups ? { askGroups: agent.askGroups } : {}),
     workspace: agent.workspace,
   };
   zip.file(AGENT_MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
