@@ -3,6 +3,7 @@ import {
   GENERATED_TITLE_MAX_LENGTH,
   GENERATED_TITLE_MAX_WORDS,
 } from "../shared/config";
+import { ellipsize } from "../shared/text-limit";
 import type { GenerateTitleRequest } from "../shared/types";
 import { resolveModel } from "./model-resolver";
 import { requestText } from "./pi-provider";
@@ -46,10 +47,13 @@ export function compactTitle(value: string) {
     .trim();
   if (!title) return "";
   if (UNSPACED_SCRIPT.test(title))
-    return title.replace(/\s+/g, "").slice(0, GENERATED_TITLE_MAX_CJK_CHARS);
-  return title
-    .split(/\s+/)
-    .slice(0, GENERATED_TITLE_MAX_WORDS)
-    .join(" ")
-    .slice(0, GENERATED_TITLE_MAX_LENGTH);
+    return ellipsize(title.replace(/\s+/g, ""), GENERATED_TITLE_MAX_CJK_CHARS);
+  const words = title.split(/\s+/);
+  const kept = ellipsize(
+    words.slice(0, GENERATED_TITLE_MAX_WORDS).join(" "),
+    GENERATED_TITLE_MAX_LENGTH,
+  );
+  return words.length > GENERATED_TITLE_MAX_WORDS && !kept.endsWith("…")
+    ? `${kept}…`
+    : kept;
 }

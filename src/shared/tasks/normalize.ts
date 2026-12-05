@@ -1,4 +1,5 @@
 import { DEFAULT_AGENT_ID } from "../agents";
+import { cutText } from "../text-limit";
 import {
   clampInt,
   finiteNumber,
@@ -134,7 +135,9 @@ export function normalizeTask(value: unknown): ScheduledTask | undefined {
   const task: ScheduledTask = {
     ...(value as Partial<ScheduledTask>),
     id,
-    title: trimmedString(value.title).slice(0, TASK_LIMITS.titleChars),
+    title: cutText(trimmedString(value.title), {
+      maxChars: TASK_LIMITS.titleChars,
+    }),
     prompt: trimmedString(value.prompt).slice(0, TASK_LIMITS.promptChars),
     agentId: trimmedString(value.agentId) || DEFAULT_AGENT_ID,
     trigger,

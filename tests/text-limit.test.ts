@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cutText, utf8Length } from "../src/shared/text-limit";
+import { cutText, ellipsize, utf8Length } from "../src/shared/text-limit";
 
 test("text is returned whole when it fits", () => {
   assert.equal(cutText("short", { maxChars: 5, maxBytes: 5 }), "short");
@@ -37,4 +37,15 @@ test("a word cut ends between words, and falls back to characters inside one lon
     }),
     "Supercalif",
   );
+});
+
+test("ellipsize cuts at a word and marks it", () => {
+  assert.equal(ellipsize("Short", 30), "Short");
+  assert.equal(
+    ellipsize("Track the shipment for order 6251 and report back", 30),
+    "Track the shipment for order…",
+  );
+  const chinese = ellipsize("查找尾号6251的运单查询记录并整理成表格", 12);
+  assert.ok(chinese.endsWith("…") && chinese.length <= 12, chinese);
+  assert.ok(!chinese.includes("运…"), chinese);
 });

@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- The tab group the agent opens for a chat now follows the chat's title when it changes, for example when the generated title arrives or you rename the chat, unless you renamed the group yourself. Titles that have to be shortened, for chats, tab groups and tasks, are now cut between words and show an ellipsis, instead of ending in the middle of a word.
+
 - Saving a page's images as a zip no longer opens a Save As dialog on pages with a long title. File names the agent saves are now kept short enough for the browser to accept them without asking where to save, and are cut between characters, not through one.
 
 - A scheduled task can now be set to **Only look in this task**, in its form or by the agent. Its runs only read, search and report, so it starts without waiting for you to allow its agent to act. When a task does wait for your OK, the agent now says whether the task or its agent is waiting and where to click **Allow**, instead of blaming another device.

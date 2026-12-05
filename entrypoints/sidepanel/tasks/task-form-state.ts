@@ -1,4 +1,5 @@
 import type { TaskDraft } from "../../../src/shared/tasks/edit";
+import { cutText } from "../../../src/shared/text-limit";
 import {
   normalizeTrigger,
   watchableUrl,
@@ -102,7 +103,12 @@ export function draftFromForm(
     return { error: form.kind === "watch" ? "invalidUrl" : "invalidAt" };
   return {
     draft: {
-      title: form.title.trim() || prompt.replace(/\s+/g, " ").slice(0, 60),
+      title:
+        form.title.trim() ||
+        cutText(prompt.replace(/\s+/g, " "), {
+          maxChars: 60,
+          boundary: "word",
+        }),
       prompt,
       agentId: form.agentId,
       trigger,

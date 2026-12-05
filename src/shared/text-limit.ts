@@ -40,3 +40,18 @@ export function cutText(text: string, limits: TextLimits) {
     return cutText(text, { ...limits, boundary: "grapheme" });
   return kept;
 }
+
+const ELLIPSIS = "…";
+
+export function ellipsize(
+  text: string,
+  maxChars: number,
+  boundary: Boundary = "word",
+) {
+  if (text.length <= maxChars) return text;
+  const cut = cutText(text, {
+    maxChars: maxChars - ELLIPSIS.length,
+    boundary,
+  }).trimEnd();
+  return `${cut}${ELLIPSIS}`;
+}

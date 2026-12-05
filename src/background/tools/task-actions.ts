@@ -22,6 +22,7 @@ import {
   type ScheduledTask,
   type TaskState,
 } from "../../shared/tasks/types";
+import { cutText } from "../../shared/text-limit";
 import { trimmedString } from "../../shared/values";
 import type { Agent } from "../../shared/types";
 import { resumeTask, startTaskRun } from "../tasks/scheduler";
@@ -229,7 +230,9 @@ export async function createTaskAction(
   const { trigger, error } = triggerFrom(input);
   if (!trigger) return { error: error || "Give a valid schedule." };
   const task = await createTask({
-    title: trimmedString(input.title) || prompt.slice(0, 60),
+    title:
+      trimmedString(input.title) ||
+      cutText(prompt, { maxChars: 60, boundary: "word" }),
     prompt,
     agentId: agent.id,
     trigger,

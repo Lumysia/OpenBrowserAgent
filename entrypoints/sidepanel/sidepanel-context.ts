@@ -10,14 +10,13 @@ import type {
   SelectedElement,
   SelectedText,
 } from "../../src/shared/types";
+import { ellipsize } from "../../src/shared/text-limit";
 import { renderSelectedText } from "../../src/shared/selected-text";
 import { xmlBlock, xmlTag } from "../../src/shared/xml";
 
 export function generateLocalTitle(value: string, t: Messages) {
   const title = value.replace(/\s+/g, " ").trim();
-  return title.length > LOCAL_CHAT_TITLE_MAX_LENGTH
-    ? `${title.slice(0, LOCAL_CHAT_TITLE_MAX_LENGTH)}...`
-    : title || t.words.newChat;
+  return ellipsize(title, LOCAL_CHAT_TITLE_MAX_LENGTH) || t.words.newChat;
 }
 
 export function toAttachmentTab(tab: chrome.tabs.Tab): AttachmentTab | null {

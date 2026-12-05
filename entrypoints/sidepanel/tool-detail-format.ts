@@ -1,4 +1,5 @@
 import type { Messages } from "../../src/shared/i18n";
+import { cutText } from "../../src/shared/text-limit";
 
 export type ToolRecord = Record<string, unknown>;
 
@@ -12,7 +13,9 @@ export type ToolStepOutcome = {
 
 export function shortValue(value: unknown, maxLength = 140) {
   const text = typeof value === "string" ? value : JSON.stringify(value);
-  return text.length > maxLength ? `${text.slice(0, maxLength - 3)}...` : text;
+  return text.length > maxLength
+    ? `${cutText(text, { maxChars: maxLength - 3 })}...`
+    : text;
 }
 
 export function stringValue(value: unknown) {

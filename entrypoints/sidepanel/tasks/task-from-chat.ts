@@ -1,4 +1,5 @@
 import type { TaskDraft } from "../../../src/shared/tasks/edit";
+import { cutText } from "../../../src/shared/text-limit";
 import { TASK_LIMITS } from "../../../src/shared/tasks/types";
 import type { ChatMessage, SelectedElement } from "../../../src/shared/types";
 
@@ -11,7 +12,7 @@ export function taskDraftFromMessage(
     []) as SelectedElement[];
   const element = elements.find((item) => item.path && item.pageUrl);
   const draft: Partial<TaskDraft> = {
-    title: title.slice(0, TASK_LIMITS.titleChars),
+    title: cutText(title, { maxChars: TASK_LIMITS.titleChars }),
     prompt: message.content.slice(0, TASK_LIMITS.promptChars),
     agentId,
   };
