@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.2 - 2026-12-05
+
 - **AI providers:** adding a provider now opens a searchable list of the providers in the Pi agent's catalog, about thirty (OpenAI, Anthropic, Google, Mistral, OpenRouter, DeepSeek, Groq, xAI, Together, Z.ai, MiniMax and more), with their addresses, models and thinking levels filled in, plus **Custom endpoint** for any OpenAI-, OpenAI Responses-, Anthropic- or Ollama-compatible server. Providers you already added keep their keys, models and addresses; DeepSeek, OpenRouter, Z.ai, MiniMax and Gemini now take their model details from the catalog, and AIHubMix and Vercel AI Gateway become plain custom endpoints with the same address. MiniMax's thinking switch no longer shows, because the catalog decides for the models it lists.
 
 - **Sign in with your ChatGPT plan** (Go, Plus, Pro, Business) instead of an API key, and **Continue with OpenRouter**: the provider's own sign-in page opens in a tab and you approve there. ChatGPT requests then use your plan's usage ("Manage usage" opens ChatGPT's usage page); the sign-in stays on this device, is never synced or exported, and signing out revokes it. Another device that syncs the provider shows a Sign in button. OpenRouter hands the extension an ordinary API key. GitHub Copilot, Claude, Gemini and Grok plans can't be used this way: their vendors don't allow other apps to sign in with them, so use an API key.
