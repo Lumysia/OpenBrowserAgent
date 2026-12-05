@@ -27,6 +27,8 @@ export const TOOL_NAME = {
   skillCheck: "skillCheck",
 } as const;
 
+export type ToolName = (typeof TOOL_NAME)[keyof typeof TOOL_NAME];
+
 export const MCP_TOOL_PREFIX = "mcp__";
 
 export function isMcpToolName(name: string) {

@@ -2,6 +2,7 @@ import {
   chmodSync,
   copyFileSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
@@ -161,6 +162,12 @@ export function installPaths(args = {}) {
   };
 }
 
+const RUNTIME_SOURCE = new URL("./runtime/", import.meta.url);
+
+export function runtimeDir(bridgePath) {
+  return join(dirname(bridgePath), "runtime");
+}
+
 export function installRuntime({ configPath, bridgePath, wrapperPath }) {
   mkdirSync(dirname(bridgePath), { recursive: true });
   copyFileSync(
@@ -168,10 +175,16 @@ export function installRuntime({ configPath, bridgePath, wrapperPath }) {
     bridgePath,
   );
   if (platform() !== "win32") chmodSync(bridgePath, 0o755);
+  const runtime = runtimeDir(bridgePath);
+  mkdirSync(runtime, { recursive: true });
+  for (const name of readdirSync(RUNTIME_SOURCE).filter((file) =>
+    file.endsWith(".mjs"),
+  ))
+    copyFileSync(new URL(name, RUNTIME_SOURCE), join(runtime, name));
   const wrapper =
     platform() === "win32"
-      ? `@echo off\r\nset "OPENBROWSERAGENT_LOCAL_EXECUTION_CONFIG=${configPath}"\r\n"${process.execPath}" "${bridgePath}"\r\n`
-      : `#!/usr/bin/env sh\nOPENBROWSERAGENT_LOCAL_EXECUTION_CONFIG=${shellQuote(configPath)} exec ${shellQuote(process.execPath)} ${shellQuote(bridgePath)}\n`;
+      ? `@echo off\r\nset "OPENBROWSERAGENT_LOCAL_EXECUTION_WRAPPER=${wrapperPath}"\r\nset "OPENBROWSERAGENT_LOCAL_EXECUTION_CONFIG=${configPath}"\r\n"${process.execPath}" "${bridgePath}" %*\r\n`
+      : `#!/usr/bin/env sh\nOPENBROWSERAGENT_LOCAL_EXECUTION_WRAPPER=${shellQuote(wrapperPath)} OPENBROWSERAGENT_LOCAL_EXECUTION_CONFIG=${shellQuote(configPath)} exec ${shellQuote(process.execPath)} ${shellQuote(bridgePath)} "$@"\n`;
   mkdirSync(dirname(wrapperPath), { recursive: true });
   writeFileSync(wrapperPath, wrapper, "utf8");
   if (platform() !== "win32") chmodSync(wrapperPath, 0o755);
@@ -183,7 +196,9 @@ export function readInstalledPaths(wrapperPath) {
     const configPath = text.match(
       /OPENBROWSERAGENT_LOCAL_EXECUTION_CONFIG=([^"\r\n]+)/,
     )?.[1];
-    const bridgePath = text.match(/^"[^"\r\n]+" "([^"\r\n]+)"\r?$/m)?.[1];
+    const bridgePath = text.match(
+      /^"[^"\r\n]+" "([^"\r\n]+)"(?: %\*)?\r?$/m,
+    )?.[1];
     if (configPath && bridgePath)
       return { wrapperPath, configPath, bridgePath };
   } else {

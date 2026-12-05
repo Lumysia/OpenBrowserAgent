@@ -12,6 +12,7 @@ import { settingsKo } from "./settings/ko";
 import { setupKo } from "./setup/ko";
 import { tasksKo } from "./tasks/ko";
 import { teachKo } from "./teach/ko";
+import { localAgentsKo } from "./local-agents/ko";
 import type { LocaleMessages } from "./en-US";
 
 export const ko: LocaleMessages = {
@@ -580,4 +581,5 @@ export const ko: LocaleMessages = {
   setup: setupKo,
   tasks: tasksKo,
   teach: teachKo,
+  localAgents: localAgentsKo,
 };

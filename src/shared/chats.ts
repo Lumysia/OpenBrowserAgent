@@ -2,6 +2,7 @@ import { longerText, mergePart } from "./chat-part-merge";
 import { readId } from "./read-ids";
 import { finiteNumber, recordOf, stringOf } from "./values";
 import { CHAT_NOTICE_KIND } from "./run-stop";
+import { CHAT_KINDS } from "./chat-types";
 import {
   CHAT_PART_STATE,
   isToolPartType,
@@ -324,7 +325,7 @@ function normalizeChat(value: unknown, index = 0): Chat {
       ? chat.messages.map((message, at) => normalizeChatMessage(message, at))
       : [],
     agentId: optionalString(chat.agentId),
-    kind: chat.kind === "subagent" ? "subagent" : "normal",
+    kind: CHAT_KINDS.find((kind) => kind === chat.kind) || "normal",
     parentChatId: optionalString(chat.parentChatId),
     parentMessageId: optionalString(chat.parentMessageId),
     parentToolCallId: optionalString(chat.parentToolCallId),

@@ -45,6 +45,8 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | request (HTTP, devtools)          | 请求               | 請求               | リクエスト                     | 요청                   |
 | local execution bridge            | 本地执行桥         | 本機執行橋         | ローカル実行ブリッジ           | 로컬 실행 브리지       |
 | native messaging host             | 原生消息主机       | 原生訊息主機       | ネイティブメッセージングホスト | 네이티브 메시징 호스트 |
+| local agent                       | 本地智能体         | 本機智慧體         | ローカルエージェント           | 로컬 에이전트          |
+| connector (the installed helper)  | 连接器             | 連接器             | コネクター                     | 커넥터                 |
 | workspace                         | 工作区             | 工作區             | ワークスペース                 | 워크스페이스           |
 | memory                            | 记忆               | 記憶               | メモリ                         | 메모리                 |
 | sync                              | 同步               | 同步               | 同期                           | 동기화                 |
@@ -100,6 +102,8 @@ Strings live in `src/shared/locales/` (the main UI), `src/shared/locales/smart-b
 | request (HTTP, devtools)          | requête                           | Anfrage                     | solicitud                             | requisição                       |
 | local execution bridge            | pont d’exécution local            | lokale Ausführungs-Bridge   | puente de ejecución local             | ponte de execução local          |
 | native messaging host             | hôte de messagerie native         | Native-Messaging-Host       | host de mensajería nativa             | host de mensagens nativas        |
+| local agent                       | agent local                       | lokaler Agent               | agente local                          | agente local                     |
+| connector (the installed helper)  | connecteur                        | Connector                   | conector                              | conector                         |
 | workspace                         | espace de travail                 | Arbeitsbereich              | espacio de trabajo                    | espaço de trabalho               |
 | memory                            | mémoire                           | Gedächtnis                  | memoria                               | memória                          |
 | sync                              | synchronisation                   | Synchronisierung            | sincronización                        | sincronização                    |

@@ -12,6 +12,7 @@ import { settingsDeDE } from "./settings/de-DE";
 import { setupDeDE } from "./setup/de-DE";
 import { tasksDeDE } from "./tasks/de-DE";
 import { teachDeDE } from "./teach/de-DE";
+import { localAgentsDeDE } from "./local-agents/de-DE";
 import type { LocaleMessages } from "./en-US";
 
 export const deDE: LocaleMessages = {
@@ -655,4 +656,5 @@ export const deDE: LocaleMessages = {
   setup: setupDeDE,
   tasks: tasksDeDE,
   teach: teachDeDE,
+  localAgents: localAgentsDeDE,
 };

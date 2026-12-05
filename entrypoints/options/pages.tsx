@@ -15,6 +15,7 @@ import { AgentsPage } from "./agents-page";
 import { ContextMenuPage } from "./context-menu-page";
 import { DebugPage } from "./debug-page";
 import { GeneralPage } from "./general-page";
+import { LocalAgentsPage } from "./local-agents-page";
 import { LocalExecutionBridgesPage } from "./local-execution-bridges-page";
 import { McpPage } from "./mcp-page";
 import { PageTranslatePage } from "./page-translate-page";
@@ -101,6 +102,11 @@ const PAGES: Record<OptionsPageId, PageEntry> = {
         route: OPTIONS_ROUTE.mcp,
         title: (t) => t.options.mcpServers,
         Page: McpPage,
+      },
+      {
+        route: OPTIONS_ROUTE.localAgents,
+        title: (t) => t.localAgents.title,
+        Page: LocalAgentsPage,
       },
       {
         route: OPTIONS_ROUTE.localExecutionBridges,

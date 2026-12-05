@@ -41,7 +41,7 @@ export async function runTool(
   tool: ToolDefinition,
   input: Record<string, unknown>,
   context: ToolContext,
-  sources: { current: ChatSource[] },
+  sources?: { current: ChatSource[] },
 ): Promise<ToolOutcome> {
   context.signal?.throwIfAborted();
   let result: ToolResult;
@@ -77,15 +77,17 @@ export async function runTool(
     sources: merged,
     added,
     cited,
-  } = assignChatSources(
-    sources.current,
-    (result.sources || []).map((source) => ({
-      ...source,
-      id: "",
-      createdAt: now,
-    })),
-  );
-  sources.current = merged;
+  } = sources
+    ? assignChatSources(
+        sources.current,
+        (result.sources || []).map((source) => ({
+          ...source,
+          id: "",
+          createdAt: now,
+        })),
+      )
+    : { sources: [], added: [], cited: [] };
+  if (sources) sources.current = merged;
   const cite = cited.length
     ? `\nCite as: ${cited.map((source) => `[[cite:${source.id}]] ${source.title}`).join("; ")}`
     : "";

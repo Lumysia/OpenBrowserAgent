@@ -12,6 +12,7 @@ import { settingsZhCN } from "./settings/zh-CN";
 import { setupZhCN } from "./setup/zh-CN";
 import { tasksZhCN } from "./tasks/zh-CN";
 import { teachZhCN } from "./teach/zh-CN";
+import { localAgentsZhCN } from "./local-agents/zh-CN";
 import type { LocaleMessages } from "./en-US";
 
 export const zhCN: LocaleMessages = {
@@ -549,4 +550,5 @@ export const zhCN: LocaleMessages = {
   setup: setupZhCN,
   tasks: tasksZhCN,
   teach: teachZhCN,
+  localAgents: localAgentsZhCN,
 };

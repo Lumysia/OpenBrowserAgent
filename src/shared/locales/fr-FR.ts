@@ -12,6 +12,7 @@ import { settingsFrFR } from "./settings/fr-FR";
 import { setupFrFR } from "./setup/fr-FR";
 import { tasksFrFR } from "./tasks/fr-FR";
 import { teachFrFR } from "./teach/fr-FR";
+import { localAgentsFrFR } from "./local-agents/fr-FR";
 import type { LocaleMessages } from "./en-US";
 
 export const frFR: LocaleMessages = {
@@ -651,4 +652,5 @@ export const frFR: LocaleMessages = {
   setup: setupFrFR,
   tasks: tasksFrFR,
   teach: teachFrFR,
+  localAgents: localAgentsFrFR,
 };

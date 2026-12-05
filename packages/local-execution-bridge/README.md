@@ -22,6 +22,12 @@ The Native Messaging manifest points to the generated wrapper path, not to `npx`
 
 On POSIX systems, a command owns the shell's process group until cleanup completes. When the shell exits, the host terminates remaining members of that group (TERM, then KILL after a short grace period) before reporting the shell's original exit result. Commands that need background work to finish must wait for it in the shell. Cancel, timeout, and browser disconnect also terminate the owned group. This cannot undo completed effects or contain processes that deliberately leave the group. Windows uses `taskkill /T /F` for cancellation; equivalent cleanup after normal shell exit is not guaranteed there.
 
+### Local agents
+
+The same install also lets coding agents on this computer, such as Claude Code, Codex and OpenCode, use OpenBrowserAgent's browser tools. Open OpenBrowserAgent → Settings → Advanced → Local agents and press Connect next to an agent: the extension asks this helper to run that agent's own `mcp add` command (shown before it runs), which registers `openbrowseragent-local-execution-bridge mcp --agent <id>` as a stdio MCP server with a per-agent token. Disconnect runs the agent's `mcp remove` and revokes the token.
+
+While an agent is connected, the browser keeps this helper running as a relay on a private socket in `agents/` next to the bridge config (directory mode 0700, socket 0600; a named pipe on Windows). The MCP server an agent starts connects to it, and the extension runs the tool calls with the access set for that agent. When the browser is closed, the MCP server still starts and lists the tools it saw last, and each call says the browser isn't connected.
+
 Update existing bridge runtimes by running the latest package updater. With no arguments, it scans known Native Messaging manifest locations and refreshes every installed OpenBrowserAgent bridge it can find:
 
 ```bash

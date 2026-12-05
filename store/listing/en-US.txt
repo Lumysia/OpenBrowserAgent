@@ -18,6 +18,7 @@ AGENTS, SKILLS AND TOOLS
 • Connect MCP servers to give the agent more tools, such as web search.
 • For exact numbers, the agent can write code and run it in a sandbox on your device that has no internet access.
 • An optional local bridge lets an agent run commands on your computer, only after you install and enable it.
+• Let coding agents on your computer, such as Claude Code or Codex, use your browser through the same bridge: connect them in one click, choose read only or acting, and stop them from their chat.
 
 SYNC ACROSS DEVICES
 

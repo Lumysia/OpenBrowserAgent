@@ -6,6 +6,8 @@ import { handleProviderRequestMessage } from "../src/background/provider-request
 import { handleLocalExecutionBridgeRuntimeMessage } from "../src/background/local-execution-bridge-tools";
 import { setupSync } from "../src/background/sync/scheduler";
 import { setupAgentTabGroups } from "../src/background/agent-tabs";
+import { setupOutsideAgents } from "../src/background/outside-agents/relay";
+import { handleOutsideAgentsMessage } from "../src/background/outside-agents/setup";
 import {
   handleTaskMessage,
   setupTasks,
@@ -59,6 +61,7 @@ export default defineBackground(() => {
   setupSync();
   setupTasks();
   setupAgentTabGroups();
+  setupOutsideAgents();
   setupTeach();
   setupMcpOriginRules();
 
@@ -79,6 +82,7 @@ export default defineBackground(() => {
       handlePageToolsMessage(message, sender, sendResponse) ||
       handleChatStreamControlMessage(message, sendResponse) ||
       handleLocalExecutionBridgeRuntimeMessage(message, sendResponse) ||
+      handleOutsideAgentsMessage(message, sendResponse) ||
       handleDescribeRunMessage(message, sendResponse) ||
       handleTaskMessage(message, sendResponse) ||
       handleTeachMessage(message, sender, sendResponse) ||

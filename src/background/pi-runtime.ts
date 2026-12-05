@@ -5,7 +5,6 @@ import { TOOL_NAME } from "../shared/tool-names";
 import {
   AI_TEXT_CHUNK_TYPE,
   CHAT_PART_STATE,
-  toolPartType,
   type AiStreamResponse,
   type ChatMessage,
   type ChatSource,
@@ -31,6 +30,7 @@ import { runTool } from "./tools/run-tool";
 import { toolBudget } from "./tool-budget";
 import type { RunContext } from "./tools/types";
 import { postToSession, type StreamSession } from "./stream-sessions";
+import { toolPartEvent, type ToolPartState } from "./tool-part-event";
 
 export type RunSetup = Omit<
   RunContext,
@@ -165,22 +165,20 @@ export async function runPiAgent(options: {
           async execute(toolCallId, params, toolSignal) {
             const input = (params || {}) as Record<string, unknown>;
             const postPart = (
-              state: (typeof CHAT_PART_STATE)[keyof typeof CHAT_PART_STATE],
+              state: ToolPartState,
               output?: Record<string, unknown>,
               result?: ToolModelResult,
             ) =>
-              post({
-                type: "chunk",
-                chunk: {
-                  type: toolPartType(tool.name),
-                  toolCallId,
+              post(
+                toolPartEvent({
                   toolName: tool.name,
+                  toolCallId,
                   state,
                   input,
                   output,
                   result,
-                },
-              });
+                }),
+              );
             postPart(CHAT_PART_STATE.inputAvailable);
             const outcome = await runTool(
               tool,

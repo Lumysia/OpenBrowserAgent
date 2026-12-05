@@ -19,7 +19,8 @@ if (!command || command === "install") {
   openbrowseragent-local-execution-bridge install --browser chrome --extension-id <id>
   openbrowseragent-local-execution-bridge update [--browser chrome]
   openbrowseragent-local-execution-bridge uninstall --browser chrome
-  openbrowseragent-local-execution-bridge run`);
+  openbrowseragent-local-execution-bridge run
+  openbrowseragent-local-execution-bridge run mcp --agent <id>`);
 } else {
   console.error(`Unknown command: ${command}`);
   process.exit(1);

@@ -2,6 +2,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 const buttonVariants = cva("ui-button", {
   variants: {
@@ -30,13 +31,19 @@ export interface ButtonProps
     React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  unavailableReason?: string;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  (
+    { className, variant, size, asChild = false, unavailableReason, ...props },
+    ref,
+  ) => {
+    const descriptionId = React.useId();
     const Comp = asChild ? Slot : "button";
     const resolvedVariant = size === "icon" && !variant ? "outline" : variant;
-    return (
+    const block = (event: React.SyntheticEvent) => event.preventDefault();
+    const button = (
       <Comp
         className={cn(
           buttonVariants({ variant: resolvedVariant, size }),
@@ -44,7 +51,24 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         ref={ref}
         {...props}
+        {...(unavailableReason && {
+          "aria-disabled": true,
+          "aria-describedby": descriptionId,
+          onClick: block,
+        })}
       />
+    );
+    if (!unavailableReason) return button;
+    return (
+      <>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent>{unavailableReason}</TooltipContent>
+        </Tooltip>
+        <span id={descriptionId} className="visually-hidden">
+          {unavailableReason}
+        </span>
+      </>
     );
   },
 );

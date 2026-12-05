@@ -5,6 +5,7 @@ import { TooltipProvider } from "../../src/ui/components";
 import { cn } from "../../src/ui/utils";
 import { ComposerAttachments } from "./composer-attachments";
 import { ComposerBox } from "./composer-box";
+import { OutsideChatNote } from "./outside-chat-note";
 import { EditModeOverlay } from "./edit-mode-overlay";
 import { HistoryPanel } from "./history-panel";
 import { MessageJumpControls } from "./message-jump-controls";
@@ -143,7 +144,9 @@ function ChatView({
                 outputActive={message.id === chat.activeAssistantMessageId}
                 runStopped={chat.stoppedRuns.has(message.id)}
                 onContinue={
-                  message.id === lastMessageId && !streaming
+                  message.id === lastMessageId &&
+                  !streaming &&
+                  meta?.kind !== "outside"
                     ? chat.continueChat
                     : undefined
                 }
@@ -187,7 +190,15 @@ function ChatView({
         />
         {composer.consentPrompt}
         <TeachCard />
-        <ComposerBox onPickFiles={() => fileInputRef.current?.click()} />
+        {meta?.kind === "outside" ? (
+          <OutsideChatNote
+            chatId={meta.id}
+            title={meta.title}
+            running={streaming}
+          />
+        ) : (
+          <ComposerBox onPickFiles={() => fileInputRef.current?.click()} />
+        )}
       </footer>
     </div>
   );

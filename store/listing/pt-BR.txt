@@ -18,6 +18,7 @@ AGENTES, HABILIDADES E FERRAMENTAS
 • Conecte servidores MCP para dar ao agente mais ferramentas, como a pesquisa na web.
 • Para números exatos, o agente pode escrever código e executá-lo em uma sandbox no seu dispositivo, sem acesso à internet.
 • Uma ponte local opcional permite que um agente execute comandos no seu computador, só depois que você a instalar e ativar.
+• Pela mesma ponte, agentes de programação do seu computador, como Claude Code ou Codex, podem usar seu navegador: conecte com um clique, escolha somente leitura ou que possam agir e pare-os pelo chat deles.
 
 SINCRONIZAÇÃO ENTRE DISPOSITIVOS
 

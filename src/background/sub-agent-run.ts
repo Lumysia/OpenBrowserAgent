@@ -1,28 +1,12 @@
 import { CHAT_PART_STATE } from "../shared/types";
-import { chatContent, chatMeta, withChatFacts } from "../shared/chats";
-import { saveChatContent } from "../shared/chat-storage";
-import { streamPartFromChunk } from "../shared/chat-stream-parts";
-import {
-  appendAssistantPart,
-  discardAssistantParts,
-  endAssistantRun,
-  updateAssistantRunMetrics,
-} from "../shared/chat-updates";
 import { getMessages } from "../shared/i18n";
-import { RUN_STOP_REASON, type RunStopReason } from "../shared/run-stop";
+import { RUN_STOP_REASON } from "../shared/run-stop";
 import { storage } from "../shared/storage";
 import { userErrorText } from "../shared/user-errors";
-import type {
-  Agent,
-  AiStreamResponse,
-  Chat,
-  ChatMessage,
-} from "../shared/types";
+import type { Agent, Chat, ChatMessage } from "../shared/types";
+import { recordChatRun, type RecordedRunEnd } from "./chat-recorder";
 import { runChat, type UnattendedRequest } from "./run-chat";
-import type { UsageMetrics } from "./run-usage";
 import * as sessions from "./stream-sessions";
-
-const PERSIST_INTERVAL_MS = 2_000;
 
 type SubAgentProgress = { toolName: string; state?: string };
 
@@ -74,48 +58,25 @@ export async function runBackgroundChat(options: {
     createdAt: now,
     updatedAt: now,
   };
-  await persist(chat, true);
-  options.onStart(chat.id);
-
-  const session = sessions.createStreamSession(chat.id);
-  let dirty = false;
   const progress: SubAgentProgress[] = [];
-  let usage: UsageMetrics | undefined;
-  const timer = setInterval(() => {
-    if (!dirty) return;
-    dirty = false;
-    persist(chat).catch((error) =>
-      console.warn("Failed to store background chat", error),
+  const recorder = await recordChatRun(chat, assistantId, (part) => {
+    if (!part.toolName || !options.onProgress) return;
+    const existing = progress.find(
+      (item) =>
+        item.toolName === part.toolName &&
+        item.state !== CHAT_PART_STATE.outputAvailable,
     );
-  }, PERSIST_INTERVAL_MS);
-  session.observers.add((event: AiStreamResponse) => {
-    if (event.type === "chunk") {
-      const { delta, part, discard } = streamPartFromChunk(event.chunk);
-      chat = discard
-        ? discardAssistantParts(chat, assistantId, discard)
-        : appendAssistantPart(chat, { messageId: assistantId, delta, part });
-      if (part?.toolName && options.onProgress) {
-        const existing = progress.find(
-          (item) =>
-            item.toolName === part.toolName &&
-            item.state !== CHAT_PART_STATE.outputAvailable,
-        );
-        if (existing) existing.state = part.state;
-        else progress.push({ toolName: part.toolName, state: part.state });
-        options.onProgress(progress.slice(-6));
-      }
-      dirty = true;
-    } else if (event.type === "metrics") {
-      usage = event.metrics;
-      chat = updateAssistantRunMetrics(chat, assistantId, event.metrics);
-      dirty = true;
-    }
+    if (existing) existing.state = part.state;
+    else progress.push({ toolName: part.toolName, state: part.state });
+    options.onProgress(progress.slice(-6));
   });
+  options.onStart(chat.id);
+  const { session } = recorder;
   const abort = () => sessions.abortSession(chat.id);
   options.signal?.addEventListener("abort", abort, { once: true });
   if (options.signal?.aborted) abort();
   let error: string | undefined;
-  let end: { stopReason?: RunStopReason; error?: string } = {};
+  let end: RecordedRunEnd = {};
   try {
     const instruction = options.instruction ?? options.content;
     await runChat(session, {
@@ -127,7 +88,6 @@ export async function runBackgroundChat(options: {
       tabId: options.tabId,
       unattended: options.unattended,
     });
-    sessions.postToSession(session, { type: "end" });
   } catch (cause) {
     const stopped = session.abortController.signal.aborted;
     error = stopped
@@ -135,22 +95,19 @@ export async function runBackgroundChat(options: {
       : cause instanceof Error
         ? cause.message
         : String(cause);
-    if (stopped) {
-      end = { stopReason: RUN_STOP_REASON.aborted };
-      sessions.postToSession(session, { type: "end", ...end });
-    } else {
-      end = {
-        error: userErrorText(cause, getMessages(await storage.language.get())),
-      };
-      sessions.postToSession(session, { type: "error", error: end.error! });
-    }
+    end = stopped
+      ? { stopReason: RUN_STOP_REASON.aborted }
+      : {
+          error: userErrorText(
+            cause,
+            getMessages(await storage.language.get()),
+          ),
+        };
   } finally {
-    clearInterval(timer);
     options.signal?.removeEventListener("abort", abort);
-    sessions.scheduleSessionCleanup(session);
   }
-  chat = endAssistantRun(chat, assistantId, { endedAt: Date.now(), ...end });
-  await persist(chat);
+  chat = await recorder.finish(end);
+  const usage = recorder.usage();
   const answer =
     chat.messages
       .find((message) => message.id === assistantId)
@@ -191,28 +148,5 @@ export function runSubAgentChat(options: {
     onStart: options.onStart,
     onProgress: options.onProgress,
     signal: options.signal,
-  });
-}
-
-async function persist(chat: Chat, created = false) {
-  const { facts } = await saveChatContent(chat.id, chatContent(chat));
-  await storage.chats.update((items) => {
-    const summary = withChatFacts(chatMeta(chat), facts);
-    const listed = items.some((item) => item.id === chat.id);
-    const next = listed
-      ? items.map((item) => (item.id === chat.id ? summary : item))
-      : [...items, summary];
-    return created && chat.parentChatId
-      ? next.map((item) =>
-          item.id === chat.parentChatId
-            ? {
-                ...item,
-                childChatIds: [
-                  ...new Set([...(item.childChatIds || []), chat.id]),
-                ],
-              }
-            : item,
-        )
-      : next;
   });
 }
