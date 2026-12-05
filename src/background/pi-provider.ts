@@ -69,6 +69,15 @@ export type ProviderModel = {
   ref?: ModelRef;
 };
 
+const STATELESS_REQUESTS = { supportsMessageThreads: false } as const;
+
+function withoutInlineTools(model: Model<Api>): Model<Api> {
+  return {
+    ...model,
+    compat: model.api === "anthropic-messages" ? STATELESS_REQUESTS : undefined,
+  } as Model<Api>;
+}
+
 export function piModel(model: ProviderModel): Model<Api> {
   const { api } = providerType(model.provider);
   const known = catalogModel(model.provider, model.modelName);
@@ -89,6 +98,7 @@ export function piModel(model: ProviderModel): Model<Api> {
           compat: {
             supportsMidConvoSystemMessages: true,
             supportsMidConvoToolChanges: true,
+            ...STATELESS_REQUESTS,
           },
         }
       : {}),
@@ -170,7 +180,7 @@ export function createProviderStream(
         await rememberRefusal(configuration.ref, refusal);
       };
       if (refuses.has(MODEL_REFUSAL.inlineTools))
-        model = { ...model, compat: undefined };
+        model = withoutInlineTools(model);
       const thinkingRefusal = quick
         ? MODEL_REFUSAL.quickThinking
         : MODEL_REFUSAL.thinking;
@@ -266,7 +276,7 @@ export function createProviderStream(
             rejectsField(rejection, [INLINE_TOOLS_REJECTION])
           ) {
             await learn(MODEL_REFUSAL.inlineTools);
-            model = { ...model, compat: undefined };
+            model = withoutInlineTools(model);
             return run(messages, canRetry);
           }
           if (

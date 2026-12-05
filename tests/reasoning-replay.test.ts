@@ -31,8 +31,14 @@ const CASES: Case[] = [
   {
     fixture: "openai-responses",
     asks: ({ body }) => {
-      assert.deepEqual(body.reasoning, { effort: "high", summary: "auto" });
+      assert.equal(body.reasoning.summary, "auto");
       assert.deepEqual(body.include, ["reasoning.encrypted_content"]);
+      assert.deepEqual(
+        body.input.filter(
+          (item: { type: string }) => item.type === "configuration_update",
+        ),
+        [{ type: "configuration_update", reasoning: { effort: "high" } }],
+      );
     },
     replays: /"type":"reasoning".*"encrypted_content":"[^"]+/,
   },

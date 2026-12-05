@@ -57,6 +57,8 @@ const EFFORT_NONE = {
 
 const ENCRYPTED_REASONING = "reasoning.encrypted_content";
 
+const CONFIGURATION_UPDATE = "configuration_update";
+
 function lowestLevel(model: Model<Api>): ThinkingLevel | undefined {
   const level = getSupportedThinkingLevels(model)[0];
   return level === "off" ? undefined : level;
@@ -220,11 +222,22 @@ function nestedNames(value: unknown): string[] {
   ]);
 }
 
+function sendsConfigurationUpdate(api: Api, payload: unknown) {
+  const input = api === "openai-responses" && at(payload, ["input"]);
+  return (
+    Array.isArray(input) &&
+    input.some((item) => at(item, ["type"]) === CONFIGURATION_UPDATE)
+  );
+}
+
 export function thinkingFieldNames(api: Api, payload: unknown): string[] {
-  return (THINKING_FIELDS[api] || []).flatMap((path) => {
+  const fields = (THINKING_FIELDS[api] || []).flatMap((path) => {
     const value = at(payload, path);
     return value === undefined
       ? []
       : [path[path.length - 1], ...nestedNames(value)];
   });
+  return sendsConfigurationUpdate(api, payload)
+    ? [...fields, CONFIGURATION_UPDATE]
+    : fields;
 }
