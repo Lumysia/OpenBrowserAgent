@@ -252,6 +252,8 @@ function LocalAgentRow({
         </>
       ) : leftover ? (
         <Feedback>{l.leftover(agent.name)}</Feedback>
+      ) : !agent.installed ? (
+        <CardDescription>{l.notFoundHint(agent.name)}</CardDescription>
       ) : null}
     </SettingsAccordionItem>
   );

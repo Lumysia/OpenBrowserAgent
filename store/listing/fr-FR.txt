@@ -18,6 +18,7 @@ AGENTS, COMPÉTENCES ET OUTILS
 • Connectez des serveurs MCP pour donner à l’agent davantage d’outils, comme la recherche sur le Web.
 • Pour des chiffres exacts, l’agent peut écrire du code et l’exécuter dans un bac à sable sur votre appareil, sans accès à Internet.
 • Un pont local facultatif permet à un agent d’exécuter des commandes sur votre ordinateur, seulement après que vous l’avez installé et activé.
+• Par le même pont, laissez les agents de programmation de votre ordinateur, comme Claude Code ou Codex, utiliser votre navigateur : connexion en un clic, lecture seule ou droit d’agir, et arrêt depuis leur discussion.
 
 SYNCHRONISATION ENTRE APPAREILS
 

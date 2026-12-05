@@ -15,7 +15,7 @@ Runs the extension's own bundled scripts in pages the user asks it to read, act 
 Lets the agent find, open, navigate, reload and close tabs when the user asks it to work across pages, and lets the user attach open tabs (title and URL) to a chat as context. The current tab's address is read to show the page tools for that site. Tab information is used only for the user's request.
 
 == storage justification ==
-Saves the extension's data on the user's device: settings, AI providers, agents, skills, chats, and saved page translations so translated pages load again quickly. When the user turns on sync, the data they chose to sync goes to their own browser account sync or their own WebDAV storage. Secrets such as API keys are synced only if the user turns that on, encrypted on the device with a passphrase the user sets. Local execution bridges are never synced.
+Saves the extension's data on the user's device: settings, AI providers, agents, skills, chats, and saved page translations so translated pages load again quickly. When the user turns on sync, the data they chose to sync goes to their own browser account sync or their own WebDAV storage. Secrets such as API keys are synced only if the user turns that on, encrypted on the device with a passphrase the user sets. Local execution bridges and connected local agents are never synced.
 
 == downloads justification ==
 Saves files the user asks for to the browser's Downloads folder, such as chat exports and files the agent creates or downloads during a task the user gave it. The agent reads the state of the downloads it started (finished, failed, where the file was saved) to tell the user where a file is, and can cancel or resume them. It never opens or deletes downloaded files.
@@ -36,7 +36,7 @@ Adds an OpenBrowserAgent submenu to the right-click menu for the page, a link, a
 Follows navigation only in tabs the extension is working in: while the user records a task to teach the agent, it notes the pages that tab goes to and the tabs it opens; while the agent works on a page in the background, it tells which tabs that page opened, so the extension can put the user's own tab back in front; after the user translates a page, it tells when that tab, or a tab it opened, loads a new page (to translate it too) and when the tab is reloaded (to stop). Navigation in other tabs is ignored; only the IDs of the tabs involved are kept, in session storage, and nothing is sent.
 
 == nativeMessaging justification ==
-Optional local execution bridge: connects to a separately installed helper on the user's computer, only after the user installs it and enables it for an agent.
+Optional helper on the user's computer, installed separately by the user. It lets an agent run local commands (local execution bridge), and lets coding agents on the same computer that the user connects in Settings, such as Claude Code or Codex, use the extension's browser tools. Nothing connects until the user installs the helper and turns it on; each connected local agent can be set to read only, disconnected, or stopped from its chat. The connection stays on the computer.
 
 == search justification ==
 Runs web searches through the browser's default search engine (the one the user chose) when the agent needs to look something up for the user's request.
@@ -69,7 +69,7 @@ Justification: The optional code tool runs JavaScript that the user's own AI mod
 
 DATA USAGE: what to tick
 ------------------------
-OpenBrowserAgent has no server of its own, but it does send these kinds of data off the device to services the user configures (their AI provider, MCP servers, sync storage, and the translation engine they pick for page and subtitle translation). Google counts reading or capturing page content as "handling" user data, so declare these four:
+OpenBrowserAgent has no server of its own, but it does send these kinds of data off the device to services the user configures (their AI provider, MCP servers, sync storage, and the translation engine they pick for page and subtitle translation). When the user connects a coding agent on their computer (Settings → Local agents), the page content that agent asks for goes to that program on the same computer, which may send it to its own AI provider under its own terms. Google counts reading or capturing page content as "handling" user data, so declare these four:
 
 [ ] Personally identifiable information: left unticked; the extension never asks for it (only incidental if the user types it)
 [ ] Health information
@@ -79,7 +79,7 @@ OpenBrowserAgent has no server of its own, but it does send these kinds of data 
 [ ] Location
 [x] Web history: titles and URLs of tabs the user attaches or the agent works in
 [x] User activity: only while the user records a task to teach the agent (they start and stop it; a "Recording" pill stays on the page), the extension notes which controls they click, choose or fill on that tab and the pages it goes to, by what each control is called on the page; never what they type, and never passwords or card numbers. The steps go to the user's AI provider once, to write a reusable skill, and are saved with that skill (synced only to the user's own sync storage). The agent's own actions are not user activity
-[x] Website content: page text, screenshots, selected elements and selected text, sent to the user's AI provider; the text of pages and the subtitles of videos the user translates, sent only to the translation engine the user picked: the browser's on-device translator sends nothing; their AI provider receives it if they pick their AI model; Google's or Microsoft's free translation service receives it if they pick one, and when the picked one fails on a page, the other one translates the rest of that page
+[x] Website content: page text, screenshots, selected elements and selected text, sent to the user's AI provider, or to a coding agent on the user's computer that the user connected; the text of pages and the subtitles of videos the user translates, sent only to the translation engine the user picked: the browser's on-device translator sends nothing; their AI provider receives it if they pick their AI model; Google's or Microsoft's free translation service receives it if they pick one, and when the picked one fails on a page, the other one translates the rest of that page
 
 Consent: before content goes to an AI provider on another server for the first time, the extension names the provider's host (for example api.openai.com) and asks the user to agree, when they add the provider or before their first message to it. Nothing is sent until they agree. The permission applies to that host only, and the user can withdraw it in the extension's settings. Providers on the user's device or local network need none.
 

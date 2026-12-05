@@ -191,7 +191,11 @@ function ChatView({
         {composer.consentPrompt}
         <TeachCard />
         {meta?.kind === "outside" ? (
-          <OutsideChatNote chatId={meta.id} running={streaming} />
+          <OutsideChatNote
+            chatId={meta.id}
+            title={meta.title}
+            running={streaming}
+          />
         ) : (
           <ComposerBox onPickFiles={() => fileInputRef.current?.click()} />
         )}

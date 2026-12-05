@@ -17,6 +17,10 @@ export function requestNativeHost<T>(options: {
   signal?: AbortSignal;
 }) {
   const runtime = getBrowserApi().runtime;
+  if (!runtime.connectNative)
+    return Promise.reject(
+      new NativeHostUnavailableError("Native messaging is unavailable."),
+    );
   const port = runtime.connectNative(options.hostName);
   return new Promise<T>((resolve, reject) => {
     const cleanup = () => {

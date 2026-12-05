@@ -3,7 +3,7 @@ import type { LocalAgentsLocaleMessages } from "./en-US";
 export const localAgentsZhCN: LocalAgentsLocaleMessages = {
   title: "本地智能体",
   description:
-    "让本机上的编程智能体（如 Claude Code 或 Codex）使用这个浏览器，包括你的标签页和登录状态。每个智能体单独显示为一个聊天，可随时停止。",
+    "让本机上的编程智能体（如 Claude Code 或 Codex）使用这个浏览器，包括你的标签页和登录状态。每个智能体单独显示为一个对话，可随时停止。",
   checking: "正在查找连接器…",
   connectorTitle: "安装连接器",
   connectorMissing: "在终端里运行一次这条命令。完成后本页会自动继续。",
@@ -28,5 +28,5 @@ export const localAgentsZhCN: LocalAgentsLocaleMessages = {
     `${agent} 的设置里还留着一个不再使用的“openbrowseragent”条目。它已无法再连接，你也可以在那里删除它。`,
   stop: "停止",
   chatRunning: "一个本地智能体正在使用浏览器，它的步骤显示在这里。",
-  chatEnded: "一个本地智能体在这个聊天中使用过浏览器，这里无法继续这个聊天。",
+  chatEnded: "一个本地智能体在这个对话中使用过浏览器，这里无法继续这个对话。",
 };

@@ -51,7 +51,7 @@ function send(message: Record<string, unknown>) {
 }
 
 function connect() {
-  if (port || retryTimer) return;
+  if (port || retryTimer || !getBrowserApi().runtime.connectNative) return;
   status = { state: OUTSIDE_RELAY_STATE.connecting };
   const opened = getBrowserApi().runtime.connectNative(
     LOCAL_EXECUTION_BRIDGE_DEFAULT_HOST_NAME,

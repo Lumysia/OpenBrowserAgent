@@ -5,9 +5,11 @@ import { useMessages } from "../../src/ui/messages";
 
 export function OutsideChatNote({
   chatId,
+  title,
   running,
 }: {
   chatId: string;
+  title: string;
   running: boolean;
 }) {
   const t = useMessages();
@@ -17,7 +19,7 @@ export function OutsideChatNote({
       <div className="composer-card-header">
         <strong>
           <Bot size={15} aria-hidden="true" />
-          {l.title}
+          {title || l.title}
         </strong>
         <small>{running ? l.chatRunning : l.chatEnded}</small>
       </div>
