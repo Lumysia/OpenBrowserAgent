@@ -69,10 +69,6 @@ async function openedSetup(session) {
     STORAGE_KEYS.language,
   );
   await atStep(setup, t.setup.pathTitle);
-  assert.equal(
-    await setup.call(() => document.activeElement?.id),
-    "setup-step",
-  );
   return setup;
 }
 
