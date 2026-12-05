@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, rmSync, rmdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { platform } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   HOST_NAME,
   browsersFor,
@@ -15,6 +15,7 @@ import {
   readRegistryValue,
   readInstalledPaths,
   resolvePath,
+  runtimeDir,
   stringArg,
 } from "./install-support.mjs";
 
@@ -66,13 +67,20 @@ for (const browser of browsersFor("all")) {
   const manifest = readJson(join(nativeHostDir(browser), `${HOST_NAME}.json`));
   if (manifest?.name !== HOST_NAME) continue;
   try {
-    for (const path of Object.values(readInstalledPaths(manifest.path)))
-      kept.add(path);
+    const installed = readInstalledPaths(manifest.path);
+    for (const path of Object.values(installed)) kept.add(path);
+    kept.add(runtimeDir(installed.bridgePath));
+    kept.add(join(dirname(installed.configPath), "agents"));
   } catch {
     for (const path of Object.values(paths)) kept.add(path);
   }
 }
 for (const path of Object.values(paths)) if (!kept.has(path)) removeFile(path);
+for (const path of [
+  runtimeDir(paths.bridgePath),
+  join(dirname(paths.configPath), "agents"),
+])
+  if (!kept.has(path)) removeDirectory(path);
 try {
   const root = openBrowserAgentDir();
   if (existsSync(root) && !readdirSync(root).length) {
@@ -94,6 +102,12 @@ console.log(
     2,
   ),
 );
+
+function removeDirectory(path) {
+  if (!existsSync(path)) return;
+  rmSync(path, { recursive: true, force: true });
+  removed.push(path);
+}
 
 function removeFile(path) {
   if (!existsSync(path)) {
