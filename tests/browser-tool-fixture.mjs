@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { TOOL_GROUPS } from "../src/shared/agents.ts";
+import { REF_SOURCE } from "../src/shared/page-refs.ts";
 import {
   AI_STREAM_PORT_NAME,
   AI_STREAM_REQUEST_TYPE,
@@ -11,7 +12,9 @@ import { reply } from "./provider-fixtures.ts";
 export const ref = (text, label) => {
   const line = text.split("\n").find((item) => item.includes(label));
   assert.ok(line, `no line with ${label} in:\n${text}`);
-  return line.slice(line.indexOf(label)).match(/\b(e\d+)\b/)?.[1];
+  return line
+    .slice(line.indexOf(label))
+    .match(new RegExp(`\\b(${REF_SOURCE})\\b`))?.[1];
 };
 
 export async function browserToolFixture(handleRequest, launch = {}) {

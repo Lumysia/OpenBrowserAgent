@@ -1,16 +1,11 @@
+import type { SnapshotOptions } from "../shared/snapshot-lines";
 import { compact } from "../shared/text";
 import { clip, namedFrom } from "./dom";
 import { nameSourceNote } from "./guessed-name";
 import { refFor } from "./refs";
 import { shownFieldValue } from "./secret-field";
 
-export type SnapshotOptions = {
-  mode: "viewport" | "page" | "all";
-  itemCap?: number;
-  urls?: boolean;
-  maxChars?: number;
-  textMax?: number;
-};
+export type { SnapshotOptions } from "../shared/snapshot-lines";
 
 const NAME_MAX = 100;
 const VALUE_MAX = 80;

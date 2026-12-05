@@ -3,7 +3,8 @@ import { base64ToBytes } from "../../shared/binary";
 import { readChatAttachment } from "../../shared/chat-attachments";
 import { MARKDOWN_FILENAME_MAX_LENGTH } from "../../shared/config";
 import type { UploadedAttachment } from "../../shared/types";
-import { callPage, pageTab } from "../page-agent";
+import { pageTab } from "../page-agent";
+import { pageText } from "../page-reading";
 import { parseSource, SAVE_SOURCES_HELP } from "../tools/source-handles";
 import type { RunContext } from "../tools/types";
 import { typeForName } from "../../shared/mime";
@@ -85,11 +86,8 @@ export async function fileFromSource(
   const source = parseSource(value);
   if (source.kind === "tab") {
     const tab = await pageTab(run.tab, source.tabId);
-    const {
-      value: page,
-      title,
-      url,
-    } = await callPage<{ text: string }>(tab.id, "markdown", {}, signal);
+    const page = await pageText(tab.id, signal);
+    const { title, url } = page;
     const label = safeSegment(title || url || "tab").slice(
       0,
       MARKDOWN_FILENAME_MAX_LENGTH,

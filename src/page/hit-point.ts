@@ -27,7 +27,7 @@ function contains(outer: Node, inner: Node) {
   return false;
 }
 
-function topAt(x: number, y: number) {
+export function topAt(x: number, y: number) {
   let hit = document.elementFromPoint(x, y);
   while (hit?.shadowRoot) {
     const inner = hit.shadowRoot.elementFromPoint(x, y);
@@ -37,7 +37,7 @@ function topAt(x: number, y: number) {
   return hit;
 }
 
-function reaches(hit: Element, element: Element) {
+export function reaches(hit: Element, element: Element) {
   if (contains(element, hit) || contains(hit, element)) return true;
   const label = hit.closest("label");
   return !!label && label.control === element;

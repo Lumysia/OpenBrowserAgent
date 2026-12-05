@@ -17,74 +17,43 @@ import {
 import { submittingRef } from "./form-submit";
 import { inputPoint } from "./pointer-actions";
 import { noteCss, runEdits, type EditOp } from "./edits";
-import { armFilePickerGuard, filePickerGuardOutcome } from "./file-inputs";
 import { mainMarkdown } from "./html-markdown";
-import { pageMarkdown } from "./markdown";
+import { markdownBlocks, pageMarkdown } from "./markdown";
+import { frameAt, framePoint, ownFrameIndex } from "./frames";
+import type { FrameSlot } from "../shared/snapshot-lines";
+import type { SnapshotOptions } from "./snapshot-controls";
 import {
   raiseFloor,
   refCounter,
   resolveRef,
   RefError,
+  setRefFrame,
   takeRefNotes,
 } from "./refs";
-import { findLines } from "./search";
 import { searchResults } from "./search-results";
-import { renderLines, snapshotLines } from "./snapshot";
+import { snapshotLines } from "./snapshot";
 import { reveal } from "./step-result";
-
-const PAGE_ITEM_CAP = 50;
-const FULL_PAGE_MAX_CHARS = 400_000;
-const SCROLLS_SHARE = 1.2;
 
 type Args = Record<string, unknown> & { refFloor?: number };
 
 function snapshot(args: Args) {
-  const capChars = requiredNumber(args, "capChars");
-  const urls = args.urls === true;
-  const scope = String(args.scope || "auto");
-  const page = (root: Element, itemCap?: number) =>
-    renderLines(
-      snapshotLines(root, {
-        mode: "page",
-        urls,
-        itemCap,
-        maxChars: FULL_PAGE_MAX_CHARS,
-      }),
-    );
-  if (args.ref) return { scope: "ref", text: page(resolveRef(args.ref)) };
-  const body = document.body || document.documentElement;
-  if (scope === "viewport")
-    return {
-      scope,
-      text: viewport(body, urls, {
-        maxChars: optionalNumber(args, "maxChars"),
-        itemCap: optionalNumber(args, "itemCap"),
-      }),
-    };
-  const full = page(body);
-  if (scope === "page" && full.length > capChars)
-    return { scope, text: scrollNote() + page(body, PAGE_ITEM_CAP) };
-  if (full.length <= capChars)
-    return { scope: "page", text: `${scrollNote()}${full}` };
-  return { scope: "viewport", text: viewport(body, urls, {}), full };
-}
-
-function scrollNote() {
-  const height = document.documentElement.scrollHeight;
-  if (height <= innerHeight * SCROLLS_SHARE) return "";
-  const top = Math.round(scrollY);
-  return `[Scrolled to y=${top}-${top + innerHeight} of ${height}px.]\n`;
-}
-
-function viewport(
-  body: Element,
-  urls: boolean,
-  caps: { maxChars?: number; itemCap?: number },
-) {
-  const height = document.documentElement.scrollHeight;
-  const top = Math.round(scrollY);
-  const header = `[Viewport y=${top}-${top + innerHeight} of ${height}px; content outside it is not shown. Scroll with act, or use find.]`;
-  return `${header}\n${renderLines(snapshotLines(body, { mode: "viewport", urls, ...caps }))}`;
+  const root = args.ref
+    ? resolveRef(args.ref)
+    : document.body || document.documentElement;
+  const variants = (args.variants || {}) as Record<string, SnapshotOptions>;
+  return {
+    parts: Object.fromEntries(
+      Object.entries(variants).map(([name, options]) => [
+        name,
+        snapshotLines(root, options),
+      ]),
+    ),
+    scroll: {
+      top: Math.round(scrollY),
+      viewport: innerHeight,
+      height: document.documentElement.scrollHeight,
+    },
+  };
 }
 
 function requiredNumber(args: Args, name: string) {
@@ -102,21 +71,10 @@ function box(args: Args) {
   return { viewport, rect: { x: left, y: top, width, height } };
 }
 
-function optionalNumber(args: Args, name: string) {
-  const value = Number(args[name]);
-  return args[name] !== undefined && Number.isFinite(value) ? value : undefined;
-}
-
 const methods: Record<string, (args: Args) => unknown> = {
   snapshot,
-  find: (args) =>
-    findLines(
-      String(args.query || ""),
-      requiredNumber(args, "limit"),
-      args.ref ? String(args.ref) : undefined,
-    ),
   markdown: () => ({
-    text: pageMarkdown(document.body || document.documentElement),
+    blocks: markdownBlocks(document.body || document.documentElement),
   }),
   mainMarkdown: () => ({ text: mainMarkdown(document, "") }),
   watchedText: (args) => {
@@ -150,8 +108,6 @@ const methods: Record<string, (args: Args) => unknown> = {
   edits: (args) => runEdits((args.ops as EditOp[]) || []),
   noteCss: (args) => noteCss(String(args.css ?? "")),
   hasText: (args) => hasText(String(args.text || "")),
-  armFilePickerGuard,
-  filePickerGuardOutcome,
   prepareTrusted: (args) =>
     prepareTrustedInput(String(args.ref || ""), args.clear !== false),
   editableText: (args) => editableText(String(args.ref || "")),
@@ -164,10 +120,27 @@ const methods: Record<string, (args: Args) => unknown> = {
     }),
   searchResults: (args) => searchResults(requiredNumber(args, "limit")),
   box,
+  framePoint: (args) =>
+    framePoint({
+      slot: args.slot as FrameSlot,
+      x: Number(args.x),
+      y: Number(args.y),
+      force: args.force === true,
+      test: args.test !== false,
+    }),
+  frameAt: (args) => frameAt(Number(args.x), Number(args.y)),
+  frameIndex: () => ownFrameIndex(),
 };
 
 export type PageAgentReply =
-  | { ok: true; value: unknown; refCounter: number; title: string; url: string }
+  | {
+      ok: true;
+      value: unknown;
+      refCounter: number;
+      frameIndex: number;
+      title: string;
+      url: string;
+    }
   | { ok: false; error: string; refError: boolean; refCounter: number };
 
 export function installPageAgent() {
@@ -178,6 +151,7 @@ export function installPageAgent() {
   watchPage();
   scope.__obaPageAgent = async (method, args) => {
     raiseFloor(args?.refFloor);
+    setRefFrame(args?.frameId);
     takeRefNotes();
     try {
       const run = methods[method];
@@ -187,6 +161,7 @@ export function installPageAgent() {
         ok: true,
         value,
         refCounter: refCounter(),
+        frameIndex: ownFrameIndex(),
         title: document.title,
         url: location.href,
       };

@@ -1,5 +1,6 @@
 import { TOOL_NAME } from "../../shared/tool-names";
 import { callPage } from "../page-agent";
+import { refTarget } from "../frame-points";
 import type { Step } from "./act-steps";
 import type { RunContext } from "./types";
 
@@ -14,7 +15,7 @@ export async function refuseUnconfirmedSubmit(
   const check = run.skillCheck;
   if (!check || !POSSIBLY_SUBMITTING.has(step.action)) return undefined;
   const { value: ref } = await callPage<string | null>(
-    tabId,
+    refTarget(tabId, step.ref),
     "submits",
     { step },
     signal,

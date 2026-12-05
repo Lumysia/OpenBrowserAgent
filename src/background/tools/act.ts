@@ -10,15 +10,14 @@ import { callPage, pageTab, PageError } from "../page-agent";
 import { RUN_TAB_ID_PARAM } from "../run-tab";
 import { watchOpenedTabs } from "../user-focus";
 import {
-  dialogLines,
-  endDialogs,
   runStep,
   STEP_SETTLE_MS,
   stepLabel,
-  watchDialogs,
   type Step,
   type StepOutcome,
 } from "./act-steps";
+import { dialogLines, endDialogs, watchDialogs } from "./act-dialogs";
+import { beginChanges, pageChanges, type PageChanges } from "./act-changes";
 import { CONTEXT_POLICY, tokenChars } from "../context/policy";
 import {
   inertLine,
@@ -30,6 +29,8 @@ import { areCdpAvailable } from "../../shared/runtime-capabilities";
 import { refuseUnconfirmedSubmit } from "./check-submit";
 import { uploadStep, UPLOAD_SOURCES_HELP } from "./act-upload";
 import { pageHeader } from "./page";
+import { snapshotPage } from "../page-reading";
+import { takeBlockedPicker } from "../picker-guard";
 import { tabLine, waitTabComplete } from "./tabs";
 import { errorMessage } from "../../shared/error-message";
 import { fail, schema, type ToolDefinition } from "./types";
@@ -60,30 +61,6 @@ const SELF_EVIDENT_ACTIONS = new Set([
 ]);
 
 const pageUrl = (url: string) => url.split("#")[0];
-
-type PageChanges = {
-  lines: string[];
-  notes?: string[];
-  fresh?: boolean;
-  mutated?: boolean;
-};
-
-async function pageChanges(
-  tabId: number,
-  method: "stepChanges" | "changes",
-  args: Record<string, unknown>,
-  signal?: AbortSignal,
-): Promise<PageChanges> {
-  try {
-    return (await callPage<PageChanges>(tabId, method, args, signal)).value;
-  } catch (error) {
-    signal?.throwIfAborted();
-    return {
-      lines: [`(Could not read changes: ${errorMessage(error)})`],
-      mutated: true,
-    };
-  }
-}
 
 export const actTool: ToolDefinition = {
   name: TOOL_NAME.act,
@@ -180,11 +157,12 @@ export const actTool: ToolDefinition = {
       return true;
     };
     const begin = async () => {
-      await callPage(tab.id, "begin", {}, signal);
+      await beginChanges(tab.id, signal);
       await watchDialogs(tab.id, signal);
     };
     let first = 0;
     const since = Date.now();
+    takeBlockedPicker(tab.id);
     try {
       await begin();
     } catch (error) {
@@ -256,6 +234,10 @@ export const actTool: ToolDefinition = {
     if (done.length) lines.push(`Done: ${done.join("; ")}`);
     if (failure) lines.push(failure);
     lines.push(...dialogs);
+    if (takeBlockedPicker(tab.id))
+      lines.push(
+        "After the steps, the page tried to open the system file picker; it was kept closed.",
+      );
     const after = await api.tabs.get(tab.id);
     let notes: string[] = [];
     let fresh = navigated;
@@ -341,11 +323,11 @@ export const actTool: ToolDefinition = {
 async function viewportSnapshot(tabId: number, signal?: AbortSignal) {
   const maxChars = tokenChars(CONTEXT_POLICY.actSnapshotTokens);
   try {
-    const { value } = await callPage<{ text: string }>(
+    const value = await snapshotPage(
       tabId,
-      TOOL_NAME.snapshot,
       {
         scope: "viewport",
+        urls: false,
         capChars: maxChars,
         maxChars,
         itemCap: CONTEXT_POLICY.actSnapshotItems,

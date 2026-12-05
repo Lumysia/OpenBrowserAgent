@@ -3,6 +3,7 @@ import { TOOL_NAME } from "../../shared/tool-names";
 import { RUN_TAB_ID_PARAM } from "../run-tab";
 import { pageHeader } from "./page";
 import { callPage, pageTab } from "../page-agent";
+import { refTarget } from "../frame-points";
 import { errorMessage } from "../../shared/error-message";
 import { fail, schema, type ToolDefinition } from "./types";
 
@@ -100,7 +101,12 @@ export const editPageTool: ToolDefinition = {
         reverted: number;
         revertedCss: string[];
         error?: string;
-      }>(tab.id, "edits", { ops: edits.slice(start, end) }, signal);
+      }>(
+        refTarget(tab.id, edits[start].ref),
+        "edits",
+        { ops: edits.slice(start, end) },
+        signal,
+      );
       for (const css of value.revertedCss)
         await getBrowserApi().scripting.removeCSS({
           target: { tabId: tab.id },
