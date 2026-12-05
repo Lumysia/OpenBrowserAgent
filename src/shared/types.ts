@@ -317,6 +317,7 @@ export type ChatSource = {
   kind: "page" | "search" | "file" | "image" | "skill" | "tool";
   title: string;
   url?: string;
+  aliases?: string[];
   tabId?: number;
   snippet?: string;
   createdAt: number;

@@ -240,6 +240,7 @@ async function startChat(
     addUsage: () => undefined,
     helperInputChars: 0,
     limits,
+    visited: { current: [] },
     askHelper: () =>
       Promise.reject(new Error("This tool is not available to local agents.")),
   };

@@ -62,6 +62,7 @@ export type RunContext = {
   addUsage(metrics: UsageMetrics): void;
   helperInputChars: number;
   limits: ContextLimits;
+  visited: { current: ChatSource[] };
   askHelper(
     system: string,
     prompt: string,

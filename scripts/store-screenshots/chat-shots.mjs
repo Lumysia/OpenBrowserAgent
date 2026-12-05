@@ -66,7 +66,7 @@ const lastLine = (markdown) =>
   markdown
     .split("\n")
     .at(-1)
-    .replace(/\*\*|\[\[cite:[^\]]+\]\]|\{cite\}|^- /g, "")
+    .replace(/\*\*|\{cite\}|^- /g, "")
     .trim();
 
 async function chatShot({ demo, agentId, page, prompt, waitFor, handle }) {
@@ -174,11 +174,12 @@ export function askShot(demo) {
           return reply(response, request.protocol, {
             calls: [{ id: "call_read", name: "read", args: { source: "tab" } }],
           });
-        const id =
-          resultText(results.at(-1)).match(/\[\[cite:([^\]]+)\]\]/)?.[1] ||
-          "source_1";
+        const { hostname } = new URL(DEMO_URLS.article);
         reply(response, request.protocol, {
-          text: ask.answer.replaceAll("{cite}", `[[cite:${id}]]`),
+          text: ask.answer.replaceAll(
+            "{cite}",
+            `([${hostname}](${DEMO_URLS.article}))`,
+          ),
         });
       },
       async afterAnswer(panel) {

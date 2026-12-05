@@ -4,6 +4,7 @@ import {
   isVisionImageMimeType,
 } from "../../shared/attachments";
 import { base64ToBytes } from "../../shared/binary";
+import { visitedListing } from "../../shared/chat-sources";
 import { hasToolGroup } from "../../shared/agents";
 import { findSkill } from "../../shared/skill-catalog";
 import { readChatAttachment } from "../../shared/chat-attachments";
@@ -47,7 +48,7 @@ export async function loadSource(
     if (!hasToolGroup(run.agent, "pages"))
       return { result: fail("This agent cannot read pages.") };
     const tab = await pageTab(run.tab, source.tabId);
-    const { text, title, url } = await pageText(tab.id, signal);
+    const { text, title, description, url } = await pageText(tab.id, signal);
     const current = { ...tab, title, url };
     return {
       text: {
@@ -59,7 +60,7 @@ export async function loadSource(
           url,
           chars: text.length,
         },
-        sources: [pageSource(current)],
+        sources: [pageSource(current, description)],
       },
     };
   }
@@ -79,6 +80,14 @@ export async function loadSource(
       },
     };
   }
+  if (source.kind === "visited")
+    return {
+      text: {
+        label: "visited pages",
+        text: visitedListing(run.visited.current) || "No pages visited yet.",
+        details: { source: "visited", pages: run.visited.current.length },
+      },
+    };
   if (source.kind === "url") return loadUrl(source.url, input, run, signal);
   if (source.kind === "skill") {
     const found = skillFile(run, source.name, source.path);

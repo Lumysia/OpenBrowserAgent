@@ -1,6 +1,7 @@
 import { trimmedString } from "../../shared/values";
 import { isScriptableUrl } from "../../shared/browser";
 import { delay } from "../../shared/cancellation";
+import { normalizeSourceUrl } from "../../shared/chat-sources";
 import { TAB_LOAD_WAIT_TIMEOUT_MS } from "../../shared/config";
 import { getBrowserApi } from "../../shared/browser-api";
 import { TOOL_NAME } from "../../shared/tool-names";
@@ -12,6 +13,7 @@ import {
   ok,
   schema,
   type RunContext,
+  type SourceInput,
   type ToolDefinition,
 } from "./types";
 import { refuseRecordingTabs } from "../teach/guard";
@@ -255,14 +257,7 @@ export const tabsTool: ToolDefinition = {
           url: tab.url,
           group,
         },
-        sources: [
-          {
-            kind: "page",
-            title: tab.title || url,
-            url: tab.url || url,
-            tabId: tab.id,
-          },
-        ],
+        sources: [openedSource(tab, url)],
       };
     }
     if (action === "close") {
@@ -312,17 +307,26 @@ export const tabsTool: ToolDefinition = {
     return {
       text: `${tabLine(tab).slice(2)}\nRefs from the previous page are gone.`,
       details: { action, tabId, title: tab.title, url: tab.url },
-      sources: [
-        {
-          kind: "page",
-          title: tab.title || tab.url || "",
-          url: tab.url,
-          tabId,
-        },
-      ],
+      sources: [openedSource(tab, url)],
     };
   },
 };
+
+function openedSource(
+  tab: { id?: number; title?: string; url?: string },
+  requested = "",
+): SourceInput {
+  const url = tab.url || requested;
+  return {
+    kind: "page",
+    title: tab.title || url,
+    url,
+    ...(requested && normalizeSourceUrl(requested) !== normalizeSourceUrl(url)
+      ? { aliases: [requested] }
+      : {}),
+    tabId: tab.id,
+  };
+}
 
 export const webSearchTool: ToolDefinition = {
   name: TOOL_NAME.webSearch,

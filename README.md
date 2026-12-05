@@ -7,7 +7,7 @@ OpenBrowserAgent puts an AI agent in your browser's side panel. Ask about the pa
 You bring your own model, from a cloud provider with your own API key or running on your own computer. OpenBrowserAgent has no account and no server of its own.
 
 <p align="center">
-  <img src="store/screenshots/en-US/screenshot-1-ask.png" alt="The side panel answering a question about the open article, with a cited source" width="900">
+  <img src="store/screenshots/en-US/screenshot-1-ask.png" alt="The side panel answering a question about the open article, with its source" width="900">
 </p>
 
 ## What it does

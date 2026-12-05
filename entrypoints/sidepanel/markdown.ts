@@ -9,7 +9,7 @@ import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import DOMPurify from "dompurify";
 import "katex/dist/katex.min.css";
-import { Renderer, type Token } from "marked";
+import { Renderer, type Token, type Tokens } from "marked";
 import type { Messages } from "../../src/shared/i18n";
 import {
   applyStreamingTextRenderer,
@@ -17,6 +17,7 @@ import {
   renderMarkdownTokens,
   type MarkdownConfig,
 } from "./markdown-engine";
+import { markSourceLink } from "./markdown-links";
 import { renderMarkdownImage } from "./markdown-images";
 
 const SAFE_URI =
@@ -71,6 +72,14 @@ export function renderMarkdownBlock(
   const renderer = new Renderer();
   if (options.animatedFromChar !== undefined)
     applyStreamingTextRenderer(renderer, options.animatedFromChar);
+  renderer.link = function (this: Renderer, token: Tokens.Link) {
+    return markSourceLink(
+      Renderer.prototype.link.call(this, token),
+      token.href,
+      config.sources,
+      t,
+    );
+  };
   renderer.image = ({ href, title, text }) =>
     renderMarkdownImage(href, title, text, t, options.loadedImages);
   renderer.code = ({ text: code, lang }) => {

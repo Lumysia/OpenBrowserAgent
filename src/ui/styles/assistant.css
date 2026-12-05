@@ -108,60 +108,65 @@
   white-space: pre-wrap;
 }
 
-.source-chip-list {
-  max-width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-block: 10px 9px;
+.markdown a.source-link,
+.markdown a.link-unopened {
+  text-underline-offset: 0.18em;
 }
-.source-chip-list .ui-button,
-.assistant-actions {
-  --enter-y: 6px;
-  --enter-scale: 0.98;
-  --enter-blur: 1px;
+.markdown a.source-favicon {
+  padding-inline-start: 1.3em;
+  background-image: var(--favicon);
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0.95em;
+}
+.markdown a.source-favicon:dir(rtl) {
+  background-position: right center;
+}
+.markdown a.link-unopened {
+  text-decoration-style: dotted;
+  text-decoration-color: var(--muted-foreground);
+}
+
+.sources-row {
+  max-width: 100%;
+  margin-block: 8px 6px;
+  --enter-y: 4px;
   animation: enter var(--duration-base) var(--ease-out) backwards;
 }
-.source-chip-list .ui-button {
-  min-width: 0;
-  max-width: min(252px, 100%);
-  height: auto;
-  min-height: 28px;
-  gap: 6px;
-  padding: 4px 8px 4px 5px;
-  overflow: hidden;
+.sources-row .ui-disclosure-trigger {
+  min-height: 26px;
+  padding-inline: 4px 6px;
   color: var(--muted-foreground);
   font-size: var(--text-xs);
   font-weight: 500;
-  animation-delay: calc(min(var(--chip-index, 4), 4) * 24ms);
 }
-.source-chip-list .ui-button:nth-child(1) {
-  --chip-index: 0;
+.sources-row-list {
+  gap: 2px;
 }
-.source-chip-list .ui-button:nth-child(2) {
-  --chip-index: 1;
+.sources-row-item.ui-button {
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  font-weight: 400;
+  text-align: start;
 }
-.source-chip-list .ui-button:nth-child(3) {
-  --chip-index: 2;
-}
-.source-chip-list .ui-button:nth-child(4) {
-  --chip-index: 3;
-}
-.source-chip-list .ui-badge {
+.sources-row-icon {
   flex: 0 0 auto;
-  padding: 1px 5px;
-  font-size: 9px;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: var(--radius-xs);
+  color: var(--muted-foreground);
 }
-.source-chip-list .ui-button > span:last-child {
+.sources-row-title {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.source-chip-toggle.ui-button {
-  padding: 4px 9px;
-  color: var(--accent-strong);
-  font-weight: 500;
+.sources-row-kind {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
 }
 .copy-message {
   width: 24px;
@@ -204,11 +209,15 @@
   margin-top: -4px;
   margin-bottom: var(--space-2);
   text-align: left;
+  --enter-y: 6px;
+  --enter-scale: 0.98;
+  --enter-blur: 1px;
+  animation: enter var(--duration-base) var(--ease-out) backwards;
 }
 .assistant-actions:has(.assistant-model-meta) {
   margin-top: var(--space-1);
 }
-.source-chip-list + .assistant-actions {
+.sources-row + .assistant-actions {
   margin-top: 6px;
 }
 .assistant-model-meta {

@@ -7,7 +7,7 @@ It turns the browser into an AI working surface: users can chat with a selected 
 ## Core Workflows
 
 - Ask questions about the active page or attached tabs.
-- Research topics with page context, tools, MCP servers, and source citations.
+- Research topics with page context, tools, MCP servers, and links to the pages an answer relied on.
 - Use the Browse agent to read pages, navigate tabs, click, type, edit pages, download, and automate browser tasks.
 - Use the Ask agent for focused page Q&A: it reads pages but does not operate the browser.
 - Create custom agents with their own instructions, tool groups, model, icon, and an optional workspace with memory.
@@ -89,7 +89,7 @@ Settings → On pages → Translate picks the engine (the browser's on-device tr
 
 ### Markdown and Rich Output
 
-Assistant output supports Markdown, syntax-highlighted code blocks with copy buttons, KaTeX math, image cards, citations, link preview cards, Mermaid previews, and Mermaid SVG/PNG download actions.
+Assistant output supports Markdown, syntax-highlighted code blocks with copy buttons, KaTeX math, image cards, source links with site icons, link preview cards, Mermaid previews, and Mermaid SVG/PNG download actions.
 
 ### Settings
 

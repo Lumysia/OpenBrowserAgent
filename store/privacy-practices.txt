@@ -56,6 +56,9 @@ Attached to a tab only for the duration of an action that needs it, or of a reco
 == offscreen justification ==
 Does DOM work the background service worker cannot: converts fetched web pages into Markdown with the browser's DOM parser, holds the files the agent saves to the user's downloads, and hosts the extension's sandboxed page in which the agent's code tool runs a bundled JavaScript interpreter in a Worker. The offscreen document shows nothing and loads nothing from servers.
 
+== favicon justification ==
+Shows the small site icon next to a link in an answer and in the list of pages an answer relied on, so the user can tell sources apart. The browser supplies the icon from its own cache; the extension does not request icons from any server.
+
 == Host permission justification ==
 The user can ask the agent to read or act on any site they visit, translate any page or the subtitles of a video on any site (reading the caption files its player loads), use page features on the sites they choose, and connect any AI provider, MCP server or sync server by its URL; the free online translation services, when the user picks one, are reached from the extension too. These cannot be known in advance, so access to all URLs is needed. The extension reads or acts on a page only when the user starts a task, attaches or translates the page, or uses or turns on a page feature for it.
 

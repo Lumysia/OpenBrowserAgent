@@ -67,6 +67,7 @@ export async function loadUrl(
     if (html)
       return htmlText(
         response.url || url,
+        url,
         decoded.text,
         charsetDetails,
         decoded.note,
@@ -106,6 +107,7 @@ export async function loadUrl(
 
 async function htmlText(
   url: string,
+  requested: string,
   html: string,
   details: Record<string, unknown>,
   charsetNote: string,
@@ -123,7 +125,15 @@ async function htmlText(
       label: `${title} | ${url}`,
       text: page.text,
       details: { ...details, title, chars: page.text.length },
-      sources: [{ kind: "page", title, url }],
+      sources: [
+        {
+          kind: "page",
+          title,
+          url,
+          ...(requested !== url ? { aliases: [requested] } : {}),
+          snippet: page.description || undefined,
+        },
+      ],
       note: [charsetNote, thin].filter(Boolean).join("\n"),
     },
   };

@@ -1,6 +1,10 @@
 import { TOOL_OUTPUT_SOURCES } from "../../shared/tool-results";
 import { PAGE_TOOL_GROUPS } from "../../shared/agents";
-import { assignChatSources } from "../../shared/chat-sources";
+import {
+  compactSource,
+  isVisitableUrl,
+  mergeChatSources,
+} from "../../shared/chat-sources";
 import { withCancellationTimeout, type Pause } from "../../shared/cancellation";
 import { BROWSER_TOOL_TIMEOUT_MS } from "../../shared/config";
 import type { ChatSource } from "../../shared/types";
@@ -17,7 +21,6 @@ type ToolOutcome = {
   output: Record<string, unknown>;
   image?: ToolResult["image"];
   isError: boolean;
-  sources: ChatSource[];
 };
 
 function helperOutsideLimit(
@@ -41,7 +44,6 @@ export async function runTool(
   tool: ToolDefinition,
   input: Record<string, unknown>,
   context: ToolContext,
-  sources?: { current: ChatSource[] },
 ): Promise<ToolOutcome> {
   context.signal?.throwIfAborted();
   let result: ToolResult;
@@ -72,36 +74,32 @@ export async function runTool(
     const message = errorMessage(error);
     result = { text: message, details: { error: message }, isError: true };
   }
-  const now = Date.now();
-  const {
-    sources: merged,
-    added,
-    cited,
-  } = sources
-    ? assignChatSources(
-        sources.current,
-        (result.sources || []).map((source) => ({
-          ...source,
-          id: "",
-          createdAt: now,
-        })),
-      )
-    : { sources: [], added: [], cited: [] };
-  if (sources) sources.current = merged;
-  const cite = cited.length
-    ? `\nCite as: ${cited.map((source) => `[[cite:${source.id}]] ${source.title}`).join("; ")}`
-    : "";
+  const changed = recordVisited(context.run.visited, result.sources);
   return {
-    text: `${result.text}${cite}`,
+    text: result.text,
     output: {
       ...(result.details || {}),
       ...(result.isError && !result.details?.error
         ? { error: result.text }
         : {}),
-      ...(added.length ? { [TOOL_OUTPUT_SOURCES]: added } : {}),
+      ...(changed.length ? { [TOOL_OUTPUT_SOURCES]: changed } : {}),
     },
     image: result.image,
     isError: !!result.isError,
-    sources: cited,
   };
+}
+
+function recordVisited(
+  visited: { current: ChatSource[] },
+  found: ToolResult["sources"] = [],
+) {
+  const now = Date.now();
+  const before = visited.current;
+  visited.current = mergeChatSources(
+    before,
+    found
+      .filter((source) => isVisitableUrl(source.url))
+      .map((source) => compactSource({ ...source, id: "", createdAt: now })),
+  );
+  return visited.current.filter((source, index) => source !== before[index]);
 }

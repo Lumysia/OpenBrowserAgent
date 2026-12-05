@@ -99,7 +99,7 @@ export async function snapshotPage(
     request.ref,
     signal,
   );
-  const { title, url } = tree.root;
+  const { title, description, url } = tree.root;
   const scroll = (tree.root.value as SnapshotReply).scroll;
   const part = (variant: string) =>
     stitchedPart(
@@ -111,6 +111,7 @@ export async function snapshotPage(
     scope,
     text,
     title,
+    description,
     url,
     ...(full !== undefined && { full }),
   });
@@ -161,5 +162,10 @@ export async function pageText(tabId: number, signal?: AbortSignal) {
       .filter(Boolean)
       .join("\n\n"),
   );
-  return { text, title: tree.root.title, url: tree.root.url };
+  return {
+    text,
+    title: tree.root.title,
+    description: tree.root.description,
+    url: tree.root.url,
+  };
 }

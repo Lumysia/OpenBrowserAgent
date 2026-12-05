@@ -13,6 +13,7 @@ type Tally = Map<string, { message: Plural; count: number; last: boolean }>;
 type RunCount = { kind: RunKind; count?: number; distinct?: string[] };
 
 const PAGE_SOURCE = /^(tab(:|$)|https?:)/i;
+const VISITED_SOURCE = "visited";
 
 const TAB_KINDS: Partial<Record<string, RunKind>> = {
   open: "tabsOpen",
@@ -29,7 +30,9 @@ const RUN_COUNTS: Partial<Record<string, (input: ToolRecord) => RunCount[]>> = {
       ? input.sources.map(stringValue).filter(Boolean)
       : [stringValue(input.source) || "tab"];
     const pages = sources.filter((source) => PAGE_SOURCE.test(source));
-    const files = sources.filter((source) => !PAGE_SOURCE.test(source));
+    const files = sources.filter(
+      (source) => !PAGE_SOURCE.test(source) && source !== VISITED_SOURCE,
+    );
     return [
       { kind: "readPages", distinct: pages },
       { kind: "readFiles", distinct: files },

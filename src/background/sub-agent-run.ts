@@ -112,7 +112,13 @@ export async function runBackgroundChat(options: {
     chat.messages
       .find((message) => message.id === assistantId)
       ?.content.trim() || "";
-  return { chatId: chat.id, answer, error, usage };
+  return {
+    chatId: chat.id,
+    answer,
+    error,
+    usage,
+    visited: chat.sources ?? [],
+  };
 }
 
 export function runSubAgentChat(options: {

@@ -56,6 +56,7 @@ const chromiumOnlyPermissions = [
   "sidePanel",
   "debugger",
   "offscreen",
+  "favicon",
 ] as const;
 
 export default defineConfig({

@@ -8,6 +8,7 @@ import {
   type PageTranslateRole,
 } from "../shared/page-translate/context";
 import type { Paragraph } from "./blocks";
+import { metaDescription } from "../page/meta-description";
 import { contentControlOf, controlOf, isMenuItem } from "./chrome";
 import type { Unit } from "./units";
 
@@ -97,15 +98,8 @@ export function batchContext(
 }
 
 export function pageDescription(document: Document) {
-  for (const selector of [
-    "meta[name=description]",
-    'meta[property="og:description"]',
-  ]) {
-    const content = document.head
-      ?.querySelector(selector)
-      ?.getAttribute("content");
-    if (content?.trim())
-      return clipContext(content, PAGE_TRANSLATE_CONTEXT_LIMITS.description);
-  }
-  return undefined;
+  const description = metaDescription(document);
+  return description
+    ? clipContext(description, PAGE_TRANSLATE_CONTEXT_LIMITS.description)
+    : undefined;
 }

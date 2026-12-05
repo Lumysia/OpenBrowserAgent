@@ -74,7 +74,7 @@ test("agents without page tools get no extract rule", () => {
   assert.doesNotMatch(system, /call extract first/);
 });
 
-test("the system prompt cites only ids given after Cite as", () => {
+test("the system prompt asks for inline links to pages, from tool results or the visited list", () => {
   const system = createSystemPrompt({
     agent: DEFAULT_AGENT,
     skills: [],
@@ -82,11 +82,12 @@ test("the system prompt cites only ids given after Cite as", () => {
   });
   const line = system
     .split("\n")
-    .find((item) => item.includes("[[cite:source_id]]"));
+    .find((item) => item.includes('source="visited"'));
   assert.equal(
     line,
-    "- Never invent URLs or facts. Cite facts from sources as [[cite:source_id]], using only ids a tool result gave after \"Cite as:\" (or listed in <sources>); never make up an id. Workspace files, skills and the user's own messages are not sources: don't cite them.",
+    '- Never invent URLs or facts. When an answer relies on pages, link them inline as Markdown [title](url), with URLs from tool results or from read source="visited", which lists the pages opened or found in this chat. Workspace files, skills and the user\'s own messages are not pages to link.',
   );
+  assert.doesNotMatch(system, /\[\[cite:|Cite as|<sources>/);
 });
 
 test("the system prompt states the run's tool step limit when there is one", () => {

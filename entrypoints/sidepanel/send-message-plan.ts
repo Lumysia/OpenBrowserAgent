@@ -1,3 +1,7 @@
+import {
+  contextSources,
+  mergeChatSources,
+} from "../../src/shared/chat-sources";
 import { toAttachmentMetadata } from "../../src/shared/attachments";
 import type { Messages } from "../../src/shared/i18n";
 import type {
@@ -68,6 +72,14 @@ export function createSendMessagePlan({
   skillCheck?: SkillCheckMetadata;
 }) {
   const selectedSkills = skills?.filter(Boolean) || [];
+  const visited = mergeChatSources(
+    sources,
+    contextSources({
+      tabs: sentTabs,
+      texts: sentTexts,
+      elements: sentElements,
+    }),
+  );
   const userMessage: ChatMessage = {
     id: crypto.randomUUID(),
     role: "user",
@@ -79,7 +91,7 @@ export function createSendMessagePlan({
     createdAt: Date.now(),
     metadata: {
       ...(context ? { context } : {}),
-      ...(sources?.length ? { sources } : {}),
+      ...(visited.length ? { sources: visited } : {}),
       ...(sentTabs.length ? { attachedTabs: sentTabs } : {}),
       ...(sentElements.length
         ? { selectedElements: sentElements.map(toSelectedElementMetadata) }
@@ -113,6 +125,7 @@ export function createSendMessagePlan({
       ? generateLocalTitle(titleSource, t)
       : chat.title,
     messages: [...chat.messages, userMessage, assistantMessage],
+    ...(visited.length ? { sources: visited } : {}),
     updatedAt: Date.now(),
   };
   return {

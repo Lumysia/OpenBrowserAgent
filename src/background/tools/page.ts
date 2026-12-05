@@ -15,12 +15,13 @@ export function pageHeader(tab: { id: number; title: string; url: string }) {
   return `Tab ${tab.id}: ${tab.title || "(untitled)"} | ${tab.url}`;
 }
 
-export function pageSource(tab: PageTab): SourceInput {
+export function pageSource(tab: PageTab, description?: string): SourceInput {
   return {
     kind: "page",
     title: tab.title || tab.url,
     url: tab.url,
     tabId: tab.id,
+    snippet: description || undefined,
   };
 }
 
@@ -78,7 +79,7 @@ export const snapshotTool: ToolDefinition = {
         scope: value.scope,
         lines: value.text.split("\n").length,
       },
-      sources: [pageSource(current)],
+      sources: [pageSource(current, value.description)],
     };
   },
 };
@@ -180,7 +181,7 @@ export const extractTool: ToolDefinition = {
     return {
       text: `${pageHeader(current)}\n${answer.trim()}${cut}`,
       details: { tabId: tab.id, title, url, question },
-      sources: [pageSource(current)],
+      sources: [pageSource(current, value.description)],
     };
   },
 };

@@ -2,7 +2,6 @@ import {
   ATTACHMENT_CONTEXT_TAG,
   isMetadataOnlyAttachment,
 } from "../shared/attachments";
-import { renderSourcesForPrompt } from "../shared/chat-sources";
 import { internalInstruction } from "../shared/model-notes";
 import { skillSource } from "./tools/source-handles";
 import {
@@ -18,7 +17,6 @@ import {
 } from "../shared/skills";
 import type {
   ChatMessage,
-  ChatSource,
   PickedSkill,
   Skill,
   UploadedAttachment,
@@ -56,9 +54,6 @@ function renderLatestUserMessage(
 ) {
   if (message.metadata?.internalRetry)
     return internalInstruction(message.content);
-  const sources = Array.isArray(message.metadata?.sources)
-    ? (message.metadata.sources as ChatSource[])
-    : [];
   const context = [
     typeof message.metadata?.context === "string"
       ? message.metadata.context
@@ -68,7 +63,6 @@ function renderLatestUserMessage(
         ? requestAttachments
         : getUploadedAttachments(message),
     ),
-    renderSourcesForPrompt(sources),
   ]
     .filter(Boolean)
     .join("\n\n");

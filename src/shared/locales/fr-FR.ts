@@ -151,11 +151,9 @@ export const frFR: LocaleMessages = {
       continue: "Continuer",
       continueMessage: "Veuillez reprendre là où la réponse s’est arrêtée.",
     },
-    showMoreSources: plural({
-      one: "Afficher {count} source de plus",
-      other: "Afficher {count} sources de plus",
-    }),
-    showFewerSources: "Afficher moins de sources",
+    sourcesCount: plural({ other: "Sources · {count}" }),
+    linkNotOpened: "Page non ouverte par l’agent",
+    sourceSearchResult: "Résultat de recherche",
     attachmentUnavailable: "Indisponible sur cet appareil",
     showMoreContext: plural({
       one: "Afficher {count} élément de plus",

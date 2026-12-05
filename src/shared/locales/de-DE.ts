@@ -151,11 +151,9 @@ export const deDE: LocaleMessages = {
       continueMessage:
         "Bitte dort weitermachen, wo die Antwort abgebrochen ist.",
     },
-    showMoreSources: plural({
-      one: "{count} weitere Quelle anzeigen",
-      other: "{count} weitere Quellen anzeigen",
-    }),
-    showFewerSources: "Weniger Quellen anzeigen",
+    sourcesCount: plural({ other: "Quellen · {count}" }),
+    linkNotOpened: "Vom Agenten nicht geöffnet",
+    sourceSearchResult: "Suchergebnis",
     attachmentUnavailable: "Auf diesem Gerät nicht verfügbar",
     showMoreContext: plural({
       one: "{count} weiteres Element anzeigen",

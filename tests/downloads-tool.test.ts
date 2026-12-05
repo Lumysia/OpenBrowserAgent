@@ -18,11 +18,16 @@ async function tool(
 ) {
   const definition = BUILTIN_TOOLS.find((entry) => entry.name === "downloads")!;
   const context = {
-    run: { chatId: "chat-a", attachments: [], ...run },
+    run: {
+      chatId: "chat-a",
+      attachments: [],
+      visited: { current: [] },
+      ...run,
+    },
     toolCallId: "call",
     progress() {},
   } as unknown as ToolContext;
-  return runTool(definition, input, context, { current: [] });
+  return runTool(definition, input, context);
 }
 test("waiting returns on the outcome, or when the user must act", async () => {
   const browser = downloadsBrowser();

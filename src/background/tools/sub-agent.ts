@@ -99,6 +99,7 @@ export const subAgentTool: ToolDefinition = {
     return {
       text: `Sub-agent "${title}" (${agent.name}) ${result.error ? `stopped: ${result.error}` : "finished"}.\n${text}`,
       details: finished,
+      sources: result.visited,
     };
   },
 };

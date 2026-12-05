@@ -150,11 +150,9 @@ export const enUS = {
       continue: "Continue",
       continueMessage: "Please continue from where the response stopped.",
     },
-    showMoreSources: plural({
-      one: "Show {count} more source",
-      other: "Show {count} more sources",
-    }),
-    showFewerSources: "Show fewer sources",
+    sourcesCount: plural({ other: "Sources · {count}" }),
+    linkNotOpened: "Not opened by the agent",
+    sourceSearchResult: "Search result",
     attachmentUnavailable: "Not available on this device",
     showMoreContext: plural({
       one: "Show {count} more item",

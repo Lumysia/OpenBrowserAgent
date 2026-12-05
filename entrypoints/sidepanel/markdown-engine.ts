@@ -64,6 +64,14 @@ export function lexMarkdown(
   return tokens;
 }
 
+export function markdownLinkTargets(config: MarkdownConfig, text: string) {
+  const targets: string[] = [];
+  createMarked(config).walkTokens(lexMarkdown(config, text), (token) => {
+    if (token.type === "link") targets.push((token as Tokens.Link).href);
+  });
+  return targets;
+}
+
 export function renderMarkdownTokens(
   config: MarkdownConfig,
   tokens: Token[],
