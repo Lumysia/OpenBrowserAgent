@@ -6,7 +6,6 @@ import {
   modelIdParts,
   parseModelDisplayName,
 } from "../../src/shared/model-display";
-import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import {
   REASONING_DEFAULT,
   type ReasoningEffort,
@@ -36,8 +35,6 @@ import { COMPOSER_MENU, type ComposerMenu } from "./sidepanel-menu-state";
 import { useChat, useComposer } from "./sidepanel-providers";
 import { useModelReasoning } from "./use-model-reasoning";
 
-const MAX_FILLED_BARS = 3;
-
 export function ComposerSelectors() {
   const t = useMessages();
   const { preferences, setPreferences, configuredModels, agents } =
@@ -54,110 +51,118 @@ export function ComposerSelectors() {
     configuredModels,
   );
   const options: ReasoningEffort[] = [REASONING_DEFAULT, ...levels];
+  const modelName = selectedModelLabel(
+    preferences?.selectedModelId,
+    configuredModels,
+    t,
+  );
+  const effortName =
+    effort === REASONING_DEFAULT ? undefined : reasoningEffortLabel(t, effort);
 
   return (
     <div className="composer-selectors">
       <SelectorPopover
         menu={COMPOSER_MENU.model}
         kind="model"
-        trigger={selectedModelLabel(
-          preferences?.selectedModelId,
-          configuredModels,
-          t,
-        )}
+        label={[t.sidepanel.modelAndEffort, modelName, effortName]
+          .filter(Boolean)
+          .join(": ")}
+        trigger={
+          <>
+            <span className="composer-model-name">{modelName}</span>
+            {effortName && (
+              <span className="composer-effort-name">· {effortName}</span>
+            )}
+          </>
+        }
       >
         {(close) => (
-          <div className="model-menu">
-            {!configuredModels.length && (
-              <div className="composer-menu-empty">
-                {t.sidepanel.noModelsConfigured}
+          <div className="model-effort-menu">
+            <div className="model-menu">
+              {!configuredModels.length && (
+                <div className="composer-menu-empty">
+                  {t.sidepanel.noModelsConfigured}
+                </div>
+              )}
+              {configuredModels.map((model) => {
+                const provider = providerName(model, t);
+                return (
+                  <ActionListItem
+                    key={model.id}
+                    className="model-menu-item"
+                    icon={
+                      <span className="model-provider-mark">
+                        {provider.slice(0, 1).toUpperCase()}
+                      </span>
+                    }
+                    title={modelLabel(model)}
+                    hint={provider}
+                    checked={preferences?.selectedModelId === model.id}
+                    onClick={() => {
+                      if (preferences) choose({ selectedModelId: model.id });
+                      close();
+                    }}
+                  />
+                );
+              })}
+            </div>
+            <div className="reasoning-effort-menu">
+              <div className="reasoning-effort-heading">
+                <Brain size={15} aria-hidden />
+                <strong>{t.sidepanel.reasoningEffort}</strong>
               </div>
-            )}
-            {configuredModels.map((model) => {
-              const provider = providerName(model, t);
-              return (
+              {levels.length ? (
+                options.map((option) => (
+                  <ActionListItem
+                    key={option}
+                    className="reasoning-effort-item"
+                    icon={null}
+                    title={reasoningEffortLabel(t, option)}
+                    checked={option === effort}
+                    onClick={() => {
+                      choose({ reasoningEffort: option });
+                      close();
+                    }}
+                  />
+                ))
+              ) : (
+                <small className="reasoning-effort-note">
+                  {t.sidepanel.reasoningEffortUnknown}
+                </small>
+              )}
+            </div>
+          </div>
+        )}
+      </SelectorPopover>
+      {agents.length > 1 && (
+        <SelectorPopover
+          menu={COMPOSER_MENU.agent}
+          kind="agent"
+          label={
+            selectedAgent ? agentDisplayName(selectedAgent, t) : t.words.agent
+          }
+          trigger={<AgentIcon agent={selectedAgent} size={15} />}
+        >
+          {(close) => (
+            <div className="agent-menu">
+              {agents.map((agent) => (
                 <ActionListItem
-                  key={model.id}
-                  className="model-menu-item"
-                  icon={
-                    <span className="model-provider-mark">
-                      {provider.slice(0, 1).toUpperCase()}
-                    </span>
-                  }
-                  title={modelLabel(model)}
-                  hint={provider}
-                  checked={preferences?.selectedModelId === model.id}
+                  key={agent.id}
+                  className="agent-menu-item"
+                  icon={<AgentIcon agent={agent} />}
+                  title={agentDisplayName(agent, t)}
+                  hint={agentDisplayDescription(agent, t)}
+                  checked={selectedAgent?.id === agent.id}
                   onClick={() => {
-                    if (preferences) choose({ selectedModelId: model.id });
+                    choose({ selectedAgentId: agent.id });
                     close();
                   }}
                 />
-              );
-            })}
-          </div>
-        )}
-      </SelectorPopover>
-      <SelectorPopover
-        menu={COMPOSER_MENU.reasoning}
-        kind="reasoning"
-        label={t.sidepanel.reasoningEffort}
-        trigger={<ReasoningEffortIcon effort={effort} levels={levels} />}
-      >
-        {(close) => (
-          <div className="add-context-menu reasoning-effort-menu">
-            <div className="action-list-item muted">
-              <Brain size={17} />
-              <span>
-                <strong>{t.sidepanel.reasoningEffort}</strong>
-                <small>
-                  {levels.length
-                    ? t.sidepanel.reasoningEffortDescription
-                    : t.sidepanel.reasoningEffortUnknown}
-                </small>
-              </span>
+              ))}
             </div>
-            {options.map((option) => (
-              <ActionListItem
-                key={option}
-                icon={<ReasoningEffortIcon effort={option} levels={levels} />}
-                title={reasoningEffortLabel(t, option)}
-                checked={option === effort}
-                onClick={() => {
-                  choose({ reasoningEffort: option });
-                  close();
-                }}
-              />
-            ))}
-          </div>
-        )}
-      </SelectorPopover>
-      <SelectorPopover
-        menu={COMPOSER_MENU.agent}
-        kind="agent"
-        label={
-          selectedAgent ? agentDisplayName(selectedAgent, t) : t.words.agent
-        }
-        trigger={<AgentIcon agent={selectedAgent} size={15} />}
-      >
-        {(close) => (
-          <div className="agent-menu">
-            {agents.map((agent) => (
-              <ActionListItem
-                key={agent.id}
-                className="agent-menu-item"
-                icon={<AgentIcon agent={agent} />}
-                title={agentDisplayName(agent, t)}
-                hint={agentDisplayDescription(agent, t)}
-                checked={selectedAgent?.id === agent.id}
-                onClick={() => {
-                  choose({ selectedAgentId: agent.id });
-                  close();
-                }}
-              />
-            ))}
-          </div>
-        )}
-      </SelectorPopover>
+          )}
+        </SelectorPopover>
+      )}
     </div>
   );
 }
@@ -170,7 +175,7 @@ function SelectorPopover({
   children,
 }: {
   menu: ComposerMenu;
-  kind: "model" | "reasoning" | "agent";
+  kind: "model" | "agent";
   label?: string;
   trigger: ReactNode;
   children: (close: () => void) => ReactNode;
@@ -198,35 +203,6 @@ function SelectorPopover({
         </PopoverContent>
       </Popover>
     </div>
-  );
-}
-
-function filledBars(effort: ReasoningEffort, levels: ThinkingLevel[]) {
-  const rank = levels.findIndex((level) => level === effort);
-  return rank < 0
-    ? 0
-    : Math.ceil(((rank + 1) * MAX_FILLED_BARS) / levels.length);
-}
-
-function ReasoningEffortIcon({
-  effort,
-  levels,
-}: {
-  effort: ReasoningEffort;
-  levels: ThinkingLevel[];
-}) {
-  return (
-    <span
-      className="reasoning-effort-icon"
-      data-filled={filledBars(effort, levels)}
-    >
-      <Brain size={15} />
-      <span className="reasoning-effort-bars" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
-    </span>
   );
 }
 

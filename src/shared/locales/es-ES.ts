@@ -135,6 +135,8 @@ export const esES: LocaleMessages = {
     attachmentOnlyMessage: "Revisa los archivos adjuntos.",
     skillOnlyMessage: "Usa la habilidad seleccionada.",
     noSkillsFound: "No hay habilidades que coincidan",
+    noTabsFound: "No hay pestañas que coincidan",
+    mentionTab: "Mencionar una pestaña",
     fileMetadataOnly: "Solo detalles del archivo",
     replaceUnavailableAttachments: "Reemplazar archivos no disponibles",
     replaceUnavailableAttachmentsDescription:
@@ -164,7 +166,7 @@ export const esES: LocaleMessages = {
     selectElementPrompt: "Selecciona un elemento · Esc para cancelar",
     selectModel: "Seleccionar modelo",
     reasoningEffort: "Esfuerzo de razonamiento",
-    reasoningEffortDescription: "Niveles que admite el modelo seleccionado.",
+    modelAndEffort: "Modelo y esfuerzo de razonamiento",
     reasoningEffortUnknown:
       "No se conocen niveles para este modelo. Indícalos en los ajustes avanzados del modelo.",
     reasoningEffortDefault: "Predeterminado",

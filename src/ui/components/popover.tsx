@@ -10,17 +10,29 @@ const PopoverAnchor = PopoverPrimitive.Anchor;
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "start", sideOffset = 8, ...props }, ref) => (
-  <PopoverPrimitive.Portal container={usePortalContainer()}>
-    <PopoverPrimitive.Content
-      ref={ref}
-      align={align}
-      sideOffset={sideOffset}
-      className={cn("ui-popover-content", className)}
-      {...props}
-    />
-  </PopoverPrimitive.Portal>
-));
+>(
+  (
+    {
+      className,
+      align = "start",
+      sideOffset = 8,
+      collisionPadding = 8,
+      ...props
+    },
+    ref,
+  ) => (
+    <PopoverPrimitive.Portal container={usePortalContainer()}>
+      <PopoverPrimitive.Content
+        ref={ref}
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
+        className={cn("ui-popover-content", className)}
+        {...props}
+      />
+    </PopoverPrimitive.Portal>
+  ),
+);
 PopoverContent.displayName = "PopoverContent";
 
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger };

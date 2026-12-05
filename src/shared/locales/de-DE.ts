@@ -135,6 +135,8 @@ export const deDE: LocaleMessages = {
     attachmentOnlyMessage: "Bitte prüfen Sie die angehängten Dateien.",
     skillOnlyMessage: "Verwenden Sie den ausgewählten Skill.",
     noSkillsFound: "Keine passenden Skills",
+    noTabsFound: "Keine passenden Tabs",
+    mentionTab: "Tab erwähnen",
     fileMetadataOnly: "Nur Dateidetails",
     replaceUnavailableAttachments: "Nicht verfügbare Dateien ersetzen",
     replaceUnavailableAttachmentsDescription:
@@ -164,7 +166,7 @@ export const deDE: LocaleMessages = {
     selectElementPrompt: "Element auswählen – Esc zum Abbrechen",
     selectModel: "Modell auswählen",
     reasoningEffort: "Reasoning-Aufwand",
-    reasoningEffortDescription: "Stufen, die das gewählte Modell unterstützt.",
+    modelAndEffort: "Modell und Reasoning-Aufwand",
     reasoningEffortUnknown:
       "Für dieses Modell sind keine Stufen bekannt. Gib sie in den erweiterten Einstellungen des Modells an.",
     reasoningEffortDefault: "Standard",

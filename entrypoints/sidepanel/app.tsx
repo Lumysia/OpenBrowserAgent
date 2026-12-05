@@ -327,6 +327,8 @@ function SidepanelRoot() {
           await pageContext.showAllTabsPicker();
           setAddMenuView(ADD_MENU_VIEW.tabs);
         },
+        loadAvailableTabs: () => void pageContext.showAllTabsPicker(),
+        attachTab: pageContext.attachTab,
         toggleAttachedTab: pageContext.toggleAttachedTab,
         attachActiveTab: pageContext.attachActiveTab,
         removeAttachedTab: pageContext.removeAttachedTab,

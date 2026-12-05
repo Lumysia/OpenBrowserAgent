@@ -130,6 +130,8 @@ export const ko: LocaleMessages = {
     attachmentOnlyMessage: "첨부 파일을 확인해 주세요.",
     skillOnlyMessage: "선택한 스킬을 사용해 주세요.",
     noSkillsFound: "일치하는 스킬이 없습니다",
+    noTabsFound: "일치하는 탭이 없습니다",
+    mentionTab: "탭 멘션",
     fileMetadataOnly: "파일 정보만",
     replaceUnavailableAttachments: "사용할 수 없는 파일 교체",
     replaceUnavailableAttachmentsDescription:
@@ -155,7 +157,7 @@ export const ko: LocaleMessages = {
     selectElementPrompt: "요소를 선택하세요(Esc로 취소)",
     selectModel: "모델 선택",
     reasoningEffort: "추론 강도",
-    reasoningEffortDescription: "선택한 모델이 지원하는 단계입니다.",
+    modelAndEffort: "모델 및 추론 강도",
     reasoningEffortUnknown:
       "이 모델이 지원하는 단계를 알 수 없습니다. 모델의 고급 설정에서 지정할 수 있습니다.",
     reasoningEffortDefault: "기본값",

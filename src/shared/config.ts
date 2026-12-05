@@ -7,6 +7,7 @@ export const MIN_WORKING_BUDGET_TOKENS = 32_000;
 export const TOKENS_PER_THOUSAND = 1_000;
 export const MCP_DEFER_TOOL_COUNT = 20;
 export const MCP_DEFER_BUDGET_SHARE = 0.1;
+export const TAB_MENTION_TITLE_MAX_CHARS = 40;
 
 export const AUTO_RETRY_IDLE_MS = 30_000;
 export const AUTO_RETRY_POLL_MS = 1_000;

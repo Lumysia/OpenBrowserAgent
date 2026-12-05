@@ -38,7 +38,9 @@
 }
 .ui-popover-content {
   z-index: var(--z-popover);
-  overflow: hidden;
+  max-height: var(--radix-popover-content-available-height);
+  overflow-x: hidden;
+  overflow-y: auto;
   border-radius: var(--radius);
 }
 .confirm-popover {

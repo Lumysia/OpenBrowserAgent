@@ -18,34 +18,36 @@ const MODELS = [
   },
 ];
 
-const TRIGGER = ".composer-reasoning-trigger";
-const ITEMS = ".reasoning-effort-menu .action-list-item:not(.muted)";
+const TRIGGER = ".composer-model-trigger";
+const ITEMS = ".reasoning-effort-menu .reasoning-effort-item";
+const MENU = ".reasoning-effort-menu";
 
 async function menu(panel) {
   await clickElement(panel, TRIGGER);
-  const items = await poll(() =>
-    panel.call((selector) => {
-      const found = [...document.querySelectorAll(selector)];
-      return found.length
-        ? found.map((item) => ({
-            title: item.querySelector("strong").textContent,
-            checked: item.classList.contains("active"),
-          }))
-        : undefined;
-    }, ITEMS),
-  );
-  const note = await panel.call(
-    () =>
-      document.querySelector(".reasoning-effort-menu .muted small").textContent,
+  const found = await poll(() =>
+    panel.call(
+      ({ items, menu }) =>
+        document.querySelector(menu)
+          ? {
+              items: [...document.querySelectorAll(items)].map((item) => ({
+                title: item.querySelector("strong").textContent,
+                checked: item.classList.contains("active"),
+              })),
+              note: document.querySelector(`${menu} .reasoning-effort-note`)
+                ?.textContent,
+            }
+          : undefined,
+      { items: ITEMS, menu: MENU },
+    ),
   );
   await clickElement(panel, TRIGGER);
   await poll(() =>
-    panel.call((selector) => !document.querySelector(selector), ITEMS),
+    panel.call((selector) => !document.querySelector(selector), MENU),
   );
   return {
-    titles: items.map((item) => item.title),
-    checked: items.find((item) => item.checked)?.title,
-    note,
+    titles: found.items.map((item) => item.title),
+    checked: found.items.find((item) => item.checked)?.title,
+    note: found.note,
   };
 }
 
@@ -85,15 +87,14 @@ test(
         t.reasoningEffortMax,
       ]);
       assert.equal(listed.checked, t.reasoningEffortMedium);
-      assert.equal(listed.note, t.reasoningEffortDescription);
+      assert.equal(listed.note, undefined);
 
       await session.setPreferences({ selectedModelId: "unknown" });
       const unknown = await poll(async () => {
         const found = await menu(panel);
-        return found.titles.length === 1 ? found : undefined;
+        return found.note ? found : undefined;
       });
-      assert.deepEqual(unknown.titles, [t.reasoningEffortDefault]);
-      assert.equal(unknown.checked, t.reasoningEffortDefault);
+      assert.deepEqual(unknown.titles, []);
       assert.equal(unknown.note, t.reasoningEffortUnknown);
 
       await session.setPreferences({ selectedModelId: "declared" });
