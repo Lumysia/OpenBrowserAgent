@@ -26,6 +26,7 @@ export function providerModel(choice: ModelChoice): ProviderModel {
     modelName: model.name || model.id,
     contextLength: model.contextLength,
     thinkingSwitch: providerThinkingSwitch(provider, config),
+    thinkingLevels: model.thinkingLevels,
     ref: modelRef(choice),
   };
 }

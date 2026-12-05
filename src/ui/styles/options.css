@@ -268,6 +268,10 @@
   text-align: left;
   transition: var(--transition-interactive);
 }
+.action-list-item > svg,
+.action-list-item > .reasoning-effort-icon {
+  flex: none;
+}
 .action-list-item:hover {
   border-color: color-mix(in oklab, var(--accent-strong) 10%, transparent);
   background: color-mix(in oklab, var(--secondary) 78%, var(--accent-softer));

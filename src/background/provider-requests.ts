@@ -1,11 +1,17 @@
 import { respondWith, type RuntimeReply } from "../shared/runtime-messages";
 import {
   LIST_PROVIDER_MODELS,
+  MODEL_REASONING,
   TEST_PROVIDER_MODEL,
   type ListProviderModelsRequest,
+  type ModelReasoning,
+  type ModelReasoningRequest,
   type ProviderRequest,
   type TestProviderModelRequest,
 } from "../shared/provider-requests";
+import { chooseChatModel } from "../shared/model-choice";
+import { REASONING_DEFAULT } from "../shared/reasoning";
+import { storage } from "../shared/storage";
 import { modelDisplayName, providerDisplayName } from "../shared/model-display";
 import { assertProviderConsent } from "../shared/provider-consent";
 import {
@@ -19,7 +25,12 @@ import { providerTypeFromId } from "../shared/provider-instances";
 import type { ModelConfig } from "../shared/types";
 import { providerModel } from "./model-resolver";
 import { MODEL_CHECK } from "../shared/model-notes";
-import { requestText } from "./pi-provider";
+import { piModel, requestText } from "./pi-provider";
+import {
+  effectiveReasoning,
+  levelsModel,
+  supportedLevels,
+} from "./thinking-levels";
 
 async function testModel({
   providerId,
@@ -66,6 +77,31 @@ export async function listModels({
   }));
 }
 
+async function modelReasoning({
+  stored,
+  modelIds,
+}: ModelReasoningRequest): Promise<ModelReasoning> {
+  const [providers, preferences] = await Promise.all([
+    storage.provider.get(),
+    storage.preferences.get(),
+  ]);
+  const choice = chooseChatModel(providers, preferences, ...modelIds);
+  if (!choice) return { levels: [], effort: REASONING_DEFAULT };
+  const config = {
+    provider: choice.provider.type || "openai",
+    modelName: choice.model.name || choice.model.id,
+    thinkingLevels: choice.model.thinkingLevels,
+  };
+  const levelled = levelsModel(
+    config,
+    piModel({ ...config, apiKey: "", baseUrl: "" }),
+  );
+  return {
+    levels: supportedLevels(levelled),
+    effort: effectiveReasoning(levelled, stored),
+  };
+}
+
 export function handleProviderRequestMessage(
   message: unknown,
   sender: chrome.runtime.MessageSender,
@@ -74,7 +110,8 @@ export function handleProviderRequestMessage(
   const request = message as Partial<ProviderRequest> | undefined;
   if (
     request?.type !== TEST_PROVIDER_MODEL &&
-    request?.type !== LIST_PROVIDER_MODELS
+    request?.type !== LIST_PROVIDER_MODELS &&
+    request?.type !== MODEL_REASONING
   )
     return false;
   if (
@@ -85,7 +122,9 @@ export function handleProviderRequestMessage(
   return respondWith<unknown>(
     request.type === TEST_PROVIDER_MODEL
       ? testModel(request as TestProviderModelRequest)
-      : listModels(request as ListProviderModelsRequest),
+      : request.type === MODEL_REASONING
+        ? modelReasoning(request as ModelReasoningRequest)
+        : listModels(request as ListProviderModelsRequest),
     sendResponse,
   );
 }

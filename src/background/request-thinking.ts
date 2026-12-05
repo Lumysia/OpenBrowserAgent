@@ -8,7 +8,8 @@ import { getSupportedThinkingLevels } from "@earendil-works/pi-ai/models";
 import { isLocalEndpoint } from "../shared/provider-consent";
 import {
   QUICK_TASK_REASONING,
-  REASONING_EFFORT,
+  REASONING_DEFAULT,
+  readThinkingLevels,
   type RequestReasoning,
 } from "../shared/reasoning";
 import {
@@ -17,12 +18,14 @@ import {
 } from "../shared/thinking-switch";
 import { providerType, type ProviderId } from "../shared/providers";
 import { catalogModel } from "./model-catalog";
+import { withDeclaredLevels } from "./thinking-levels";
 
 type RequestModel = {
   provider: ProviderId;
   baseUrl: string;
   modelName: string;
   thinkingSwitch?: ThinkingSwitch;
+  thinkingLevels?: readonly ThinkingLevel[];
 };
 
 export type RequestThinking =
@@ -164,9 +167,16 @@ export function requestThinking(
   const known = catalogModel(config.provider, config.modelName);
   const format = providerType(config.provider).thinkingFormat || "openai";
   const effort =
-    reasoning && reasoning !== REASONING_EFFORT.default ? reasoning : undefined;
+    reasoning && reasoning !== REASONING_DEFAULT ? reasoning : undefined;
   const base = known ? fromCatalog(model, known, format, !!effort) : model;
-  if (effort) return { model: base, level: effort };
+  if (effort)
+    return {
+      model: withDeclaredLevels(
+        base,
+        readThinkingLevels(config.thinkingLevels),
+      ),
+      level: effort,
+    };
   return { model: base, visible: visibleThinking(base) };
 }
 

@@ -149,11 +149,15 @@ export const zhCN: LocaleMessages = {
     selectElementPrompt: "选择元素（按 Esc 取消）",
     selectModel: "选择模型",
     reasoningEffort: "推理强度",
-    reasoningEffortDescription: "仅对支持推理的模型生效。",
+    reasoningEffortDescription: "所选模型支持的强度档位。",
+    reasoningEffortUnknown: "未知该模型支持的档位。可在模型的高级设置中声明。",
     reasoningEffortDefault: "默认",
+    reasoningEffortMinimal: "极低",
     reasoningEffortLow: "低",
     reasoningEffortMedium: "中",
     reasoningEffortHigh: "高",
+    reasoningEffortXhigh: "超高",
+    reasoningEffortMax: "最高",
     noModelsConfigured: "尚未配置模型",
     askDescription: "询问网页相关问题",
     send: "发送",
@@ -418,6 +422,9 @@ export const zhCN: LocaleMessages = {
     modelContextLengthAuto: "自动",
     modelContextLengthDescription:
       "该模型可用的 token 数。留空时使用提供商接口返回的值（如有）。",
+    modelReasoningLevels: "推理强度档位",
+    modelReasoningLevelsDescription:
+      "此模型接受的档位。全部不选则使用模型目录；目录里没有的模型只提供“默认”。",
     noModelsAddedYet: "尚未添加模型。",
     skillsDescription:
       "创建可复用的浏览器技能，你或智能体都可以为某条消息选用。",

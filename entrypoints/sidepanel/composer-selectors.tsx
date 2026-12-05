@@ -6,9 +6,9 @@ import {
   modelIdParts,
   parseModelDisplayName,
 } from "../../src/shared/model-display";
+import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import {
-  REASONING_EFFORT,
-  REASONING_EFFORT_OPTIONS,
+  REASONING_DEFAULT,
   type ReasoningEffort,
 } from "../../src/shared/reasoning";
 import { isProviderId } from "../../src/shared/providers";
@@ -26,6 +26,7 @@ import {
   agentDisplayName,
 } from "../../src/ui/agent-display";
 import { useMessages } from "../../src/ui/messages";
+import { reasoningEffortLabel } from "../../src/ui/reasoning-labels";
 import {
   providerNameDisplay,
   providerTypeLabel,
@@ -33,13 +34,9 @@ import {
 import { cn } from "../../src/ui/utils";
 import { COMPOSER_MENU, type ComposerMenu } from "./sidepanel-menu-state";
 import { useChat, useComposer } from "./sidepanel-providers";
+import { useModelReasoning } from "./use-model-reasoning";
 
-const REASONING_EFFORT_LABEL = {
-  [REASONING_EFFORT.default]: "reasoningEffortDefault",
-  [REASONING_EFFORT.low]: "reasoningEffortLow",
-  [REASONING_EFFORT.medium]: "reasoningEffortMedium",
-  [REASONING_EFFORT.high]: "reasoningEffortHigh",
-} as const satisfies Record<ReasoningEffort, keyof Messages["sidepanel"]>;
+const MAX_FILLED_BARS = 3;
 
 export function ComposerSelectors() {
   const t = useMessages();
@@ -47,11 +44,16 @@ export function ComposerSelectors() {
     useComposer();
   const choose = (patch: Partial<Preferences>) =>
     setPreferences((previous) => ({ ...previous, ...patch }));
-  const effort = preferences?.reasoningEffort || REASONING_EFFORT.default;
   const selectedAgent =
     agents.find((agent) => agent.id === preferences?.selectedAgentId) ||
     agents.find((agent) => agent.id === DEFAULT_AGENT_ID) ||
     agents[0];
+  const { levels, effort } = useModelReasoning(
+    preferences?.reasoningEffort,
+    [selectedAgent?.modelId, preferences?.selectedModelId],
+    configuredModels,
+  );
+  const options: ReasoningEffort[] = [REASONING_DEFAULT, ...levels];
 
   return (
     <div className="composer-selectors">
@@ -99,7 +101,7 @@ export function ComposerSelectors() {
         menu={COMPOSER_MENU.reasoning}
         kind="reasoning"
         label={t.sidepanel.reasoningEffort}
-        trigger={<ReasoningEffortIcon effort={effort} />}
+        trigger={<ReasoningEffortIcon effort={effort} levels={levels} />}
       >
         {(close) => (
           <div className="add-context-menu reasoning-effort-menu">
@@ -107,14 +109,18 @@ export function ComposerSelectors() {
               <Brain size={17} />
               <span>
                 <strong>{t.sidepanel.reasoningEffort}</strong>
-                <small>{t.sidepanel.reasoningEffortDescription}</small>
+                <small>
+                  {levels.length
+                    ? t.sidepanel.reasoningEffortDescription
+                    : t.sidepanel.reasoningEffortUnknown}
+                </small>
               </span>
             </div>
-            {REASONING_EFFORT_OPTIONS.map((option) => (
+            {options.map((option) => (
               <ActionListItem
                 key={option}
-                icon={<ReasoningEffortIcon effort={option} />}
-                title={t.sidepanel[REASONING_EFFORT_LABEL[option]]}
+                icon={<ReasoningEffortIcon effort={option} levels={levels} />}
+                title={reasoningEffortLabel(t, option)}
                 checked={option === effort}
                 onClick={() => {
                   choose({ reasoningEffort: option });
@@ -195,9 +201,25 @@ function SelectorPopover({
   );
 }
 
-function ReasoningEffortIcon({ effort }: { effort: ReasoningEffort }) {
+function filledBars(effort: ReasoningEffort, levels: ThinkingLevel[]) {
+  const rank = levels.findIndex((level) => level === effort);
+  return rank < 0
+    ? 0
+    : Math.ceil(((rank + 1) * MAX_FILLED_BARS) / levels.length);
+}
+
+function ReasoningEffortIcon({
+  effort,
+  levels,
+}: {
+  effort: ReasoningEffort;
+  levels: ThinkingLevel[];
+}) {
   return (
-    <span className="reasoning-effort-icon" data-effort={effort}>
+    <span
+      className="reasoning-effort-icon"
+      data-filled={filledBars(effort, levels)}
+    >
       <Brain size={15} />
       <span className="reasoning-effort-bars" aria-hidden="true">
         <span />

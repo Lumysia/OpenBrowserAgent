@@ -163,12 +163,16 @@ export const esES: LocaleMessages = {
     selectElementPrompt: "Selecciona un elemento · Esc para cancelar",
     selectModel: "Seleccionar modelo",
     reasoningEffort: "Esfuerzo de razonamiento",
-    reasoningEffortDescription:
-      "Solo para modelos de razonamiento compatibles.",
+    reasoningEffortDescription: "Niveles que admite el modelo seleccionado.",
+    reasoningEffortUnknown:
+      "No se conocen niveles para este modelo. Indícalos en los ajustes avanzados del modelo.",
     reasoningEffortDefault: "Predeterminado",
+    reasoningEffortMinimal: "Mínimo",
     reasoningEffortLow: "Bajo",
     reasoningEffortMedium: "Medio",
     reasoningEffortHigh: "Alto",
+    reasoningEffortXhigh: "Muy alto",
+    reasoningEffortMax: "Máximo",
     noModelsConfigured: "No hay modelos configurados",
     askDescription: "Haz preguntas sobre páginas web",
     send: "Enviar",
@@ -511,6 +515,9 @@ export const esES: LocaleMessages = {
     modelContextLengthAuto: "Automático",
     modelContextLengthDescription:
       "Tokens disponibles para este modelo. Déjalo en blanco para usar el valor que indique el proveedor, si está disponible.",
+    modelReasoningLevels: "Niveles de razonamiento",
+    modelReasoningLevelsDescription:
+      "Niveles que acepta este modelo. Déjalos todos desactivados para usar el catálogo de modelos; los modelos que no figuran en él solo ofrecen «Predeterminado».",
     noModelsAddedYet: "Aún no hay modelos añadidos.",
     skillsDescription:
       "Crea habilidades reutilizables para el navegador que puedes elegir tú o el agente para un mensaje.",

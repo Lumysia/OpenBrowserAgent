@@ -164,11 +164,16 @@ export const frFR: LocaleMessages = {
     selectModel: "Sélectionner un modèle",
     reasoningEffort: "Effort de raisonnement",
     reasoningEffortDescription:
-      "Uniquement pour les modèles de raisonnement compatibles.",
+      "Niveaux pris en charge par le modèle sélectionné.",
+    reasoningEffortUnknown:
+      "Niveaux inconnus pour ce modèle. Indiquez-les dans les paramètres avancés du modèle.",
     reasoningEffortDefault: "Par défaut",
+    reasoningEffortMinimal: "Minimal",
     reasoningEffortLow: "Faible",
     reasoningEffortMedium: "Moyen",
     reasoningEffortHigh: "Élevé",
+    reasoningEffortXhigh: "Très élevé",
+    reasoningEffortMax: "Maximal",
     noModelsConfigured: "Aucun modèle configuré",
     askDescription: "Poser des questions sur les pages web",
     send: "Envoyer",
@@ -501,6 +506,9 @@ export const frFR: LocaleMessages = {
     modelContextLengthAuto: "Automatique",
     modelContextLengthDescription:
       "Tokens disponibles pour ce modèle. Laissez vide pour utiliser la valeur signalée par le fournisseur, si disponible.",
+    modelReasoningLevels: "Niveaux de raisonnement",
+    modelReasoningLevelsDescription:
+      "Niveaux que ce modèle accepte. Laissez tout désactivé pour suivre le catalogue de modèles ; un modèle absent du catalogue ne propose que « Par défaut ».",
     noModelsAddedYet: "Aucun modèle ajouté.",
     skillsDescription:
       "Créez des compétences de navigation réutilisables, que vous ou l’agent pouvez choisir pour un message.",

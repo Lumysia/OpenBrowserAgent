@@ -163,11 +163,16 @@ export const deDE: LocaleMessages = {
     selectElementPrompt: "Element auswählen – Esc zum Abbrechen",
     selectModel: "Modell auswählen",
     reasoningEffort: "Reasoning-Aufwand",
-    reasoningEffortDescription: "Nur für unterstützte Reasoning-Modelle.",
+    reasoningEffortDescription: "Stufen, die das gewählte Modell unterstützt.",
+    reasoningEffortUnknown:
+      "Für dieses Modell sind keine Stufen bekannt. Gib sie in den erweiterten Einstellungen des Modells an.",
     reasoningEffortDefault: "Standard",
+    reasoningEffortMinimal: "Minimal",
     reasoningEffortLow: "Niedrig",
     reasoningEffortMedium: "Mittel",
     reasoningEffortHigh: "Hoch",
+    reasoningEffortXhigh: "Sehr hoch",
+    reasoningEffortMax: "Maximal",
     noModelsConfigured: "Keine Modelle konfiguriert",
     askDescription: "Fragen zu Webseiten stellen",
     send: "Senden",
@@ -501,6 +506,9 @@ export const deDE: LocaleMessages = {
     modelContextLengthAuto: "Automatisch",
     modelContextLengthDescription:
       "Für dieses Modell verfügbare Tokens. Leer lassen, um den vom Anbieter gemeldeten Wert zu verwenden, falls vorhanden.",
+    modelReasoningLevels: "Reasoning-Stufen",
+    modelReasoningLevelsDescription:
+      "Stufen, die dieses Modell akzeptiert. Ohne Auswahl gilt der Modellkatalog; Modelle, die er nicht kennt, bieten nur „Standard“.",
     noModelsAddedYet: "Noch keine Modelle hinzugefügt.",
     skillsDescription:
       "Erstellen Sie wiederverwendbare Browser-Skills, die Sie oder der Agent für eine Nachricht auswählen können.",

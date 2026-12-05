@@ -286,6 +286,9 @@
 .reasoning-effort-menu {
   width: 100%;
 }
+.add-context-menu.reasoning-effort-menu {
+  max-height: min(420px, var(--radix-popover-content-available-height, 420px));
+}
 .reasoning-effort-icon {
   position: relative;
   width: 20px;
@@ -317,9 +320,9 @@
 .reasoning-effort-bars span:nth-child(3) {
   --bar: 3;
 }
-.reasoning-effort-icon[data-effort="low"] span:nth-child(1),
-.reasoning-effort-icon[data-effort="medium"] span:nth-child(-n + 2),
-.reasoning-effort-icon[data-effort="high"] span {
+.reasoning-effort-icon[data-filled="1"] span:nth-child(1),
+.reasoning-effort-icon[data-filled="2"] span:nth-child(-n + 2),
+.reasoning-effort-icon[data-filled="3"] span {
   opacity: 0.95;
 }
 .add-context-panel-shell {
@@ -377,6 +380,9 @@
 .add-context-menu .action-list-item strong,
 .add-context-menu .action-list-item.muted > span {
   font-weight: 600;
+}
+.add-context-menu .action-list-item.muted small {
+  white-space: normal;
 }
 .add-context-menu .action-list-item:is(:disabled, [aria-disabled="true"]) {
   color: var(--muted-foreground);

@@ -153,11 +153,16 @@ export const jaJP: LocaleMessages = {
     selectElementPrompt: "要素を選択（Esc でキャンセル）",
     selectModel: "モデルを選択",
     reasoningEffort: "推論強度",
-    reasoningEffortDescription: "推論対応モデルでのみ有効です。",
+    reasoningEffortDescription: "選択中のモデルが対応するレベルです。",
+    reasoningEffortUnknown:
+      "このモデルが対応するレベルは不明です。モデルの詳細設定で指定できます。",
     reasoningEffortDefault: "既定",
+    reasoningEffortMinimal: "最小",
     reasoningEffortLow: "低",
     reasoningEffortMedium: "中",
     reasoningEffortHigh: "高",
+    reasoningEffortXhigh: "超高",
+    reasoningEffortMax: "最大",
     noModelsConfigured: "モデルが設定されていません",
     askDescription: "ウェブページについて質問します",
     send: "送信",
@@ -474,6 +479,9 @@ export const jaJP: LocaleMessages = {
     modelContextLengthAuto: "自動",
     modelContextLengthDescription:
       "このモデルで利用できるトークン数。空欄の場合はプロバイダーが返した値があれば使用します。",
+    modelReasoningLevels: "推論レベル",
+    modelReasoningLevelsDescription:
+      "このモデルが受け付けるレベルです。すべてオフにするとモデルカタログに従い、カタログにないモデルは「既定」のみになります。",
     noModelsAddedYet: "モデルはまだ追加されていません。",
     skillsDescription:
       "あなたやエージェントがメッセージごとに選べる、再利用可能なブラウザースキルを作成します。",

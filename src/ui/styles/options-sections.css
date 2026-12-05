@@ -404,3 +404,7 @@
 .models-table .ui-select-trigger {
   width: min(280px, 38vw);
 }
+.model-reasoning-levels {
+  display: grid;
+  gap: var(--space-1);
+}

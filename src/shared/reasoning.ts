@@ -1,31 +1,30 @@
+import type { ThinkingLevel } from "@earendil-works/pi-ai";
+import { THINKING_LEVELS } from "@earendil-works/pi-ai/providers/model-schema";
 import { providerType, type ProviderId } from "./providers";
 
-export const REASONING_EFFORT = {
-  default: "default",
-  low: "low",
-  medium: "medium",
-  high: "high",
-} as const;
+export const REASONING_DEFAULT = "default";
 
-export type ReasoningEffort =
-  (typeof REASONING_EFFORT)[keyof typeof REASONING_EFFORT];
+export type ReasoningEffort = typeof REASONING_DEFAULT | ThinkingLevel;
 
 export const QUICK_TASK_REASONING = "quick";
 
 export type RequestReasoning = ReasoningEffort | typeof QUICK_TASK_REASONING;
 
-export const REASONING_EFFORT_OPTIONS: ReasoningEffort[] = [
-  REASONING_EFFORT.default,
-  REASONING_EFFORT.low,
-  REASONING_EFFORT.medium,
-  REASONING_EFFORT.high,
-];
+export function isThinkingLevel(value: unknown): value is ThinkingLevel {
+  return THINKING_LEVELS.some((level) => level === value);
+}
+
+export function readThinkingLevels(value: unknown): ThinkingLevel[] {
+  return Array.isArray(value)
+    ? THINKING_LEVELS.filter((level) => value.includes(level))
+    : [];
+}
 
 export function reasoningRequestParams(
   provider: ProviderId,
-  effort: ReasoningEffort | undefined,
+  effort: ThinkingLevel | undefined,
 ): Record<string, unknown> {
-  if (!effort || effort === REASONING_EFFORT.default) return {};
+  if (!effort) return {};
   switch (providerType(provider).reasoningParam) {
     case "reasoning.effort":
       return { reasoning: { effort } };

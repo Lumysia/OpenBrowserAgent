@@ -1,6 +1,6 @@
 import { DEFAULT_MAX_TOOL_STEPS } from "./config";
 import type { Preferences } from "./types";
-import { REASONING_EFFORT } from "./reasoning";
+import { REASONING_DEFAULT } from "./reasoning";
 import { DEFAULT_COLOR_SCHEME, DEFAULT_THEME } from "./theme/themes";
 import {
   DEFAULT_CONTEXT_MENU_SETTINGS,
@@ -22,7 +22,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   holidayTouches: true,
   autoRetry: true,
   maxToolSteps: DEFAULT_MAX_TOOL_STEPS,
-  reasoningEffort: REASONING_EFFORT.default,
+  reasoningEffort: REASONING_DEFAULT,
   helperModelId: "",
   smartBar: DEFAULT_SMART_BAR_SETTINGS,
   contextMenu: DEFAULT_CONTEXT_MENU_SETTINGS,

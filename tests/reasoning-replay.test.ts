@@ -8,6 +8,7 @@ import {
   applyPart,
   streamPartFromChunk,
 } from "../src/shared/chat-stream-parts";
+import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import type { ChatPart } from "../src/shared/types";
 import { providerFixture, type FixtureRequest } from "./provider-fixtures";
 import {
@@ -92,6 +93,7 @@ async function replay(name: string) {
       apiKey: "fixture-key",
       modelName: recorded.model,
       baseUrl: `${fixture.baseUrl}${recorded.provider === "gemini" ? "/v1beta" : "/v1"}`,
+      thinkingLevels: ["low", "medium", "high"] as ThinkingLevel[],
     };
     let parts: ChatPart[] = [];
     let partsBeforeResult = -1;

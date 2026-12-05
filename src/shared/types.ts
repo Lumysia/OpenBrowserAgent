@@ -3,6 +3,7 @@ import type { AgentIconId } from "./agent-icon-registry";
 import type { ToolGroup } from "./agents";
 import type { ContextMenuSettings } from "./context-menu";
 import type { PageTranslateSettings } from "./page-translate/settings";
+import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import type { ReasoningEffort } from "./reasoning";
 import type { ChatNoticeKind, RunStopReason } from "./run-stop";
 import type { SmartBarSettings } from "./smart-bar";
@@ -17,6 +18,7 @@ export type ModelConfig = {
   name: string;
   displayName?: string;
   contextLength?: number;
+  thinkingLevels?: ThinkingLevel[];
 };
 
 export type ProviderConfig = {

@@ -162,12 +162,16 @@ export const ptBR: LocaleMessages = {
     selectElementPrompt: "Selecione um elemento — Esc para cancelar",
     selectModel: "Selecionar modelo",
     reasoningEffort: "Esforço de raciocínio",
-    reasoningEffortDescription:
-      "Somente para modelos de raciocínio compatíveis.",
+    reasoningEffortDescription: "Níveis aceitos pelo modelo selecionado.",
+    reasoningEffortUnknown:
+      "Os níveis deste modelo não são conhecidos. Informe-os nas configurações avançadas do modelo.",
     reasoningEffortDefault: "Padrão",
+    reasoningEffortMinimal: "Mínimo",
     reasoningEffortLow: "Baixo",
     reasoningEffortMedium: "Médio",
     reasoningEffortHigh: "Alto",
+    reasoningEffortXhigh: "Muito alto",
+    reasoningEffortMax: "Máximo",
     noModelsConfigured: "Nenhum modelo configurado",
     askDescription: "Faça perguntas sobre páginas da web",
     send: "Enviar",
@@ -503,6 +507,9 @@ export const ptBR: LocaleMessages = {
     modelContextLengthAuto: "Automático",
     modelContextLengthDescription:
       "Tokens disponíveis para este modelo. Deixe em branco para usar o valor informado pelo provedor, se existir.",
+    modelReasoningLevels: "Níveis de raciocínio",
+    modelReasoningLevelsDescription:
+      "Níveis que este modelo aceita. Deixe tudo desativado para usar o catálogo de modelos; modelos que ele não lista oferecem apenas “Padrão”.",
     noModelsAddedYet: "Nenhum modelo adicionado ainda.",
     skillsDescription:
       "Crie habilidades reutilizáveis para o navegador que você ou o agente podem escolher para uma mensagem.",
