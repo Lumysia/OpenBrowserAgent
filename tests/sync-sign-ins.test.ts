@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { afterEach, beforeEach, test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import { PROVIDER_SIGN_INS } from "../src/shared/provider-sign-in";
 import { refreshChatGPT } from "../src/shared/sign-in/chatgpt";
 import { SIGN_IN_PORTS } from "../src/shared/sign-in/ports";
@@ -592,4 +593,63 @@ test("a refused refresh still pulls once when the last sync round failed, and ta
   assert.equal(used, "access-1");
   assert.deepEqual(remote.presented, [SECRETS[1], SECRETS[1]]);
   assert.deepEqual(await onDevice(b, () => storage.rejectedSignIns.get()), {});
+});
+
+const ALPHA_5_SIGN_IN = {
+  signIn: "chatgpt",
+  access: "alpha5-access",
+  refresh: "alpha5-refresh",
+  expires: START + HOUR,
+  clientId: "client-alpha5",
+  account: "me@example.test",
+};
+
+test("a sign-in a device stored before sign-ins synced is uploaded by that device's next round, with no new sign-in", async () => {
+  const { server, a, b } = pair();
+  tokenServer();
+  await a.sync("manual");
+  clock.now += 1_000;
+  await b.sync("manual");
+  a.seed(STORAGE_KEYS.providerCredentials, { openai: ALPHA_5_SIGN_IN });
+  clock.now += 1_000;
+  await a.sync("poll");
+  clock.now += 1_000;
+  await b.sync("poll");
+  assert.deepEqual(await stored(b), ALPHA_5_SIGN_IN);
+  assert.deepEqual(await stored(a), ALPHA_5_SIGN_IN);
+  assert.doesNotMatch(await serverText(server), /alpha5-(access|refresh)/);
+});
+
+test("a sign-in stored before sign-ins synced is uploaded on the first round after the update, and with keys not synced it stays", async () => {
+  const kept = pair({ syncKeys: false });
+  kept.a.seed(STORAGE_KEYS.providerCredentials, { openai: ALPHA_5_SIGN_IN });
+  await kept.a.sync("startup");
+  await kept.b.sync("startup");
+  assert.equal(await stored(kept.b), undefined);
+  assert.deepEqual(await stored(kept.a), ALPHA_5_SIGN_IN);
+
+  const { a, b } = pair();
+  a.seed(STORAGE_KEYS.providerCredentials, { openai: ALPHA_5_SIGN_IN });
+  await a.sync("startup");
+  clock.now += 1_000;
+  await b.sync("startup");
+  assert.deepEqual(await stored(b), ALPHA_5_SIGN_IN);
+});
+
+test("when both devices hold a sign-in of their own after the update, they settle on one whole sign-in", async () => {
+  const { a, b } = pair();
+  tokenServer();
+  const other = credential({ access: "b-access", refresh: "b-refresh" });
+  await onDevice(b, () => saveProviderCredential("openai", other));
+  a.seed(STORAGE_KEYS.providerCredentials, { openai: ALPHA_5_SIGN_IN });
+  for (const round of [a, b, a, b]) {
+    clock.now += 1_000;
+    await round.sync("poll");
+  }
+  const onA = await stored(a);
+  const onB = await stored(b);
+  assert.deepEqual(onA, onB);
+  assert.ok(
+    [ALPHA_5_SIGN_IN, other].some((whole) => isDeepStrictEqual(whole, onA)),
+  );
 });

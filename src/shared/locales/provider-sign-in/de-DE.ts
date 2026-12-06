@@ -17,7 +17,7 @@ export const providerSignInDeDE: ProviderSignInLocaleMessages = {
   failed: "Anmeldung fehlgeschlagen: {message}",
   signedOut:
     "Sie sind bei {name} abgemeldet. Melden Sie sich an, um Ihr Abo zu nutzen.",
-  fetchNeedsSignIn: "Melden Sie sich oben an, um weitere Modelle abzurufen.",
+  fetchNeedsSignIn: "Melden Sie sich an, um weitere Modelle abzurufen.",
   keysOffHint:
     "Ihre anderen Geräte fragen nach der Anmeldung. Schalten Sie in den Sync-Einstellungen „Schlüssel“ ein, um diese Anmeldung mit ihnen zu teilen.",
 };

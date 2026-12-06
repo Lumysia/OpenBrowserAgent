@@ -33,6 +33,36 @@ test(
         if (!request.url.startsWith("/v1/"))
           return response.writeHead(404).end();
         const prompt = latestUserText(request);
+        if (prompt.includes("CREDIT"))
+          return response
+            .writeHead(429, {
+              "content-type": "application/json",
+              "x-should-retry": "false",
+            })
+            .end(
+              JSON.stringify({
+                error: {
+                  message: "You exceeded your current quota.",
+                  type: "insufficient_quota",
+                  code: "insufficient_quota",
+                },
+              }),
+            );
+        if (prompt.includes("PLAN"))
+          return response
+            .writeHead(429, {
+              "content-type": "application/json",
+              "x-should-retry": "false",
+            })
+            .end(
+              JSON.stringify({
+                error: {
+                  type: "usage_limit_reached",
+                  plan_type: "plus",
+                  resets_at: Math.floor(Date.now() / 1000) + 3 * 3600,
+                },
+              }),
+            );
         if (prompt.includes("LIMIT"))
           return response
             .writeHead(429, {
@@ -58,6 +88,12 @@ test(
             signIn: "chatgpt",
             models: [{ id: "plan", name: "plan" }],
           }),
+          planned: fixtureProvider(baseUrl, {
+            id: "planned",
+            label: "ChatGPT",
+            signIn: "chatgpt",
+            models: [{ id: "planned", name: "planned" }],
+          }),
           bare: fixtureProvider(baseUrl, {
             id: "bare",
             label: "ChatGPT",
@@ -76,6 +112,13 @@ test(
             signIn: "chatgpt",
             access: "access",
             refresh: "refresh",
+            expires: Date.now() + DAY,
+            clientId: "client",
+          },
+          planned: {
+            signIn: "chatgpt",
+            access: "access-planned",
+            refresh: "refresh-planned",
             expires: Date.now() + DAY,
             clientId: "client",
           },
@@ -175,13 +218,38 @@ test(
       );
       assert.deepEqual(seen[3].buttons, [labels.retry]);
 
-      await send("LIMIT please", "keyed");
-      seen = await waitForNotices(5, failed);
-      assert.match(
+      await send("CREDIT please", "keyed");
+      seen = await waitForNotices(5);
+      assert.equal(
         seen[4].text,
+        formatMessage(labels.quotaCredit, { name: "Keyed AI" }),
+      );
+      assert.deepEqual(seen[4].buttons, []);
+
+      await send("PLAN please", "planned");
+      seen = await waitForNotices(6, (notice) => notice.buttons.length > 0);
+      assert.match(
+        seen[5].text,
+        /^You’ve reached your ChatGPT usage limit\. Next reset: /,
+      );
+      assert.doesNotMatch(seen[5].text, /few minutes/);
+      assert.deepEqual(seen[5].buttons, [t.providerSignIn.manageUsage]);
+      await clickElement(panel, ".run-stop-notice button", {
+        text: t.providerSignIn.manageUsage,
+      });
+      await poll(async () =>
+        (await browser.targets()).some((target) =>
+          target.url.startsWith(CHATGPT.usageUrl),
+        ),
+      );
+
+      await send("LIMIT please", "keyed");
+      seen = await waitForNotices(7, failed);
+      assert.match(
+        seen[6].text,
         /^Keyed AI is limiting requests right now\. Try again after /,
       );
-      assert.deepEqual(seen[4].buttons, [labels.retry]);
+      assert.deepEqual(seen[6].buttons, [labels.retry]);
       const limited = () =>
         session.fixture.requests.filter((request) =>
           latestUserText(request).includes("LIMIT"),

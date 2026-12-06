@@ -120,6 +120,23 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
         await poll(async () =>
           (await consentLine())?.buttons.includes(TEXT.withdraw),
         );
+        const edges = await options.call(() => {
+          const textEdge = (node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getBoundingClientRect().left;
+          };
+          const panel = document.querySelector(".provider-credentials-panel");
+          return {
+            field: panel.querySelector("input").getBoundingClientRect().left,
+            withdraw: textEdge(
+              panel.querySelector(".provider-consent-status > button"),
+            ),
+            advanced: textEdge(panel.querySelector(".ui-disclosure-trigger")),
+          };
+        });
+        assert.ok(Math.abs(edges.withdraw - edges.field) < 1.5, "Withdraw");
+        assert.ok(Math.abs(edges.advanced - edges.field) < 1.5, "Advanced");
       },
     );
 

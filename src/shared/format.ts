@@ -66,6 +66,22 @@ export function formatDateTime(
   return new Intl.DateTimeFormat(language, options).format(value);
 }
 
+export function formatUpcomingTime(
+  language: string,
+  value: number,
+  now = Date.now(),
+) {
+  const sameDay =
+    new Date(value).toDateString() === new Date(now).toDateString();
+  return formatDateTime(
+    language,
+    value,
+    sameDay
+      ? { timeStyle: "short" }
+      : { dateStyle: "medium", timeStyle: "short" },
+  );
+}
+
 export function trimBlankLines(text: string) {
   return text.replace(/^(?:[^\S\r\n]*\r?\n)+/, "").trimEnd();
 }

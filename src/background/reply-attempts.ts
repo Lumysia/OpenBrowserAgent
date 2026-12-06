@@ -11,6 +11,7 @@ export type EndedReply = {
   dropped: boolean;
   response?: { status: number; headers: Record<string, string> };
   unreachable: boolean;
+  errorBody?: unknown;
 };
 
 const replacing = new WeakSet<object>();

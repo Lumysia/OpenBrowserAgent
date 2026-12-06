@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   CircleAlert,
   CircleStop,
+  ExternalLink,
   Loader2,
   LogIn,
   Play,
@@ -9,16 +10,21 @@ import {
   Scissors,
 } from "lucide-react";
 import { providerOptionsHash } from "../../src/shared/config";
+import { formatUpcomingTime } from "../../src/shared/format";
 import { signInDefinition } from "../../src/shared/provider-sign-in";
 import {
   REPLY_FAILURE,
   type ReplyFailure,
 } from "../../src/shared/reply-failure";
+import { QUOTA_SCOPE } from "../../src/shared/quota-error";
 import { RUN_STOP_REASON, type replyCutOff } from "../../src/shared/run-stop";
 import { signInProvider } from "../../src/shared/sign-in/flows";
 import { SignInCancelled } from "../../src/shared/sign-in/redirect";
 import { storage } from "../../src/shared/storage";
-import { openOrFocusOptions } from "../../src/shared/tab-navigation";
+import {
+  openOrFocusOptions,
+  openOrFocusUrl,
+} from "../../src/shared/tab-navigation";
 import { formatMessage } from "../../src/shared/text";
 import { Button, Feedback } from "../../src/ui/components";
 import {
@@ -63,13 +69,22 @@ function useFailureText(failure: ReplyFailure | undefined) {
       );
     case REPLY_FAILURE.keyRejected:
       return formatMessage(labels.keyRejected, { name });
+    case REPLY_FAILURE.quota:
+      if (failure.quota?.scope === QUOTA_SCOPE.workspace)
+        return formatMessage(labels.quotaWorkspace, { name });
+      if (failure.quota?.scope === QUOTA_SCOPE.credit)
+        return formatMessage(labels.quotaCredit, { name });
+      return failure.quota?.resetsAt && failure.quota.resetsAt > Date.now()
+        ? formatMessage(labels.quotaPlanResets, {
+            name,
+            time: formatUpcomingTime(locale, failure.quota.resetsAt),
+          })
+        : formatMessage(labels.quotaPlan, { name });
     case REPLY_FAILURE.rateLimited:
       return failure.retryAt && failure.retryAt > Date.now()
         ? formatMessage(labels.rateLimitedAt, {
             name,
-            time: new Intl.DateTimeFormat(locale, {
-              timeStyle: "short",
-            }).format(failure.retryAt),
+            time: formatUpcomingTime(locale, failure.retryAt),
           })
         : formatMessage(labels.rateLimited, { name });
     case REPLY_FAILURE.unavailable:
@@ -86,7 +101,8 @@ function FailureAction({
   failure: ReplyFailure;
   onRetry?: () => void;
 }) {
-  const labels = useMessages().replyFailure;
+  const t = useMessages();
+  const labels = t.replyFailure;
   const [pending, setPending] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const { signIn, providerId } = failure;
@@ -130,6 +146,22 @@ function FailureAction({
         {labels.openKey}
       </Button>
     );
+  if (failure.kind === REPLY_FAILURE.quota) {
+    const usageUrl =
+      failure.quota?.scope === QUOTA_SCOPE.plan && signIn
+        ? signInDefinition(signIn).usageUrl
+        : undefined;
+    return usageUrl ? (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => void openOrFocusUrl(usageUrl)}
+      >
+        <ExternalLink size={14} aria-hidden />
+        {t.providerSignIn.manageUsage}
+      </Button>
+    ) : null;
+  }
   if (!onRetry) return null;
   return (
     <Button variant="outline" size="sm" onClick={onRetry}>

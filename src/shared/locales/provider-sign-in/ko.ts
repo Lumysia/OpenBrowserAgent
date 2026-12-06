@@ -17,7 +17,7 @@ export const providerSignInKo: ProviderSignInLocaleMessages = {
   failed: "로그인하지 못했어요: {message}",
   signedOut:
     "{name}에서 로그아웃된 상태예요. 로그인하면 요금제를 쓸 수 있어요.",
-  fetchNeedsSignIn: "위에서 로그인하면 모델을 더 가져올 수 있어요.",
+  fetchNeedsSignIn: "로그인하면 모델을 더 가져올 수 있어요.",
   keysOffHint:
     "다른 기기에서는 다시 로그인해야 해요. 동기화 설정에서 ‘키’를 켜면 이 로그인을 함께 쓸 수 있어요.",
 };

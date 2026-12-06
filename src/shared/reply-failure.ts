@@ -1,9 +1,12 @@
+import { HTTP_STATUS } from "./http-status";
 import { SIGN_IN_IDS, type SignInId } from "./provider-sign-in";
+import { normalizeQuota, quotaOf, type Quota } from "./quota-error";
 import { recordOf } from "./values";
 
 export const REPLY_FAILURE = {
   signIn: "signIn",
   keyRejected: "keyRejected",
+  quota: "quota",
   rateLimited: "rateLimited",
   unavailable: "unavailable",
   offline: "offline",
@@ -18,6 +21,7 @@ export type ReplyFailure = {
   signIn?: SignInId;
   missing?: true;
   retryAt?: number;
+  quota?: Quota;
 };
 
 export class ReplyFailureError extends Error {
@@ -30,10 +34,10 @@ export class ReplyFailureError extends Error {
   }
 }
 
-const UNAUTHORIZED = 401;
-const KEY_STATUSES = [UNAUTHORIZED, 403];
-const RATE_LIMIT_STATUS = 429;
-const SERVER_ERROR_FROM = 500;
+const KEY_STATUSES: number[] = [
+  HTTP_STATUS.unauthorized,
+  HTTP_STATUS.forbidden,
+];
 
 function retryAtOf(headers: Record<string, string>, now: number) {
   const value = Object.entries(headers).find(
@@ -50,6 +54,7 @@ export function failureOfResponse(
   outcome: {
     response?: { status: number; headers: Record<string, string> };
     unreachable?: boolean;
+    body?: unknown;
   },
   provider: { providerId?: string; signIn?: SignInId; keyless?: boolean },
   now = Date.now(),
@@ -57,15 +62,21 @@ export function failureOfResponse(
   const { providerId, signIn, keyless } = provider;
   const { response } = outcome;
   const named = { ...(providerId ? { providerId } : {}) };
-  if (!response)
-    return outcome.unreachable
-      ? { kind: REPLY_FAILURE.offline, ...named }
-      : undefined;
-  if (signIn && response.status === UNAUTHORIZED)
+  if (outcome.unreachable) return { kind: REPLY_FAILURE.offline, ...named };
+  if (!response) return undefined;
+  if (signIn && response.status === HTTP_STATUS.unauthorized)
     return { kind: REPLY_FAILURE.signIn, signIn, ...named };
+  const quota = quotaOf(response.status, outcome.body, now);
+  if (quota)
+    return {
+      kind: REPLY_FAILURE.quota,
+      quota,
+      ...named,
+      ...(signIn ? { signIn } : {}),
+    };
   if (!signIn && !keyless && KEY_STATUSES.includes(response.status))
     return { kind: REPLY_FAILURE.keyRejected, ...named };
-  if (response.status === RATE_LIMIT_STATUS) {
+  if (response.status === HTTP_STATUS.tooManyRequests) {
     const retryAt = retryAtOf(response.headers, now);
     return {
       kind: REPLY_FAILURE.rateLimited,
@@ -73,7 +84,7 @@ export function failureOfResponse(
       ...(retryAt ? { retryAt } : {}),
     };
   }
-  if (response.status >= SERVER_ERROR_FROM)
+  if (response.status >= HTTP_STATUS.serverErrorFrom)
     return { kind: REPLY_FAILURE.unavailable, ...named };
   return undefined;
 }
@@ -101,8 +112,10 @@ export function normalizeReplyFailure(
   value: unknown,
 ): ReplyFailure | undefined {
   const failure = recordOf(value);
+  const quota = normalizeQuota(failure.quota);
   if (typeof failure.kind !== "string" || !KINDS.has(failure.kind))
     return undefined;
+  if (failure.kind === REPLY_FAILURE.quota && !quota) return undefined;
   return {
     kind: failure.kind as ReplyFailureKind,
     ...(typeof failure.providerId === "string" && failure.providerId
@@ -115,5 +128,6 @@ export function normalizeReplyFailure(
     ...(typeof failure.retryAt === "number" && Number.isFinite(failure.retryAt)
       ? { retryAt: failure.retryAt }
       : {}),
+    ...(quota ? { quota } : {}),
   };
 }
