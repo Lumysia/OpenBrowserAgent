@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- The agent is no longer told how many tool steps it has left or nudged towards one tool over another. Its instructions are about a quarter shorter, the **Max tool steps** limit stays as a hard stop but now starts at 100 instead of 50 (one still at 50 moves to 100; any other value you set is kept), the page-reading helper is described plainly instead of "call this first", a sub-agent's full answer comes back instead of a summary of it, and the built-in Fill a form and Tidy tabs skills keep their rules and drop their step-by-step choreography.
+
 - Small layout fixes: renaming a chat edits the title in place without moving it or growing the row; the model and time under an answer sit next to its buttons on one line, shortening a long model name rather than wrapping; badges on provider cards no longer break across lines in a narrow window; the Data types choice in Settings → Troubleshooting wraps onto rows instead of squeezing its labels; and "Advanced", "Sources" and other show/hide toggles line up with the text around them.
 
 ## 0.4.0-alpha.6 - 2026-12-05
@@ -23,8 +25,6 @@ What changed in each release. The release workflow publishes the section for the
 - The smart bar's model and the helper model are now one **Fast model** in Settings → AI providers & models: it runs smart bar actions and pinned skills, reading long pages and summarizing long chats. If you had set a smart bar model and no helper model, it becomes your Fast model; if you had set both, the helper model is used for all of it. Translation and Images keep their own models.
 
 - Recording a skill is simpler: after you stop, review the skill the model wrote and choose **Save**, or **Save and try it now** to run it once in a new tab as an ordinary chat, where the agent still asks for the inputs and before a final submit, purchase, send or delete. A saved skill is on Auto from the start, and a short card confirms the name it was saved under. The Draft and Verified marks, the check result card ("Fix the steps", "Record again from here") and "Check again" in Settings → Skills are gone. A skill you recorded earlier keeps its steps and the setting it had (switch it to Auto in Settings → Skills if you want the agent to use it on its own); its old Draft or Verified mark is ignored.
-
-- The agent is no longer told how many tool steps it has left or nudged towards one tool over another. Its instructions are about a quarter shorter, the **Max tool steps** limit stays as a hard stop but now starts at 100 instead of 50 (one still at 50 moves to 100; any other value you set is kept), the page-reading helper is described plainly instead of "call this first", a sub-agent's full answer comes back instead of a summary of it, and the built-in Fill a form and Tidy tabs skills keep their rules and drop their step-by-step choreography.
 
 ## 0.4.0-alpha.4 - 2026-12-05
 
