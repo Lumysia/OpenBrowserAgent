@@ -38,6 +38,7 @@ export const STORAGE_KEYS = {
   ignoreSyncedProvidersForBootstrap: "ignore-synced-providers-for-bootstrap",
   learnedModelLimits: "learned-model-limits",
   providerCredentials: "provider-credentials",
+  providerModelLists: "provider-model-lists",
   rejectedSignIns: "rejected-sign-ins",
   oauthHostId: "oauth-host-id",
   setupDone: "setup-done",

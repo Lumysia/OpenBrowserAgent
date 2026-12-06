@@ -469,7 +469,7 @@ export const enUS = {
     thinkingSwitchNone: "Send nothing",
     models: "Models",
     modelHint:
-      "Pick a model to add. Fetch models also loads the server's own list.",
+      "Pick a model to add. The list comes from the provider's server; Fetch models refreshes it.",
     fetchModels: "Fetch models",
     fetchingModels: "Fetching models",
     searchModels: "Search models…",

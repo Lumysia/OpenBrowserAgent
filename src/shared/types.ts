@@ -24,6 +24,11 @@ export type ModelConfig = {
   thinkingLevels?: ThinkingLevel[];
 };
 
+export type ProviderModelList = {
+  signature: string;
+  models: ModelConfig[];
+};
+
 export type ProviderConfig = {
   id?: string;
   type?: ProviderId;

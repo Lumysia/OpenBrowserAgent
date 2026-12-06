@@ -52,6 +52,7 @@ import type {
   ChatSummary,
   ChatTab,
   Preferences,
+  ProviderModelList,
   ProviderState,
   Skill,
   SkillSettings,
@@ -303,6 +304,10 @@ export const storage = {
     STORAGE_KEYS.providerCredentials,
     () => ({}),
     { normalize: normalizeProviderCredentials },
+  ),
+  providerModelLists: createItem<Record<string, ProviderModelList>>(
+    STORAGE_KEYS.providerModelLists,
+    () => ({}),
   ),
   rejectedSignIns: createItem<Record<string, string>>(
     STORAGE_KEYS.rejectedSignIns,

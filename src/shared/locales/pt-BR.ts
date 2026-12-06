@@ -503,7 +503,7 @@ export const ptBR: LocaleMessages = {
     thinkingSwitchNone: "Não enviar nada",
     models: "Modelos",
     modelHint:
-      "Selecione um modelo para adicionar. “Buscar modelos” também carrega a lista do próprio servidor.",
+      "Selecione um modelo para adicionar. A lista vem do servidor do provedor; “Buscar modelos” a atualiza.",
     fetchModels: "Buscar modelos",
     fetchingModels: "Buscando modelos",
     searchModels: "Pesquisar modelos…",

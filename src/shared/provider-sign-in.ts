@@ -6,6 +6,7 @@ type SignInDefinition = {
   redirectUri: string;
   revokeUrl?: string;
   usageUrl?: string;
+  modelCatalog?: string;
 };
 
 export const PROVIDER_SIGN_INS = {
@@ -17,6 +18,7 @@ export const PROVIDER_SIGN_INS = {
     revokeUrl: "https://auth.openai.com/api/accounts/oauth/revoke",
     redirectUri: "http://127.0.0.1:1455/auth/callback",
     usageUrl: "https://chatgpt.com/settings/usage",
+    modelCatalog: "openai-codex",
   },
   openrouter: {
     catalog: "openrouter",
@@ -39,4 +41,10 @@ export function catalogSignIn(
   catalog: string | undefined,
 ): SignInId | undefined {
   return SIGN_IN_IDS.find((id) => PROVIDER_SIGN_INS[id].catalog === catalog);
+}
+
+export function signInModelCatalog(provider: { signIn?: SignInId }) {
+  return provider.signIn
+    ? signInDefinition(provider.signIn).modelCatalog
+    : undefined;
 }

@@ -20,6 +20,18 @@ export type CatalogProvider = Route & {
 };
 
 let catalog: CatalogProvider[] | undefined;
+const piModels = new Map<string, Model<Api>[]>();
+
+export function piCatalogModels(id: string): Model<Api>[] {
+  if (!piModels.has(id))
+    piModels.set(
+      id,
+      (builtinProviders()
+        .find((provider) => provider.id === id)
+        ?.getModels() ?? []) as Model<Api>[],
+    );
+  return piModels.get(id)!;
+}
 
 export function catalogProviders(): CatalogProvider[] {
   catalog ??= builtinProviders()

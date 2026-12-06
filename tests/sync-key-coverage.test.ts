@@ -40,6 +40,7 @@ const DEVICE_LOCAL: Record<string, string> = {
   setupDone: "this device's setup wizard",
   storageMigrations: "this device's data version",
   learnedModelLimits: "what this device learned from a provider's refusals",
+  providerModelLists: "the model lists this device fetched from providers",
   rejectedSignIns: "this device's verdict on a refresh token",
   oauthHostId: "this install's id at the vendor",
 };

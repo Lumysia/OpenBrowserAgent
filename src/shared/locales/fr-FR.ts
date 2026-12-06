@@ -500,7 +500,7 @@ export const frFR: LocaleMessages = {
     thinkingSwitchNone: "Ne rien envoyer",
     models: "Modèles",
     modelHint:
-      "Choisissez un modèle à ajouter. « Récupérer les modèles » charge aussi la liste du serveur.",
+      "Choisissez un modèle à ajouter. La liste vient du serveur du fournisseur ; « Récupérer les modèles » l'actualise.",
     fetchModels: "Récupérer les modèles",
     fetchingModels: "Récupération des modèles",
     searchModels: "Rechercher un modèle…",

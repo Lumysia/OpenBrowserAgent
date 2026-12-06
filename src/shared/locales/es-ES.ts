@@ -510,7 +510,7 @@ export const esES: LocaleMessages = {
     thinkingSwitchNone: "No enviar nada",
     models: "Modelos",
     modelHint:
-      "Elige un modelo para añadirlo. «Obtener modelos» carga además la lista del propio servidor.",
+      "Elige un modelo para añadirlo. La lista viene del servidor del proveedor; «Obtener modelos» la actualiza.",
     fetchModels: "Obtener modelos",
     fetchingModels: "Obteniendo modelos",
     searchModels: "Buscar modelos…",

@@ -420,7 +420,7 @@ export const zhCN: LocaleMessages = {
     thinkingSwitchReasoningEffort: "推理强度（reasoning_effort）",
     thinkingSwitchNone: "不发送",
     models: "模型",
-    modelHint: "选择要添加的模型。“获取模型”还会载入服务器自己的列表。",
+    modelHint: "选择要添加的模型。列表来自服务商的服务器，“获取模型”会刷新它。",
     fetchModels: "获取模型",
     fetchingModels: "正在获取模型",
     searchModels: "搜索模型…",
