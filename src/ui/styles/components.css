@@ -346,6 +346,7 @@
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
   animation: enter var(--duration-fast) var(--ease-standard) backwards;
   transition: var(--transition-interactive);
 }

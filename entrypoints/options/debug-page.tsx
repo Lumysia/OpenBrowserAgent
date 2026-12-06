@@ -157,6 +157,7 @@ export function DebugPage() {
           {t.options.debugResetTargets}
           <ToggleGroup
             type="multiple"
+            layout="wrap"
             value={targets}
             onValueChange={updateTargets}
           >

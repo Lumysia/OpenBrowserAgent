@@ -19,14 +19,14 @@ import {
   Button,
   IconTooltip,
 } from "../../src/ui/components";
-import { formatMessageTime } from "./format";
 import { MarkdownContent } from "./markdown-content";
+import { AssistantModelMeta } from "./assistant-model-meta";
 import { MessageRunInfo } from "./message-run-info";
 import { ToolPart } from "./tool-part";
 import { foldStateKey } from "./use-fold-state";
 import { useThrottledText } from "./use-throttled-text";
 import { cn } from "../../src/ui/utils";
-import { useLocale, useMessages } from "../../src/ui/messages";
+import { useMessages } from "../../src/ui/messages";
 
 export const NO_SOURCES: ChatSource[] = [];
 
@@ -174,7 +174,6 @@ export function AssistantText({
   hideActions?: boolean;
 }) {
   const t = useMessages();
-  const locale = useLocale();
   const [copied, setCopied] = useState(false);
   const runEnded = !hideActions;
   const { text: displayText, animatedFrom } = useThrottledText(
@@ -236,16 +235,7 @@ export function AssistantText({
               <MessageRunInfo message={message} chatMessages={chatMessages} />
             )}
           </div>
-          {(modelLabel || createdAt) && (
-            <span className="assistant-model-meta">
-              {[
-                modelLabel,
-                createdAt ? formatMessageTime(locale, createdAt) : "",
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          )}
+          <AssistantModelMeta modelLabel={modelLabel} createdAt={createdAt} />
         </div>
       )}
     </div>

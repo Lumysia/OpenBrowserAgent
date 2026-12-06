@@ -14,12 +14,12 @@ import { UserText } from "../../src/ui/components";
 import { providerNameDisplay } from "../../src/ui/provider-display";
 import { skillDisplay } from "../../src/ui/skill-display";
 import { messageRunEnded } from "./run-state";
-import { formatMessageTime } from "./format";
 import {
   AssistantPart,
   AssistantText,
   NO_SOURCES,
 } from "./assistant-message-part";
+import { AssistantModelMeta } from "./assistant-model-meta";
 import { MessageRunInfo } from "./message-run-info";
 import { messageAttachments } from "./message-attachments";
 import { RunStopNotice } from "./run-stop-notice";
@@ -37,7 +37,7 @@ import { assistantSegments } from "./tool-runs";
 import { isPinnedTool } from "./tool-view";
 import { selectedTextsFromMetadata } from "../../src/shared/selected-text";
 import { cn } from "../../src/ui/utils";
-import { useLocale, useMessages } from "../../src/ui/messages";
+import { useMessages } from "../../src/ui/messages";
 
 export function MessageBubble({
   message,
@@ -84,7 +84,6 @@ export function MessageBubble({
   onRetry?: () => void;
 }) {
   const t = useMessages();
-  const locale = useLocale();
   const skillNames = pickedSkillsFromMetadata(message.metadata)
     .map((skill) => skillDisplay(skill, t).name)
     .join(", ");
@@ -215,11 +214,10 @@ export function MessageBubble({
                 <MessageRunInfo message={message} chatMessages={chatMessages} />
               </div>
             )}
-            <span className="assistant-model-meta">
-              {[modelLabel, formatMessageTime(locale, message.createdAt)]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <AssistantModelMeta
+              modelLabel={modelLabel}
+              createdAt={message.createdAt}
+            />
           </div>
         )}
       {message.role === "user" && (
