@@ -2,6 +2,7 @@ import { plural } from "../plural";
 import { contextMenuPtBR } from "./context-menu/pt-BR";
 import { providerConsentPtBR } from "./provider-consent/pt-BR";
 import { providerSignInPtBR } from "./provider-sign-in/pt-BR";
+import { replyFailurePtBR } from "./reply-failure/pt-BR";
 import { displayPtBR } from "./display/pt-BR";
 import { pageTranslatePtBR } from "./page-translate/pt-BR";
 import { pageToolsPtBR } from "./page-tools/pt-BR";
@@ -656,6 +657,7 @@ export const ptBR: LocaleMessages = {
   downloads: downloadsPtBR,
   providerConsent: providerConsentPtBR,
   providerSignIn: providerSignInPtBR,
+  replyFailure: replyFailurePtBR,
   sync: syncPtBR,
   themes: themesPtBR,
   display: displayPtBR,

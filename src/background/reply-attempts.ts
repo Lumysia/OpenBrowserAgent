@@ -9,6 +9,7 @@ export const REPLY_RETRY = { maxRetries: 2, baseDelayMs: 1000 };
 export type EndedReply = {
   ending: Extract<AssistantMessageEvent, { type: "done" | "error" }>;
   dropped: boolean;
+  response?: { status: number; headers: Record<string, string> };
 };
 
 const replacing = new WeakSet<object>();

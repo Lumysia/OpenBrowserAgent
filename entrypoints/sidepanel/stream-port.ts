@@ -279,7 +279,10 @@ function connectStreamPort({
         endedAt: Date.now(),
         ...sequenceMetrics,
         ...(message.type === "error"
-          ? { error: message.error }
+          ? {
+              error: message.error,
+              ...(message.failure ? { failure: message.failure } : {}),
+            }
           : message.stopReason
             ? { stopReason: message.stopReason }
             : {}),

@@ -2,6 +2,7 @@ import { CHAT_PART_STATE } from "../shared/types";
 import { getMessages } from "../shared/i18n";
 import { RUN_STOP_REASON } from "../shared/run-stop";
 import { storage } from "../shared/storage";
+import { replyFailureOf } from "../shared/reply-failure";
 import { userErrorText } from "../shared/user-errors";
 import type { Agent, Chat, ChatMessage } from "../shared/types";
 import { recordChatRun, type RecordedRunEnd } from "./chat-recorder";
@@ -102,6 +103,7 @@ export async function runBackgroundChat(options: {
             cause,
             getMessages(await storage.language.get()),
           ),
+          failure: replyFailureOf(cause),
         };
   } finally {
     options.signal?.removeEventListener("abort", abort);

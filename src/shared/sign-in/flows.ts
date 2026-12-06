@@ -40,10 +40,6 @@ const SIGN_IN_FLOWS: Record<SignInId, SignInFlow> = {
   },
 };
 
-export function usesSignInToken(config: Pick<ProviderConfig, "signIn">) {
-  return !!config.signIn && !!SIGN_IN_FLOWS[config.signIn]?.refresh;
-}
-
 export async function providerRequestKey(
   providerId: string,
   config: Pick<ProviderConfig, "signIn" | "apiKey">,

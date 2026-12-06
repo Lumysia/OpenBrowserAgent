@@ -15,4 +15,8 @@ export const providerSignInZhTW: ProviderSignInLocaleMessages = {
   manageUsage: "管理用量",
   signOut: "登出",
   failed: "無法登入：{message}",
+  signedOut: "你已登出 {name}。登入後即可使用你的訂閱方案。",
+  fetchNeedsSignIn: "先在上方登入，再取得更多模型。",
+  keysOffHint:
+    "其他裝置會要求你重新登入。在「同步」設定中開啟「金鑰」，就能和它們共用這次登入。",
 };

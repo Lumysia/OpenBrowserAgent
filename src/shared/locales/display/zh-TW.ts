@@ -69,9 +69,9 @@ export const displayZhTW: DisplayMessages = {
     bridgeNotFound: "這個執行橋已不存在。",
     bridgeHostRequired: "請輸入原生訊息主機名稱。",
     bridgeTimeout: "執行橋沒有及時回應。",
-    signInRequired: "請在「設定」→「AI 提供者」中重新登入此 AI 提供者。",
+    signInRequired: "你在此 AI 提供者的登入已失效。",
     syncKeysLocked:
-      "你的 API Key 已同步但處於鎖定狀態。請在「設定 → 同步」中輸入同步密語。",
+      "你的 API Key 和登入已同步，但處於鎖定狀態。請在「設定 → 同步」中輸入同步密語。",
     teachUnscriptable: "此頁面無法錄製。",
     tabRecording: "這個分頁正在錄製。請先停止錄製，再讓智慧體操作。",
     teachEmpty: "沒有錄製到任何內容。請先在頁面上完成任務，再停止。",

@@ -80,10 +80,9 @@ export const displayEsES: DisplayMessages = {
     bridgeNotFound: "Este puente de ejecución ya no existe.",
     bridgeHostRequired: "Introduce el nombre del host de mensajería nativa.",
     bridgeTimeout: "El puente de ejecución no respondió a tiempo.",
-    signInRequired:
-      "Vuelve a iniciar sesión en este proveedor de IA en «Configuración» → «Proveedores de IA».",
+    signInRequired: "Tu inicio de sesión en este proveedor de IA ha caducado.",
     syncKeysLocked:
-      "Tus claves API están sincronizadas pero bloqueadas. Introduce tu frase de contraseña de sincronización en Configuración → Sincronización.",
+      "Tus claves API e inicios de sesión están sincronizados pero bloqueados. Introduce tu frase de contraseña de sincronización en Configuración → Sincronización.",
     teachUnscriptable: "Esta página no se puede grabar.",
     tabRecording:
       "Esta pestaña se está grabando. Detén la grabación antes de que el agente trabaje en ella.",

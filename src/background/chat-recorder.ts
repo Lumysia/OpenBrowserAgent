@@ -7,6 +7,7 @@ import {
   endAssistantRun,
   updateAssistantRunMetrics,
 } from "../shared/chat-updates";
+import type { ReplyFailure } from "../shared/reply-failure";
 import type { RunStopReason } from "../shared/run-stop";
 import { storage } from "../shared/storage";
 import type { AiStreamResponse, Chat, ChatPart } from "../shared/types";
@@ -15,7 +16,11 @@ import * as sessions from "./stream-sessions";
 
 const PERSIST_INTERVAL_MS = 2_000;
 
-export type RecordedRunEnd = { stopReason?: RunStopReason; error?: string };
+export type RecordedRunEnd = {
+  stopReason?: RunStopReason;
+  error?: string;
+  failure?: ReplyFailure;
+};
 
 export async function recordChatRun(
   initial: Chat,
@@ -56,7 +61,7 @@ export async function recordChatRun(
       sessions.postToSession(
         session,
         end.error
-          ? { type: "error", error: end.error }
+          ? { type: "error", error: end.error, failure: end.failure }
           : { type: "end", ...end },
       );
       sessions.scheduleSessionCleanup(session);

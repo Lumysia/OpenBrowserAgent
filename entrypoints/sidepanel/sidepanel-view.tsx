@@ -9,7 +9,9 @@ import { OutsideChatNote } from "./outside-chat-note";
 import { EditModeOverlay } from "./edit-mode-overlay";
 import { HistoryPanel } from "./history-panel";
 import { MessageJumpControls } from "./message-jump-controls";
+import { messageAttachments } from "./message-attachments";
 import { MessageBubble } from "./message-bubble";
+import type { ChatMessage } from "../../src/shared/types";
 import { NoModelState } from "./no-model-state";
 import { QueuedMessages } from "./queued-messages";
 import { SidepanelHeader } from "./sidepanel-header";
@@ -110,6 +112,24 @@ function ChatView({
     .find((message) => message.role === "user")?.id;
   const lastMessageId = currentChat?.messages.at(-1)?.id;
   const messagesKey = currentChat?.messages.length ? currentChat.id : "empty";
+  const retryOf = (message: ChatMessage, index: number) => {
+    const asked = currentChat?.messages[index - 1];
+    if (
+      message.id !== lastMessageId ||
+      streaming ||
+      meta?.kind === "outside" ||
+      asked?.role !== "user"
+    )
+      return undefined;
+    const { available, missing } = messageAttachments(
+      asked,
+      chat.activeAttachments,
+      chat.sentAttachmentPreviews[asked.id] || [],
+    );
+    return missing.length
+      ? undefined
+      : () => chat.resendMessage(asked, available);
+  };
 
   return (
     <div className={cn("sidepanel", editingMessageId && "editing-mode")}>
@@ -134,7 +154,7 @@ function ChatView({
               onSuggest={chat.runSuggestion}
               onRetry={chat.retryChat}
             />
-            {currentChat?.messages.map((message) => (
+            {currentChat?.messages.map((message, index) => (
               <MessageBubble
                 key={message.id}
                 message={message}
@@ -152,6 +172,7 @@ function ChatView({
                     ? chat.continueChat
                     : undefined
                 }
+                onRetry={retryOf(message, index)}
                 sentAttachments={chat.sentAttachmentPreviews[message.id] || []}
                 activeAttachments={chat.activeAttachments}
                 onReplaceAttachment={chat.replaceAttachment}

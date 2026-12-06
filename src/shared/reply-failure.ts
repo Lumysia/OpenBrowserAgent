@@ -1,0 +1,108 @@
+import { SIGN_IN_IDS, type SignInId } from "./provider-sign-in";
+import { recordOf } from "./values";
+
+export const REPLY_FAILURE = {
+  signIn: "signIn",
+  keyRejected: "keyRejected",
+  rateLimited: "rateLimited",
+  unavailable: "unavailable",
+  offline: "offline",
+} as const;
+
+export type ReplyFailureKind =
+  (typeof REPLY_FAILURE)[keyof typeof REPLY_FAILURE];
+
+export type ReplyFailure = {
+  kind: ReplyFailureKind;
+  providerId?: string;
+  signIn?: SignInId;
+  retryAt?: number;
+};
+
+export class ReplyFailureError extends Error {
+  constructor(
+    message: string,
+    readonly failure: ReplyFailure,
+  ) {
+    super(message);
+    this.name = "ReplyFailureError";
+  }
+}
+
+const UNAUTHORIZED = 401;
+const KEY_STATUSES = [UNAUTHORIZED, 403];
+const RATE_LIMIT_STATUS = 429;
+const SERVER_ERROR_FROM = 500;
+
+function retryAtOf(headers: Record<string, string>, now: number) {
+  const value = Object.entries(headers).find(
+    ([name]) => name.toLowerCase() === "retry-after",
+  )?.[1];
+  if (!value) return undefined;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) return now + seconds * 1000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) && date > now ? date : undefined;
+}
+
+export function failureOfResponse(
+  response: { status: number; headers: Record<string, string> } | undefined,
+  provider: { providerId?: string; signIn?: SignInId },
+  now = Date.now(),
+): ReplyFailure | undefined {
+  const { providerId, signIn } = provider;
+  const named = { ...(providerId ? { providerId } : {}) };
+  if (!response) return { kind: REPLY_FAILURE.offline, ...named };
+  if (signIn && response.status === UNAUTHORIZED)
+    return { kind: REPLY_FAILURE.signIn, signIn, ...named };
+  if (!signIn && KEY_STATUSES.includes(response.status))
+    return { kind: REPLY_FAILURE.keyRejected, ...named };
+  if (response.status === RATE_LIMIT_STATUS) {
+    const retryAt = retryAtOf(response.headers, now);
+    return {
+      kind: REPLY_FAILURE.rateLimited,
+      ...named,
+      ...(retryAt ? { retryAt } : {}),
+    };
+  }
+  if (response.status >= SERVER_ERROR_FROM)
+    return { kind: REPLY_FAILURE.unavailable, ...named };
+  return undefined;
+}
+
+export function signInFailure(
+  providerId: string | undefined,
+  signIn: SignInId | undefined,
+): ReplyFailure {
+  return {
+    kind: REPLY_FAILURE.signIn,
+    ...(providerId ? { providerId } : {}),
+    ...(signIn ? { signIn } : {}),
+  };
+}
+
+export function replyFailureOf(error: unknown): ReplyFailure | undefined {
+  return error instanceof ReplyFailureError ? error.failure : undefined;
+}
+
+const KINDS = new Set<string>(Object.values(REPLY_FAILURE));
+
+export function normalizeReplyFailure(
+  value: unknown,
+): ReplyFailure | undefined {
+  const failure = recordOf(value);
+  if (typeof failure.kind !== "string" || !KINDS.has(failure.kind))
+    return undefined;
+  return {
+    kind: failure.kind as ReplyFailureKind,
+    ...(typeof failure.providerId === "string" && failure.providerId
+      ? { providerId: failure.providerId }
+      : {}),
+    ...(SIGN_IN_IDS.includes(failure.signIn as SignInId)
+      ? { signIn: failure.signIn as SignInId }
+      : {}),
+    ...(typeof failure.retryAt === "number" && Number.isFinite(failure.retryAt)
+      ? { retryAt: failure.retryAt }
+      : {}),
+  };
+}

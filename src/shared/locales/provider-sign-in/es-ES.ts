@@ -15,4 +15,8 @@ export const providerSignInEsES: ProviderSignInLocaleMessages = {
   manageUsage: "Gestionar uso",
   signOut: "Cerrar sesión",
   failed: "No se pudo iniciar sesión: {message}",
+  signedOut: "Has cerrado sesión en {name}. Inicia sesión para usar tu plan.",
+  fetchNeedsSignIn: "Inicia sesión arriba para obtener más modelos.",
+  keysOffHint:
+    "Tus otros dispositivos pedirán iniciar sesión. Activa «Claves» en los ajustes de sincronización para compartir este inicio de sesión con ellos.",
 };

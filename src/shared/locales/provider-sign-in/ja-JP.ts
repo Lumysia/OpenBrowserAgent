@@ -17,4 +17,9 @@ export const providerSignInJaJP: ProviderSignInLocaleMessages = {
   manageUsage: "使用量を管理",
   signOut: "サインアウト",
   failed: "サインインできませんでした：{message}",
+  signedOut:
+    "{name} からサインアウトしています。サインインするとプランを使えます。",
+  fetchNeedsSignIn: "上でサインインすると、ほかのモデルも取得できます。",
+  keysOffHint:
+    "ほかのデバイスでは、もう一度サインインが必要です。同期設定で「キー」をオンにすると、このサインインを共有できます。",
 };

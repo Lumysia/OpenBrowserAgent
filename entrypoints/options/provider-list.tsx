@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
+import { openedProviderOf } from "../../src/shared/config";
 import { Accordion, Button } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 import { ProviderAccordion } from "./provider-accordion";
@@ -11,7 +12,22 @@ export function ProviderList() {
   const t = useMessages();
   const { providers, addProvider, updateProvider, deleteProvider, modelAdded } =
     useProviders();
-  const [openProviders, setOpenProviders] = useState<string[]>([]);
+  const [openProviders, setOpenProviders] = useState<string[]>(() => {
+    const opened = openedProviderOf(location.hash);
+    return opened ? [opened] : [];
+  });
+
+  useEffect(() => {
+    const open = () => {
+      const opened = openedProviderOf(location.hash);
+      if (opened)
+        setOpenProviders((items) =>
+          items.includes(opened) ? items : [opened, ...items],
+        );
+    };
+    addEventListener("hashchange", open);
+    return () => removeEventListener("hashchange", open);
+  }, []);
 
   if (!providers) return null;
 

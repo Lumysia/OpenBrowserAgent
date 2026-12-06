@@ -151,8 +151,16 @@ const LEGACY_OPTIONS_ROUTE: Record<string, string> = {
 };
 
 export function resolveOptionsRoute(hash: string) {
-  const route = hash.replace(/^#/, "") || OPTIONS_ROUTE.general;
+  const route = hash.replace(/^#/, "").split("?")[0] || OPTIONS_ROUTE.general;
   return LEGACY_OPTIONS_ROUTE[route] ?? route;
+}
+
+export const providerOptionsHash = (providerId: string) =>
+  `${OPTIONS_HASH.providers}?open=${encodeURIComponent(providerId)}`;
+
+export function openedProviderOf(hash: string) {
+  const query = hash.split("?")[1];
+  return query ? new URLSearchParams(query).get("open") : null;
 }
 
 export const OPTIONS_HASH = Object.fromEntries(

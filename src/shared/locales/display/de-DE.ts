@@ -77,10 +77,9 @@ export const displayDeDE: DisplayMessages = {
     bridgeNotFound: "Diese Ausführungs-Bridge gibt es nicht mehr.",
     bridgeHostRequired: "Geben Sie den Namen des Native-Messaging-Hosts ein.",
     bridgeTimeout: "Die Ausführungs-Bridge hat nicht rechtzeitig geantwortet.",
-    signInRequired:
-      "Melden Sie sich unter „Einstellungen“ → „KI-Anbieter“ erneut bei diesem KI-Anbieter an.",
+    signInRequired: "Ihre Anmeldung bei diesem KI-Anbieter ist abgelaufen.",
     syncKeysLocked:
-      "Ihre API-Schlüssel sind synchronisiert, aber gesperrt. Geben Sie Ihre Sync-Passphrase unter Einstellungen → Synchronisierung ein.",
+      "Ihre API-Schlüssel und Anmeldungen sind synchronisiert, aber gesperrt. Geben Sie Ihre Sync-Passphrase unter Einstellungen → Synchronisierung ein.",
     teachUnscriptable: "Diese Seite kann nicht aufgezeichnet werden.",
     tabRecording:
       "Dieser Tab wird gerade aufgezeichnet. Beenden Sie die Aufzeichnung, bevor der Agent darin arbeitet.",

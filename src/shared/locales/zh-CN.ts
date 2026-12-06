@@ -2,6 +2,7 @@ import { plural } from "../plural";
 import { contextMenuZhCN } from "./context-menu/zh-CN";
 import { providerConsentZhCN } from "./provider-consent/zh-CN";
 import { providerSignInZhCN } from "./provider-sign-in/zh-CN";
+import { replyFailureZhCN } from "./reply-failure/zh-CN";
 import { displayZhCN } from "./display/zh-CN";
 import { pageTranslateZhCN } from "./page-translate/zh-CN";
 import { pageToolsZhCN } from "./page-tools/zh-CN";
@@ -562,6 +563,7 @@ export const zhCN: LocaleMessages = {
   downloads: downloadsZhCN,
   providerConsent: providerConsentZhCN,
   providerSignIn: providerSignInZhCN,
+  replyFailure: replyFailureZhCN,
   sync: syncZhCN,
   themes: themesZhCN,
   display: displayZhCN,

@@ -78,10 +78,9 @@ export const displayEnUS = {
     bridgeNotFound: "This execution bridge no longer exists.",
     bridgeHostRequired: "Enter the native messaging host name.",
     bridgeTimeout: "The execution bridge didn’t answer in time.",
-    signInRequired:
-      "Sign in to this AI provider again in Settings → AI providers.",
+    signInRequired: "Your sign-in to this AI provider has expired.",
     syncKeysLocked:
-      "Your API keys are synced but locked. Enter your sync passphrase in Settings → Sync.",
+      "Your API keys and sign-ins are synced but locked. Enter your sync passphrase in Settings → Sync.",
     teachUnscriptable: "This page can't be recorded.",
     tabRecording:
       "This tab is being recorded. Stop the recording before the agent works in it.",

@@ -143,11 +143,19 @@ const forgetRejection = (providerId: string) =>
     ),
   );
 
-const rejectCredential = (providerId: string, credential: TokenCredential) =>
+const rejectCredential = (
+  providerId: string,
+  credential: Pick<TokenCredential, "refresh">,
+) =>
   storage.rejectedSignIns.update((rejected) => ({
     ...rejected,
     [providerId]: credential.refresh,
   }));
+
+export async function rejectStoredCredential(providerId: string) {
+  const credential = await providerCredential(providerId);
+  if (credential) await rejectCredential(providerId, credential);
+}
 
 async function usableCredential(providerId: string) {
   const [credential, rejected] = await Promise.all([

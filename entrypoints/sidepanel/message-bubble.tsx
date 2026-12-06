@@ -21,6 +21,7 @@ import {
   NO_SOURCES,
 } from "./assistant-message-part";
 import { MessageRunInfo } from "./message-run-info";
+import { messageAttachments } from "./message-attachments";
 import { RunStopNotice } from "./run-stop-notice";
 import {
   assistantMessageContentFallback,
@@ -57,6 +58,7 @@ export function MessageBubble({
   outputActive = false,
   runStopped = false,
   onContinue,
+  onRetry,
 }: {
   message: ChatMessage;
   sources?: ChatSource[];
@@ -79,6 +81,7 @@ export function MessageBubble({
   outputActive?: boolean;
   runStopped?: boolean;
   onContinue?: () => void;
+  onRetry?: () => void;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -100,26 +103,11 @@ export function MessageBubble({
     () => (runEnded ? linkedSources(assistantText, sources) : []),
     [runEnded, assistantText, sources],
   );
-  const metadataAttachments = Array.isArray(
-    message.metadata?.uploadedAttachments,
-  )
-    ? (message.metadata.uploadedAttachments as UploadedAttachment[])
-    : [];
-  const loadedAttachment = (attachment: UploadedAttachment) =>
-    activeAttachments.find((item) => item.id === attachment.id) ||
-    sentAttachments.find((item) => item.id === attachment.id) ||
-    (attachment.dataUrl || attachment.text !== undefined
-      ? attachment
-      : undefined);
-  const displayAttachments = (
-    metadataAttachments.length ? metadataAttachments : sentAttachments
-  ).map((attachment) => loadedAttachment(attachment) || attachment);
-  const availableAttachments = displayAttachments.filter(
-    (attachment) => !!loadedAttachment(attachment),
-  );
-  const missingAttachments = displayAttachments.filter(
-    (attachment) => !loadedAttachment(attachment),
-  );
+  const {
+    display: displayAttachments,
+    available: availableAttachments,
+    missing: missingAttachments,
+  } = messageAttachments(message, activeAttachments, sentAttachments);
   const modelLabel = assistantModel
     ? [
         assistantModel.provider &&
@@ -214,7 +202,9 @@ export function MessageBubble({
         !outputActive &&
         !!assistantText &&
         !!displaySources.length && <SourcesRow sources={displaySources} />}
-      {cut && <RunStopNotice cut={cut} onContinue={onContinue} />}
+      {cut && (
+        <RunStopNotice cut={cut} onContinue={onContinue} onRetry={onRetry} />
+      )}
       {message.role === "assistant" &&
         hasParts &&
         assistantEnded &&

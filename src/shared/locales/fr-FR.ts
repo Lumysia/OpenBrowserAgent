@@ -2,6 +2,7 @@ import { plural } from "../plural";
 import { contextMenuFrFR } from "./context-menu/fr-FR";
 import { providerConsentFrFR } from "./provider-consent/fr-FR";
 import { providerSignInFrFR } from "./provider-sign-in/fr-FR";
+import { replyFailureFrFR } from "./reply-failure/fr-FR";
 import { displayFrFR } from "./display/fr-FR";
 import { pageTranslateFrFR } from "./page-translate/fr-FR";
 import { pageToolsFrFR } from "./page-tools/fr-FR";
@@ -659,6 +660,7 @@ export const frFR: LocaleMessages = {
   downloads: downloadsFrFR,
   providerConsent: providerConsentFrFR,
   providerSignIn: providerSignInFrFR,
+  replyFailure: replyFailureFrFR,
   sync: syncFrFR,
   themes: themesFrFR,
   display: displayFrFR,

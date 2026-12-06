@@ -76,10 +76,9 @@ export const displayJaJP: DisplayMessages = {
     bridgeNotFound: "この実行ブリッジはもうありません。",
     bridgeHostRequired: "ネイティブメッセージングホスト名を入力してください。",
     bridgeTimeout: "実行ブリッジから時間内に応答がありませんでした。",
-    signInRequired:
-      "「設定」→「AI プロバイダー」でこの AI プロバイダーにもう一度サインインしてください。",
+    signInRequired: "この AI プロバイダーのサインインの有効期限が切れました。",
     syncKeysLocked:
-      "API キーは同期されていますが、ロックされています。「設定 → 同期」で同期パスフレーズを入力してください。",
+      "API キーとサインインは同期されていますが、ロックされています。「設定 → 同期」で同期パスフレーズを入力してください。",
     teachUnscriptable: "このページは記録できません。",
     tabRecording:
       "このタブは記録中です。記録を停止してからエージェントに操作させてください。",
