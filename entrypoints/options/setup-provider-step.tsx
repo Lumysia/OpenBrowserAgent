@@ -1,8 +1,4 @@
 import { useState } from "react";
-import {
-  catalogModelChoices,
-  mergeModelChoices,
-} from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { Loader2, PlugZap } from "lucide-react";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
@@ -34,6 +30,7 @@ import type { ProviderChoice } from "./provider-choices";
 import { ProviderPicker } from "./provider-picker";
 import { useConnectionTest } from "./use-connection-test";
 import { useProviderDraft } from "./use-provider-draft";
+import { useProviderModelChoices } from "./use-provider-model-choices";
 import { useProviders } from "./use-providers";
 
 export function SetupProviderStep({
@@ -123,10 +120,7 @@ function SetupProviderForm({
   const { result } = test;
   const testing = result.state === "testing";
   const model = draft.models?.[0];
-  const choices = mergeModelChoices(
-    catalogModelChoices(providerId, draft),
-    test.listed,
-  );
+  const { choices } = useProviderModelChoices(providerId, draft);
   const canType =
     providerManualModels(draft) &&
     (result.state === "noModels" ||

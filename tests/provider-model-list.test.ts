@@ -182,6 +182,42 @@ test("listing models names them after the provider and needs its permission", as
   assert.equal(fetch.mock.callCount(), 1);
 });
 
+test("a ChatGPT plan sign-in has no models endpoint, so it lists its plan's catalog without asking the API", async () => {
+  const fetch = mock.method(globalThis, "fetch", async () =>
+    Response.json({ data: [{ id: "o3" }] }),
+  );
+  const models = await listModels({
+    providerId: "chatgpt-1",
+    config: {
+      type: "openai",
+      catalog: "openai",
+      signIn: "chatgpt",
+      consent: { host: "api.openai.com", grantedAt: 1 },
+    },
+  });
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.equal(models.length, 10);
+  assert.ok(models.every((model) => model.id === `chatgpt-1:${model.name}`));
+  assert.ok(!models.some((model) => model.name === "o3"));
+});
+
+test("a listed model takes its display name from the catalog when the server gives none", async () => {
+  mock.method(globalThis, "fetch", async () =>
+    Response.json({ data: [{ id: "gpt-4.1" }, { id: "my-private-model" }] }),
+  );
+  const models = await listModels({
+    providerId: "openai-1",
+    config: {
+      type: "openai",
+      catalog: "openai",
+      apiKey: "sk-1",
+      consent: { host: "api.openai.com", grantedAt: 1 },
+    },
+  });
+  assert.match(models[0].displayName || "", /GPT-4\.1$/);
+  assert.match(models[1].displayName || "", /my-private-model$/);
+});
+
 test("a failed listing reports the server's answer, or its status", async () => {
   const config = { type: "ollama" as const, baseUrl: "http://127.0.0.1:9" };
   mock.method(

@@ -23,7 +23,13 @@ import {
 } from "../shared/provider-model-list";
 import { providerTypeFromId } from "../shared/provider-instances";
 import { providerRequestKey } from "../shared/sign-in/flows";
-import { withCatalogBaseUrl } from "../shared/provider-catalog";
+import {
+  catalogModel,
+  kindCatalog,
+  withCatalogBaseUrl,
+} from "../shared/provider-catalog";
+import { catalogModelChoices } from "../shared/provider-model-choices";
+import { signInModelCatalog } from "../shared/provider-sign-in";
 import type { ModelConfig } from "../shared/types";
 import { providerModel } from "./model-resolver";
 import { MODEL_CHECK } from "../shared/model-notes";
@@ -54,6 +60,8 @@ export async function listModels({
   ModelConfig[]
 > {
   assertProviderConsent(providerId, config);
+  if (signInModelCatalog(config))
+    return catalogModelChoices(providerId, config);
   const type = providerTypeFromId(providerId, config.type);
   const apiKey = await providerRequestKey(providerId, config);
   const listed = new Map<string, ListedModel>();
@@ -76,10 +84,14 @@ export async function listModels({
     if (!cursor) break;
   }
   const provider = providerDisplayName({ ...config, type });
+  const catalog = config.catalog ?? kindCatalog(type);
   return [...listed.values()].map(({ name, label, contextLength }) => ({
     id: `${providerId}:${name}`,
     name,
-    displayName: modelDisplayName(provider, label || name),
+    displayName: modelDisplayName(
+      provider,
+      label || catalogModel(catalog, name)?.name || name,
+    ),
     ...(contextLength ? { contextLength } : {}),
   }));
 }

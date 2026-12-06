@@ -442,7 +442,7 @@ export const ko: LocaleMessages = {
     thinkingSwitchNone: "보내지 않음",
     models: "모델",
     modelHint:
-      "추가할 모델을 선택하세요. ‘모델 가져오기’는 서버의 자체 목록도 불러옵니다.",
+      "추가할 모델을 선택하세요. 목록은 제공업체 서버에서 가져오며, ‘모델 가져오기’로 새로 고칠 수 있습니다.",
     fetchModels: "모델 가져오기",
     fetchingModels: "모델 가져오는 중",
     searchModels: "모델 검색…",

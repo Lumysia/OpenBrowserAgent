@@ -479,7 +479,7 @@ export const jaJP: LocaleMessages = {
     thinkingSwitchNone: "送信しない",
     models: "モデル",
     modelHint:
-      "追加するモデルを選びます。「モデルを取得」ではサーバー自身の一覧も読み込みます。",
+      "追加するモデルを選びます。一覧はプロバイダーのサーバーから取得され、「モデルを取得」で更新できます。",
     fetchModels: "モデルを取得",
     fetchingModels: "モデルを取得中",
     searchModels: "モデルを検索…",

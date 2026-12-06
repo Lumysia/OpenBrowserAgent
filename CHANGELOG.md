@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- The models you can add to a provider now come from the provider's own server: they are fetched as soon as the key or sign-in is there, kept on the device, and refreshed with **Fetch models**, with Pi's catalog filling in names. Only when the server doesn't answer does the list fall back to the catalog, and a provider signed in with a ChatGPT plan falls back to the models a plan can use instead of the whole API list, so models like o3 no longer show up for it. Models you already added stay.
+
 ## 0.4.0-alpha.7 - 2026-12-06
 
 - The agent is no longer told how many tool steps it has left or nudged towards one tool over another. Its instructions are about a quarter shorter, the **Max tool steps** limit stays as a hard stop but now starts at 100 instead of 50 (one still at 50 moves to 100; any other value you set is kept), the page-reading helper is described plainly instead of "call this first", a sub-agent's full answer comes back instead of a summary of it, and the built-in Fill a form and Tidy tabs skills keep their rules and drop their step-by-step choreography.

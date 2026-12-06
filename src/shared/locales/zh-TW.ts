@@ -420,7 +420,8 @@ export const zhTW: LocaleMessages = {
     thinkingSwitchReasoningEffort: "推理強度（reasoning_effort）",
     thinkingSwitchNone: "不傳送",
     models: "模型",
-    modelHint: "選擇要新增的模型。「取得模型」還會載入伺服器自己的清單。",
+    modelHint:
+      "選擇要新增的模型。清單來自服務商的伺服器，「取得模型」會重新整理它。",
     fetchModels: "取得模型",
     fetchingModels: "正在取得模型",
     searchModels: "搜尋模型…",

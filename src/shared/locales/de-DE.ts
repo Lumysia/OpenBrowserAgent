@@ -503,7 +503,7 @@ export const deDE: LocaleMessages = {
     thinkingSwitchNone: "Nichts senden",
     models: "Modelle",
     modelHint:
-      "Wählen Sie ein Modell zum Hinzufügen. „Modelle abrufen“ lädt zusätzlich die Liste des Servers.",
+      "Wählen Sie ein Modell zum Hinzufügen. Die Liste kommt vom Server des Anbieters; „Modelle abrufen“ aktualisiert sie.",
     fetchModels: "Modelle abrufen",
     fetchingModels: "Modelle werden abgerufen",
     searchModels: "Modelle durchsuchen…",

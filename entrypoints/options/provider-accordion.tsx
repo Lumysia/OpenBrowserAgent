@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { catalogProvider } from "../../src/shared/provider-catalog";
-import {
-  catalogModelChoices,
-  mergeModelChoices,
-} from "../../src/shared/provider-model-choices";
+import { modelChoices } from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { Cpu, Loader2, Plus, Server, Trash2 } from "lucide-react";
 import { formatCount, getMessages } from "../../src/shared/i18n";
@@ -33,14 +30,12 @@ import {
 import { ProviderConnectionFields } from "./provider-connection-fields";
 import { ModelPicker, ModelList } from "./provider-controls";
 import { modelWithProviderLabel, renameProviderDraft } from "./provider-drafts";
-import {
-  listProviderModels,
-  testProviderModel,
-} from "../../src/shared/provider-requests";
+import { testProviderModel } from "../../src/shared/provider-requests";
 import { errorWithDetail } from "../../src/shared/user-errors";
 import { useUiLanguage } from "../../src/ui/messages";
 import { useSignInState } from "../../src/ui/use-sign-in-state";
 import { useProviderDraft } from "./use-provider-draft";
+import { useProviderModelChoices } from "./use-provider-model-choices";
 
 export function ProviderAccordion({
   providerId,
@@ -59,10 +54,8 @@ export function ProviderAccordion({
   const { draft, setDraft } = useProviderDraft(providerId, value, onChange);
   const [modelName, setModelName] = useState("");
   const [modelSearch, setModelSearch] = useState("");
-  const [fetchedModels, setFetchedModels] = useState<ModelConfig[]>([]);
   const [selectedChoiceId, setSelectedChoiceId] = useState("");
   const [customModelOpen, setCustomModelOpen] = useState(false);
-  const [fetching, setFetching] = useState(false);
   const [testingModelId, setTestingModelId] = useState("");
   const [testResult, setTestResult] = useState<{
     modelId: string;
@@ -76,9 +69,9 @@ export function ProviderAccordion({
   const signIn = useSignInState(providerId, draft);
   const waitingForSignIn = !!signIn.id && !!draft.signIn && !signIn.signedIn;
   const canAddManualModel = providerManualModels(draft);
-  const choices = mergeModelChoices(
-    catalogModelChoices(providerId, draft),
-    fetchedModels,
+  const { choices, fetching, refresh } = useProviderModelChoices(
+    providerId,
+    draft,
   );
   const selectableChoices = choices
     .filter((model) => !models.some((candidate) => candidate.id === model.id))
@@ -106,21 +99,16 @@ export function ProviderAccordion({
   }
 
   async function fetchModels() {
-    setFetching(true);
     setError("");
     try {
-      const fetched = await listProviderModels(providerId, draft);
-      setFetchedModels(fetched);
+      const fetched = await refresh();
       setModelSearch("");
-      const firstAvailable = mergeModelChoices(
-        catalogModelChoices(providerId, draft),
-        fetched,
-      ).find((model) => !models.some((candidate) => candidate.id === model.id));
+      const firstAvailable = modelChoices(providerId, draft, fetched).find(
+        (model) => !models.some((candidate) => candidate.id === model.id),
+      );
       setSelectedChoiceId(firstAvailable?.id || "");
     } catch (error) {
       setError(errorWithDetail(t.options.fetchModelsError, error, t));
-    } finally {
-      setFetching(false);
     }
   }
 

@@ -25,7 +25,6 @@ export function useConnectionTest(
   const [result, setResult] = useState<ConnectionTestResult>({
     state: "idle",
   });
-  const [listed, setListed] = useState<ModelConfig[]>([]);
   const target = canonicalJson([
     draft.type,
     draft.baseUrl,
@@ -54,7 +53,6 @@ export function useConnectionTest(
         });
         return;
       }
-      setListed(models);
       if (!models.length) {
         setResult({ state: "noModels", message: s.noModelsListed });
         return;
@@ -83,7 +81,6 @@ export function useConnectionTest(
 
   return {
     result,
-    listed,
     run: (typed?: string) => void run(typed),
     reset: () => setResult({ state: "idle" }),
   };

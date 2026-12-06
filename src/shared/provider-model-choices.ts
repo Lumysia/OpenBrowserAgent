@@ -1,5 +1,10 @@
 import { providerDisplayName, modelDisplayName } from "./model-display";
-import { catalogProvider, catalogRouteModels } from "./provider-catalog";
+import {
+  catalogProvider,
+  catalogRouteModels,
+  piCatalogModels,
+} from "./provider-catalog";
+import { signInModelCatalog } from "./provider-sign-in";
 import type { ModelConfig, ProviderConfig } from "./types";
 
 export function catalogModelChoices(
@@ -13,17 +18,21 @@ export function catalogModelChoices(
     type: entry.type,
     label: config.label || entry.name,
   });
-  return catalogRouteModels(entry).map((model) => ({
+  const signInCatalog = signInModelCatalog(config);
+  const models = signInCatalog
+    ? piCatalogModels(signInCatalog)
+    : catalogRouteModels(entry);
+  return models.map((model) => ({
     id: `${providerId}:${model.id}`,
     name: model.id,
     displayName: modelDisplayName(provider, model.name || model.id),
   }));
 }
 
-export function mergeModelChoices(
-  catalog: ModelConfig[],
-  listed: ModelConfig[],
+export function modelChoices(
+  providerId: string,
+  config: ProviderConfig,
+  listed: ModelConfig[] | undefined,
 ): ModelConfig[] {
-  const names = new Set(listed.map((model) => model.name));
-  return [...listed, ...catalog.filter((model) => !names.has(model.name))];
+  return listed?.length ? listed : catalogModelChoices(providerId, config);
 }
