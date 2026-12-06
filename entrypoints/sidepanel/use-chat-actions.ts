@@ -84,12 +84,11 @@ export function useChatActions({
   );
 
   const forkMessage = useCallback(
-    (chat: Chat | undefined, message: ChatMessage, partId?: string) => {
+    (chat: Chat | undefined, message: ChatMessage) => {
       if (!chat) return;
       forkChatAction({
         chat,
         message,
-        partId,
         t,
         chats: summariesRef.current || [],
         loadChat,

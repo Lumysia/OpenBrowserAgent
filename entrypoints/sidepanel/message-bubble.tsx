@@ -25,6 +25,7 @@ import { RunStopNotice } from "./run-stop-notice";
 import {
   assistantMessageContentFallback,
   assistantMessageText,
+  assistantReplyText,
 } from "./assistant-message-text";
 import { replyCutOff } from "../../src/shared/run-stop";
 import { UserMessageActions } from "./user-message-actions";
@@ -68,7 +69,7 @@ export function MessageBubble({
   onReplaceAttachment?: (id: string, files: FileList | File[]) => Promise<void>;
   onEdit?: (message: ChatMessage, attachments: UploadedAttachment[]) => void;
   onResend?: (message: ChatMessage, attachments: UploadedAttachment[]) => void;
-  onFork?: (message: ChatMessage, partId?: string) => void;
+  onFork?: (message: ChatMessage) => void;
   onSelectChat?: (chatId: string) => void;
   onAnswerQuestion?: (
     toolCallId: string,
@@ -132,15 +133,7 @@ export function MessageBubble({
     lastSegment.part.text?.trim()
       ? lastSegment.part
       : undefined;
-  const messageEnd = ({
-    text,
-    onAnswerFork,
-    withFooter = true,
-  }: {
-    text?: string;
-    onAnswerFork?: () => void;
-    withFooter?: boolean;
-  } = {}) =>
+  const messageEnd = ({ withFooter = true }: { withFooter?: boolean } = {}) =>
     assistantEnded ? (
       <>
         {!!assistantText && !!displaySources.length && (
@@ -151,8 +144,8 @@ export function MessageBubble({
         )}
         {withFooter && (
           <AnswerFooter
-            text={text}
-            onFork={onAnswerFork}
+            text={assistantReplyText(message)}
+            onFork={() => onFork?.(message)}
             runInfo={showRunInfo ? { message, chatMessages } : undefined}
             modelLabel={modelLabel}
             createdAt={message.createdAt}
@@ -185,7 +178,6 @@ export function MessageBubble({
             <AssistantText
               text={assistantContentFallback}
               sources={sources}
-              onFork={() => onFork?.(message)}
               hideActions={!assistantEnded}
             />
           )}
@@ -205,20 +197,12 @@ export function MessageBubble({
                 key={segment.part.id}
                 part={segment.part}
                 sources={sources}
-                onFork={() => onFork?.(message, segment.part.id)}
                 message={message}
                 onSelectChat={onSelectChat}
                 chatExists={chatExists}
                 onAnswerQuestion={onAnswerQuestion}
                 runEnded={runEnded}
-                footer={
-                  segment.part === finalText
-                    ? messageEnd({
-                        text: finalText.text,
-                        onAnswerFork: () => onFork?.(message, finalText.id),
-                      })
-                    : undefined
-                }
+                footer={segment.part === finalText ? messageEnd() : undefined}
               />
             ),
           )}
@@ -228,10 +212,7 @@ export function MessageBubble({
           text={message.content}
           sources={sources}
           hideActions={!assistantEnded}
-          footer={messageEnd({
-            text: message.content,
-            onAnswerFork: () => onFork?.(message),
-          })}
+          footer={messageEnd()}
         />
       )}
       {message.role === "assistant" &&

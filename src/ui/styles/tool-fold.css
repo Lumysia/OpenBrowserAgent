@@ -72,7 +72,7 @@
   opacity: 0;
 }
 .tool-fold-row[data-state="error"] .tool-fold-description {
-  color: var(--destructive);
+  color: var(--muted-foreground);
 }
 
 .tool-run-summary {
@@ -86,10 +86,6 @@
 }
 .tool-run-steps {
   font-weight: 500;
-}
-.tool-run-failed {
-  color: var(--destructive);
-  font-weight: 600;
 }
 :is(.tool-run-failed, .tool-run-phrases)::before {
   content: " · ";

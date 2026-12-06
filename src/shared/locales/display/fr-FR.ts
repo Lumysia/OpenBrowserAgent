@@ -217,7 +217,10 @@ export const displayFrFR: DisplayMessages = {
       }),
     },
     runSteps: plural({ one: "{count} étape", other: "{count} étapes" }),
-    runFailed: plural({ one: "{count} échec", other: "{count} échecs" }),
+    runFailed: plural({
+      one: "{count} sans succès",
+      other: "{count} sans succès",
+    }),
     tabTitles: {
       list: "Onglets listés",
       open: "Onglet ouvert",

@@ -83,7 +83,6 @@ function retainedChildChatIds(parent: Chat, chats: ChatSummary[]) {
 export async function forkChatAction({
   chat,
   message,
-  partId,
   t,
   chats,
   loadChat,
@@ -92,7 +91,6 @@ export async function forkChatAction({
 }: {
   chat: Chat;
   message: ChatMessage;
-  partId?: string;
   t: Messages;
   chats: ChatSummary[];
   loadChat: (chatId: string) => Promise<Chat | undefined>;
@@ -105,10 +103,7 @@ export async function forkChatAction({
   if (messageIndex < 0) return;
   const now = Date.now();
   const forkId = crypto.randomUUID();
-  const forkedMessage = partId
-    ? truncateMessageAtPart(message, partId)
-    : message;
-  const messages = [...chat.messages.slice(0, messageIndex), forkedMessage];
+  const messages = chat.messages.slice(0, messageIndex + 1);
   const linked = await forkLinkedChildren({
     chats,
     loadChat,
@@ -215,18 +210,6 @@ function forkTitle(title: string, t: Messages, now: number) {
     second: "2-digit",
   });
   return `${title} · ${t.sidepanel.forkTitleSuffix} ${time}`;
-}
-
-function truncateMessageAtPart(message: ChatMessage, partId: string) {
-  const partIndex =
-    message.parts?.findIndex((part) => part.id === partId) ?? -1;
-  if (!message.parts || partIndex < 0) return message;
-  const parts = message.parts.slice(0, partIndex + 1);
-  const content = parts
-    .filter((part) => part.type === "text")
-    .map((part) => part.text || "")
-    .join("");
-  return { ...message, content, parts };
 }
 
 export function closedChatIds(chats: ChatSummary[], closedChatId: string) {

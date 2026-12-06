@@ -15,7 +15,6 @@ import {
   AccordionTrigger,
 } from "../../src/ui/components";
 import { MarkdownContent } from "./markdown-content";
-import { AnswerFooter } from "./answer-footer";
 import { ToolPart } from "./tool-part";
 import { foldStateKey } from "./use-fold-state";
 import { useThrottledText } from "./use-throttled-text";
@@ -64,7 +63,6 @@ function AssistantSummaryCard({ part }: { part: ChatPart }) {
 export function AssistantPart({
   part,
   sources,
-  onFork,
   message,
   onSelectChat,
   chatExists,
@@ -74,7 +72,6 @@ export function AssistantPart({
 }: {
   part: ChatPart;
   sources: ChatSource[];
-  onFork?: () => void;
   message: ChatMessage;
   onSelectChat?: (chatId: string) => void;
   chatExists: (chatId: string) => boolean;
@@ -105,7 +102,6 @@ export function AssistantPart({
       <AssistantText
         text={part.text}
         sources={sources}
-        onFork={onFork}
         hideActions={!runEnded}
         footer={footer}
       />
@@ -147,13 +143,11 @@ function AssistantReasoning({ text }: { text: string }) {
 export function AssistantText({
   text,
   sources = NO_SOURCES,
-  onFork,
   hideActions = false,
   footer,
 }: {
   text: string;
   sources?: ChatSource[];
-  onFork?: () => void;
   hideActions?: boolean;
   footer?: ReactNode;
 }) {
@@ -173,12 +167,7 @@ export function AssistantText({
         settled={outputSettled}
         animatedFrom={animatedFrom}
       />
-      {outputSettled &&
-        (footer === undefined ? (
-          <AnswerFooter text={text} onFork={onFork} />
-        ) : (
-          footer
-        ))}
+      {outputSettled && footer}
     </div>
   );
 }

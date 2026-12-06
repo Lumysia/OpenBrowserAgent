@@ -216,8 +216,8 @@ export const displayDeDE: DisplayMessages = {
     },
     runSteps: plural({ one: "{count} Schritt", other: "{count} Schritte" }),
     runFailed: plural({
-      one: "{count} fehlgeschlagen",
-      other: "{count} fehlgeschlagen",
+      one: "{count} ohne Erfolg",
+      other: "{count} ohne Erfolg",
     }),
     tabTitles: {
       list: "Tabs aufgelistet",

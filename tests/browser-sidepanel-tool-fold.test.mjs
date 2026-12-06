@@ -208,6 +208,28 @@ test(
         "call",
         "FOLD done.",
       ]);
+      assert.deepEqual(
+        await panel.call(() =>
+          [
+            ...document.querySelectorAll(".message:last-child .assistant-text"),
+          ].map((text) => text.querySelectorAll(".assistant-actions").length),
+        ),
+        [0, 0, 1],
+      );
+      assert.notEqual(
+        await panel.call(
+          () =>
+            getComputedStyle(document.querySelector(".tool-run-failed")).color,
+        ),
+        await panel.call(() => {
+          const probe = document.createElement("span");
+          probe.style.color = "var(--destructive)";
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        }),
+      );
 
       await panel.call(() =>
         document

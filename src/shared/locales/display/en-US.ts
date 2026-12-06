@@ -213,7 +213,10 @@ export const displayEnUS = {
       }),
     },
     runSteps: plural({ one: "{count} step", other: "{count} steps" }),
-    runFailed: plural({ one: "{count} failed", other: "{count} failed" }),
+    runFailed: plural({
+      one: "{count} didn't work",
+      other: "{count} didn't work",
+    }),
     tabTitles: {
       list: "Listed tabs",
       open: "Opened a tab",
