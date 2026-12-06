@@ -60,11 +60,10 @@ export function signOutProvider(
   ports: SignInPorts = SIGN_IN_PORTS,
 ) {
   return withSignInLock(providerId, async () => {
-    if (!(await providerCredential(providerId))) return;
     await ports.sync();
     const credential = await providerCredential(providerId);
-    if (credential)
-      await SIGN_IN_FLOWS[credential.signIn]?.revoke?.(credential);
+    if (!credential) return;
+    await SIGN_IN_FLOWS[credential.signIn]?.revoke?.(credential);
     await forgetProviderCredential(providerId);
     await ports.sync();
   });

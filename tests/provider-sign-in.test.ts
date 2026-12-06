@@ -18,6 +18,7 @@ import {
   forgetProviderCredential,
   oauthHostId,
   providerCredential,
+  retriesUnauthorized,
   saveProviderCredential,
   signedInKey,
 } from "../src/shared/sign-in/tokens";
@@ -463,4 +464,37 @@ test("synced sign-in records of an unknown shape are dropped when read", async (
     future: { ...good, signIn: "somethingnew" },
   };
   assert.deepEqual(await storage.providerCredentials.get(), { openai: good });
+  await storage.providerCredentials.update((credentials) => ({
+    ...credentials,
+    openai: { ...credentials.openai, access: "access-2" },
+  }));
+  const kept = local.data[STORAGE_KEYS.providerCredentials] as object;
+  assert.deepEqual(Object.keys(kept), ["openai", "junk", "other", "future"]);
+});
+
+test("an access token the provider refused is refreshed once without touching the stored sign-in", async () => {
+  const stored = credential();
+  await saveProviderCredential("openai", stored);
+  assert.equal(
+    await retriesUnauthorized("openai", "access-other", false),
+    true,
+  );
+  assert.equal(await retriesUnauthorized("none", "access-1", false), false);
+  assert.equal(await retriesUnauthorized("openai", "access-1", false), true);
+  assert.deepEqual(await providerCredential("openai"), stored);
+  let refreshes = 0;
+  const refresh = async (current: TokenCredential) => {
+    refreshes += 1;
+    return { ...current, access: "access-fresh", refresh: "refresh-fresh" };
+  };
+  assert.equal(await signedInKey("openai", refresh), "access-fresh");
+  assert.equal(await signedInKey("openai", refresh), "access-fresh");
+  assert.equal(refreshes, 1);
+  assert.equal(
+    await retriesUnauthorized("openai", "access-fresh", true),
+    false,
+  );
+  assert.deepEqual(await storage.rejectedSignIns.get(), {
+    openai: "refresh-fresh",
+  });
 });

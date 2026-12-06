@@ -5,7 +5,7 @@ import { syncKeysLocked } from "../sync-keys-lock";
 import { syncNow } from "../sync/client";
 
 export type SignInPorts = {
-  sync(): Promise<boolean>;
+  sync(force?: boolean): Promise<boolean>;
   wait(ms: number): Promise<void>;
 };
 
@@ -27,9 +27,10 @@ export async function signInSyncState() {
 }
 
 export const SIGN_IN_PORTS: SignInPorts = {
-  async sync() {
+  async sync(force = false) {
     const state = await signInSyncState();
-    if (!state.shared || state.locked || !state.reachable) return false;
+    if (!state.shared || state.locked) return false;
+    if (!state.reachable && !force) return false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([

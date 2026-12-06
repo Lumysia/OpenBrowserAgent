@@ -555,8 +555,24 @@ test("the sign-in sync port asks for a sync only while keys are shared, unlocked
   assert.equal(await asked(), false);
   a.seed(STORAGE_KEYS.syncStatus, { ...DEFAULT_SYNC_STATUS, error: "offline" });
   assert.equal(await asked(), false);
+  assert.equal(await onDevice(a, () => SIGN_IN_PORTS.sync(true)), true);
+  assert.equal(rounds, 2);
   a.seed(STORAGE_KEYS.syncGroups, { syncKeys: false });
   a.seed(STORAGE_KEYS.syncStatus, DEFAULT_SYNC_STATUS);
   assert.equal(await asked(), false);
-  assert.equal(rounds, 1);
+  assert.equal(rounds, 2);
+});
+
+test("signing out on a device that has not pulled the sign-in yet still revokes it and removes it everywhere", async () => {
+  const { a, b } = pair();
+  const remote = tokenServer();
+  const signedIn = credential();
+  await onDevice(a, () => saveProviderCredential("openai", signedIn));
+  await a.sync("edit");
+  assert.equal(await stored(b), undefined);
+
+  await onDevice(b, () => signOutProvider("openai", portsOf(b)));
+  assert.deepEqual(remote.revoked, [signedIn.refresh]);
+  await a.sync();
+  assert.equal(await stored(a), undefined);
 });

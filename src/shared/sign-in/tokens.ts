@@ -114,15 +114,13 @@ const rejectCredential = (
     [providerId]: credential.refresh,
   }));
 
+const refusedAccess = new Map<string, string>();
+
 function expireRejectedAccess(providerId: string, access: string) {
   return withSignInLock(providerId, async () => {
     const credential = await providerCredential(providerId);
     if (!credential) return false;
-    if (credential.access === access)
-      await storage.providerCredentials.update((credentials) => ({
-        ...credentials,
-        [providerId]: { ...credential, expires: 0 },
-      }));
+    if (credential.access === access) refusedAccess.set(providerId, access);
     return true;
   });
 }
@@ -176,7 +174,7 @@ async function newerCredential(
 ) {
   for (const delay of OTHER_DEVICE_WAITS_MS) {
     await ports.wait(delay);
-    if (!(await ports.sync())) return undefined;
+    if (!(await ports.sync(true))) return undefined;
     const latest = await providerCredential(providerId);
     if (!latest) throw signInRequired(true);
     if (latest.refresh !== credential.refresh) return latest;
@@ -186,8 +184,9 @@ async function newerCredential(
 
 type Refresh = (credential: TokenCredential) => Promise<TokenCredential>;
 
-const isFresh = (credential: TokenCredential) =>
-  credential.expires - REFRESH_MARGIN_MS > Date.now();
+const isFresh = (providerId: string, credential: TokenCredential) =>
+  credential.expires - REFRESH_MARGIN_MS > Date.now() &&
+  refusedAccess.get(providerId) !== credential.access;
 
 export const withSignInLock = <T>(providerId: string, run: () => Promise<T>) =>
   withLock(`sign-in:${providerId}`, run);
@@ -199,18 +198,19 @@ export async function signedInKey(
 ) {
   return withSignInLock(providerId, async () => {
     let credential = await usableCredential(providerId);
-    if (isFresh(credential)) return credential.access;
+    if (isFresh(providerId, credential)) return credential.access;
     if (await ports.sync()) credential = await usableCredential(providerId);
-    if (!isFresh(credential) && (await signInSyncState()).locked)
+    if (!isFresh(providerId, credential) && (await signInSyncState()).locked)
       throw new UserError(
         USER_ERROR_CODE.syncKeysLocked,
         "The sign-in is synced but locked by the sync passphrase.",
       );
     for (let rotation = 0; ; rotation++) {
-      if (isFresh(credential)) return credential.access;
+      if (isFresh(providerId, credential)) return credential.access;
       try {
         const next = await refresh(credential);
         await storeRefreshed(providerId, credential, next);
+        refusedAccess.delete(providerId);
         await ports.sync();
         return next.access;
       } catch (error) {
