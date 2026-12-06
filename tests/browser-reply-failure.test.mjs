@@ -58,6 +58,12 @@ test(
             signIn: "chatgpt",
             models: [{ id: "plan", name: "plan" }],
           }),
+          bare: fixtureProvider(baseUrl, {
+            id: "bare",
+            label: "ChatGPT",
+            signIn: "chatgpt",
+            models: [{ id: "bare", name: "bare" }],
+          }),
           down: fixtureProvider("http://127.0.0.1:1", {
             id: "down",
             label: "Down AI",
@@ -80,6 +86,23 @@ test(
     });
     const { browser, extensionUrl, options } = session;
     try {
+      const worker = await session.worker();
+      worker.on("Fetch.requestPaused", ({ requestId }) => {
+        worker
+          .send("Fetch.fulfillRequest", {
+            requestId,
+            responseCode: 400,
+            responseHeaders: [
+              { name: "Content-Type", value: "application/json" },
+              { name: "Access-Control-Allow-Origin", value: "*" },
+            ],
+            body: Buffer.from('{"error":"invalid_grant"}').toString("base64"),
+          })
+          .catch(() => undefined);
+      });
+      await worker.send("Fetch.enable", {
+        patterns: [{ urlPattern: `${CHATGPT.tokenUrl}*` }],
+      });
       const panel = await browser.open(extensionUrl("sidepanel.html"));
       await poll(() =>
         panel.call(() => !!document.querySelector(".composer-box textarea")),
@@ -136,21 +159,29 @@ test(
         ),
       );
 
-      await send("DOWN please", "down");
+      await send("BARE please", "bare");
       seen = await waitForNotices(3, failed);
       assert.equal(
         seen[2].text,
+        formatMessage(labels.signInMissing, { name: CHATGPT.label }),
+      );
+      assert.deepEqual(seen[2].buttons, [labels.signInAgain]);
+
+      await send("DOWN please", "down");
+      seen = await waitForNotices(4, failed);
+      assert.equal(
+        seen[3].text,
         formatMessage(labels.offline, { name: "Down AI" }),
       );
-      assert.deepEqual(seen[2].buttons, [labels.retry]);
+      assert.deepEqual(seen[3].buttons, [labels.retry]);
 
       await send("LIMIT please", "keyed");
-      seen = await waitForNotices(4, failed);
+      seen = await waitForNotices(5, failed);
       assert.match(
-        seen[3].text,
+        seen[4].text,
         /^Keyed AI is limiting requests right now\. Try again after /,
       );
-      assert.deepEqual(seen[3].buttons, [labels.retry]);
+      assert.deepEqual(seen[4].buttons, [labels.retry]);
       const limited = () =>
         session.fixture.requests.filter((request) =>
           latestUserText(request).includes("LIMIT"),
