@@ -38,10 +38,10 @@
   background: var(--accent-strong);
 }
 .tool-card[data-state="error"]::before {
-  background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+  background: color-mix(in oklab, var(--destructive) 72%, transparent);
 }
 .tool-card[data-state="error"] .tool-description {
-  color: var(--muted-foreground);
+  color: var(--destructive);
 }
 .tool-title {
   min-width: 0;

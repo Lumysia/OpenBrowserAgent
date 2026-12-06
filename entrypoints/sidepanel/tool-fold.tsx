@@ -70,7 +70,6 @@ export function ToolRun({
   );
   const settledCalls = calls.filter((item) => !live.includes(item));
   const summarized = settledCalls.length ? settledCalls : calls;
-  const failed = calls.filter((item) => item.view.failed).length;
   const summary = toolRunSummary(
     summarized.map(({ view, part }) => ({ name: view.name, part })),
     t,
@@ -105,11 +104,6 @@ export function ToolRun({
               <span className="tool-run-steps">
                 {formatCount(t.display.toolSteps.runSteps, calls.length)}
               </span>
-              {!!failed && (
-                <span className="tool-run-failed">
-                  {formatCount(t.display.toolSteps.runFailed, failed)}
-                </span>
-              )}
               {!!summary && <span className="tool-run-phrases">{summary}</span>}
             </span>
             <ChevronDown size={14} className="ui-accordion-chevron" />

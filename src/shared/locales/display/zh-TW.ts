@@ -159,7 +159,6 @@ export const displayZhTW: DisplayMessages = {
       other: plural({ other: "執行了其他 {count} 個步驟" }),
     },
     runSteps: plural({ other: "{count} 步" }),
-    runFailed: plural({ other: "{count} 步沒成功" }),
     tabTitles: {
       list: "列出了分頁",
       open: "開啟了分頁",

@@ -8,7 +8,7 @@ What changed in each release. The release workflow publishes the section for the
 
 - A reply has one row of actions, after the whole reply: the short notes the agent writes between its steps no longer get their own copy and branch buttons. Copy takes the whole reply's text, and branch starts a new chat from the whole reply.
 
-- A step that didn't work is no longer shown in red: the folded line says "1 didn't work" (1 步没成功) in the same quiet text as the rest, and the step itself stays muted. Red is kept for a reply that ended on an error.
+- The folded line for a group of tool steps no longer counts the steps that didn't work in red ("1 failed"): an agent moving past a page that wouldn't load is ordinary. Open the group to see each step, with a failed one still marked in red.
 
 ## 0.4.0-alpha.7 - 2026-12-06
 

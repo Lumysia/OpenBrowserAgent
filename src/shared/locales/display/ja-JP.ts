@@ -170,7 +170,6 @@ export const displayJaJP: DisplayMessages = {
       other: plural({ other: "ほかに{count}個の手順を実行" }),
     },
     runSteps: plural({ other: "{count}ステップ" }),
-    runFailed: plural({ other: "{count}件うまくいかず" }),
     tabTitles: {
       list: "タブを一覧表示しました",
       open: "タブを開きました",
