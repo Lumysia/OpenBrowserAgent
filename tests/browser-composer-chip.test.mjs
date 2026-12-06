@@ -84,6 +84,7 @@ test(
       assert.ok(fit.effortBottom <= fit.height, JSON.stringify(fit));
       assert.ok(fit.overflow <= 0, JSON.stringify(fit));
 
+      await clickElement(panel, ".reasoning-effort-trigger");
       await clickElement(panel, ".reasoning-effort-item", {
         text: t.reasoningEffortHigh,
       });

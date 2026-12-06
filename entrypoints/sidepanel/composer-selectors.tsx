@@ -1,4 +1,3 @@
-import { Brain } from "lucide-react";
 import type { ReactNode } from "react";
 import { resolveAgent } from "../../src/shared/agents";
 import type { Messages } from "../../src/shared/i18n";
@@ -36,6 +35,7 @@ import {
 import { cn } from "../../src/ui/utils";
 import { COMPOSER_MENU, type ComposerMenu } from "./sidepanel-menu-state";
 import { useChat, useComposer } from "./sidepanel-providers";
+import { ReasoningEffortMenu } from "./reasoning-effort-menu";
 import { useModelReasoning } from "./use-model-reasoning";
 
 export function ComposerSelectors() {
@@ -107,31 +107,14 @@ export function ComposerSelectors() {
                 );
               })}
             </div>
-            <div className="reasoning-effort-menu">
-              <div className="reasoning-effort-heading">
-                <Brain size={15} aria-hidden />
-                <strong>{t.sidepanel.reasoningEffort}</strong>
-              </div>
-              {levels.length ? (
-                options.map((option) => (
-                  <ActionListItem
-                    key={option}
-                    className="reasoning-effort-item"
-                    icon={null}
-                    title={reasoningEffortLabel(t, option)}
-                    checked={option === effort}
-                    onClick={() => {
-                      choose({ reasoningEffort: option });
-                      close();
-                    }}
-                  />
-                ))
-              ) : (
-                <small className="reasoning-effort-note">
-                  {t.sidepanel.reasoningEffortUnknown}
-                </small>
-              )}
-            </div>
+            <ReasoningEffortMenu
+              options={options}
+              effort={effort}
+              onPick={(option) => {
+                choose({ reasoningEffort: option });
+                close();
+              }}
+            />
           </>
         )}
       </SelectorPopover>
@@ -204,7 +187,11 @@ function SelectorPopover({
           </TooltipTrigger>
           <TooltipContent>{label}</TooltipContent>
         </Tooltip>
-        <PopoverContent className={`${kind}-popover-content`} align="end">
+        <PopoverContent
+          className={`${kind}-popover-content`}
+          align="end"
+          updatePositionStrategy="always"
+        >
           {children(() => setOpenMenu(null))}
         </PopoverContent>
       </Popover>

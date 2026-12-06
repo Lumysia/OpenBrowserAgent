@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clickElement } from "./cdp-input.mjs";
+import { clickElement, pressKey } from "./cdp-input.mjs";
 import { BROWSER_TEST_TIMEOUT, startExtension } from "./browser-harness.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, settled } from "./chromium.mjs";
 import { getMessages } from "../src/shared/i18n.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 
@@ -19,11 +19,18 @@ const MODELS = [
 ];
 
 const TRIGGER = ".composer-model-trigger";
-const ITEMS = ".reasoning-effort-menu .reasoning-effort-item";
+const ITEMS = ".reasoning-effort-popover .reasoning-effort-item";
 const MENU = ".reasoning-effort-menu";
 
 async function menu(panel) {
   await clickElement(panel, TRIGGER);
+  await poll(() => panel.call((menu) => !!document.querySelector(menu), MENU));
+  if (
+    await panel.call(
+      () => !!document.querySelector(".reasoning-effort-trigger"),
+    )
+  )
+    await clickElement(panel, ".reasoning-effort-trigger");
   const found = await poll(() =>
     panel.call(
       ({ items, menu }) =>
@@ -114,6 +121,131 @@ test(
         STORAGE_KEYS.preferences,
       );
       assert.equal(stored.reasoningEffort, "medium");
+    } finally {
+      await session.close();
+    }
+  },
+);
+
+const EFFORT = ".reasoning-effort-trigger";
+
+function effortRow(panel) {
+  return panel.call(
+    ({ effort, items }) => {
+      const trigger = document.querySelector(effort);
+      if (!trigger) return undefined;
+      return {
+        expanded: trigger.getAttribute("aria-expanded"),
+        text: trigger.textContent,
+        top: trigger.getBoundingClientRect().top,
+        items: document.querySelectorAll(items).length,
+        focused: document.activeElement?.classList.contains(
+          "reasoning-effort-item",
+        ),
+      };
+    },
+    { effort: EFFORT, items: ITEMS },
+  );
+}
+
+test(
+  "the effort levels stay folded until asked, open above their row without moving it, and take the keyboard",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const session = await startExtension({
+      storage: (baseUrl) => ({
+        provider: {
+          fixture: {
+            id: "fixture",
+            type: "anthropic",
+            baseUrl: `${baseUrl}/v1`,
+            models: MODELS,
+          },
+        },
+        language: "en-US",
+        preferences: { selectedModelId: "listed", reasoningEffort: "medium" },
+      }),
+    });
+    try {
+      const panel = await session.browser.open(
+        session.extensionUrl("sidepanel.html"),
+      );
+      await clickElement(panel, TRIGGER);
+      await poll(() => effortRow(panel));
+      await settled(panel);
+      const folded = await effortRow(panel);
+      assert.equal(folded.expanded, "false");
+      assert.equal(folded.items, 0);
+      assert.match(folded.text, new RegExp(`· ${t.reasoningEffortMedium}`));
+
+      await panel.call((effort) => {
+        window.effortTops = [];
+        const sample = () => {
+          const trigger = document.querySelector(effort);
+          if (!trigger || window.effortTops.length > 60) return;
+          window.effortTops.push(trigger.getBoundingClientRect().top);
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }, EFFORT);
+      await clickElement(panel, EFFORT);
+      await poll(() => panel.call(() => window.effortTops.length > 60));
+      const open = await effortRow(panel);
+      assert.equal(open.expanded, "true");
+      assert.equal(open.items, 6);
+      const tops = await panel.call(() => window.effortTops);
+      assert.ok(
+        Math.max(...tops) - Math.min(...tops) < 1,
+        `effort row moved: ${tops.join(", ")}`,
+      );
+      assert.ok(
+        await panel.call(
+          () =>
+            document
+              .querySelector(".model-popover-content")
+              .getBoundingClientRect().top >= 0,
+        ),
+      );
+
+      await pressKey(panel, "Escape");
+      await poll(async () => (await effortRow(panel)).items === 0);
+      assert.ok(
+        await panel.call(
+          () => !!document.querySelector(".model-popover-content"),
+        ),
+      );
+      await panel.call(
+        (effort) => document.querySelector(effort).focus(),
+        EFFORT,
+      );
+      await pressKey(panel, " ");
+      await poll(async () => (await effortRow(panel)).focused);
+      assert.equal(
+        await panel.call(() => document.activeElement.textContent),
+        t.reasoningEffortMedium,
+      );
+      await pressKey(panel, "ArrowDown");
+      await poll(() =>
+        panel.call(
+          (label) => document.activeElement.textContent === label,
+          t.reasoningEffortHigh,
+        ),
+      );
+      await pressKey(panel, " ");
+      await poll(() =>
+        panel.call(() => !document.querySelector(".model-popover-content")),
+      );
+      await poll(() =>
+        panel.call(
+          ({ selector, label }) =>
+            document.querySelector(selector).textContent.endsWith(`· ${label}`),
+          { selector: TRIGGER, label: t.reasoningEffortHigh },
+        ),
+      );
+
+      await clickElement(panel, TRIGGER);
+      await poll(() => effortRow(panel));
+      assert.equal((await effortRow(panel)).items, 0);
     } finally {
       await session.close();
     }
