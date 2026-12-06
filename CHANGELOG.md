@@ -10,7 +10,7 @@ What changed in each release. The release workflow publishes the section for the
 - A reply that fails because a plan, credit or quota ran out no longer says to try again in a few minutes. The notice says what ran out: a plan's usage limit (with the time it resets, when the provider says so), a workspace limit that only the workspace admin can raise, or the credit or quota of an API account such as OpenAI or OpenRouter. For a ChatGPT plan it offers **Manage usage**; the other providers get the text alone. Ordinary rate limits keep their "try again" wording.
 - On the AI provider page, the models column says "Sign in to fetch more models" without pointing up or down, since the sign-in button can sit beside it, and **Withdraw permission** lines up with the field labels instead of sitting a little to the right.
 
-- The agent now sees each screenshot or image it fetches once, in its next step, and after that it is replaced by a short note with the page and the time, so older images no longer ride along in every later request. It takes a new screenshot when it needs to look again, and the note says so. Pictures you attach yourself stay in the chat. This replaces keeping screenshots in view until the chat needs the room.
+- The agent keeps the two newest screenshots or images it fetched in view, enough to compare a page before and after a change, and every older one is replaced by a short note with the page and the time, so a long run no longer carries them all in every later request. It takes a new screenshot when it needs to look again, and the note says so. Pictures you attach yourself stay in the chat. This replaces keeping screenshots in view until the chat needs the room.
 
 ## 0.4.0-alpha.6 - 2026-12-05
 

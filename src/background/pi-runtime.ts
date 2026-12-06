@@ -212,7 +212,7 @@ export async function runPiAgent(options: {
                 !outcome.isError &&
                 tool.name !== TOOL_NAME.read,
             });
-            const { artifact, text } = accepted;
+            const { artifact } = accepted;
             const image = outcome.image;
             const described = image
               ? `${accepted.text}\n${receivedNote(Date.now())}`
