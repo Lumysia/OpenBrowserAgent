@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.10 - 2026-12-06
+
 - The message box starts two lines tall and grows as you type, up to its usual height, then scrolls. The end of a reply now sits right above it instead of behind a wide empty band, and the conversation stays put as the box grows or shrinks.
 
 ## 0.4.0-alpha.9 - 2026-12-06
