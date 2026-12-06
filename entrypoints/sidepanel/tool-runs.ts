@@ -1,7 +1,5 @@
 import { isToolPartType, type ChatPart } from "../../src/shared/types";
 
-export const MIN_FOLDED_TOOL_CALLS = 2;
-
 export type AssistantSegment =
   | { type: "part"; part: ChatPart }
   | { type: "run"; key: string; parts: ChatPart[] };
@@ -20,10 +18,7 @@ export function assistantSegments(
   const segments: AssistantSegment[] = [];
   let run: ChatPart[] = [];
   const flush = () => {
-    const calls = run.filter((part) => isToolPartType(part.type));
-    if (calls.length >= MIN_FOLDED_TOOL_CALLS)
-      segments.push({ type: "run", key: calls[0].id, parts: run });
-    else segments.push(...run.map((part) => ({ type: "part" as const, part })));
+    if (run.length) segments.push({ type: "run", key: run[0].id, parts: run });
     run = [];
   };
   for (const part of parts) {

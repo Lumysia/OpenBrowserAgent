@@ -13,7 +13,7 @@
   animation: enter var(--duration-slow) var(--ease-standard) backwards;
 }
 .assistant-text.streaming .markdown-segment:last-child > *:last-child::after,
-.assistant-reasoning-body.streaming::after {
+.tool-fold-reasoning.streaming::after {
   --pulse-rest-opacity: 0.28;
   --pulse-rest-scale: 1 0.8;
   --pulse-peak-opacity: 0.95;
@@ -27,7 +27,7 @@
   vertical-align: -0.12em;
   animation: pulse 1s var(--ease-in-out) infinite;
 }
-.assistant-reasoning-body.streaming::after {
+.tool-fold-reasoning.streaming::after {
   width: 0.45em;
   height: 0.9em;
 }
@@ -65,48 +65,6 @@
   background: var(--accent-active);
   box-shadow: none;
   translate: 0 0;
-}
-
-.assistant-reasoning {
-  --reasoning-radius: var(--radius-lg);
-  max-width: min(100%, 520px);
-  margin: 2px 0 8px;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--accent-soft) 48%, var(--border));
-  border-radius: var(--reasoning-radius);
-  background: color-mix(in oklab, var(--card) 90%, var(--accent-softer));
-  box-shadow: var(--elevation-1);
-}
-.assistant-reasoning .ui-accordion-item {
-  --accordion-radius: calc(var(--reasoning-radius) - 1px);
-  --accordion-border-width: 0px;
-  background: transparent;
-  box-shadow: none;
-}
-.assistant-reasoning-trigger.ui-accordion-trigger {
-  min-height: 34px;
-  padding: 8px 10px;
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.assistant-reasoning-trigger.ui-accordion-trigger > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.assistant-reasoning-trigger svg {
-  color: var(--accent-strong);
-}
-.assistant-reasoning .ui-accordion-content-inner {
-  padding: 0 10px 10px;
-}
-.assistant-reasoning-body {
-  max-height: 260px;
-  overflow: auto;
-  padding: 7px 10px 9px;
-  color: var(--muted-foreground);
-  white-space: pre-wrap;
 }
 
 .markdown a.source-link,

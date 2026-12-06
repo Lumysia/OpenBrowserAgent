@@ -187,6 +187,7 @@ export function MessageBubble({
                 key={segment.key}
                 parts={segment.parts}
                 runEnded={runEnded}
+                thinking={!runEnded && segment === lastSegment}
                 messageId={message.id}
                 onSelectChat={onSelectChat}
                 chatExists={chatExists}
@@ -197,7 +198,6 @@ export function MessageBubble({
                 key={segment.part.id}
                 part={segment.part}
                 sources={sources}
-                message={message}
                 onSelectChat={onSelectChat}
                 chatExists={chatExists}
                 onAnswerQuestion={onAnswerQuestion}
@@ -274,7 +274,7 @@ function chronologicalAssistantParts(parts: NonNullable<ChatMessage["parts"]>) {
   function flushReasoningGroup() {
     if (!reasoningGroup) return;
     result.push({
-      id: `merged-reasoning-${reasoningGroup.ids.join("-")}`,
+      id: `merged-reasoning-${reasoningGroup.ids[0]}`,
       type: "reasoning" as const,
       text: reasoningGroup.texts.join("\n\n"),
     });
