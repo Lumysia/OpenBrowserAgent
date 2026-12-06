@@ -77,7 +77,7 @@ OpenBrowserAgent has no server of its own, but it does send these kinds of data 
 [ ] Personally identifiable information: left unticked; the extension never asks for it (only incidental if the user types it)
 [ ] Health information
 [ ] Financial and payment information
-[x] Authentication information: the user's API keys are sent to the service they belong to; when the user signs in to an AI provider with their plan (ChatGPT) instead of an API key, the access and refresh tokens that provider issues are kept only on the device, never synced, never exported, and sent only to that provider; if the user turns on key sync, they are also stored in the user's own sync storage, encrypted on the device with the user's sync passphrase
+[x] Authentication information: the user's API keys are sent to the service they belong to; when the user signs in to an AI provider with their plan (ChatGPT) instead of an API key, the access and refresh tokens that provider issues are kept on the device and sent only to that provider; if the user turns on key sync, they are also stored in the user's own sync storage, encrypted on the device with the user's sync passphrase like API keys, and never exported
 [x] Personal communications: the user's chat messages to the AI
 [ ] Location
 [x] Web history: titles and URLs of tabs the user attaches or the agent works in

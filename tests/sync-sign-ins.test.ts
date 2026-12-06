@@ -6,6 +6,7 @@ import { refreshChatGPT } from "../src/shared/sign-in/chatgpt";
 import { signOutProvider } from "../src/shared/sign-in/flows";
 import {
   credentialRejected,
+  forgetProviderCredential,
   providerCredential,
   saveProviderCredential,
   signedInKey,
@@ -434,4 +435,49 @@ test("a device from before sign-ins synced leaves them in the sync data and its 
   clock.now += 1_000;
   await a.sync();
   assert.equal((await stored(a))?.access, SECRETS[0]);
+});
+
+test("a refresh that finishes after the sign-in was removed or replaced does not overwrite what arrived meanwhile", async () => {
+  const { a, b } = pair();
+  tokenServer();
+  const ports = { sync: async () => false, wait: async () => {} };
+  await signInOnA(a, b, { expires: clock.now - 1_000 });
+  const refreshed = credential({ access: "refreshed", refresh: "refresh-x" });
+
+  await assert.rejects(
+    onDevice(a, () =>
+      signedInKey(
+        "openai",
+        async () => {
+          await forgetProviderCredential("openai");
+          return refreshed;
+        },
+        ports,
+      ),
+    ),
+    (error: unknown) =>
+      error instanceof UserError &&
+      error.code === USER_ERROR_CODE.signInRequired,
+  );
+  assert.equal(await stored(a), undefined);
+
+  await onDevice(a, () =>
+    saveProviderCredential(
+      "openai",
+      credential({ expires: clock.now - 1_000 }),
+    ),
+  );
+  const newer = credential({ access: "newer", refresh: "refresh-newer" });
+  const used = await onDevice(a, () =>
+    signedInKey(
+      "openai",
+      async () => {
+        await saveProviderCredential("openai", newer);
+        return refreshed;
+      },
+      ports,
+    ),
+  );
+  assert.equal(used, "refreshed");
+  assert.deepEqual(await stored(a), newer);
 });
