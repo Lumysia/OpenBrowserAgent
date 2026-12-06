@@ -1,19 +1,11 @@
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { once } from "node:events";
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  realpath,
-  rm,
-  writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { OPTIONS_HASH } from "../src/shared/config.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
+import { dieWithParent, leaseProfile } from "./chromium-cleanup.mjs";
 
 export const HEADED = process.env.OBA_HEADLESS !== "1";
 
@@ -56,68 +48,59 @@ export async function launchExtension({
   keepWelcome = false,
 } = {}) {
   const executable = chromiumPath();
-  const profile = await mkdtemp(
-    join(process.env.OBA_PROFILE_DIR || tmpdir(), "oba-profile-"),
-  );
-  if (preferences) {
-    await mkdir(resolve(profile, "Default"));
-    await writeFile(
-      resolve(profile, "Default/Preferences"),
-      JSON.stringify(preferences),
-    );
-  }
-  const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith("OBA_")),
-  );
-  const child = spawn(
-    executable,
-    [
-      ...(headed ? [] : ["--headless=new"]),
-      "--no-sandbox",
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--disable-field-trial-config",
-      "--disable-background-networking",
-      "--disable-component-update",
-      "--disable-sync",
-      `--user-data-dir=${profile}`,
-      `--disable-extensions-except=${extension}`,
-      `--load-extension=${extension}`,
-      "--remote-debugging-port=0",
-      ...args,
-      "about:blank",
-    ],
-    {
-      env: { ...env, XDG_CONFIG_HOME: profile, XDG_CACHE_HOME: profile },
-      stdio: ["ignore", "ignore", "pipe"],
-    },
-  );
-  let stderr = "";
-  let launchError;
-  child.on("error", (error) => {
-    launchError = error;
-  });
-  child.stderr.on("data", (chunk) => {
-    stderr = (stderr + chunk).slice(-16000);
-  });
+  const lease = await leaseProfile();
+  const { profile } = lease;
   const connections = [];
   const close = async () => {
     connections.forEach((connection) => connection.close());
-    if (child.exitCode === null && !launchError) {
-      const exited = once(child, "exit");
-      child.kill("SIGTERM");
-      const timer = setTimeout(() => child.kill("SIGKILL"), 3000);
-      await exited;
-      clearTimeout(timer);
-    }
-    await rm(profile, {
-      recursive: true,
-      force: true,
-      maxRetries: 5,
-      retryDelay: 100,
-    });
+    await lease.release();
   };
+  let stderr = "";
+  let launchError;
+  let child;
   try {
+    if (preferences) {
+      await mkdir(resolve(profile, "Default"));
+      await writeFile(
+        resolve(profile, "Default/Preferences"),
+        JSON.stringify(preferences),
+      );
+    }
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith("OBA_")),
+    );
+    const [command, ...prefix] = [...dieWithParent(), executable];
+    child = lease.child = spawn(
+      command,
+      [
+        ...prefix,
+        ...(headed ? [] : ["--headless=new"]),
+        "--no-sandbox",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-field-trial-config",
+        "--disable-background-networking",
+        "--disable-component-update",
+        "--disable-sync",
+        `--user-data-dir=${profile}`,
+        `--disable-extensions-except=${extension}`,
+        `--load-extension=${extension}`,
+        "--remote-debugging-port=0",
+        ...args,
+        "about:blank",
+      ],
+      {
+        env: { ...env, XDG_CONFIG_HOME: profile, XDG_CACHE_HOME: profile },
+        stdio: ["ignore", "ignore", "pipe"],
+        detached: true,
+      },
+    );
+    child.on("error", (error) => {
+      launchError = error;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr = (stderr + chunk).slice(-16000);
+    });
     const ws = await poll(() => {
       if (launchError || child.exitCode !== null)
         throw new Error(
