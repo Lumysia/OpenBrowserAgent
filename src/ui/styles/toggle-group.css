@@ -50,18 +50,30 @@
   white-space: nowrap;
 }
 
-.ui-toggle-group-grid {
+.ui-toggle-group-grid,
+.ui-toggle-group-wrap {
   --toggle-group-inset: var(--space-1);
+  gap: var(--toggle-group-inset);
+  padding: var(--toggle-group-inset);
+}
+.ui-toggle-group-grid {
   --toggle-group-item-min: 42px;
   display: grid;
   grid-template-columns: repeat(
     auto-fit,
     minmax(min(var(--toggle-group-item-min), 100%), 1fr)
   );
-  gap: var(--toggle-group-inset);
-  padding: var(--toggle-group-inset);
 }
-.ui-toggle-group-grid > .ui-toggle-group-item {
+.ui-toggle-group-wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ui-toggle-group-wrap > .ui-toggle-group-item {
+  flex: none;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+:is(.ui-toggle-group-grid, .ui-toggle-group-wrap) > .ui-toggle-group-item {
   min-width: 0;
   border: 0;
   border-radius: calc(

@@ -7,7 +7,7 @@ const ToggleGroup = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> & {
     size?: "default" | "sm";
-    layout?: "row" | "grid";
+    layout?: "row" | "grid" | "wrap";
   }
 >(({ className, size = "default", layout = "row", ...props }, ref) => (
   <ToggleGroupPrimitive.Root
@@ -16,6 +16,7 @@ const ToggleGroup = React.forwardRef<
       "ui-toggle-group",
       size === "sm" && "ui-toggle-group-sm",
       layout === "grid" && "ui-toggle-group-grid",
+      layout === "wrap" && "ui-toggle-group-wrap",
       className,
     )}
     {...props}

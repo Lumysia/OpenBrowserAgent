@@ -1,0 +1,72 @@
+.action-list-item {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--foreground);
+  font-weight: 400;
+  text-align: left;
+  transition: var(--transition-interactive);
+}
+.action-list-item > svg {
+  flex: none;
+}
+.action-list-item:hover {
+  border-color: color-mix(in oklab, var(--accent-strong) 10%, transparent);
+  background: color-mix(in oklab, var(--secondary) 78%, var(--accent-softer));
+}
+.action-list-item:active:not(.muted) {
+  scale: 0.99;
+}
+.action-list-item.active {
+  border-color: color-mix(in oklab, var(--accent-strong) 22%, var(--border));
+  background: var(--selected-surface);
+  color: var(--accent-text);
+}
+.action-list-item.active:hover {
+  background: color-mix(in oklab, var(--accent-hover) 60%, var(--card));
+}
+.action-list-item.muted {
+  color: var(--muted-foreground);
+}
+.action-list-item.muted:where(:not(button:hover)) {
+  border-color: transparent;
+  background: transparent;
+}
+.action-list-item:focus-visible {
+  outline-offset: -2px;
+}
+.action-list-item span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.action-list-item strong {
+  font-weight: 600;
+}
+.action-list-item small {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.action-list-item strong,
+.action-list-item small,
+.action-list-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.action-list-item img {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-2xs);
+  object-fit: cover;
+}

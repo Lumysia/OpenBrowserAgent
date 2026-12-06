@@ -11,10 +11,13 @@
 @import "./styles/step-dots.css";
 @import "./styles/overlays.css";
 @import "./styles/options.css";
+@import "./styles/action-list.css";
+@import "./styles/agent-tools.css";
 @import "./styles/options-sections.css";
 @import "./styles/theme-picker.css";
 @import "./styles/subtitle-preview.css";
 @import "./styles/sidepanel.css";
+@import "./styles/history.css";
 @import "./styles/toolbar-menu.css";
 @import "./styles/messages.css";
 @import "./styles/composer.css";
