@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { getMessages } from "../../src/shared/i18n";
 import {
@@ -13,6 +13,7 @@ import { type ModelConfig, type ProviderConfig } from "../../src/shared/types";
 import {
   Accordion,
   Button,
+  ComboboxTrigger,
   Command,
   CommandEmpty,
   CommandInput,
@@ -63,16 +64,9 @@ export function ModelPicker({
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            className="ui-combobox-trigger"
-            type="button"
-          >
-            <span>
-              {selectedModel ? pickerModelLabel(selectedModel) : emptyText}
-            </span>
-            <ChevronDown size={16} />
-          </Button>
+          <ComboboxTrigger>
+            {selectedModel ? pickerModelLabel(selectedModel) : emptyText}
+          </ComboboxTrigger>
         </PopoverTrigger>
         <PopoverContent className="ui-combobox-popover" align="start">
           <Command shouldFilter={false}>

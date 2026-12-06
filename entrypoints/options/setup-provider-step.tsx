@@ -4,13 +4,14 @@ import {
   mergeModelChoices,
 } from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
-import { ChevronDown, Loader2, PlugZap } from "lucide-react";
+import { Loader2, PlugZap } from "lucide-react";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
 import {
   Button,
   Card,
   CardContent,
   CardDescription,
+  ComboboxTrigger,
   Feedback,
   Input,
   Label,
@@ -74,22 +75,13 @@ export function SetupProviderStep({
       <Card>
         <CardContent className="stack setup-provider-form">
           <ProviderPicker onPick={pick}>
-            <Button
-              variant="outline"
-              className="ui-combobox-trigger"
-              type="button"
-              role="combobox"
-              aria-label={t.options.providers}
-            >
-              <span>
-                {own?.label
-                  ? providerNameDisplay(own.label, t)
-                  : own
-                    ? providerTypeLabel(own.type, t)
-                    : s.providerPlaceholder}
-              </span>
-              <ChevronDown size={16} />
-            </Button>
+            <ComboboxTrigger aria-label={t.options.providers}>
+              {own?.label
+                ? providerNameDisplay(own.label, t)
+                : own
+                  ? providerTypeLabel(own.type, t)
+                  : s.providerPlaceholder}
+            </ComboboxTrigger>
           </ProviderPicker>
           {own && (
             <SetupProviderForm

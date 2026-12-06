@@ -56,6 +56,7 @@
     var(--border-control)
   );
   --hover-surface: color-mix(in oklab, var(--accent-soft) 40%, var(--card));
+  --hover-tint: color-mix(in oklab, var(--accent-soft) 32%, transparent);
   --hover-lift: 0 -1px;
   --selected-surface: color-mix(in oklab, var(--accent-soft) 64%, var(--card));
   --glass-field: color-mix(in oklab, var(--field) 72%, transparent);

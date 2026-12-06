@@ -19,7 +19,7 @@
   color: color-mix(in oklab, var(--foreground) 76%, var(--muted-foreground));
 }
 .tool-fold-trigger:hover {
-  background: color-mix(in oklab, var(--accent-softer) 40%, transparent);
+  background: var(--hover-tint);
 }
 .tool-fold-trigger:focus-visible {
   outline-offset: -2px;
