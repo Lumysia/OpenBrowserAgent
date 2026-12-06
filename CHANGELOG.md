@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.8 - 2026-12-06
+
 - The models you can add to a provider now come from the provider's own server: they are fetched as soon as the key or sign-in is there, kept on the device, and refreshed with **Fetch models**, with Pi's catalog filling in names. Only when the server doesn't answer does the list fall back to the catalog, and a provider signed in with a ChatGPT plan falls back to the models a plan can use instead of the whole API list, so models like o3 no longer show up for it. Models you already added stay.
 
 - A reply has one row of actions, after the whole reply: the short notes the agent writes between its steps no longer get their own copy and branch buttons. Copy takes the whole reply's text, and branch starts a new chat from the whole reply.
