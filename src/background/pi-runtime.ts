@@ -20,7 +20,7 @@ import {
 } from "./pi-provider";
 import { indexedDbArtifacts, type ArtifactStore } from "../shared/artifacts";
 import { createContextEngine } from "./context/engine";
-import { capturedNote } from "./context/images";
+import { receivedNote } from "./context/images";
 import {
   historyMessages,
   imageContent,
@@ -215,7 +215,7 @@ export async function runPiAgent(options: {
             const { artifact, text } = accepted;
             const image = outcome.image;
             const described = image
-              ? `${accepted.text}\n${capturedNote(Date.now())}`
+              ? `${accepted.text}\n${receivedNote(Date.now())}`
               : accepted.text;
             const text = described;
             postPart(

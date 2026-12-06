@@ -71,6 +71,21 @@ test("the message before the latest reply carries a second breakpoint, so a chan
   assert.deepEqual(marksOf(payload), [6]);
 });
 
+test("a tool-change system message before the latest reply is skipped, and an image block can carry the breakpoint", () => {
+  const payload = anthropicPayload(2);
+  payload.messages.splice(3, 0, {
+    role: "system",
+    content: [text("Tools changed")],
+  });
+  const last = payload.messages[2].content as Array<Record<string, unknown>>;
+  last.push({ type: "image", source: { type: "base64", data: "AA==" } });
+  const anchored = anchorPromptCache(payload) as Payload;
+  assert.deepEqual(marksOf(anchored), [2, 5]);
+  assert.ok(
+    "cache_control" in (anchored.messages[2].content as Array<object>).at(-1)!,
+  );
+});
+
 test("without a cache breakpoint, or a reply to anchor behind, the request is left alone", () => {
   const plain = anthropicPayload(2);
   for (const message of plain.messages)

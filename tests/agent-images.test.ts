@@ -101,7 +101,7 @@ test("a replayed chat shows the same stubs the run showed", async () => {
     assert.equal(stored?.result?.image, true);
     assert.match(
       stored?.result?.text ?? "",
-      /\nCaptured \d{4}-\d\d-\d\dT[\d:]{8}Z\./,
+      /\nImage received at \d{4}-\d\d-\d\dT[\d:]{8}Z\./,
     );
     assert.equal(live[0], `${stored?.result?.text}\n${SPENT_IMAGE}`);
 

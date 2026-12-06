@@ -1,5 +1,5 @@
 const MAX_BREAKPOINTS = 4;
-const CACHEABLE_BLOCKS = new Set(["text", "tool_result"]);
+const CACHEABLE_BLOCKS = new Set(["text", "tool_result", "image"]);
 
 type Wire = Record<string, unknown>;
 
@@ -10,12 +10,14 @@ export function anchorPromptCache(payload: unknown): unknown {
   const reply = messages.findLastIndex(
     (message) => message.role === "assistant",
   );
-  const anchor = reply - 1;
+  const anchor = messages.findLastIndex(
+    (message, index) =>
+      index < reply && ["user", "tool"].includes(String(message.role)),
+  );
   if (
     tail < 0 ||
-    reply < 1 ||
+    anchor < 0 ||
     reply > tail ||
-    !["user", "tool"].includes(String(messages[anchor].role)) ||
     marked(messages[anchor]) ||
     breakpoints(payload, messages) >= MAX_BREAKPOINTS
   )

@@ -7,8 +7,8 @@ export function spentImageText(text: string) {
   return `${text}\n${SPENT_IMAGE}`;
 }
 
-export function capturedNote(at: number) {
-  return `Captured ${new Date(at).toISOString().slice(0, 19)}Z.`;
+export function receivedNote(at: number) {
+  return `Image received at ${new Date(at).toISOString().slice(0, 19)}Z.`;
 }
 
 export function spendImages(messages: AgentMessage[]): AgentMessage[] {
