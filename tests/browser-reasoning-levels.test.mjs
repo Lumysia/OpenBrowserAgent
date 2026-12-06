@@ -129,6 +129,17 @@ test(
 
 const EFFORT = ".reasoning-effort-trigger";
 
+async function pressEnter(panel) {
+  const key = {
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 13,
+    text: "\r",
+  };
+  await panel.send("Input.dispatchKeyEvent", { ...key, type: "keyDown" });
+  await panel.send("Input.dispatchKeyEvent", { ...key, type: "keyUp" });
+}
+
 function effortRow(panel) {
   return panel.call(
     ({ effort, items }) => {
@@ -218,7 +229,7 @@ test(
         (effort) => document.querySelector(effort).focus(),
         EFFORT,
       );
-      await pressKey(panel, " ");
+      await pressEnter(panel);
       await poll(async () => (await effortRow(panel)).focused);
       assert.equal(
         await panel.call(() => document.activeElement.textContent),
@@ -231,7 +242,7 @@ test(
           t.reasoningEffortHigh,
         ),
       );
-      await pressKey(panel, " ");
+      await pressEnter(panel);
       await poll(() =>
         panel.call(() => !document.querySelector(".model-popover-content")),
       );
