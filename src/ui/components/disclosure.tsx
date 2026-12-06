@@ -26,7 +26,10 @@ export function Disclosure({
         type="button"
         variant="ghost"
         size="sm"
-        className={cn("ui-disclosure-trigger", triggerClassName)}
+        className={cn(
+          "ui-disclosure-trigger ui-button-flush",
+          triggerClassName,
+        )}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}

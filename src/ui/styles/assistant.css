@@ -134,7 +134,7 @@
   animation: enter var(--duration-base) var(--ease-out) backwards;
 }
 .sources-row .ui-disclosure-trigger {
-  --disclosure-inset: 4px;
+  --button-inset: 4px;
   min-height: 26px;
   padding-inline-end: 6px;
   color: var(--muted-foreground);
