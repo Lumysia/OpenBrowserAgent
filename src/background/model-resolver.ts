@@ -42,7 +42,7 @@ async function assertProviderKey(providerId: string, provider: ProviderConfig) {
   const [status, activeBackendId, credential] = await Promise.all([
     storage.syncStatus.get(),
     storage.activeSyncBackendId.get(),
-    providerCredential(providerId),
+    provider.signIn ? providerCredential(providerId) : undefined,
   ]);
   if (
     providerKeyLocked(

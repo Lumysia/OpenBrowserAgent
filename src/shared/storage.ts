@@ -296,7 +296,7 @@ export const storage = {
     () => ({}),
     { normalize: normalizeLearnedModelLimits },
   ),
-  providerCredentials: createItem<ProviderCredentials>(
+  providerCredentials: createSyncedItem<ProviderCredentials>(
     STORAGE_KEYS.providerCredentials,
     () => ({}),
   ),

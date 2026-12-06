@@ -21,7 +21,10 @@ import { storage } from "../../src/shared/storage";
 import { openOrFocusOptions } from "../../src/shared/tab-navigation";
 import { formatMessage } from "../../src/shared/text";
 import { Button, Feedback } from "../../src/ui/components";
-import { providerNameDisplay } from "../../src/ui/provider-display";
+import {
+  providerNameDisplay,
+  providerTypeLabel,
+} from "../../src/ui/provider-display";
 import { UI_STATE, stateWhen } from "../../src/ui/ui-state";
 import { useLocale, useMessages } from "../../src/ui/messages";
 import { useStoredState } from "../../src/ui/useStoredState";
@@ -36,16 +39,20 @@ function useFailureName(failure: ReplyFailure | undefined) {
   const t = useMessages();
   const [providers] = useStoredState(storage.provider);
   if (failure?.signIn) return signInDefinition(failure.signIn).label;
-  const label = failure?.providerId
-    ? providers?.[failure.providerId]?.label
-    : undefined;
-  return label ? providerNameDisplay(label, t) : undefined;
+  if (!failure?.providerId) return undefined;
+  if (!providers) return null;
+  const provider = providers[failure.providerId];
+  if (!provider) return undefined;
+  return provider.label
+    ? providerNameDisplay(provider.label, t)
+    : providerTypeLabel(provider.type || "openai", t);
 }
 
 function useFailureText(failure: ReplyFailure | undefined) {
   const t = useMessages();
   const locale = useLocale();
   const name = useFailureName(failure);
+  if (name === null) return null;
   if (!failure || !name) return undefined;
   const labels = t.replyFailure;
   switch (failure.kind) {
@@ -142,7 +149,9 @@ export function RunStopNotice({
   const labels = t.sidepanel.runStop;
   const error = cut.reason === RUN_STOP_REASON.error;
   const failureText = useFailureText(cut.failure);
+  if (failureText === null) return null;
   const failed = error && !!cut.failure && !!failureText;
+  const explained = !error || cut.errors.length > 0;
   const text = failed
     ? failureText
     : error
@@ -163,7 +172,8 @@ export function RunStopNotice({
       {failed && cut.failure ? (
         <FailureAction failure={cut.failure} onRetry={onRetry} />
       ) : (
-        onContinue && (
+        onContinue &&
+        explained && (
           <Button variant="outline" size="sm" onClick={onContinue}>
             <Play size={14} aria-hidden />
             {labels.continue}
