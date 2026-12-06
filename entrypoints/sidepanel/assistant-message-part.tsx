@@ -1,9 +1,6 @@
-import { Brain, Check, Copy, GitBranch } from "lucide-react";
-import { useEffect, useState } from "react";
-import {
-  COPY_FEEDBACK_MS,
-  STREAM_RENDER_THROTTLE_MS,
-} from "../../src/shared/config";
+import { Brain } from "lucide-react";
+import type { ReactNode } from "react";
+import { STREAM_RENDER_THROTTLE_MS } from "../../src/shared/config";
 import type {
   ChatMessage,
   ChatPart,
@@ -16,12 +13,9 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Button,
-  IconTooltip,
 } from "../../src/ui/components";
 import { MarkdownContent } from "./markdown-content";
-import { AssistantModelMeta } from "./assistant-model-meta";
-import { MessageRunInfo } from "./message-run-info";
+import { AnswerFooter } from "./answer-footer";
 import { ToolPart } from "./tool-part";
 import { foldStateKey } from "./use-fold-state";
 import { useThrottledText } from "./use-throttled-text";
@@ -72,17 +66,16 @@ export function AssistantPart({
   sources,
   onFork,
   message,
-  chatMessages,
   onSelectChat,
   chatExists,
   onAnswerQuestion,
   runEnded,
+  footer,
 }: {
   part: ChatPart;
   sources: ChatSource[];
   onFork?: () => void;
   message: ChatMessage;
-  chatMessages: ChatMessage[];
   onSelectChat?: (chatId: string) => void;
   chatExists: (chatId: string) => boolean;
   onAnswerQuestion?: (
@@ -90,8 +83,8 @@ export function AssistantPart({
     answers: QuestionToolAnswer[],
   ) => void;
   runEnded: boolean;
+  footer?: ReactNode;
 }) {
-  const t = useMessages();
   if (isToolPartType(part.type))
     return (
       <ToolPart
@@ -113,9 +106,8 @@ export function AssistantPart({
         text={part.text}
         sources={sources}
         onFork={onFork}
-        message={message}
-        chatMessages={chatMessages}
         hideActions={!runEnded}
+        footer={footer}
       />
     );
   return null;
@@ -154,46 +146,23 @@ function AssistantReasoning({ text }: { text: string }) {
 
 export function AssistantText({
   text,
-  modelLabel,
-  createdAt,
-  onFork,
-  message,
-  chatMessages = [],
   sources = NO_SOURCES,
-  showRunInfo = false,
+  onFork,
   hideActions = false,
+  footer,
 }: {
   text: string;
-  modelLabel?: string;
-  createdAt?: number;
-  onFork?: () => void;
-  message?: ChatMessage;
-  chatMessages?: ChatMessage[];
   sources?: ChatSource[];
-  showRunInfo?: boolean;
+  onFork?: () => void;
   hideActions?: boolean;
+  footer?: ReactNode;
 }) {
-  const t = useMessages();
-  const [copied, setCopied] = useState(false);
-  const runEnded = !hideActions;
   const { text: displayText, animatedFrom } = useThrottledText(
     text,
     STREAM_RENDER_THROTTLE_MS,
   );
   const streaming = displayText.length < text.length;
-  const outputSettled = runEnded && !streaming;
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timeout = window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
-    return () => window.clearTimeout(timeout);
-  }, [copied]);
-
-  function copyText() {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => setCopied(true))
-      .catch(() => undefined);
-  }
+  const outputSettled = !hideActions && !streaming;
 
   return (
     <div className={cn("assistant-text", streaming && "streaming")}>
@@ -204,40 +173,12 @@ export function AssistantText({
         settled={outputSettled}
         animatedFrom={animatedFrom}
       />
-      {outputSettled && (
-        <div className="assistant-actions">
-          <div className="message-actions assistant-action-buttons">
-            <IconTooltip label={copied ? t.common.copied : t.common.copy}>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={cn("copy-message", copied && "copied")}
-                aria-label={copied ? t.common.copied : t.common.copy}
-                onClick={copyText}
-              >
-                {copied ? <Check /> : <Copy />}
-              </Button>
-            </IconTooltip>
-            {onFork && (
-              <IconTooltip label={t.sidepanel.forkChat}>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="copy-message"
-                  aria-label={t.sidepanel.forkChat}
-                  onClick={onFork}
-                >
-                  <GitBranch />
-                </Button>
-              </IconTooltip>
-            )}
-            {showRunInfo && message && (
-              <MessageRunInfo message={message} chatMessages={chatMessages} />
-            )}
-          </div>
-          <AssistantModelMeta modelLabel={modelLabel} createdAt={createdAt} />
-        </div>
-      )}
+      {outputSettled &&
+        (footer === undefined ? (
+          <AnswerFooter text={text} onFork={onFork} />
+        ) : (
+          footer
+        ))}
     </div>
   );
 }
