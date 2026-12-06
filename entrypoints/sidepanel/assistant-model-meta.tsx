@@ -14,7 +14,7 @@ export function AssistantModelMeta({
   return (
     <span className="assistant-model-meta">
       {modelLabel && <span className="assistant-model-name">{modelLabel}</span>}
-      {time && <span>{modelLabel ? `· ${time}` : time}</span>}
+      {time && <span>{modelLabel ? `\u00a0· ${time}` : time}</span>}
     </span>
   );
 }

@@ -179,7 +179,7 @@ test(
         `title moved ${editing.textLeft - before.textLeft}px`,
       );
       assert.ok(
-        editing.rowHeight - before.rowHeight <= 3,
+        Math.abs(editing.rowHeight - before.rowHeight) <= 1,
         `row grew ${editing.rowHeight - before.rowHeight}px`,
       );
     } finally {
