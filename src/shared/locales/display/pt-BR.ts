@@ -207,7 +207,6 @@ export const displayPtBR: DisplayMessages = {
       }),
     },
     runSteps: plural({ one: "{count} etapa", other: "{count} etapas" }),
-    runFailed: plural({ one: "{count} com falha", other: "{count} com falha" }),
     tabTitles: {
       list: "Abas listadas",
       open: "Aba aberta",

@@ -87,11 +87,7 @@
 .tool-run-steps {
   font-weight: 500;
 }
-.tool-run-failed {
-  color: var(--destructive);
-  font-weight: 600;
-}
-:is(.tool-run-failed, .tool-run-phrases)::before {
+.tool-run-phrases::before {
   content: " · ";
   color: var(--muted-foreground);
   font-weight: 400;

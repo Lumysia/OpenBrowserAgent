@@ -4,6 +4,7 @@ import { formatCount, getMessages } from "../src/shared/i18n.ts";
 import { TOOL_NAME } from "../src/shared/tool-names.ts";
 import { sendComposer, typeComposer } from "./browser-composer.mjs";
 import { clickElement, pressKey } from "./cdp-input.mjs";
+import { setTimeout as delay } from "node:timers/promises";
 import { poll } from "./chromium.mjs";
 import {
   BROWSER_TEST_TIMEOUT,
@@ -19,6 +20,70 @@ const actLabel = t.sidepanel.tool[TOOL_NAME.act];
 const WAIT_MS = 4000;
 
 const list = (id) => ({ id, name: TOOL_NAME.tabs, args: { action: "list" } });
+
+async function think(response, toolResults, done) {
+  const chunk = (delta, finish_reason = null) =>
+    response.write(
+      `data: ${JSON.stringify({
+        id: "chat_fixture",
+        object: "chat.completion.chunk",
+        choices: [{ index: 0, delta, finish_reason }],
+      })}\n\n`,
+    );
+  response.writeHead(200, { "Content-Type": "text/event-stream" });
+  chunk({ reasoning_content: "Weighing which tab to look at" });
+  await delay(700);
+  chunk({ reasoning_content: " first." });
+  await delay(700);
+  chunk({ content: toolResults ? done : "Looking at the tabs." });
+  if (!toolResults)
+    chunk({
+      tool_calls: [
+        {
+          index: 0,
+          id: "k1",
+          type: "function",
+          function: { name: TOOL_NAME.tabs, arguments: '{"action":"list"}' },
+        },
+      ],
+    });
+  chunk({}, toolResults ? "stop" : "tool_calls");
+  response.end("data: [DONE]\n\n");
+}
+
+const sampleFrames = (panel) =>
+  panel.call(() => {
+    const ids = new WeakMap();
+    let next = 0;
+    const id = (node) => {
+      if (!ids.has(node)) ids.set(node, next++);
+      return ids.get(node);
+    };
+    const start = document.querySelectorAll(".message").length;
+    const frames = [];
+    window.__frames = frames;
+    const sample = () => {
+      const message = document.querySelectorAll(".message")[start + 1];
+      if (message)
+        frames.push(
+          [...message.children].map((child) => ({
+            id: id(child),
+            kind: child.classList.contains("tool-run")
+              ? "run"
+              : child.classList.contains("assistant-text")
+                ? "text"
+                : child.className,
+            state: child.dataset.state,
+            summary: child.querySelector(".tool-run-steps")?.textContent,
+            expanded: child
+              .querySelector(".ui-collapsible-trigger")
+              ?.getAttribute("aria-expanded"),
+          })),
+        );
+      if (!window.__stopFrames) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
 
 function scenario(request, baseUrl) {
   const messages = request.body.messages;
@@ -121,6 +186,16 @@ test(
           return;
         if (!request.url.startsWith("/v1/"))
           return response.writeHead(404).end();
+        const messages = request.body.messages;
+        const last = JSON.stringify(
+          messages.findLast((item) => item.role === "user")?.content || "",
+        );
+        if (last.includes("THINK"))
+          return think(
+            response,
+            messages.at(-1).role === "tool",
+            "THINK done.",
+          );
         reply(response, "openai", scenario(request, baseUrl));
       },
       storage: (url) => ({
@@ -174,7 +249,6 @@ test(
         folded.summary,
         [
           formatCount(steps.runSteps, 3),
-          formatCount(steps.runFailed, 1),
           formatCount(steps.runSummary.tabs, 3),
         ].join(""),
       );
@@ -205,9 +279,17 @@ test(
         "Checking the",
         "run",
         "Between the",
-        "call",
+        "run",
         "FOLD done.",
       ]);
+      assert.deepEqual(
+        await panel.call(() =>
+          [
+            ...document.querySelectorAll(".message:last-child .assistant-text"),
+          ].map((text) => text.querySelectorAll(".assistant-actions").length),
+        ),
+        [0, 0, 1],
+      );
 
       await panel.call(() =>
         document
@@ -277,6 +359,46 @@ test(
       assert.deepEqual(await toggleRun(panel, 1), ["conceal"]);
       await poll(async () => (await runState(panel, 1)).rows.length === 0);
       assert.equal((await runState(panel, 1)).expanded, "false");
+
+      await sampleFrames(panel);
+      await send("THINK please", "THINK done.");
+      await delay(300);
+      const frames = await panel.call(() => {
+        window.__stopFrames = true;
+        return window.__frames;
+      });
+      const seen = [];
+      for (const frame of frames) {
+        const ids = frame.map((item) => item.id);
+        assert.deepEqual(
+          ids,
+          [...ids].sort((a, b) => a - b),
+          JSON.stringify(frame),
+        );
+        for (const known of seen)
+          assert.ok(ids.includes(known), `node ${known} left the reply`);
+        seen.push(...ids.filter((item) => !seen.includes(item)));
+        assert.ok(
+          frame.every((item) => ["run", "text"].includes(item.kind)),
+          JSON.stringify(frame),
+        );
+      }
+      const thinking = frames.find((frame) => frame[0]?.kind === "run");
+      assert.deepEqual(
+        [thinking[0].summary, thinking[0].state, thinking[0].expanded],
+        [t.sidepanel.runInfo.reasoning, "loading", "false"],
+      );
+      const kinds = frames.at(-1).map((item) => item.kind);
+      assert.deepEqual(kinds, ["run", "text", "run", "text"]);
+      assert.deepEqual(
+        frames.at(-1).map((item) => item.summary),
+        [
+          t.sidepanel.runInfo.reasoning,
+          undefined,
+          formatCount(t.display.toolSteps.runSteps, 1),
+          undefined,
+        ],
+      );
     } finally {
       await session.close();
     }

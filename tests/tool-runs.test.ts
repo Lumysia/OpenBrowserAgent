@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  assistantSegments,
-  MIN_FOLDED_TOOL_CALLS,
-} from "../entrypoints/sidepanel/tool-runs";
+import { assistantSegments } from "../entrypoints/sidepanel/tool-runs";
 import {
   RUN_SUMMARY_PHRASES,
   toolRunSummary,
@@ -63,12 +60,18 @@ test("consecutive tool calls fold into one run that model text splits", () => {
   );
 });
 
-test("a single tool call stays its own fold, with its reasoning outside", () => {
-  assert.equal(MIN_FOLDED_TOOL_CALLS, 2);
+test("a single call and its reasoning fold into one run", () => {
   assert.deepEqual(
     shape([reasoning("r1"), tool("a", TOOL_NAME.read), text("t", "Done.")]),
-    ["r1", "a", "t"],
+    ["run(r1:r1,a)", "t"],
   );
+});
+
+test("reasoning alone folds into a run from its first part", () => {
+  assert.deepEqual(shape([reasoning("r1"), text("t", "Done.")]), [
+    "run(r1:r1)",
+    "t",
+  ]);
 });
 
 test("pinned calls stay open and split the run around them", () => {
@@ -100,15 +103,13 @@ test("empty text and hidden parts don't split a run", () => {
   );
 });
 
-test("the run key stays the first call's id while the run grows", () => {
-  const parts = [tool("a", TOOL_NAME.read), tool("b", TOOL_NAME.find)];
-  const before = assistantSegments(parts, never);
-  const after = assistantSegments(
-    [...parts, reasoning("r"), tool("c", TOOL_NAME.act)],
-    never,
-  );
-  assert.equal(before[0].type === "run" && before[0].key, "a");
-  assert.equal(after[0].type === "run" && after[0].key, "a");
+test("the run key stays the first part's id while the run grows", () => {
+  const keys = [
+    [reasoning("r")],
+    [reasoning("r"), tool("a", TOOL_NAME.read)],
+    [reasoning("r"), tool("a", TOOL_NAME.read), tool("b", TOOL_NAME.find)],
+  ].map((parts) => shape(parts)[0]);
+  assert.deepEqual(keys, ["run(r:r)", "run(r:r,a)", "run(r:r,a,b)"]);
 });
 
 test("a run summary names the three most frequent kinds", () => {

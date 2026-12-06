@@ -336,8 +336,7 @@ function SidepanelRoot() {
         cancelEditMessage: messageEdit.cancelEditMessage,
         resendMessage: (message, resent) =>
           send(message.content, resent, { resendMessage: message }),
-        forkMessage: (message, partId) =>
-          forkMessage(currentChat, message, partId),
+        forkMessage: (message) => forkMessage(currentChat, message),
         replaceAttachment: attachments.replaceUploadedAttachment,
         answerQuestion: (toolCallId, answers) =>
           currentChat &&

@@ -2,22 +2,13 @@ import { Brain } from "lucide-react";
 import type { ReactNode } from "react";
 import { STREAM_RENDER_THROTTLE_MS } from "../../src/shared/config";
 import type {
-  ChatMessage,
   ChatPart,
   ChatSource,
   QuestionToolAnswer,
 } from "../../src/shared/types";
 import { isToolPartType } from "../../src/shared/types";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "../../src/ui/components";
 import { MarkdownContent } from "./markdown-content";
-import { AnswerFooter } from "./answer-footer";
 import { ToolPart } from "./tool-part";
-import { foldStateKey } from "./use-fold-state";
 import { useThrottledText } from "./use-throttled-text";
 import { cn } from "../../src/ui/utils";
 import { useMessages } from "../../src/ui/messages";
@@ -64,8 +55,6 @@ function AssistantSummaryCard({ part }: { part: ChatPart }) {
 export function AssistantPart({
   part,
   sources,
-  onFork,
-  message,
   onSelectChat,
   chatExists,
   onAnswerQuestion,
@@ -74,8 +63,6 @@ export function AssistantPart({
 }: {
   part: ChatPart;
   sources: ChatSource[];
-  onFork?: () => void;
-  message: ChatMessage;
   onSelectChat?: (chatId: string) => void;
   chatExists: (chatId: string) => boolean;
   onAnswerQuestion?: (
@@ -90,14 +77,11 @@ export function AssistantPart({
       <ToolPart
         part={part}
         runEnded={runEnded}
-        foldKey={foldStateKey(message.id, part.id)}
         onSelectChat={onSelectChat}
         chatExists={chatExists}
         onAnswerQuestion={onAnswerQuestion}
       />
     );
-  if (part.type === "reasoning" && part.text?.trim())
-    return <AssistantReasoning text={part.text} />;
   if (part.type === "summary" && (part.text?.trim() || part.error))
     return <AssistantSummaryCard part={part} />;
   if (part.type === "text" && part.text?.trim())
@@ -105,7 +89,6 @@ export function AssistantPart({
       <AssistantText
         text={part.text}
         sources={sources}
-        onFork={onFork}
         hideActions={!runEnded}
         footer={footer}
       />
@@ -113,47 +96,14 @@ export function AssistantPart({
   return null;
 }
 
-function AssistantReasoning({ text }: { text: string }) {
-  const t = useMessages();
-  const { text: displayText } = useThrottledText(
-    text,
-    STREAM_RENDER_THROTTLE_MS,
-  );
-  const streaming = displayText.length < text.length;
-  return (
-    <Accordion type="single" collapsible className="assistant-reasoning">
-      <AccordionItem value="reasoning">
-        <AccordionTrigger className="assistant-reasoning-trigger">
-          <span>
-            <Brain size={14} />
-            {t.sidepanel.runInfo.reasoning}
-          </span>
-        </AccordionTrigger>
-        <AccordionContent>
-          <div
-            className={cn(
-              "assistant-reasoning-body ui-selectable",
-              streaming && "streaming",
-            )}
-          >
-            {displayText}
-          </div>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}
-
 export function AssistantText({
   text,
   sources = NO_SOURCES,
-  onFork,
   hideActions = false,
   footer,
 }: {
   text: string;
   sources?: ChatSource[];
-  onFork?: () => void;
   hideActions?: boolean;
   footer?: ReactNode;
 }) {
@@ -173,12 +123,7 @@ export function AssistantText({
         settled={outputSettled}
         animatedFrom={animatedFrom}
       />
-      {outputSettled &&
-        (footer === undefined ? (
-          <AnswerFooter text={text} onFork={onFork} />
-        ) : (
-          footer
-        ))}
+      {outputSettled && footer}
     </div>
   );
 }

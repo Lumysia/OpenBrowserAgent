@@ -22,3 +22,16 @@ function assistantPartText(message: ChatMessage) {
     .join("")
     .trim();
 }
+
+export function assistantReplyText(message: ChatMessage) {
+  if (message.role !== "assistant") return "";
+  return [
+    assistantMessageContentFallback(message),
+    ...(message.parts || [])
+      .filter((part) => part.type === "text")
+      .map((part) => part.text || ""),
+  ]
+    .map((text) => text.trim())
+    .filter(Boolean)
+    .join("\n\n");
+}

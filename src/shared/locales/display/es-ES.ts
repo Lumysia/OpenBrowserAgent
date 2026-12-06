@@ -211,7 +211,6 @@ export const displayEsES: DisplayMessages = {
       other: plural({ one: "{count} paso más", other: "{count} pasos más" }),
     },
     runSteps: plural({ one: "{count} paso", other: "{count} pasos" }),
-    runFailed: plural({ one: "{count} con error", other: "{count} con error" }),
     tabTitles: {
       list: "Pestañas listadas",
       open: "Pestaña abierta",

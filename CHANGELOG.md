@@ -6,6 +6,12 @@ What changed in each release. The release workflow publishes the section for the
 
 - The models you can add to a provider now come from the provider's own server: they are fetched as soon as the key or sign-in is there, kept on the device, and refreshed with **Fetch models**, with Pi's catalog filling in names. Only when the server doesn't answer does the list fall back to the catalog, and a provider signed in with a ChatGPT plan falls back to the models a plan can use instead of the whole API list, so models like o3 no longer show up for it. Models you already added stay.
 
+- A reply has one row of actions, after the whole reply: the short notes the agent writes between its steps no longer get their own copy and branch buttons. Copy takes the whole reply's text, and branch starts a new chat from the whole reply.
+
+- The folded line for a group of tool steps no longer counts the steps that didn't work in red ("1 failed"): an agent moving past a page that wouldn't load is ordinary. Open the group to see each step, with a failed one still marked in red.
+
+- Thinking goes straight into the folded line from its first word instead of showing on its own and then jumping into the tool group once tools follow, and a single tool call folds into the same one-line group as several ("1 step · read 1 page"). Thinking with no tool calls after it gets its own folded line that opens to the text.
+
 ## 0.4.0-alpha.7 - 2026-12-06
 
 - The agent is no longer told how many tool steps it has left or nudged towards one tool over another. Its instructions are about a quarter shorter, the **Max tool steps** limit stays as a hard stop but now starts at 100 instead of 50 (one still at 50 moves to 100; any other value you set is kept), the page-reading helper is described plainly instead of "call this first", a sub-agent's full answer comes back instead of a summary of it, and the built-in Fill a form and Tidy tabs skills keep their rules and drop their step-by-step choreography.

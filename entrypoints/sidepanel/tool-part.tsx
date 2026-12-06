@@ -13,30 +13,17 @@ import {
   toolPartIcon,
   type ToolPartActions,
 } from "./tool-detail";
-import { ToolFoldCard } from "./tool-fold";
-import { isPinnedTool, toolView } from "./tool-view";
+import { toolView } from "./tool-view";
 
 export function ToolPart({
   part,
   runEnded = false,
-  foldKey,
   ...actions
 }: {
   part: ChatPart;
   runEnded?: boolean;
-  foldKey: string;
 } & ToolPartActions) {
   if (!isToolPartType(part.type)) return null;
-  if (!isPinnedTool(part, runEnded))
-    return (
-      <ToolFoldCard
-        key={foldKey}
-        part={part}
-        runEnded={runEnded}
-        foldKey={foldKey}
-        {...actions}
-      />
-    );
   return <ToolCard part={part} runEnded={runEnded} {...actions} />;
 }
 

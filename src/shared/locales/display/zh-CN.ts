@@ -159,7 +159,6 @@ export const displayZhCN: DisplayMessages = {
       other: plural({ other: "执行了其他 {count} 个步骤" }),
     },
     runSteps: plural({ other: "{count} 步" }),
-    runFailed: plural({ other: "{count} 步失败" }),
     tabTitles: {
       list: "列出了标签页",
       open: "打开了标签页",

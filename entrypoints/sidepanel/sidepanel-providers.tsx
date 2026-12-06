@@ -57,7 +57,7 @@ type ChatState = {
   editMessage: MessageAttachmentHandler;
   cancelEditMessage: () => void;
   resendMessage: MessageAttachmentHandler;
-  forkMessage: (message: ChatMessage, partId?: string) => void;
+  forkMessage: (message: ChatMessage) => void;
   replaceAttachment: ReplaceAttachmentHandler;
   answerQuestion: (toolCallId: string, answers: QuestionToolAnswer[]) => void;
   continueChat: () => void;

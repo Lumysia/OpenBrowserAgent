@@ -167,7 +167,6 @@ export const displayKo: DisplayMessages = {
       other: plural({ other: "기타 단계 {count}개 실행" }),
     },
     runSteps: plural({ other: "{count}단계" }),
-    runFailed: plural({ other: "{count}개 실패" }),
     tabTitles: {
       list: "탭 목록을 확인함",
       open: "탭을 엶",
