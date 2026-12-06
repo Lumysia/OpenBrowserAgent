@@ -32,13 +32,13 @@ type FoldItem = ToolItem | { type: "reasoning"; part: ChatPart };
 export function ToolRun({
   parts,
   runEnded,
-  thinking,
+  active,
   messageId,
   ...actions
 }: {
   parts: ChatPart[];
   runEnded: boolean;
-  thinking: boolean;
+  active: boolean;
   messageId: string;
 } & ToolPartActions) {
   const t = useMessages();
@@ -50,15 +50,13 @@ export function ToolRun({
   const calls = items.filter((item): item is ToolItem => item.type === "tool");
   const [open, setOpen] = useFoldState(
     foldStateKey(messageId, "run", parts[0].id),
+    active,
   );
   const streamingReasoning =
-    thinking && items.at(-1)?.type === "reasoning"
+    active && items.at(-1)?.type === "reasoning"
       ? items.at(-1)?.part
       : undefined;
   const live = runEnded ? [] : calls.filter((item) => item.view.loading);
-  const folded = items.filter(
-    (item) => item.type !== "tool" || !live.includes(item),
-  );
   const settledCalls = calls.filter((item) => !live.includes(item));
   const summarized = settledCalls.length ? settledCalls : calls;
   const summary = calls.length
@@ -85,13 +83,14 @@ export function ToolRun({
       key={item.part.id}
       item={item}
       foldKey={foldStateKey(messageId, item.part.id)}
-      streaming={item.part === streamingReasoning}
+      active={item.part === streamingReasoning}
       {...actions}
     />
   );
   return (
     <div
       className="tool-card tool-run"
+      data-active={active || undefined}
       data-state={
         live.length || streamingReasoning ? UI_STATE.loading : UI_STATE.done
       }
@@ -114,40 +113,9 @@ export function ToolRun({
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          {calls.length ? (
-            <div className="tool-run-list">{folded.map(row)}</div>
-          ) : (
-            <FoldDetail>
-              <ReasoningText
-                text={items.map((item) => item.part.text?.trim()).join("\n\n")}
-                streaming={!!streamingReasoning}
-              />
-            </FoldDetail>
-          )}
+          <div className="tool-run-list">{items.map(row)}</div>
         </CollapsibleContent>
       </Collapsible>
-      {!!live.length && (
-        <div className="tool-run-list tool-run-live">{live.map(row)}</div>
-      )}
-    </div>
-  );
-}
-
-function ReasoningText({
-  text,
-  streaming,
-}: {
-  text: string;
-  streaming: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "tool-fold-reasoning ui-selectable",
-        streaming && "streaming",
-      )}
-    >
-      {text}
     </div>
   );
 }
@@ -155,11 +123,11 @@ function ReasoningText({
 function FoldRow({
   item,
   foldKey,
-  streaming = false,
+  active = false,
   ...actions
-}: { item: FoldItem; foldKey: string; streaming?: boolean } & ToolPartActions) {
+}: { item: FoldItem; foldKey: string; active?: boolean } & ToolPartActions) {
   const t = useMessages();
-  const [open, setOpen] = useFoldState(foldKey);
+  const [open, setOpen] = useFoldState(foldKey, active);
   const tool = item.type === "tool" ? item.view : undefined;
   const text = item.part.text?.trim() || "";
   return (
@@ -192,7 +160,14 @@ function FoldRow({
             </FoldDetail>
           ) : (
             <FoldDetail>
-              <ReasoningText text={text} streaming={streaming} />
+              <div
+                className={cn(
+                  "tool-fold-reasoning ui-selectable",
+                  active && "streaming",
+                )}
+              >
+                {text}
+              </div>
             </FoldDetail>
           )}
         </CollapsibleContent>

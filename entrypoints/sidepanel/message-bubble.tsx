@@ -187,7 +187,7 @@ export function MessageBubble({
                 key={segment.key}
                 parts={segment.parts}
                 runEnded={runEnded}
-                thinking={!runEnded && segment === lastSegment}
+                active={!runEnded && segment === lastSegment}
                 messageId={message.id}
                 onSelectChat={onSelectChat}
                 chatExists={chatExists}

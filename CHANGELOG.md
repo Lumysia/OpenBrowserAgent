@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- A group of tool steps stays open while it runs, with each step showing up as a row as it starts, and folds to its one-line summary once the reply moves on or ends. Steps no longer flash up below the folded line and vanish. A group you open or close yourself while it runs stays that way.
+
 ## 0.4.0-alpha.8 - 2026-12-06
 
 - The models you can add to a provider now come from the provider's own server: they are fetched as soon as the key or sign-in is there, kept on the device, and refreshed with **Fetch models**, with Pi's catalog filling in names. Only when the server doesn't answer does the list fall back to the catalog, and a provider signed in with a ChatGPT plan falls back to the models a plan can use instead of the whole API list, so models like o3 no longer show up for it. Models you already added stay.

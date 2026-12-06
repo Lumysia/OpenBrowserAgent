@@ -105,15 +105,8 @@
 .tool-fold-row {
   min-width: 0;
 }
-.tool-run-live {
+.tool-run[data-active] .tool-run-list > .tool-fold-row {
   --enter-y: 4px;
-  border-left-color: color-mix(
-    in oklab,
-    var(--accent-strong) 30%,
-    var(--border)
-  );
-}
-.tool-run-live .tool-fold-row {
   animation: enter var(--duration-base) var(--ease-out) backwards;
 }
 .tool-run-list .tool-fold-trigger {
