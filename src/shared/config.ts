@@ -40,7 +40,6 @@ export const AUTO_SCROLL_AT_BOTTOM_PX = 2;
 export const AUTO_SCROLL_SUBPIXEL_PX = 1;
 export const AUTO_SCROLL_STREAM_THROTTLE_MS = 180;
 export const ESTIMATED_CHARS_PER_TOKEN = 3.5;
-export const ESTIMATED_IMAGE_CHARS = 4_800;
 
 export const QUICK_TASK_CONCURRENCY = 4;
 

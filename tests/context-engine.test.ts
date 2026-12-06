@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { JsonObject } from "@earendil-works/pi-ai";
 import { createContextEngine } from "../src/background/context/engine";
+import { SPENT_IMAGE } from "../src/background/context/images";
 import { contextLimits } from "../src/background/context/policy";
 import { assistantMessage, piModel } from "../src/background/pi-provider";
 import { textSlice } from "../src/background/tools/read-text";
@@ -322,40 +323,43 @@ const imageCount = (view: AgentMessage[]) =>
       : [],
   ).length;
 
-test("screenshots stay until a masking batch, which keeps the newest three and replaces the rest with a note", async () => {
-  const { engine, messages, turn } = run();
-  for (let shot = 1; shot <= 4; shot++)
-    await turn(`shot ${shot}`, {}, "", "screenshot", true);
-  const early = await engine.transform(messages);
-  assert.equal(imageCount(early), 4);
-  assert.doesNotMatch(JSON.stringify(early), /earlier image was removed/);
-  for (let shot = 5; shot <= 12; shot++)
-    await turn(`shot ${shot}`, {}, "", "screenshot", true);
-  const batched = await engine.transform(messages);
-  assert.equal(imageCount(batched), 3);
-  assert.match(JSON.stringify(batched), /earlier image was removed/);
-  await turn("shot 13", {}, "", "screenshot", true);
-  const next = await engine.transform(messages);
-  assert.equal(imageCount(next), 4);
-  assert.deepEqual(
-    next.slice(0, batched.length).map((message) => JSON.stringify(message)),
-    batched.map((message) => JSON.stringify(message)),
+const screenshotsOf = (view: AgentMessage[]) =>
+  view.filter(
+    (message) =>
+      message.role === "toolResult" && message.toolName === "screenshot",
   );
+
+test("a screenshot reaches the very next model call and is a text stub after the model answered it", async () => {
+  const { engine, messages, turn } = run();
+  await turn("Tab 1: shot 1", {}, "", "screenshot", true);
+  const next = await engine.transform(messages);
+  assert.equal(imageCount(next), 1);
+  assert.equal(resultText(next.at(-1)), "Tab 1: shot 1");
+  await turn("Tab 1: shot 2", {}, "Looking at it.", "screenshot", true);
+  const after = await engine.transform(messages);
+  assert.equal(imageCount(after), 1);
+  const [first, second] = screenshotsOf(after);
+  assert.equal(resultText(first), `Tab 1: shot 1\n${SPENT_IMAGE}`);
+  assert.ok(
+    first.role === "toolResult" &&
+      first.content.every((part) => part.type === "text"),
+  );
+  assert.equal(resultText(second), "Tab 1: shot 2");
 });
 
-test("every screenshot of the latest parallel batch reaches the model", async () => {
+test("every screenshot of the latest parallel batch reaches the model, older ones are stubs", async () => {
   const { engine, messages, turn } = run();
   await turn("older", {}, "", "screenshot", true);
   messages.push({
     ...assistantMessage(model),
-    content: [1, 2].map((tabId) => ({
+    content: [1, 2, 3, 4, 5].map((tabId) => ({
       type: "toolCall" as const,
       id: `shot-${tabId}`,
       name: "screenshot",
       arguments: { tabId },
     })),
   });
-  for (const tabId of [1, 2])
+  for (const tabId of [1, 2, 3, 4, 5])
     messages.push({
       role: "toolResult",
       toolCallId: `shot-${tabId}`,
@@ -367,38 +371,61 @@ test("every screenshot of the latest parallel batch reaches the model", async ()
       isError: false,
       timestamp: 0,
     });
-  assert.equal(imageCount(await engine.transform(messages)), 3);
+  const view = await engine.transform(messages);
+  assert.equal(imageCount(view.slice(-5)), 5);
+  assert.equal(imageCount(view), 5);
+  assert.equal(resultText(screenshotsOf(view)[0]), `older\n${SPENT_IMAGE}`);
 });
 
-test("a batch of five screenshots all reach the model, even with older ones to drop", async () => {
+test("images the user sent stay through any number of steps", async () => {
   const { engine, messages, turn } = run();
-  for (let shot = 1; shot <= 8; shot++)
-    await turn(`shot ${shot}`, {}, "", "screenshot", true);
-  messages.push({
-    ...assistantMessage(model),
-    content: [1, 2, 3, 4, 5].map((tabId) => ({
-      type: "toolCall" as const,
-      id: `wide-${tabId}`,
-      name: "screenshot",
-      arguments: { tabId },
-    })),
+  messages.splice(2, 0, {
+    role: "user",
+    content: [
+      { type: "text", text: "Compare with this" },
+      { type: "image", data: "AA==", mimeType: "image/png" },
+    ],
+    timestamp: 0,
   });
-  for (const tabId of [1, 2, 3, 4, 5])
-    messages.push({
-      role: "toolResult",
-      toolCallId: `wide-${tabId}`,
-      toolName: "screenshot",
-      content: [
-        { type: "text", text: `Tab ${tabId}` },
-        { type: "image", data: "AA==", mimeType: "image/png" },
-      ],
-      isError: false,
-      timestamp: 0,
-    });
+  for (let shot = 1; shot <= 12; shot++)
+    await turn(`shot ${shot}`, {}, "", "screenshot", true);
   const view = await engine.transform(messages);
-  const latest = view.slice(-5);
-  assert.equal(imageCount(latest), 5);
-  assert.equal(imageCount(view), 5);
+  const sent = view.filter((message) => message.role === "user");
+  assert.equal(
+    sent.flatMap((message) =>
+      typeof message.content === "string"
+        ? []
+        : message.content.filter((part) => part.type === "image"),
+    ).length,
+    1,
+  );
+  assert.equal(imageCount(view), 1);
+});
+
+test("images are stubbed one step after they were shown, whatever the context size", async () => {
+  const { engine, messages, turn } = run(1_000_000);
+  for (let shot = 1; shot <= 40; shot++) {
+    await turn(`shot ${shot}`, {}, "", "screenshot", true);
+    assert.equal(imageCount(await engine.transform(messages)), 1);
+  }
+});
+
+test("a stubbed screenshot never changes again, so the request prefix before the latest step is byte-identical", async () => {
+  const { engine, messages, turn } = run();
+  let previous: AgentMessage[] = [];
+  for (let step = 1; step <= 14; step++) {
+    if (step % 3 === 0) await turn(page(step, 700));
+    else await turn(`shot ${step}`, {}, "", "screenshot", true);
+    const view = await engine.transform(messages);
+    const answered = previous.findLastIndex(
+      (message) => message.role === "assistant",
+    );
+    assert.deepEqual(
+      view.slice(0, answered + 1).map((message) => JSON.stringify(message)),
+      previous.slice(0, answered + 1).map((message) => JSON.stringify(message)),
+    );
+    previous = view;
+  }
 });
 
 test("old editPage arguments shrink with the masking batch, newer ones stay", async () => {

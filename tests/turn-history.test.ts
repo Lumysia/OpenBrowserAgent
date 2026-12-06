@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Message } from "@earendil-works/pi-ai";
+import { SPENT_IMAGE } from "../src/background/context/images";
 import { historyMessages } from "../src/background/context/history";
 import type { RestoredOutput } from "../src/background/context/tool-outputs";
 import { piModel } from "../src/background/pi-provider";
@@ -172,7 +173,7 @@ test("an earlier turn replays its tool calls and their results in full, in order
     results[1].role === "toolResult" &&
       results[1].content.every((part) => part.type === "text"),
   );
-  assert.match(texts(results[1]), /earlier image was removed/);
+  assert.equal(texts(results[1]), `Tab 7: Messenger\n${SPENT_IMAGE}`);
   assert.equal(results[3].role === "toolResult" && results[3].isError, true);
   assert.match(texts(results[4]), /meow ✓ delivered/);
   assert.match(texts(messages[1]), /^Looking\./);
