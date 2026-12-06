@@ -66,5 +66,9 @@ export function ProviderAdvanced({
     />,
   ];
   if (!styles.length && !baseUrlHere && !hasThinkingSwitch(value)) return null;
-  return <Disclosure label={t.options.advanced}>{fields}</Disclosure>;
+  return (
+    <Disclosure label={t.options.advanced} triggerClassName="ui-button-flush">
+      {fields}
+    </Disclosure>
+  );
 }

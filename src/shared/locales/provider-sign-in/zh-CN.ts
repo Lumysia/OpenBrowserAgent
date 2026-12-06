@@ -16,7 +16,7 @@ export const providerSignInZhCN: ProviderSignInLocaleMessages = {
   signOut: "退出登录",
   failed: "登录失败：{message}",
   signedOut: "你已退出 {name}。登录后即可使用你的订阅。",
-  fetchNeedsSignIn: "先在上方登录，再获取更多模型。",
+  fetchNeedsSignIn: "登录后即可获取更多模型。",
   keysOffHint:
     "其他设备会要求你重新登录。在“同步”设置里打开“密钥”，就能和它们共用这次登录。",
 };

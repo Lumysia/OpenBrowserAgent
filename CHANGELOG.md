@@ -5,6 +5,8 @@ What changed in each release. The release workflow publishes the section for the
 ## Unreleased
 
 - Small layout fixes: renaming a chat edits the title in place without moving it or growing the row; the model and time under an answer sit next to its buttons on one line, shortening a long model name rather than wrapping; badges on provider cards no longer break across lines in a narrow window; the Data types choice in Settings → Troubleshooting wraps onto rows instead of squeezing its labels; and "Advanced", "Sources" and other show/hide toggles line up with the text around them.
+- A reply that fails because a plan, credit or quota ran out no longer says to try again in a few minutes. The notice says what ran out: a plan's usage limit (with the time it resets, when the provider says so), a workspace limit that only the workspace admin can raise, or the credit or quota of an API account such as OpenAI or OpenRouter. For a ChatGPT plan it offers **Manage usage**; the other providers get the text alone. Ordinary rate limits keep their "try again" wording.
+- On the AI provider page, the models column says "Sign in to fetch more models" without pointing up or down, since the sign-in button can sit beside it, and **Withdraw permission** and **Advanced** line up with the field labels instead of sitting a little to the right.
 
 ## 0.4.0-alpha.6 - 2026-12-05
 

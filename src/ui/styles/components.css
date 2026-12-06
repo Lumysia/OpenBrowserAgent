@@ -62,14 +62,19 @@
   background: color-mix(in oklab, var(--destructive) 10%, var(--card));
 }
 .ui-button-md {
+  --button-inset: 13px;
   height: 36px;
-  padding: 0 13px;
+  padding: 0 var(--button-inset);
   font-size: var(--text-base);
 }
 .ui-button-sm {
+  --button-inset: 10px;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 var(--button-inset);
   font-size: var(--text-sm);
+}
+.ui-button-flush {
+  margin-inline-start: calc(-1 * (var(--button-inset, 0px) + 1px));
 }
 .ui-button-icon {
   width: 34px;

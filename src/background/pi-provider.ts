@@ -326,6 +326,7 @@ export function createProviderStream(
                 drops.dropped(),
               response,
               unreachable: drops.unreachable(),
+              errorBody: await drops.errorBody(),
             };
           started = true;
           reply.push(event);

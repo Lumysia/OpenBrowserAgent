@@ -44,6 +44,7 @@ export function ProviderConsentField({
         <Button
           variant="ghost"
           size="sm"
+          className="ui-button-flush"
           onClick={() => onDraftChange(withProviderConsent(draft, false))}
         >
           {t.providerConsent.withdraw}

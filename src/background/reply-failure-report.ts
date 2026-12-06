@@ -15,11 +15,14 @@ export function failedAfterEnd(
 ): ReplyFailure | undefined {
   if (ended.ending.type !== "error" || ended.ending.reason !== "error")
     return undefined;
-  return failureOfResponse(ended, {
-    providerId: configuration.providerId,
-    signIn: configuration.signIn,
-    keyless: providerType(configuration.provider).keyless,
-  });
+  return failureOfResponse(
+    { ...ended, body: ended.errorBody },
+    {
+      providerId: configuration.providerId,
+      signIn: configuration.signIn,
+      keyless: providerType(configuration.provider).keyless,
+    },
+  );
 }
 
 export function failedBeforeRequest(

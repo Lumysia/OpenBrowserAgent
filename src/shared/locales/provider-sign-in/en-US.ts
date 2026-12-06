@@ -14,7 +14,7 @@ export const providerSignInEnUS = {
   signOut: "Sign out",
   failed: "Couldn’t sign in: {message}",
   signedOut: "You’re signed out of {name}. Sign in to use your plan.",
-  fetchNeedsSignIn: "Sign in above to fetch more models.",
+  fetchNeedsSignIn: "Sign in to fetch more models.",
   keysOffHint:
     "Your other devices will ask you to sign in. Turn on Keys in Sync settings to share this sign-in with them.",
 };

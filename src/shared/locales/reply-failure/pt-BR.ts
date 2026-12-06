@@ -10,6 +10,13 @@ export const replyFailurePtBR: ReplyFailureLocaleMessages = {
     "{name} está limitando as solicitações agora. Tente de novo em alguns minutos.",
   rateLimitedAt:
     "{name} está limitando as solicitações agora. Tente de novo depois das {time}.",
+  quotaPlan: "Você atingiu o limite de uso de {name}.",
+  quotaPlanResets:
+    "Você atingiu o limite de uso de {name}. Próxima redefinição: {time}.",
+  quotaWorkspace:
+    "O espaço de trabalho de {name} atingiu o limite de uso. Peça ao administrador para aumentá-lo.",
+  quotaCredit:
+    "O crédito ou a cota de {name} acabou. Adicione crédito ou confira seu plano no site e tente de novo.",
   unavailable:
     "{name} teve um problema do lado dele. Tente de novo daqui a pouco.",
   offline:

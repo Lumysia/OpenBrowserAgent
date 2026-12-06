@@ -210,7 +210,10 @@ export function ModelList({
                 }
               />
             </Label>
-            <Disclosure label={t.options.advanced}>
+            <Disclosure
+              label={t.options.advanced}
+              triggerClassName="ui-button-flush"
+            >
               <Label>
                 {t.options.modelContextLength}
                 <Input

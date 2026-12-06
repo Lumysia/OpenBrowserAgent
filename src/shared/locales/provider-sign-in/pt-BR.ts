@@ -16,7 +16,7 @@ export const providerSignInPtBR: ProviderSignInLocaleMessages = {
   signOut: "Sair",
   failed: "Não foi possível entrar: {message}",
   signedOut: "Você saiu de {name}. Entre para usar seu plano.",
-  fetchNeedsSignIn: "Entre acima para obter mais modelos.",
+  fetchNeedsSignIn: "Entre para obter mais modelos.",
   keysOffHint:
     "Seus outros dispositivos vão pedir login. Ative «Chaves» nas configurações de sincronização para compartilhar este login com eles.",
 };

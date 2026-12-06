@@ -1,6 +1,29 @@
+import { QUOTA_STATUSES } from "../shared/quota-error";
+
+const ERROR_BODY_LIMIT = 16384;
+
+async function readErrorBody(response: Response): Promise<unknown> {
+  try {
+    const reader = response.body?.getReader();
+    if (!reader) return undefined;
+    const decoder = new TextDecoder();
+    let text = "";
+    while (text.length < ERROR_BODY_LIMIT) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value, { stream: true });
+    }
+    void reader.cancel().catch(() => undefined);
+    return text.length > ERROR_BODY_LIMIT ? undefined : JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
   let dropped = false;
   let unreachable = false;
+  let errorBody: Promise<unknown> | undefined;
   const watching: typeof fetch = async (input, init) => {
     const signal =
       init?.signal ?? (input instanceof Request ? input.signal : undefined);
@@ -8,6 +31,9 @@ export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
       if (error instanceof TypeError && !signal?.aborted) unreachable = true;
       throw error;
     });
+    errorBody = QUOTA_STATUSES.includes(response.status)
+      ? readErrorBody(response.clone())
+      : undefined;
     if (!response.ok || !response.body) return response;
     return withBodyFailure(response, (error) => {
       if (error instanceof TypeError && !signal?.aborted) dropped = true;
@@ -17,6 +43,7 @@ export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
     fetch: watching,
     dropped: () => dropped,
     unreachable: () => unreachable,
+    errorBody: async () => errorBody,
   };
 }
 
