@@ -11,6 +11,10 @@
   overflow-x: hidden;
   overflow-y: auto;
   overflow-anchor: none;
+  transition: padding-bottom var(--duration-base) var(--ease-standard);
+}
+.sidepanel.typing .messages {
+  padding-bottom: calc(var(--space-3) + var(--typing-row-height));
 }
 .messages-content {
   display: flex;

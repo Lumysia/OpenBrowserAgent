@@ -1,10 +1,11 @@
 .composer {
+  --composer-inset: 10px;
   position: sticky;
   bottom: 0;
   z-index: var(--z-composer);
   display: grid;
   gap: 10px;
-  padding: 10px 10px 12px;
+  padding: var(--composer-inset) var(--composer-inset) 12px;
 }
 .composer-box {
   position: relative;
@@ -193,6 +194,11 @@
 }
 
 .typing-row {
+  position: absolute;
+  bottom: 100%;
+  left: var(--composer-inset);
+  right: var(--composer-inset);
+  height: var(--typing-row-height);
   display: flex;
   align-items: center;
   pointer-events: none;
