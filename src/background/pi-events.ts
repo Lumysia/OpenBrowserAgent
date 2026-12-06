@@ -146,76 +146,80 @@ export function createEventHandler(
       if (replacesEarlierAttempt(event.message)) discardStep();
       for (const [id, type] of openParts) chunk({ type, id });
       openParts.clear();
-      if (event.message.content.length) {
-        const thinkingLevel = (
-          event.message as { providerThinkingLevel?: string }
-        ).providerThinkingLevel;
-        post({
-          type: "messageReplay",
-          messageId: assistantId,
-          assistant: {
-            provider: event.message.provider,
-            api: event.message.api,
-            model: event.message.model,
-            step: turnId,
-            ...(thinkingLevel !== undefined ? { thinkingLevel } : {}),
-          },
-        });
-        for (const [contentIndex, block] of event.message.content.entries()) {
-          if (block.type === "thinking") {
-            if (!block.thinkingSignature && !block.redacted && !block.thinking)
-              continue;
-            const id = `${turnId}:${contentIndex}`;
-            stepParts.add(id);
-            chunk({
-              type: AI_TEXT_CHUNK_TYPE.partReplay,
-              id,
-              partType: "reasoning",
-              step: turnId,
-              text: block.thinking,
-              ...(block.thinkingSignature !== undefined
-                ? { signature: block.thinkingSignature }
-                : {}),
-              ...(block.redacted ? { redacted: true } : {}),
-            });
-          } else if (block.type === "text") {
-            if (block.textSignature === undefined && !block.text) continue;
-            const id = `${turnId}:${contentIndex}`;
-            stepParts.add(id);
-            chunk({
-              type: AI_TEXT_CHUNK_TYPE.partReplay,
-              id,
-              partType: "text",
-              step: turnId,
-              text: block.text,
-              ...(block.textSignature !== undefined
-                ? { signature: block.textSignature }
-                : {}),
-            });
-          } else if (block.type === "toolCall") {
-            if (!block.id || !block.name) continue;
-            stepParts.add(block.id);
-            chunk({
-              type: AI_TEXT_CHUNK_TYPE.partReplay,
-              id: block.id,
-              partType: toolPartType(block.name),
-              toolName: block.name,
-              step: turnId,
-              input: block.arguments,
-              rawInput: block.arguments,
-              ...(block.thoughtSignature !== undefined
-                ? { signature: block.thoughtSignature }
-                : {}),
-              ...(block.namespace !== undefined
-                ? { namespace: block.namespace }
-                : {}),
-            });
-          }
-        }
-      }
       const stopReason = STOP_REASONS[event.message.stopReason];
       if (pendingRequests > 0) {
         pendingRequests--;
+        if (event.message.content.length) {
+          const thinkingLevel = (
+            event.message as { providerThinkingLevel?: string }
+          ).providerThinkingLevel;
+          post({
+            type: "messageReplay",
+            messageId: assistantId,
+            assistant: {
+              provider: event.message.provider,
+              api: event.message.api,
+              model: event.message.model,
+              step: turnId,
+              ...(thinkingLevel !== undefined ? { thinkingLevel } : {}),
+            },
+          });
+          for (const [contentIndex, block] of event.message.content.entries()) {
+            if (block.type === "thinking") {
+              if (
+                !block.thinkingSignature &&
+                !block.redacted &&
+                !block.thinking
+              )
+                continue;
+              const id = `${turnId}:${contentIndex}`;
+              stepParts.add(id);
+              chunk({
+                type: AI_TEXT_CHUNK_TYPE.partReplay,
+                id,
+                partType: "reasoning",
+                step: turnId,
+                text: block.thinking,
+                ...(block.thinkingSignature !== undefined
+                  ? { signature: block.thinkingSignature }
+                  : {}),
+                ...(block.redacted ? { redacted: true } : {}),
+              });
+            } else if (block.type === "text") {
+              if (block.textSignature === undefined && !block.text) continue;
+              const id = `${turnId}:${contentIndex}`;
+              stepParts.add(id);
+              chunk({
+                type: AI_TEXT_CHUNK_TYPE.partReplay,
+                id,
+                partType: "text",
+                step: turnId,
+                text: block.text,
+                ...(block.textSignature !== undefined
+                  ? { signature: block.textSignature }
+                  : {}),
+              });
+            } else if (block.type === "toolCall") {
+              if (!block.id || !block.name) continue;
+              stepParts.add(block.id);
+              chunk({
+                type: AI_TEXT_CHUNK_TYPE.partReplay,
+                id: block.id,
+                partType: toolPartType(block.name),
+                toolName: block.name,
+                step: turnId,
+                input: block.arguments,
+                rawInput: block.arguments,
+                ...(block.thoughtSignature !== undefined
+                  ? { signature: block.thoughtSignature }
+                  : {}),
+                ...(block.namespace !== undefined
+                  ? { namespace: block.namespace }
+                  : {}),
+              });
+            }
+          }
+        }
         recordUsage(event.message.usage, stopReason);
       } else if (stopReason && stopReason !== RUN_STOP_REASON.finished)
         post({ type: "metrics", metrics: { stopReason } });

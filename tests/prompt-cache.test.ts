@@ -386,6 +386,15 @@ for (const protocol of ["openai-responses", "openai"] as const) {
         ],
       });
       assert.equal(fixture.requests.length, 3);
+      const turn2Assistant = chat.messages.at(-1)!;
+      assert.equal(
+        turn2Assistant.parts?.some(
+          (part) =>
+            part.text?.includes("Checking tabs.") ||
+            part.text?.includes("Done with turn 1."),
+        ),
+        false,
+      );
       const turn2First = fixture.requests[2].body;
 
       assert.deepEqual(turn2First.tools, turn1Last.tools);
