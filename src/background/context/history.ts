@@ -5,6 +5,8 @@ import type {
   ImageContent,
   Message,
   Model,
+  TextContent,
+  ThinkingContent,
   ToolCall,
 } from "@earendil-works/pi-ai";
 import {
@@ -15,7 +17,9 @@ import { MODEL_STOP_NOTE } from "../../shared/model-notes";
 import { replyCutOff } from "../../shared/run-stop";
 import { toolModelResult, turnSteps } from "../../shared/tool-results";
 import {
+  isToolPartType,
   toolNameFromPartType,
+  type AssistantReplay,
   type ChatMessage,
   type ChatPart,
   type Skill,
@@ -24,15 +28,14 @@ import {
 } from "../../shared/types";
 import { assistantMessage } from "../pi-provider";
 import { getUploadedAttachments, renderMessageText } from "../message-helpers";
-import { shrinkArguments } from "./engine";
 import { spentImageText } from "./images";
 import type { RestoredOutput } from "./tool-outputs";
 
 type HistoryOptions = {
   model: Model<Api>;
   attachments: UploadedAttachment[];
+  hydratedAttachments?: Map<string, UploadedAttachment>;
   tools: boolean;
-  compactArgs: (toolName: string) => boolean;
   skills: Skill[];
   restoreOutput: (output: RestoredOutput) => void;
 };
@@ -54,7 +57,9 @@ export function historyMessages(
     const images = (
       latest && options.attachments.length
         ? options.attachments
-        : getUploadedAttachments(message)
+        : getUploadedAttachments(message).map(
+            (item) => options.hydratedAttachments?.get(item.id) || item,
+          )
     )
       .filter(
         (item) =>
@@ -130,40 +135,64 @@ function replayedReply(
   options: HistoryOptions,
   content: AssistantMessage["content"],
   toolUse = false,
+  stepId?: string,
 ): AssistantMessage {
+  const replay = assistantReplay(message.metadata);
+  const step = stepId ? replay?.steps?.[stepId] : undefined;
+  const provider = step?.provider || replay?.provider;
+  const api = step?.api || replay?.api;
+  const model = step?.model || replay?.model;
   return {
     ...assistantMessage(options.model),
-    provider: REPLAYED_PROVIDER,
+    ...(provider && api && model
+      ? { provider, api: api as Api, model }
+      : { provider: REPLAYED_PROVIDER }),
+    ...(step?.thinkingLevel !== undefined
+      ? { providerThinkingLevel: step.thinkingLevel }
+      : {}),
     content,
     stopReason: toolUse ? "toolUse" : "stop",
     timestamp: message.createdAt,
   };
 }
 
+function assistantReplay(
+  metadata: Record<string, unknown> | undefined,
+): AssistantReplay | undefined {
+  const replay = metadata?.replay as Partial<AssistantReplay> | undefined;
+  return replay &&
+    typeof replay.provider === "string" &&
+    typeof replay.api === "string" &&
+    typeof replay.model === "string"
+    ? (replay as AssistantReplay)
+    : undefined;
+}
+
 function replayedTurn(
   message: ChatMessage,
   options: HistoryOptions,
 ): Message[] {
+  const replay = assistantReplay(message.metadata);
   const steps = turnSteps(message.parts || []);
-  const reply = (content: AssistantMessage["content"], toolUse = false) =>
-    replayedReply(message, options, content, toolUse);
-  if (!steps.some((step) => step.calls.length))
+  const reply = (
+    content: AssistantMessage["content"],
+    toolUse = false,
+    stepId?: string,
+  ) => replayedReply(message, options, content, toolUse, stepId);
+  if (!steps.length || (!replay && !steps.some((step) => step.calls.length)))
     return [reply([{ type: "text", text: message.content }])];
   const results = replayedResults(
     steps.flatMap((step) => step.calls),
     options,
   );
-  if (!options.tools)
+  if (!options.tools && steps.some((step) => step.calls.length))
     return [
       reply([
         {
           type: "text",
           text: steps
             .map((step) =>
-              [
-                step.text,
-                ...step.calls.map((call) => callText(call, results, options)),
-              ]
+              [step.text, ...step.calls.map((call) => callText(call, results))]
                 .filter((item) => item.trim())
                 .join("\n\n"),
             )
@@ -171,33 +200,73 @@ function replayedTurn(
         },
       ]),
     ];
-  const replayed = steps.filter(
-    (step) => step.text.trim() || step.calls.length,
-  );
-  return replayed.flatMap((step): Message[] => [
-    reply(
-      [
-        ...(step.text.trim()
-          ? [{ type: "text" as const, text: step.text }]
-          : []),
-        ...step.calls.map((call): ToolCall => ({
-          type: "toolCall",
-          id: call.id,
-          name: toolName(call),
-          arguments: callArguments(call, options),
-        })),
-      ],
-      step.calls.length > 0,
-    ),
-    ...step.calls.map((call): Message => ({
-      role: "toolResult",
-      toolCallId: call.id,
-      toolName: toolName(call),
-      content: [{ type: "text", text: results.get(call.id)!.text }],
-      isError: results.get(call.id)!.isError,
-      timestamp: message.createdAt,
-    })),
-  ]);
+  return steps.flatMap((step): Message[] => {
+    const content = replayedStepContent(step.parts, replay, options.tools);
+    if (!content.length) return [];
+    const calls = options.tools ? step.calls : [];
+    return [
+      reply(content, calls.length > 0, step.id),
+      ...calls.map((call): Message => ({
+        role: "toolResult",
+        toolCallId: call.id,
+        toolName: toolName(call),
+        content: [{ type: "text", text: results.get(call.id)!.text }],
+        isError: results.get(call.id)!.isError,
+        timestamp: message.createdAt,
+      })),
+    ];
+  });
+}
+
+function replayedStepContent(
+  parts: ChatPart[],
+  replay: AssistantReplay | undefined,
+  tools: boolean,
+): AssistantMessage["content"] {
+  const content: AssistantMessage["content"] = [];
+  for (const part of parts) {
+    if (part.type === "reasoning") {
+      if (!replay && part.signature === undefined && !part.redacted) continue;
+      if (!part.text && part.signature === undefined && !part.redacted)
+        continue;
+      const block: ThinkingContent = {
+        type: "thinking",
+        thinking: part.text || "",
+        ...(part.signature !== undefined
+          ? { thinkingSignature: part.signature }
+          : {}),
+        ...(part.redacted ? { redacted: true } : {}),
+      };
+      content.push(block);
+    } else if (part.type === "text") {
+      if (replay) {
+        if (!part.text && part.signature === undefined) continue;
+      } else if (!part.text?.trim()) {
+        continue;
+      }
+      const block: TextContent = {
+        type: "text",
+        text: part.text || "",
+        ...(part.signature !== undefined
+          ? { textSignature: part.signature }
+          : {}),
+      };
+      content.push(block);
+    } else if (tools && isToolPartType(part.type)) {
+      const block: ToolCall = {
+        type: "toolCall",
+        id: part.id,
+        name: toolName(part),
+        arguments: rawCallInput(part),
+        ...(part.signature !== undefined
+          ? { thoughtSignature: part.signature }
+          : {}),
+        ...(part.namespace !== undefined ? { namespace: part.namespace } : {}),
+      };
+      content.push(block);
+    }
+  }
+  return content;
 }
 
 function replayedResults(calls: ChatPart[], options: HistoryOptions) {
@@ -223,10 +292,9 @@ function replayedResults(calls: ChatPart[], options: HistoryOptions) {
 function callText(
   call: ChatPart,
   results: Map<string, { text: string; isError: boolean }>,
-  options: HistoryOptions,
 ) {
   const result = results.get(call.id)!;
-  return `<tool_call name="${toolName(call)}">${JSON.stringify(callArguments(call, options))}</tool_call>\n<tool_result${result.isError ? ' error="true"' : ""}>\n${result.text}\n</tool_result>`;
+  return `<tool_call name="${toolName(call)}">${JSON.stringify(rawCallInput(call))}</tool_call>\n<tool_result${result.isError ? ' error="true"' : ""}>\n${result.text}\n</tool_result>`;
 }
 
 function toolName(part: ChatPart) {
@@ -241,12 +309,9 @@ function callInput(part: ChatPart): ToolCall["arguments"] {
     : {};
 }
 
-function callArguments(
-  part: ChatPart,
-  options: HistoryOptions,
-): ToolCall["arguments"] {
-  const input = callInput(part);
-  return options.compactArgs(toolName(part))
-    ? (shrinkArguments(input) as ToolCall["arguments"])
-    : input;
+function rawCallInput(part: ChatPart): ToolCall["arguments"] {
+  const value = part.rawInput !== undefined ? part.rawInput : part.input;
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as ToolCall["arguments"])
+    : {};
 }

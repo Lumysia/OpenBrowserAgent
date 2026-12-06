@@ -8,6 +8,7 @@ import {
   AI_STREAM_REQUEST_TYPE,
   type AiStreamRequest,
   type AiStreamResponse,
+  type MessageReplay,
   type RunMetrics,
   type SendMessagesRequest,
 } from "../../src/shared/types";
@@ -112,6 +113,7 @@ type StreamPortOptions = {
     metrics: Partial<RunMetrics>,
     options?: { flushPendingText?: boolean },
   ) => void;
+  updateMessageReplay: (replay: MessageReplay) => void;
   appendQueuedMessages: (
     chatId: string,
     messages: Array<{ id: string; content: string; createdAt: number }>,
@@ -135,6 +137,7 @@ function connectStreamPort({
   endRun,
   flushMessageText,
   updateRunMetrics,
+  updateMessageReplay,
   appendQueuedMessages,
   removeQueuedMessage,
 }: StreamPortOptions) {
@@ -225,6 +228,8 @@ function connectStreamPort({
       if (message.type === "metrics") {
         const { stopReason: _stopReason, ...usage } = message.metrics;
         updateRunMetrics(activeMessageId, usage);
+      } else if (message.type === "messageReplay") {
+        updateMessageReplay(message);
       } else if (message.type !== "chunk") finishStopping();
       return;
     }
@@ -272,6 +277,10 @@ function connectStreamPort({
     if (message.type === "metrics") {
       scheduleSequenceMetrics(sequenceMetrics);
       updateRunMetrics(activeMessageId, message.metrics);
+    }
+    if (message.type === "messageReplay") {
+      updateMessageReplay(message);
+      return;
     }
     if (message.type === "error" || message.type === "end") {
       flushSequenceMetrics();

@@ -1,4 +1,5 @@
 import { longerText, mergePart } from "./chat-part-merge";
+import { mergeAssistantReplay } from "./chat-updates";
 import { readId } from "./read-ids";
 import { finiteNumber, recordOf, stringOf } from "./values";
 import { normalizeReplyFailure } from "./reply-failure";
@@ -8,6 +9,7 @@ import {
   CHAT_PART_STATE,
   isToolPartType,
   toolStateRank,
+  type AssistantReplay,
   type Chat,
   type ChatContent,
   type ChatMessage,
@@ -131,6 +133,15 @@ export function chatContentSnapshot(content: ChatContent) {
       message.role,
       String(message.createdAt),
       stringFingerprint(message.content),
+      typeof message.metadata?.modelText === "string"
+        ? stringFingerprint(message.metadata.modelText)
+        : "",
+      String(
+        Object.keys(
+          (message.metadata?.replay as AssistantReplay | undefined)?.steps ||
+            {},
+        ).length,
+      ),
       String(message.parts?.length || 0),
       String(metrics.startedAt || 0),
       String(metrics.firstTokenAt || 0),
@@ -145,7 +156,9 @@ export function chatContentSnapshot(content: ChatContent) {
         part.state || "",
         part.toolName || "",
         stringFingerprint(part.text || ""),
+        part.signature ? stringFingerprint(part.signature) : "",
         part.input === undefined ? "i0" : "i1",
+        part.rawInput === undefined ? "ri0" : "ri1",
         part.output === undefined ? "o0" : "o1",
         part.result ? stringFingerprint(part.result.text) : "r0",
         part.error ? stringFingerprint(part.error) : "e0",
@@ -268,9 +281,14 @@ function reconcileRunMetadata(
 ) {
   const currentMetrics = runMetricsFromMetadata(current);
   const incomingMetrics = runMetricsFromMetadata(incoming);
+  const replay = mergeAssistantReplay(
+    incoming?.replay as AssistantReplay | undefined,
+    current?.replay as AssistantReplay | undefined,
+  );
   return {
     ...(current || {}),
     ...(incoming || {}),
+    ...(replay ? { replay } : {}),
     runMetrics: {
       ...currentMetrics,
       ...incomingMetrics,
@@ -310,6 +328,8 @@ function partProgress(parts: ChatPart[] | undefined) {
       (part.text?.length || 0) +
       toolStateRank(part.state) +
       (part.input === undefined ? 0 : 1) +
+      (part.rawInput === undefined ? 0 : 1) +
+      (part.signature === undefined ? 0 : 1) +
       (part.output === undefined ? 0 : 2) +
       (part.result ? 2 : 0) +
       (part.error ? 2 : 0),
@@ -378,9 +398,17 @@ function normalizeChatPart(
       ? (state as ChatPart["state"])
       : undefined,
     input: part.input,
+    ...(part.rawInput !== undefined ? { rawInput: part.rawInput } : {}),
     output: part.output,
     result: toolResultValue(part.result),
     step: optionalString(part.step),
+    ...(typeof part.signature === "string"
+      ? { signature: part.signature }
+      : {}),
+    ...(part.redacted === true ? { redacted: true } : {}),
+    ...(typeof part.namespace === "string"
+      ? { namespace: part.namespace }
+      : {}),
     error: optionalString(part.error),
     ...(NOTICE_KINDS.has(stringOf(part.kind))
       ? { kind: part.kind as ChatPart["kind"] }

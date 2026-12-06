@@ -2,11 +2,30 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { anchorPromptCache } from "../src/background/prompt-cache";
 import { runPiAgent } from "../src/background/pi-runtime";
-import type { UploadedAttachment } from "../src/shared/types";
+import { createSystemPrompt } from "../src/background/system-prompt";
+import { withTurnContext } from "../src/background/turn-context";
+import * as sessions from "../src/background/stream-sessions";
+import { normalizeChatContent } from "../src/shared/chats";
+import { streamPartFromChunk } from "../src/shared/chat-stream-parts";
+import {
+  appendAssistantPart,
+  discardAssistantParts,
+  endAssistantRun,
+  updateAssistantRunMetrics,
+  updateMessageReplay,
+} from "../src/shared/chat-updates";
+import type { ProviderId } from "../src/shared/providers";
+import type {
+  AiStreamResponse,
+  Chat,
+  ChatMessage,
+  UploadedAttachment,
+} from "../src/shared/types";
 import { installPiRuntimeBrowser, setupPiRuntime } from "./pi-runtime-helpers";
 import {
   providerFixture,
   reply,
+  type FixtureReply,
   type FixtureRequest,
 } from "./provider-fixtures";
 
@@ -196,4 +215,380 @@ test("Anthropic: every request can read the history its predecessor cached, exce
     );
   }
   assert.equal(stubbed, 1);
+});
+
+function applyRunEvents(
+  initial: Chat,
+  assistantId: string,
+  events: AiStreamResponse[],
+): Chat {
+  let chat = initial;
+  for (const event of events) {
+    if (event.type === "chunk") {
+      const { delta, part, discard } = streamPartFromChunk(event.chunk);
+      chat = discard
+        ? discardAssistantParts(chat, assistantId, discard)
+        : appendAssistantPart(chat, { messageId: assistantId, delta, part });
+    } else if (event.type === "metrics") {
+      chat = updateAssistantRunMetrics(chat, assistantId, event.metrics);
+    } else if (event.type === "messageReplay") {
+      chat = updateMessageReplay(chat, event);
+    }
+  }
+  chat = endAssistantRun(chat, assistantId, { endedAt: Date.now() });
+  const normalized = normalizeChatContent(chat);
+  return { ...chat, ...normalized };
+}
+
+function makeChat(agentId: string, messages: ChatMessage[]): Chat {
+  return {
+    id: crypto.randomUUID(),
+    title: "Cache check",
+    agentId,
+    kind: "normal",
+    messages,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+}
+
+async function runChatTurn(options: {
+  baseUrl: string;
+  provider: ProviderId;
+  chat: Chat;
+  userMessage: ChatMessage;
+  turnNotes?: string[];
+  modelName?: string;
+}) {
+  const { baseUrl, provider, userMessage, turnNotes = [] } = options;
+  const run = setupPiRuntime(baseUrl, provider);
+  run.close();
+  const session = sessions.createStreamSession(options.chat.id);
+  const assistantId = crypto.randomUUID();
+  const chatWithTurn: Chat = {
+    ...options.chat,
+    messages: [
+      ...options.chat.messages,
+      userMessage,
+      {
+        id: assistantId,
+        role: "assistant",
+        content: "",
+        parts: [],
+        createdAt: userMessage.createdAt + 1,
+      },
+    ],
+  };
+  const system = createSystemPrompt({
+    agent: run.options.setup.agent,
+    skills: [],
+    bridges: 0,
+    now: new Date("2026-12-06T12:00:00Z"),
+    timeZone: "UTC",
+  });
+  const requestMessages = withTurnContext(
+    [...options.chat.messages, userMessage],
+    turnNotes,
+  );
+  try {
+    await runPiAgent({
+      ...run.options,
+      session,
+      model: {
+        ...run.options.model,
+        ...(options.modelName ? { modelName: options.modelName } : {}),
+      },
+      system,
+      messages: requestMessages,
+      messageId: assistantId,
+    });
+    return applyRunEvents(chatWithTurn, assistantId, session.events);
+  } finally {
+    sessions.abortSession(options.chat.id);
+  }
+}
+
+function assertStartsWithPrefix(previous: unknown[], next: unknown[]) {
+  const prevJson = JSON.stringify(previous);
+  const nextJson = JSON.stringify(next);
+  assert.ok(
+    prevJson.startsWith("[") && prevJson.endsWith("]"),
+    "expected JSON array",
+  );
+  assert.ok(next.length > previous.length, "expected next array to grow");
+  assert.equal(nextJson.slice(0, prevJson.length - 1), prevJson.slice(0, -1));
+  assert.equal(nextJson[prevJson.length - 1], ",");
+}
+
+for (const protocol of ["openai-responses", "openai"] as const) {
+  test(`${protocol}: follow-up turn sends byte-identical prefix of previous turn's last request`, async () => {
+    const script: FixtureReply[] = [
+      {
+        thinking: "Plan the lookup.",
+        text: "Checking tabs.",
+        calls: [
+          {
+            id: protocol === "openai-responses" ? "call_1|fc_1" : "call_1",
+            name: "tabs",
+            args: { action: "list" },
+          },
+          {
+            id: protocol === "openai-responses" ? "call_2|fc_2" : "call_2",
+            name: "editPage",
+            args: {
+              tabId: 42,
+              code: "x".repeat(220),
+            },
+          },
+        ],
+      },
+      { thinking: "Summarize.", text: "Done with turn 1." },
+      { thinking: "Check follow-up.", text: "Here is turn 2." },
+      { text: "Turn 3 done." },
+    ];
+    const fixture = await providerFixture((request, response, requests) =>
+      reply(response, request.protocol, script[requests.length - 1]),
+    );
+    try {
+      let chat = makeChat("default", []);
+      chat = await runChatTurn({
+        baseUrl: fixture.baseUrl,
+        provider: protocol,
+        chat,
+        userMessage: {
+          id: "u1",
+          role: "user",
+          content: "First question",
+          createdAt: 10,
+          metadata: { context: "<selected_tabs>tab 42</selected_tabs>" },
+        },
+        turnNotes: [
+          "Tools without a tabId work on Tab 42.",
+          "<current_time>Sunday 2026-12-06T12:00:00+00:00 (UTC)</current_time>",
+        ],
+      });
+      assert.equal(fixture.requests.length, 2);
+      const turn1Last = fixture.requests[1].body;
+
+      chat = await runChatTurn({
+        baseUrl: fixture.baseUrl,
+        provider: protocol,
+        chat,
+        userMessage: {
+          id: "u2",
+          role: "user",
+          content: "Follow-up question",
+          createdAt: 20,
+        },
+        turnNotes: [
+          "Tools without a tabId work on Tab 42.",
+          "<current_time>Sunday 2026-12-06T12:00:46+00:00 (UTC)</current_time>",
+        ],
+      });
+      assert.equal(fixture.requests.length, 3);
+      const turn2Assistant = chat.messages.at(-1)!;
+      assert.equal(
+        turn2Assistant.parts?.some(
+          (part) =>
+            part.text?.includes("Checking tabs.") ||
+            part.text?.includes("Done with turn 1."),
+        ),
+        false,
+      );
+      const turn2First = fixture.requests[2].body;
+
+      assert.deepEqual(turn2First.tools, turn1Last.tools);
+      if (protocol === "openai-responses") {
+        assert.equal(turn2First.prompt_cache_key, turn1Last.prompt_cache_key);
+        assert.deepEqual(turn2First.reasoning, turn1Last.reasoning);
+        assert.deepEqual(turn2First.include, turn1Last.include);
+        assertStartsWithPrefix(turn1Last.input, turn2First.input);
+      } else {
+        assertStartsWithPrefix(turn1Last.messages, turn2First.messages);
+      }
+
+      await runChatTurn({
+        baseUrl: fixture.baseUrl,
+        provider: protocol,
+        chat,
+        userMessage: {
+          id: "u3",
+          role: "user",
+          content: "Third question",
+          createdAt: 30,
+        },
+      });
+      assert.equal(fixture.requests.length, 4);
+      const turn3First = fixture.requests[3].body;
+      if (protocol === "openai-responses") {
+        assertStartsWithPrefix(turn2First.input, turn3First.input);
+      } else {
+        assertStartsWithPrefix(turn2First.messages, turn3First.messages);
+      }
+    } finally {
+      await fixture.close();
+    }
+  });
+}
+
+test("openai-responses: tool-less turn keeps reasoning, text signature, and user context byte-identical on follow-up", async () => {
+  const script: FixtureReply[] = [
+    { thinking: "Think deeply.", text: "First reply." },
+    { text: "Second reply." },
+  ];
+  const fixture = await providerFixture((request, response, requests) =>
+    reply(response, request.protocol, script[requests.length - 1]),
+  );
+  try {
+    let chat = makeChat("default", []);
+    chat = await runChatTurn({
+      baseUrl: fixture.baseUrl,
+      provider: "openai-responses",
+      chat,
+      userMessage: { id: "u1", role: "user", content: "Hi", createdAt: 10 },
+      turnNotes: ["<current_time>Sunday 2026-12-06T12:00:00</current_time>"],
+    });
+    await runChatTurn({
+      baseUrl: fixture.baseUrl,
+      provider: "openai-responses",
+      chat,
+      userMessage: { id: "u2", role: "user", content: "Again", createdAt: 20 },
+      turnNotes: ["<current_time>Sunday 2026-12-06T12:01:00</current_time>"],
+    });
+    assertStartsWithPrefix(
+      fixture.requests[0].body.input,
+      fixture.requests[1].body.input,
+    );
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("Anthropic: follow-up turn keeps prefix byte-identical and preserves the anchor breakpoint on Turn 1's cached tail", async () => {
+  const script: FixtureReply[] = [
+    {
+      thinking: "Plan.",
+      text: "Running.",
+      calls: [{ id: "tool_1", name: "tabs", args: { action: "list" } }],
+    },
+    { thinking: "Done.", text: "Turn 1 answer." },
+    { text: "Turn 2 answer." },
+  ];
+  const fixture = await providerFixture((request, response, requests) =>
+    reply(response, request.protocol, script[requests.length - 1]),
+  );
+  try {
+    let chat = makeChat("default", []);
+    chat = await runChatTurn({
+      baseUrl: fixture.baseUrl,
+      provider: "anthropic",
+      chat,
+      userMessage: { id: "u1", role: "user", content: "Start", createdAt: 10 },
+      turnNotes: ["<current_time>2026-12-06T12:00:00</current_time>"],
+    });
+    await runChatTurn({
+      baseUrl: fixture.baseUrl,
+      provider: "anthropic",
+      chat,
+      userMessage: { id: "u2", role: "user", content: "Next", createdAt: 20 },
+      turnNotes: ["<current_time>2026-12-06T12:01:00</current_time>"],
+    });
+    const turn1Last = fixture.requests[1].body;
+    const turn2First = fixture.requests[2].body;
+    assert.deepEqual(turn2First.system, turn1Last.system);
+    assert.deepEqual(turn2First.tools, turn1Last.tools);
+    assertStartsWithPrefix(
+      unmarked(turn1Last.messages),
+      unmarked(turn2First.messages),
+    );
+    const turn1Marks = marksOf(turn1Last);
+    const turn2Marks = marksOf(turn2First);
+    assert.equal(turn2Marks.length, 2);
+    assert.equal(turn2Marks[0], turn1Marks.at(-1));
+    assert.equal(turn2Marks[1], turn2First.messages.length - 1);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("switching models between turns still replays cleanly without foreign thinking signatures", async () => {
+  const fixture = await providerFixture((request, response, requests) =>
+    reply(
+      response,
+      request.protocol,
+      requests.length === 1
+        ? { thinking: "Anthropic thought.", text: "First." }
+        : { text: "Second." },
+    ),
+  );
+  try {
+    let chat = makeChat("default", []);
+    chat = await runChatTurn({
+      baseUrl: fixture.baseUrl,
+      provider: "anthropic",
+      chat,
+      userMessage: { id: "u1", role: "user", content: "One", createdAt: 10 },
+    });
+    await runChatTurn({
+      baseUrl: fixture.baseUrl,
+      provider: "openai-responses",
+      chat,
+      userMessage: { id: "u2", role: "user", content: "Two", createdAt: 20 },
+    });
+    const inputJson = JSON.stringify(fixture.requests[1].body.input);
+    assert.doesNotMatch(inputJson, /fixture-signature/);
+    assert.match(inputJson, /First\./);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("openai-responses: cached_tokens in input_tokens_details populates cachedInputTokens accurately", async () => {
+  const fixture = await providerFixture((request, response, requests) =>
+    reply(
+      response,
+      request.protocol,
+      requests.length === 1
+        ? {
+            calls: [
+              { id: "call_1|fc_1", name: "tabs", args: { action: "list" } },
+            ],
+            usage: {
+              input_tokens: 1500,
+              input_tokens_details: { cached_tokens: 1024 },
+              output_tokens: 50,
+              total_tokens: 1550,
+            },
+          }
+        : {
+            text: "Done",
+            usage: {
+              input_tokens: 2000,
+              input_tokens_details: { cached_tokens: 1408 },
+              output_tokens: 40,
+              total_tokens: 2040,
+            },
+          },
+    ),
+  );
+  try {
+    const chat = await runChatTurn({
+      baseUrl: fixture.baseUrl,
+      provider: "openai-responses",
+      chat: makeChat("default", []),
+      userMessage: { id: "u1", role: "user", content: "Usage?", createdAt: 10 },
+    });
+    const assistant = chat.messages.at(-1)!;
+    const metrics = assistant.metadata?.runMetrics as {
+      usage?: { inputTokens?: number; cachedInputTokens?: number };
+      modelCalls?: number;
+      largestInputTokens?: number;
+    };
+    assert.equal(metrics.modelCalls, 2);
+    assert.equal(metrics.largestInputTokens, 2000);
+    assert.equal(metrics.usage?.inputTokens, 3500);
+    assert.equal(metrics.usage?.cachedInputTokens, 2432);
+  } finally {
+    await fixture.close();
+  }
 });

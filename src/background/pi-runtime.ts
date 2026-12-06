@@ -1,5 +1,7 @@
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import { toToolDeclaration } from "@earendil-works/pi-ai/utils/transcript";
+import { isVisionImageMimeType } from "../shared/attachments";
+import { readChatAttachment } from "../shared/chat-attachments";
 import { TOOL_LIMIT_NOTICE } from "../shared/model-notes";
 import { TOOL_NAME } from "../shared/tool-names";
 import {
@@ -9,9 +11,11 @@ import {
   type ChatMessage,
   type ChatSource,
   type ToolModelResult,
+  type UploadedAttachment,
 } from "../shared/types";
 import { ReplyFailureError, type ReplyFailure } from "../shared/reply-failure";
 import { createEventHandler } from "./pi-events";
+import { getUploadedAttachments } from "./message-helpers";
 import {
   createProviderStream,
   piModel,
@@ -276,16 +280,34 @@ export async function runPiAgent(options: {
   const abort = () => agent.abort();
   signal.addEventListener("abort", abort, { once: true });
   try {
-    await agent.prompt(
-      historyMessages(messages, {
-        model: resolved,
-        attachments: setup.attachments,
-        tools: agent.state.tools.length > 0,
-        compactArgs: (name) => !!toolSet.find(name)?.compactArgs,
-        skills: setup.skills,
-        restoreOutput: context.restoreToolOutput,
-      }),
+    const hydratedAttachments = await hydrateHistoryAttachments(
+      messages,
+      signal,
     );
+    const initialHistory = historyMessages(messages, {
+      model: resolved,
+      attachments: setup.attachments,
+      hydratedAttachments,
+      tools: agent.state.tools.length > 0,
+      skills: setup.skills,
+      restoreOutput: context.restoreToolOutput,
+    });
+    const latestSource = messages.at(-1);
+    const latestRendered = initialHistory.at(-1);
+    if (
+      latestSource?.role === "user" &&
+      !latestSource.metadata?.internalRetry &&
+      latestRendered?.role === "user" &&
+      Array.isArray(latestRendered.content) &&
+      latestRendered.content[0]?.type === "text"
+    ) {
+      post({
+        type: "messageReplay",
+        messageId: latestSource.id,
+        modelText: latestRendered.content[0].text,
+      });
+    }
+    await agent.prompt(initialHistory);
     signal.throwIfAborted();
     if (agent.state.errorMessage)
       throw failure
@@ -296,6 +318,40 @@ export async function runPiAgent(options: {
     unsubscribe();
     await Promise.allSettled(endings.map(async (cleanup) => cleanup()));
   }
+}
+
+async function hydrateHistoryAttachments(
+  messages: ChatMessage[],
+  signal: AbortSignal,
+) {
+  const missingIds = [
+    ...new Set(
+      messages.slice(0, -1).flatMap((message) =>
+        message.role === "user"
+          ? getUploadedAttachments(message)
+              .filter(
+                (item) =>
+                  item.id &&
+                  item.kind === "image" &&
+                  !item.dataUrl &&
+                  isVisionImageMimeType(item.type),
+              )
+              .map((item) => item.id)
+          : [],
+      ),
+    ),
+  ];
+  if (!missingIds.length) return undefined;
+  const loaded = await Promise.all(
+    missingIds.map(async (id) => {
+      const item = (await readChatAttachment(id, signal).catch(
+        () => undefined,
+      )) as UploadedAttachment | undefined;
+      return item?.dataUrl ? ([id, item] as const) : undefined;
+    }),
+  );
+  const map = new Map(loaded.filter((entry) => entry !== undefined));
+  return map.size ? map : undefined;
 }
 
 function loadedTools(messages: ChatMessage[]) {

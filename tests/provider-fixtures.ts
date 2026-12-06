@@ -41,6 +41,7 @@ export interface FixtureReply {
   thinking?: string;
   calls?: FixtureToolCall[];
   end?: boolean;
+  usage?: Record<string, unknown>;
 }
 
 function parseBody(text: string): ReturnType<typeof JSON.parse> {
@@ -99,7 +100,13 @@ export async function providerFixture(
 export function reply(
   response: ServerResponse,
   protocol: FixtureProtocol,
-  { text = "", thinking = "", calls = [], end = true }: FixtureReply = {},
+  {
+    text = "",
+    thinking = "",
+    calls = [],
+    end = true,
+    usage,
+  }: FixtureReply = {},
 ) {
   response.writeHead(200, { "Content-Type": "text/event-stream" });
   const send = (data: object, event?: string) =>
@@ -284,7 +291,11 @@ export function reply(
           id: "resp_fixture",
           status: "completed",
           output,
-          usage: { input_tokens: 10, output_tokens: 5, total_tokens: 15 },
+          usage: usage ?? {
+            input_tokens: 10,
+            output_tokens: 5,
+            total_tokens: 15,
+          },
         },
       });
   } else {
