@@ -139,6 +139,7 @@ export async function reattachToRun(
       appendQueuedMessages: ignore,
       removeQueuedMessage: ignore,
       updateRunMetrics,
+      updateMessageReplay: ignore,
     } as Parameters<typeof attachStreamAction>[0]);
     await new Promise((resolve) => setTimeout(resolve, 0));
     await Promise.all(writes);

@@ -1,4 +1,12 @@
-import type { Chat, ChatMessage, ChatPart, RunMetrics } from "./types";
+import type {
+  AssistantReplay,
+  AssistantStepReplay,
+  Chat,
+  ChatMessage,
+  ChatPart,
+  MessageReplay,
+  RunMetrics,
+} from "./types";
 import { extractSourcesFromPart, mergeChatSources } from "./chat-sources";
 import { applyPart } from "./chat-stream-parts";
 import type { ReplyFailure } from "./reply-failure";
@@ -209,6 +217,67 @@ function mergeRunMetrics(
       ...metrics,
       usage: { ...(current.usage || {}), ...(metrics.usage || {}) },
     },
+  };
+}
+
+export function updateMessageReplay(chat: Chat, update: MessageReplay): Chat {
+  let changed = false;
+  const messages = chat.messages.map((message) => {
+    if (message.id !== update.messageId) return message;
+    changed = true;
+    const replay = update.assistant
+      ? mergeAssistantReplay(
+          message.metadata?.replay as AssistantReplay | undefined,
+          toAssistantReplay(update.assistant),
+        )
+      : message.metadata?.replay;
+    return {
+      ...message,
+      metadata: {
+        ...(message.metadata || {}),
+        ...(update.modelText !== undefined
+          ? { modelText: update.modelText }
+          : {}),
+        ...(replay ? { replay } : {}),
+      },
+    };
+  });
+  return changed ? { ...chat, messages } : chat;
+}
+
+export function mergeAssistantReplay(
+  earlier: AssistantReplay | undefined,
+  later: AssistantReplay | undefined,
+): AssistantReplay | undefined {
+  if (!later) return earlier;
+  if (!earlier) return later;
+  const steps =
+    earlier.steps || later.steps
+      ? { ...(earlier.steps || {}), ...(later.steps || {}) }
+      : undefined;
+  return {
+    ...earlier,
+    ...later,
+    ...(steps ? { steps } : {}),
+  };
+}
+
+function toAssistantReplay(
+  assistant: NonNullable<MessageReplay["assistant"]>,
+): AssistantReplay {
+  const step: AssistantStepReplay = {
+    provider: assistant.provider,
+    api: assistant.api,
+    model: assistant.model,
+    ...(assistant.thinkingLevel !== undefined
+      ? { thinkingLevel: assistant.thinkingLevel }
+      : {}),
+  };
+  return {
+    provider: assistant.provider,
+    api: assistant.api,
+    model: assistant.model,
+    ...(assistant.step ? { steps: { [assistant.step]: step } } : {}),
   };
 }
 

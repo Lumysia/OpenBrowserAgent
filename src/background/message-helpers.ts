@@ -32,6 +32,12 @@ export function renderMessageText(
 ) {
   if (options.latest && message.role === "user")
     return renderLatestUserMessage(message, options);
+  if (
+    !options.latest &&
+    message.role === "user" &&
+    typeof message.metadata?.modelText === "string"
+  )
+    return message.metadata.modelText;
   const picked = pickedSkillsFromMetadata(message.metadata)
     .map((skill) => skillSource(skill.name))
     .join(", ");

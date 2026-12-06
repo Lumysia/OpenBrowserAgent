@@ -116,7 +116,6 @@ const render = (
     model,
     attachments: [],
     tools,
-    compactArgs: () => false,
     skills: [],
     restoreOutput: (output) => restored.push(output),
   });

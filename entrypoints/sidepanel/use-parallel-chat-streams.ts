@@ -140,6 +140,8 @@ export function useParallelChatStreams({
         queuedMessageRemoverRef.current(id, chatId),
       updateRunMetrics: (id, metrics) =>
         streamHandlers.updateRunMetrics(request.chatId, id, metrics),
+      updateMessageReplay: (replay) =>
+        streamHandlers.updateMessageReplay(request.chatId, replay),
     });
   }
 
@@ -166,6 +168,8 @@ export function useParallelChatStreams({
         queuedMessageRemoverRef.current(id, chatId),
       updateRunMetrics: (id, metrics) =>
         streamHandlers.updateRunMetrics(chatId, id, metrics),
+      updateMessageReplay: (replay) =>
+        streamHandlers.updateMessageReplay(chatId, replay),
     });
   }
 

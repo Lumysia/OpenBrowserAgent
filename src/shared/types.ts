@@ -308,10 +308,28 @@ export type ChatPart = {
     | (typeof CHAT_PART_STATE)["outputAvailable"]
     | (typeof CHAT_PART_STATE)["outputError"];
   input?: unknown;
+  rawInput?: unknown;
   output?: unknown;
   result?: ToolModelResult;
   step?: string;
+  signature?: string;
+  redacted?: boolean;
+  namespace?: string;
   error?: string;
+};
+
+export type AssistantStepReplay = {
+  provider?: string;
+  api?: string;
+  model?: string;
+  thinkingLevel?: string;
+};
+
+export type AssistantReplay = {
+  provider: string;
+  api: string;
+  model: string;
+  steps?: Record<string, AssistantStepReplay>;
 };
 
 export type ToolModelResult = {
@@ -359,6 +377,7 @@ export const AI_TEXT_CHUNK_TYPE = {
   textNoteStart: "text-note-start",
   textNoteDelta: "text-note-delta",
   textNoteEnd: "text-note-end",
+  partReplay: "part-replay",
   contextSummary: "context-summary",
   discardParts: "discard-parts",
 } as const;
@@ -411,9 +430,22 @@ export type GenerateTitleRequest = Extract<
   { type: (typeof AI_STREAM_REQUEST_TYPE)["generateTitle"] }
 >;
 
+export type MessageReplay = {
+  messageId: string;
+  modelText?: string;
+  assistant?: {
+    provider: string;
+    api: string;
+    model: string;
+    step?: string;
+    thinkingLevel?: string;
+  };
+};
+
 export type AiStreamResponse = (
   | { type: "chunk"; chunk: unknown }
   | { type: "metrics"; metrics: Partial<RunMetrics> }
+  | ({ type: "messageReplay" } & MessageReplay)
   | {
       type: "queuedMessages";
       messages: Array<{ id: string; content: string; createdAt: number }>;

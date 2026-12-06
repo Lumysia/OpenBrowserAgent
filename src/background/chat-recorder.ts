@@ -6,6 +6,7 @@ import {
   discardAssistantParts,
   endAssistantRun,
   updateAssistantRunMetrics,
+  updateMessageReplay,
 } from "../shared/chat-updates";
 import type { ReplyFailure } from "../shared/reply-failure";
 import type { RunStopReason } from "../shared/run-stop";
@@ -50,6 +51,9 @@ export async function recordChatRun(
     } else if (event.type === "metrics") {
       usage = event.metrics;
       chat = updateAssistantRunMetrics(chat, assistantId, event.metrics);
+      dirty = true;
+    } else if (event.type === "messageReplay") {
+      chat = updateMessageReplay(chat, event);
       dirty = true;
     }
   });

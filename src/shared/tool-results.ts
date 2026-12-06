@@ -61,20 +61,39 @@ export function parseToolResultText(text: string): ToolModelResult {
     : { text };
 }
 
-type TurnStep = { reasoning: string; text: string; calls: ChatPart[] };
+type TurnStep = {
+  id?: string;
+  reasoning: string;
+  text: string;
+  calls: ChatPart[];
+  parts: ChatPart[];
+};
 
 export function turnSteps(parts: ChatPart[]): TurnStep[] {
   const steps: TurnStep[] = [];
   for (const part of parts) {
+    if (
+      part.type !== "text" &&
+      part.type !== "reasoning" &&
+      !isToolPartType(part.type)
+    )
+      continue;
     let step = steps[steps.length - 1];
     const lastCall = step?.calls[step.calls.length - 1];
-    if (
+    const split =
       !step ||
-      (lastCall && (!isToolPartType(part.type) || part.step !== lastCall.step))
-    ) {
-      step = { reasoning: "", text: "", calls: [] };
+      (part.step && step.id
+        ? part.step !== step.id
+        : Boolean(
+            lastCall &&
+            (!isToolPartType(part.type) || part.step !== lastCall.step),
+          ));
+    if (split) {
+      step = { id: part.step, reasoning: "", text: "", calls: [], parts: [] };
       steps.push(step);
     }
+    step.id ||= part.step;
+    step.parts.push(part);
     if (isToolPartType(part.type)) step.calls.push(part);
     else if (part.type === "text") step.text += part.text || "";
     else if (part.type === "reasoning") step.reasoning += part.text || "";

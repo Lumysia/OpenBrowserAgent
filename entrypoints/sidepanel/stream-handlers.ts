@@ -1,5 +1,9 @@
 import { STREAM_RENDER_THROTTLE_MS } from "../../src/shared/config";
-import type { ChatPart, RunMetrics } from "../../src/shared/types";
+import type {
+  ChatPart,
+  MessageReplay,
+  RunMetrics,
+} from "../../src/shared/types";
 import {
   appendAssistantContent,
   appendAssistantPart,
@@ -7,6 +11,7 @@ import {
   discardAssistantParts,
   endAssistantRun,
   updateAssistantRunMetrics,
+  updateMessageReplay,
 } from "../../src/shared/chat-updates";
 import { streamPartFromChunk } from "../../src/shared/chat-stream-parts";
 import type { ChatUpdater } from "./use-chats";
@@ -135,6 +140,9 @@ export function createStreamHandlers(updateChat: ChatUpdater) {
           sequence,
         }),
       );
+    },
+    updateMessageReplay(chatId: string, replay: MessageReplay) {
+      updateChat(chatId, (chat) => updateMessageReplay(chat, replay));
     },
     flushMessageText,
   };

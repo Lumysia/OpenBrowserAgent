@@ -35,9 +35,14 @@ export function streamPartFromChunk(chunk: unknown): {
       | (typeof CHAT_PART_STATE)["outputAvailable"]
       | (typeof CHAT_PART_STATE)["outputError"];
     input?: unknown;
+    rawInput?: unknown;
     output?: unknown;
     result?: ChatPart["result"];
     step?: string;
+    partType?: string;
+    signature?: string;
+    redacted?: boolean;
+    namespace?: string;
     error?: string;
     text?: string;
     ids?: unknown;
@@ -48,6 +53,43 @@ export function streamPartFromChunk(chunk: unknown): {
         ? maybe.ids.filter((id): id is string => typeof id === "string")
         : [],
     };
+  if (maybe.type === AI_TEXT_CHUNK_TYPE.partReplay) {
+    if (!maybe.id || !maybe.partType) return {};
+    if (maybe.partType === "reasoning" || maybe.partType === "text")
+      return {
+        part: {
+          id: maybe.id,
+          type: maybe.partType,
+          text: typeof maybe.text === "string" ? maybe.text : "",
+          ...(typeof maybe.step === "string" ? { step: maybe.step } : {}),
+          ...(typeof maybe.signature === "string"
+            ? { signature: maybe.signature }
+            : {}),
+          ...(maybe.redacted === true ? { redacted: true } : {}),
+        },
+      };
+    if (isToolPartType(maybe.partType)) {
+      const toolName = maybe.toolName || toolNameFromPartType(maybe.partType);
+      return {
+        part: {
+          id: maybe.id,
+          type: toolPartType(toolName),
+          toolName,
+          state: CHAT_PART_STATE.inputStreaming,
+          ...(maybe.input !== undefined ? { input: maybe.input } : {}),
+          ...(maybe.rawInput !== undefined ? { rawInput: maybe.rawInput } : {}),
+          ...(typeof maybe.step === "string" ? { step: maybe.step } : {}),
+          ...(typeof maybe.signature === "string"
+            ? { signature: maybe.signature }
+            : {}),
+          ...(typeof maybe.namespace === "string"
+            ? { namespace: maybe.namespace }
+            : {}),
+        },
+      };
+    }
+    return {};
+  }
   if (maybe.type === AI_TEXT_CHUNK_TYPE.contextSummary)
     return {
       part: {
@@ -70,6 +112,7 @@ export function streamPartFromChunk(chunk: unknown): {
             ? "reasoning"
             : "text",
         text: "",
+        ...(typeof maybe.step === "string" ? { step: maybe.step } : {}),
       },
     };
   if (
@@ -105,9 +148,16 @@ export function streamPartFromChunk(chunk: unknown): {
         toolName,
         state: maybe.state || CHAT_PART_STATE.inputAvailable,
         input: maybe.input,
+        ...(maybe.rawInput !== undefined ? { rawInput: maybe.rawInput } : {}),
         output: maybe.output,
         result: maybe.result,
         step: maybe.step,
+        ...(typeof maybe.signature === "string"
+          ? { signature: maybe.signature }
+          : {}),
+        ...(typeof maybe.namespace === "string"
+          ? { namespace: maybe.namespace }
+          : {}),
         error: maybe.error,
       },
     };
