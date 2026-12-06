@@ -101,6 +101,7 @@ export async function reconcile(
           ...localSide(device, snapshot, recordId),
           remote: remote.records[recordId],
           mergesContent: !!collection.mergeBodies,
+          atomic: !!collection.atomic,
           dataHash: hashJson,
         }),
       );

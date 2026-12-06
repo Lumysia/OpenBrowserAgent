@@ -8,8 +8,10 @@ import {
   providerCredential,
   saveProviderCredential,
   signedInKey,
-  type TokenCredential,
+  withSignInLock,
 } from "./tokens";
+import type { TokenCredential } from "./credentials";
+import { SIGN_IN_PORTS, type SignInPorts } from "./ports";
 
 type SignInFlow = {
   signIn: (
@@ -37,10 +39,6 @@ const SIGN_IN_FLOWS: Record<SignInId, SignInFlow> = {
   },
 };
 
-export function usesSignInToken(config: Pick<ProviderConfig, "signIn">) {
-  return !!config.signIn && !!SIGN_IN_FLOWS[config.signIn]?.refresh;
-}
-
 export async function providerRequestKey(
   providerId: string,
   config: Pick<ProviderConfig, "signIn" | "apiKey">,
@@ -57,8 +55,16 @@ export function signInProvider(
   return SIGN_IN_FLOWS[signIn].signIn(providerId, signal);
 }
 
-export async function signOutProvider(providerId: string) {
-  const credential = await providerCredential(providerId);
-  if (credential) await SIGN_IN_FLOWS[credential.signIn]?.revoke?.(credential);
-  await forgetProviderCredential(providerId);
+export function signOutProvider(
+  providerId: string,
+  ports: SignInPorts = SIGN_IN_PORTS,
+) {
+  return withSignInLock(providerId, async () => {
+    await ports.sync();
+    const credential = await providerCredential(providerId);
+    if (!credential) return;
+    await SIGN_IN_FLOWS[credential.signIn]?.revoke?.(credential);
+    await forgetProviderCredential(providerId);
+    await ports.sync();
+  });
 }

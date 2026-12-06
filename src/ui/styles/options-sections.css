@@ -78,7 +78,7 @@
   color: var(--accent-strong);
 }
 .provider-consent-status > button {
-  grid-column: 2;
+  grid-column: 1 / -1;
   justify-self: start;
 }
 .provider-consent-status > svg {

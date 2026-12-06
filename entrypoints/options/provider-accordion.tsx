@@ -39,6 +39,7 @@ import {
 } from "../../src/shared/provider-requests";
 import { errorWithDetail } from "../../src/shared/user-errors";
 import { useUiLanguage } from "../../src/ui/messages";
+import { useSignInState } from "../../src/ui/use-sign-in-state";
 import { useProviderDraft } from "./use-provider-draft";
 
 export function ProviderAccordion({
@@ -72,6 +73,8 @@ export function ProviderAccordion({
   const models = draft.models || [];
   const provider = draft.type || "openai";
   const t = getMessages(language);
+  const signIn = useSignInState(providerId, draft);
+  const waitingForSignIn = !!signIn.id && !!draft.signIn && !signIn.signedIn;
   const canAddManualModel = providerManualModels(draft);
   const choices = mergeModelChoices(
     catalogModelChoices(providerId, draft),
@@ -215,7 +218,7 @@ export function ProviderAccordion({
               <Button
                 variant="secondary"
                 onClick={fetchModels}
-                disabled={fetching}
+                disabled={fetching || waitingForSignIn}
               >
                 {fetching ? <Loader2 size={15} className="spin" /> : null}
                 {fetching ? t.options.fetchingModels : t.options.fetchModels}
@@ -280,6 +283,9 @@ export function ProviderAccordion({
                 </Tooltip>
               )}
             </div>
+            {waitingForSignIn && (
+              <p className="muted">{t.providerSignIn.fetchNeedsSignIn}</p>
+            )}
             {error && (
               <Feedback error className="provider-error-text">
                 {error}

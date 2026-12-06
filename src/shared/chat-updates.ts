@@ -1,6 +1,7 @@
 import type { Chat, ChatMessage, ChatPart, RunMetrics } from "./types";
 import { extractSourcesFromPart, mergeChatSources } from "./chat-sources";
 import { applyPart } from "./chat-stream-parts";
+import type { ReplyFailure } from "./reply-failure";
 import { errorNoticePart, RUN_STOP_REASON } from "./run-stop";
 
 export function appendAssistantContent(
@@ -107,8 +108,13 @@ export function endAssistantRun(
   messageId: string,
   {
     error,
+    failure,
     ...metrics
-  }: Partial<RunMetrics> & { endedAt: number; error?: string },
+  }: Partial<RunMetrics> & {
+    endedAt: number;
+    error?: string;
+    failure?: ReplyFailure;
+  },
 ): Chat {
   const ended = updateAssistantRunMetrics(chat, messageId, {
     ...metrics,
@@ -121,7 +127,7 @@ export function endAssistantRun(
       message.id === messageId
         ? {
             ...message,
-            parts: applyPart(message.parts, errorNoticePart(error)),
+            parts: applyPart(message.parts, errorNoticePart(error, failure)),
           }
         : message,
     ),

@@ -21,7 +21,7 @@ export const syncZhTW: SyncMessages = {
   groupAlways: "一律",
   groupKeys: "金鑰",
   groupKeysDescription:
-    "API Key 和 MCP 請求標頭，在離開本裝置前以同步密語加密。",
+    "API Key、MCP 請求標頭和訂閱方案登入，在離開本裝置前以同步密語加密。",
   groupChats: "對話",
   groupChatsDescription: "不含附件的對話紀錄。只想在本機保留對話時請保持關閉。",
   groupFiles: "檔案",

@@ -80,10 +80,9 @@ export const displayFrFR: DisplayMessages = {
     bridgeNotFound: "Ce pont d’exécution n’existe plus.",
     bridgeHostRequired: "Saisissez le nom de l’hôte de messagerie native.",
     bridgeTimeout: "Le pont d’exécution n’a pas répondu à temps.",
-    signInRequired:
-      "Reconnectez-vous à ce fournisseur d’IA dans « Paramètres » → « Fournisseurs d’IA ».",
+    signInRequired: "Votre connexion à ce fournisseur d’IA a expiré.",
     syncKeysLocked:
-      "Vos clés API sont synchronisées mais verrouillées. Saisissez votre phrase secrète de synchronisation dans Paramètres → Synchronisation.",
+      "Vos clés API et connexions sont synchronisées mais verrouillées. Saisissez votre phrase secrète de synchronisation dans Paramètres → Synchronisation.",
     teachUnscriptable: "Cette page ne peut pas être enregistrée.",
     tabRecording:
       "Cet onglet est en cours d’enregistrement. Arrêtez l’enregistrement avant de laisser l’agent y travailler.",

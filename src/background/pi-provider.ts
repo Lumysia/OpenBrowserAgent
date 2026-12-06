@@ -23,6 +23,13 @@ import {
 import { delay } from "../shared/cancellation";
 import { errorMessage } from "../shared/error-message";
 import { providerAuthHeader } from "../shared/providers";
+import { retriesUnauthorized } from "../shared/sign-in/tokens";
+import {
+  failedAfterEnd,
+  failedBeforeRequest,
+  signInUnauthorized,
+} from "./reply-failure-report";
+import type { ReplyFailure } from "../shared/reply-failure";
 import { providerApiUrl } from "../shared/provider-urls";
 import type { ThinkingSwitch } from "../shared/thinking-switch";
 import type { ProviderId } from "../shared/providers";
@@ -171,6 +178,7 @@ export function createProviderStream(
   configuration: ProviderModel,
   stored?: RequestReasoning,
   onImageRejected?: () => void,
+  onFailure?: (failure: ReplyFailure) => void,
 ): StreamFn {
   const known = knownRefusals(configuration.ref);
   const quick = stored === QUICK_TASK_REASONING;
@@ -185,6 +193,7 @@ export function createProviderStream(
     const output = new AssistantMessageEventStream();
     const reply = replyEvents(output);
     let model = requested;
+    let authRetried = false;
     const reasoning = chatReasoning(configuration, requested, stored);
     const start = async () => {
       const refuses = await known;
@@ -206,7 +215,7 @@ export function createProviderStream(
           ? undefined
           : requestThinking(configuration, model, reasoning);
         let thinkingFields: string[] = [];
-        let status: number | undefined;
+        let response: EndedReply["response"];
         const apiKey = await requestKey(configuration);
         const drops = dropWatch(
           model.api === "anthropic-messages" && !configuration.catalog
@@ -222,8 +231,8 @@ export function createProviderStream(
             : { [providerAuthHeader(configuration.provider)]: null },
           maxRetries: PROVIDER_RETRIES,
           fetch: model.api === "google-generative-ai" ? undefined : drops.fetch,
-          onResponse: (response: ProviderResponse) => {
-            status = response.status;
+          onResponse: (received: ProviderResponse) => {
+            response = { status: received.status, headers: received.headers };
           },
           onPayload: (payload: unknown) => {
             if (plain) return payload;
@@ -257,12 +266,25 @@ export function createProviderStream(
             pendingStart = event;
             continue;
           }
+          const unauthorized = signInUnauthorized(
+            event,
+            started,
+            response,
+            configuration,
+          );
+          if (
+            unauthorized &&
+            (await retriesUnauthorized(unauthorized, apiKey, authRetried))
+          ) {
+            authRetried = true;
+            return run(messages, canRetry);
+          }
           const rejection =
             event.type === "error" && !started && event.reason !== "aborted"
               ? requestRejection(
                   model.api,
                   event.error.errorMessage || "",
-                  status,
+                  response?.status,
                 )
               : undefined;
           if (
@@ -302,6 +324,8 @@ export function createProviderStream(
                 event.type === "error" &&
                 event.reason === "error" &&
                 drops.dropped(),
+              response,
+              unreachable: drops.unreachable(),
             };
           started = true;
           reply.push(event);
@@ -318,6 +342,7 @@ export function createProviderStream(
             },
           },
           dropped: false,
+          unreachable: false,
         };
       };
       const images = hasImages(context.messages);
@@ -334,10 +359,14 @@ export function createProviderStream(
         reply.resend();
         ended = await attempt();
       }
+      const failure = failedAfterEnd(ended, configuration);
+      if (failure) onFailure?.(failure);
       reply.push(ended.ending);
       output.end();
     };
     void start().catch((error) => {
+      const failure = failedBeforeRequest(error, configuration);
+      if (failure) onFailure?.(failure);
       const message = assistantMessage(model);
       message.content = [...(reply.shown()?.content ?? [])];
       message.stopReason = options?.signal?.aborted ? "aborted" : "error";

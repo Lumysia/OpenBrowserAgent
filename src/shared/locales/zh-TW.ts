@@ -2,6 +2,7 @@ import { plural } from "../plural";
 import { contextMenuZhTW } from "./context-menu/zh-TW";
 import { providerConsentZhTW } from "./provider-consent/zh-TW";
 import { providerSignInZhTW } from "./provider-sign-in/zh-TW";
+import { replyFailureZhTW } from "./reply-failure/zh-TW";
 import { displayZhTW } from "./display/zh-TW";
 import { pageTranslateZhTW } from "./page-translate/zh-TW";
 import { pageToolsZhTW } from "./page-tools/zh-TW";
@@ -562,6 +563,7 @@ export const zhTW: LocaleMessages = {
   downloads: downloadsZhTW,
   providerConsent: providerConsentZhTW,
   providerSignIn: providerSignInZhTW,
+  replyFailure: replyFailureZhTW,
   sync: syncZhTW,
   themes: themesZhTW,
   display: displayZhTW,

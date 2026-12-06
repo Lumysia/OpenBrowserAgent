@@ -69,9 +69,9 @@ export const displayZhCN: DisplayMessages = {
     bridgeNotFound: "这个执行桥已不存在。",
     bridgeHostRequired: "请输入原生消息主机名。",
     bridgeTimeout: "执行桥没有及时响应。",
-    signInRequired: "请在“设置”→“AI 提供商”中重新登录此 AI 提供商。",
+    signInRequired: "你在此 AI 提供商的登录已失效。",
     syncKeysLocked:
-      "你的 API Key 已同步但处于锁定状态。请在“设置 → 同步”中输入同步口令。",
+      "你的 API Key 和登录已同步，但处于锁定状态。请在“设置 → 同步”中输入同步口令。",
     teachUnscriptable: "此页面无法录制。",
     tabRecording: "这个标签页正在录制。请先停止录制，再让智能体操作。",
     teachEmpty: "没有录制到任何内容。请先在页面上完成任务，再停止。",

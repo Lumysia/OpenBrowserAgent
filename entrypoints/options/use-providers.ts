@@ -3,6 +3,7 @@ import {
   createProviderConfig,
   normalizeProviderState,
 } from "../../src/shared/provider-instances";
+import { signOutProvider } from "../../src/shared/sign-in/flows";
 import { storage } from "../../src/shared/storage";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
 import { useStoredState } from "../../src/ui/useStoredState";
@@ -34,6 +35,7 @@ export function useProviders() {
   }
 
   function deleteProvider(providerId: string) {
+    void signOutProvider(providerId).catch(() => undefined);
     setProviderState((previous) => {
       const { [providerId]: _removed, ...next } = previous;
       return next;

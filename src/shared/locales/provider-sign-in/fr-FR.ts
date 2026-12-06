@@ -16,4 +16,9 @@ export const providerSignInFrFR: ProviderSignInLocaleMessages = {
   manageUsage: "Gérer l’utilisation",
   signOut: "Se déconnecter",
   failed: "Connexion impossible : {message}",
+  signedOut:
+    "Vous êtes déconnecté de {name}. Connectez-vous pour utiliser votre abonnement.",
+  fetchNeedsSignIn: "Connectez-vous ci-dessus pour récupérer d’autres modèles.",
+  keysOffHint:
+    "Vos autres appareils demanderont de se connecter. Activez « Clés » dans les réglages de synchronisation pour partager cette connexion avec eux.",
 };

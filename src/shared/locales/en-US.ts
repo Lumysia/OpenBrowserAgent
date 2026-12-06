@@ -2,6 +2,7 @@ import { plural } from "../plural";
 import { contextMenuEnUS } from "./context-menu/en-US";
 import { providerConsentEnUS } from "./provider-consent/en-US";
 import { providerSignInEnUS } from "./provider-sign-in/en-US";
+import { replyFailureEnUS } from "./reply-failure/en-US";
 import { displayEnUS } from "./display/en-US";
 import { pageTranslateEnUS } from "./page-translate/en-US";
 import { pageToolsEnUS } from "./page-tools/en-US";
@@ -623,6 +624,7 @@ export const enUS = {
   downloads: downloadsEnUS,
   providerConsent: providerConsentEnUS,
   providerSignIn: providerSignInEnUS,
+  replyFailure: replyFailureEnUS,
   sync: syncEnUS,
   themes: themesEnUS,
   display: displayEnUS,

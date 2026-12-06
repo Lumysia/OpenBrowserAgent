@@ -3,10 +3,8 @@ import { afterEach, beforeEach, test } from "node:test";
 import { requestText } from "../src/background/pi-provider";
 import { bytesText, gunzip } from "../src/shared/sync/codec";
 import { SYNC_COLLECTIONS } from "../src/shared/sync/collections";
-import {
-  saveProviderCredential,
-  type TokenCredential,
-} from "../src/shared/sign-in/tokens";
+import { saveProviderCredential } from "../src/shared/sign-in/tokens";
+import type { TokenCredential } from "../src/shared/sign-in/credentials";
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { installChrome } from "./fake-chrome";
 import { providerFixture, reply } from "./provider-fixtures";
@@ -81,8 +79,6 @@ test("a signed-in ChatGPT request carries the token and none of the fields that 
   }
 });
 
-const SECRETS = ["secret-access", "secret-refresh", "secret-host-id"];
-
 async function serverText(server: MemoryServer) {
   const parts = [server.root, ...server.blobs.values()].filter(
     (bytes): bytes is Uint8Array => !!bytes,
@@ -96,46 +92,35 @@ async function serverText(server: MemoryServer) {
   ).join("\n");
 }
 
-test("sign-in tokens stay on this device: no synced collection holds them and a second device never gets them", async () => {
+test("the install's agent id stays on this device while the sign-in itself syncs", async () => {
   const keys = SYNC_COLLECTIONS.flatMap((collection) => collection.keys);
-  assert.ok(!keys.includes(STORAGE_KEYS.providerCredentials));
+  assert.ok(keys.includes(STORAGE_KEYS.providerCredentials));
   assert.ok(!keys.includes(STORAGE_KEYS.oauthHostId));
+  assert.ok(!keys.includes(STORAGE_KEYS.rejectedSignIns));
 
   const clock = { now: 1_000_000_000 };
   const server = memoryServer();
   const settings = { syncKeys: true, syncChats: true, syncFiles: true };
   const a = device("deviceA", memoryTransport(server), clock, settings);
   const b = device("deviceB", memoryTransport(server), clock, settings);
-  await a.set(STORAGE_KEYS.provider, {
-    openai: {
-      id: "openai",
-      type: "openai-responses",
-      catalog: "openai",
-      label: "OpenAI",
-      baseUrl: "https://api.openai.com/v1",
-      signIn: "chatgpt",
-      models: [{ id: "openai:gpt-5.1", name: "gpt-5.1" }],
-    },
-  });
+  await a.set(STORAGE_KEYS.oauthHostId, "secret-host-id");
+  await a.set(STORAGE_KEYS.rejectedSignIns, { openai: "secret-refresh" });
   await a.set(STORAGE_KEYS.providerCredentials, {
-    openai: credential({
-      access: SECRETS[0],
-      refresh: SECRETS[1],
-    }),
+    openai: credential({ access: "secret-access", refresh: "secret-refresh" }),
   });
-  await a.set(STORAGE_KEYS.oauthHostId, SECRETS[2]);
   await a.sync("edit");
   clock.now += 60_000;
   await b.sync();
 
-  const synced = b.get<Record<string, Record<string, unknown>>>(
-    STORAGE_KEYS.provider,
-  );
-  assert.equal(synced.openai.signIn, "chatgpt");
-  assert.equal(synced.openai.apiKey, undefined);
-  assert.equal(b.get(STORAGE_KEYS.providerCredentials), undefined);
   assert.equal(b.get(STORAGE_KEYS.oauthHostId), undefined);
+  assert.equal(b.get(STORAGE_KEYS.rejectedSignIns), undefined);
+  assert.equal(
+    b.get<Record<string, TokenCredential>>(STORAGE_KEYS.providerCredentials)
+      .openai.refresh,
+    "secret-refresh",
+  );
   const stored = await serverText(server);
-  assert.match(stored, /chatgpt/);
-  for (const secret of SECRETS) assert.doesNotMatch(stored, new RegExp(secret));
+  assert.match(stored, /provider-credentials/);
+  for (const secret of ["secret-access", "secret-refresh", "secret-host-id"])
+    assert.doesNotMatch(stored, new RegExp(secret));
 });

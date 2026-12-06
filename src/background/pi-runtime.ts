@@ -10,6 +10,7 @@ import {
   type ChatSource,
   type ToolModelResult,
 } from "../shared/types";
+import { ReplyFailureError, type ReplyFailure } from "../shared/reply-failure";
 import { createEventHandler } from "./pi-events";
 import {
   createProviderStream,
@@ -79,6 +80,7 @@ export async function runPiAgent(options: {
     clampWorkingBudget(setup.preferences.workingBudgetTokens),
   );
   const helperWindow = piModel(helperModel).contextWindow;
+  let failure: ReplyFailure | undefined;
   const stream = createProviderStream(
     model,
     setup.preferences.reasoningEffort,
@@ -95,6 +97,9 @@ export async function runPiAgent(options: {
         },
       });
       post({ type: "chunk", chunk: { type: "text-end", id } });
+    },
+    (reported) => {
+      failure = reported;
     },
   );
   const askHelper = async (
@@ -281,7 +286,10 @@ export async function runPiAgent(options: {
       }),
     );
     signal.throwIfAborted();
-    if (agent.state.errorMessage) throw new Error(agent.state.errorMessage);
+    if (agent.state.errorMessage)
+      throw failure
+        ? new ReplyFailureError(agent.state.errorMessage, failure)
+        : new Error(agent.state.errorMessage);
   } finally {
     signal.removeEventListener("abort", abort);
     unsubscribe();

@@ -32,6 +32,7 @@ export type Collection = {
   groups: readonly SyncGroup[];
   largeContent?: true;
   encrypted?: true;
+  atomic?: true;
   partOf?: string;
   keys: string[];
   body?: "json" | "bytes";

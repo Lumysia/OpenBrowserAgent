@@ -8,7 +8,8 @@ import { ProviderAdvanced } from "./provider-advanced";
 import { ProviderBaseUrl } from "./provider-base-url";
 import { ProviderConsentField } from "./provider-consent-field";
 import { ProviderSignInField } from "./provider-sign-in-field";
-import { usesSignInToken } from "../../src/shared/sign-in/flows";
+import { signOutProvider } from "../../src/shared/sign-in/flows";
+import { useSignInState } from "../../src/ui/use-sign-in-state";
 
 export function ProviderConnectionFields({
   t,
@@ -22,6 +23,7 @@ export function ProviderConnectionFields({
   onDraftChange: (value: ProviderConfig) => void;
 }) {
   const provider = draft.type || "openai";
+  const { signedIn } = useSignInState(providerId, draft);
   const change = (next: ProviderConfig) =>
     onDraftChange(withConsentFromEdit(draft, next));
   return (
@@ -35,15 +37,22 @@ export function ProviderConnectionFields({
         draft={draft}
         onDraftChange={change}
       />
-      {!providerType(provider).keyless && !usesSignInToken(draft) && (
+      {!providerType(provider).keyless && !signedIn && (
         <Label>
           {t.options.apiKey}
           <Input
             type="password"
             value={draft.apiKey || ""}
-            onChange={(event) =>
-              change({ ...draft, apiKey: event.target.value })
-            }
+            onChange={(event) => {
+              const apiKey = event.target.value;
+              if (apiKey && draft.signIn)
+                void signOutProvider(providerId).catch(() => undefined);
+              change({
+                ...draft,
+                apiKey,
+                ...(apiKey ? { signIn: undefined } : {}),
+              });
+            }}
           />
         </Label>
       )}

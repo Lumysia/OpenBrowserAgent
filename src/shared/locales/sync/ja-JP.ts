@@ -23,7 +23,7 @@ export const syncJaJP: SyncMessages = {
   groupAlways: "常に",
   groupKeys: "キー",
   groupKeysDescription:
-    "API キーと MCP のヘッダー。このデバイスから送られる前に同期パスフレーズで暗号化されます。",
+    "API キー、MCP のヘッダー、プランのサインイン。このデバイスから送られる前に同期パスフレーズで暗号化されます。",
   groupChats: "チャット",
   groupChatsDescription:
     "添付ファイルを除くチャット履歴。ローカルだけのチャットにするならオフのままにします。",

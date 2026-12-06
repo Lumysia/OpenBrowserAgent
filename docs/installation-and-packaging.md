@@ -120,6 +120,6 @@ The **Add AI provider** picker searches Pi's catalog by name, id or host and lis
 
 - The catalog is the one that ships with the Pi agent runtime: every provider in it whose models use an API OpenBrowserAgent can stream and whose address needs no account-specific placeholder (OpenAI, Anthropic, Google, Mistral, OpenRouter, DeepSeek, Groq, xAI, Together, Z.ai, MiniMax and about two dozen more), with Pi's names, addresses, context windows and thinking settings. Providers that need an account-specific address (Amazon Bedrock, Azure, Cloudflare, Google Vertex) or a sign-in OpenBrowserAgent does not offer (GitHub Copilot) are left out.
 - **Custom endpoint** adds any server that speaks one of four APIs: OpenAI-compatible, OpenAI Responses-compatible, Anthropic-compatible or Ollama-compatible.
-- **Sign in with your plan** offers ChatGPT (OpenAI) and OpenRouter: the extension opens the provider's sign-in page, and no API key is pasted.
+- **Sign in with your plan** offers ChatGPT (OpenAI) and OpenRouter: the extension opens the provider's sign-in page, and no API key is pasted. A ChatGPT sign-in syncs with the keys group like an API key, so another device that has the sync passphrase is signed in too; the provider's page shows whether this device is signed in, and what to do when it is not.
 
 Each provider can define display name, API key where applicable, base URL where applicable, fetched models, custom models, default chat model, and image model settings.

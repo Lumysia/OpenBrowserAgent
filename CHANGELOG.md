@@ -5,6 +5,10 @@ What changed in each release. The release workflow publishes the section for the
 ## Unreleased
 
 - Hovering a chat or task in the side panel's history now highlights the whole row, actions included, in a soft accent tint, instead of drawing a second box around the title. The delete button turns red on hover again, the folded tool steps get a visible hover in the light theme, the model menu no longer leaves an empty gap under a short model list, and the provider picker in setup and the model picker in Settings look like the fields around them.
+- Signing in to ChatGPT with your plan now follows you to your other devices. The sign-in syncs with your keys, encrypted with your sync passphrase like an API key, over browser account sync and WebDAV, so a device that has the passphrase is signed in as soon as it syncs, and signing out on one device revokes the sign-in and removes it everywhere. Devices share one sign-in: when one refreshes it, the new tokens go straight back to sync, and a device that finds its sign-in refused syncs first and uses the newer one before it asks you to sign in again, so two devices refreshing at once no longer sign each other out. With keys off the sign-in stays on the device that made it, and the provider page says your other devices will ask you to sign in.
+- A reply that fails now says what failed and offers the one action that fixes it, in your language: **Sign in again** starts the provider's sign-in right there (then **Retry**), a refused API key opens that provider's key field, a rate limit says when to try again, and a server fault or no connection offers **Retry**. **Continue** is no longer offered where it can't work.
+- The AI provider page of a plan sign-in shows where you stand at the top, and the API key field comes back when you are signed out, so "enter an API key below" always points at something. Fetching models waits for you to sign in instead of failing, and error messages no longer send you to a settings page you are already on.
+- The consent line's Withdraw permission button now sits on the same line as the text it belongs to.
 
 ## 0.4.0-alpha.5 - 2026-12-05
 

@@ -1,6 +1,7 @@
 import { longerText, mergePart } from "./chat-part-merge";
 import { readId } from "./read-ids";
 import { finiteNumber, recordOf, stringOf } from "./values";
+import { normalizeReplyFailure } from "./reply-failure";
 import { CHAT_NOTICE_KIND } from "./run-stop";
 import { CHAT_KINDS } from "./chat-types";
 import {
@@ -383,6 +384,9 @@ function normalizeChatPart(
     error: optionalString(part.error),
     ...(NOTICE_KINDS.has(stringOf(part.kind))
       ? { kind: part.kind as ChatPart["kind"] }
+      : {}),
+    ...(normalizeReplyFailure(part.failure)
+      ? { failure: normalizeReplyFailure(part.failure) }
       : {}),
   };
 }

@@ -18,6 +18,7 @@ const STORAGE_KEY_GROUPS = {
     STORAGE_KEYS.provider,
     STORAGE_KEYS.learnedModelLimits,
     STORAGE_KEYS.providerCredentials,
+    STORAGE_KEYS.rejectedSignIns,
     STORAGE_KEYS.oauthHostId,
   ],
   agents: [STORAGE_KEYS.agents, STORAGE_KEYS.agentWorkspaces],

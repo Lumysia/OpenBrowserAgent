@@ -10,6 +10,7 @@ import { assertProviderConsent } from "../shared/provider-consent";
 import { providerThinkingSwitch } from "../shared/thinking-switch";
 import { providerBaseUrl } from "../shared/provider-urls";
 import { withCatalogBaseUrl } from "../shared/provider-catalog";
+import { providerCredential } from "../shared/sign-in/tokens";
 import { storage } from "../shared/storage";
 import { NO_SYNC_BACKEND_ID } from "../shared/sync-backends";
 import { providerKeyLocked, syncKeysLocked } from "../shared/sync-keys-lock";
@@ -36,16 +37,18 @@ export function providerModel(choice: ModelChoice): ProviderModel {
   };
 }
 
-async function assertProviderKey(provider: ProviderConfig) {
+async function assertProviderKey(providerId: string, provider: ProviderConfig) {
   if (!providerKeyLocked(provider, true)) return;
-  const [status, activeBackendId] = await Promise.all([
+  const [status, activeBackendId, credential] = await Promise.all([
     storage.syncStatus.get(),
     storage.activeSyncBackendId.get(),
+    provider.signIn ? providerCredential(providerId) : undefined,
   ]);
   if (
     providerKeyLocked(
       provider,
       syncKeysLocked(status, activeBackendId !== NO_SYNC_BACKEND_ID),
+      !!credential,
     )
   )
     throw new UserError(
@@ -55,7 +58,7 @@ async function assertProviderKey(provider: ProviderConfig) {
 }
 
 async function unlockedModel(choice: ModelChoice) {
-  await assertProviderKey(choice.provider);
+  await assertProviderKey(choice.providerId, choice.provider);
   return providerModel(choice);
 }
 

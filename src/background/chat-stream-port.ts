@@ -5,6 +5,7 @@ import {
   type AiStreamRequest,
   type SendMessagesRequest,
 } from "../shared/types";
+import { replyFailureOf } from "../shared/reply-failure";
 import { userErrorText } from "../shared/user-errors";
 import { generateTitle } from "./chat-title";
 import { runChat } from "./run-chat";
@@ -53,6 +54,7 @@ const handlers: Handlers = {
         sessions.postToSession(session, {
           type: "error",
           error: userErrorText(error, getMessages(request.body.language)),
+          failure: replyFailureOf(error),
         });
       })
       .finally(() => sessions.scheduleSessionCleanup(session));

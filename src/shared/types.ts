@@ -11,6 +11,7 @@ import type { ChatNoticeKind, RunStopReason } from "./run-stop";
 import type { SmartBarSettings } from "./smart-bar";
 import type { ColorScheme, ThemeId } from "./theme/themes";
 import type { ThinkingSwitch } from "./thinking-switch";
+import type { ReplyFailure } from "./reply-failure";
 import type { UserErrorCode } from "./user-errors";
 
 import type { ProviderId } from "./providers";
@@ -291,6 +292,7 @@ export type ChatPart = {
   type: "text" | "reasoning" | "summary" | "notice" | ToolPartType;
   text?: string;
   kind?: ChatNoticeKind;
+  failure?: ReplyFailure;
   append?: boolean;
   toolName?: string;
   state?:
@@ -415,7 +417,7 @@ export type AiStreamResponse = (
     }
   | { type: "end"; stopReason?: RunStopReason }
   | { type: "notRunning" }
-  | { type: "error"; error: string }
+  | { type: "error"; error: string; failure?: ReplyFailure }
   | { type: "title"; title: string }
 ) & { sequence?: number };
 

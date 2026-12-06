@@ -100,6 +100,7 @@ type StoredOptions = {
   groups?: Collection["groups"];
   largeContent?: true;
   encrypted?: true;
+  atomic?: true;
   partOf?: string;
   key: string;
   body?: "json";
@@ -121,6 +122,7 @@ export function storedCollection(
     groups: options.groups ?? [],
     largeContent: options.largeContent,
     encrypted: options.encrypted,
+    atomic: options.atomic,
     partOf: options.partOf,
     keys: [key],
     body: options.body,

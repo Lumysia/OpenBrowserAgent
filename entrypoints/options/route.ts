@@ -15,7 +15,8 @@ export function useHashRoute() {
 
 function currentRoute() {
   const route = resolveOptionsRoute(location.hash);
-  if (location.hash && location.hash !== `#${route}`)
-    history.replaceState(null, "", `#${route}`);
+  const [path, query] = location.hash.replace(/^#/, "").split("?");
+  if (location.hash && path !== route)
+    history.replaceState(null, "", `#${route}${query ? `?${query}` : ""}`);
   return route;
 }

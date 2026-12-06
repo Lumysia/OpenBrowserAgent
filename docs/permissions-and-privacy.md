@@ -181,7 +181,7 @@ Stored data includes:
 - Page translations (IndexedDB, 30 days).
 - Sync status and sync bookkeeping: what this device last synced, changes waiting to upload, a copy of the last sync root file, and the key derived from the sync passphrase.
 
-Sync is disabled until a backend is selected. Settings then always sync: language, preferences, AI providers and MCP servers without their keys, agents with their `MEMORY.md` and `USER.md`, and skills without their files. Keys (API keys and MCP request headers) sync only when the user turns them on and sets a sync passphrase; they are encrypted on the device with a key derived from it, so the sync storage never sees them in the clear. Chats sync only when turned on; files (skill and workspace files, chat attachments) only on WebDAV and when turned on. Local execution bridges never sync.
+Sync is disabled until a backend is selected. Settings then always sync: language, preferences, AI providers and MCP servers without their keys, agents with their `MEMORY.md` and `USER.md`, and skills without their files. Keys (API keys, MCP request headers and the tokens of signing in to an AI provider with a plan) sync only when the user turns them on and sets a sync passphrase; they are encrypted on the device with a key derived from it, so the sync storage never sees them in the clear. Chats sync only when turned on; files (skill and workspace files, chat attachments) only on WebDAV and when turned on. Local execution bridges and connected local agents never sync.
 
 Attachments are saved on this device first and uploaded by the next sync. Attachments and chats synced from another device are downloaded when they are first shown here.
 
