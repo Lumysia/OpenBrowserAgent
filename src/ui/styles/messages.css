@@ -255,6 +255,9 @@
   scale: 1.08;
   rotate: 90deg;
 }
+.context-close:active {
+  scale: 0.98;
+}
 
 .attachment-replace-popover {
   width: min(340px, calc(100vw - 24px));

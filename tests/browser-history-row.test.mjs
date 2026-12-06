@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { chatContentKey } from "../src/shared/chat-keys.ts";
 import { getMessages } from "../src/shared/i18n.ts";
 import {
   BROWSER_TEST_TIMEOUT,
@@ -72,7 +73,7 @@ test(
         preferences: { selectedModelId: "fixture:fixture" },
         chats,
         ...Object.fromEntries(
-          chats.map((chat) => [`chats/${chat.id}`, content(chat)]),
+          chats.map((chat) => [chatContentKey(chat.id), content(chat)]),
         ),
       }),
     });

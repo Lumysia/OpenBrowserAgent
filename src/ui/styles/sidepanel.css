@@ -431,7 +431,7 @@
   color: color-mix(in oklab, var(--destructive) 70%, var(--muted-foreground));
 }
 .history-danger-action:is(:hover, :focus-visible):not(:disabled),
-.history-delete-action:is(:hover, :focus-visible) {
+.history-delete-action:is(:hover, :focus-visible):not(:disabled) {
   background: color-mix(in oklab, var(--destructive) 12%, transparent);
   color: var(--destructive);
 }

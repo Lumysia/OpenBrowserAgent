@@ -64,7 +64,7 @@ export function ModelPicker({
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <ComboboxTrigger>
+          <ComboboxTrigger aria-label={t.options.selectModelToAdd}>
             {selectedModel ? pickerModelLabel(selectedModel) : emptyText}
           </ComboboxTrigger>
         </PopoverTrigger>

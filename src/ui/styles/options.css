@@ -286,11 +286,12 @@
 .action-list-item.active:hover {
   background: color-mix(in oklab, var(--accent-hover) 60%, var(--card));
 }
-.action-list-item.muted,
-.action-list-item.muted:not(button):hover {
+.action-list-item.muted {
+  color: var(--muted-foreground);
+}
+.action-list-item.muted:where(:not(button:hover)) {
   border-color: transparent;
   background: transparent;
-  color: var(--muted-foreground);
 }
 .action-list-item:focus-visible {
   outline-offset: -2px;
