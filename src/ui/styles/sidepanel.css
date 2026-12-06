@@ -224,11 +224,6 @@
 .history-danger-action {
   color: var(--destructive);
 }
-.history-danger-action:is(:hover, :focus-visible):not(:disabled),
-.history-delete-action:is(:hover, :focus-visible) {
-  background: color-mix(in oklab, var(--destructive) 12%, transparent);
-  color: var(--destructive);
-}
 .history-panel {
   min-width: 0;
   min-height: 0;
@@ -280,7 +275,7 @@
   animation: collapse var(--duration-remove) var(--ease-standard) both;
 }
 .history-item:is(:hover, :focus-within) {
-  background: color-mix(in oklab, var(--secondary) 72%, transparent);
+  background: var(--hover-tint);
 }
 .history-item.child {
   border-radius: var(--radius-sm);
@@ -335,6 +330,10 @@
   line-height: 1.25;
   text-align: left;
   white-space: normal;
+}
+.history-select:hover {
+  border-color: transparent;
+  background: transparent;
 }
 .history-select:focus-visible {
   outline-offset: -2px;
@@ -430,6 +429,11 @@
 }
 .history-delete-action {
   color: color-mix(in oklab, var(--destructive) 70%, var(--muted-foreground));
+}
+.history-danger-action:is(:hover, :focus-visible):not(:disabled),
+.history-delete-action:is(:hover, :focus-visible):not(:disabled) {
+  background: color-mix(in oklab, var(--destructive) 12%, transparent);
+  color: var(--destructive);
 }
 
 .chat-content-status {

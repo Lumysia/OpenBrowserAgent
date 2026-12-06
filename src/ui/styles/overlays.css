@@ -242,12 +242,10 @@
   animation: enter var(--duration-fast) var(--ease-standard) backwards;
 }
 .ui-combobox-trigger {
-  justify-content: space-between;
-  width: 100%;
   min-width: 0;
-  max-width: min(360px, 100%);
+  text-align: start;
 }
-.ui-combobox-trigger span {
+.ui-combobox-trigger > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

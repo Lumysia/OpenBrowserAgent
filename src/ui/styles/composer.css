@@ -281,6 +281,9 @@
 .model-popover-content {
   width: min(250px, calc(100vw - 24px));
   display: grid;
+  grid-template-rows: auto auto;
+}
+.model-popover-content:has(.model-menu > :nth-child(3)) {
   grid-template-rows: minmax(88px, 1fr) auto;
 }
 .reasoning-effort-menu {

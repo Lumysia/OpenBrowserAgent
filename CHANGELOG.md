@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Hovering a chat or task in the side panel's history now highlights the whole row, actions included, in a soft accent tint, instead of drawing a second box around the title. The delete button turns red on hover again, the folded tool steps get a visible hover in the light theme, the model menu no longer leaves an empty gap under a short model list, and the provider picker in setup and the model picker in Settings look like the fields around them.
+
 ## 0.4.0-alpha.5 - 2026-12-05
 
 - Adding an AI provider is quicker: a provider from the catalog lists its models in the picker right away, with no fetch first, and "Fetch models" adds whatever the server lists on top. In setup the model list shows before you test the connection, so the first model you get is the one you chose.
