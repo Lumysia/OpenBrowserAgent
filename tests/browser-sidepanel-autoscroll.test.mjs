@@ -36,6 +36,12 @@ test(
       await poll(() =>
         panel.call(() => !!document.querySelector(".composer-box textarea")),
       );
+      const composerHeight = () =>
+        panel.call(
+          () =>
+            document.querySelector(".composer").getBoundingClientRect().height,
+        );
+      const idleHeight = await composerHeight();
       await typeComposer(panel, "Write a long answer");
       await sendComposer(panel);
       await poll(() => typeof release === "function");
@@ -56,6 +62,19 @@ test(
         );
       await shown(LINES / 2);
       await poll(async () => (await position()).fromBottom <= 2);
+      assert.equal(await composerHeight(), idleHeight);
+      assert.ok(
+        await panel.call(() => {
+          const indicator = document
+            .querySelector(".typing-indicator")
+            .getBoundingClientRect();
+          return (
+            indicator.bottom <=
+            document.querySelector(".composer-box").getBoundingClientRect().top
+          );
+        }),
+        "the typing indicator sits above the composer",
+      );
 
       const moveUp = () =>
         panel.call(() => {

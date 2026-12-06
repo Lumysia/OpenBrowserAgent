@@ -132,7 +132,13 @@ function ChatView({
   };
 
   return (
-    <div className={cn("sidepanel", editingMessageId && "editing-mode")}>
+    <div
+      className={cn(
+        "sidepanel",
+        editingMessageId && "editing-mode",
+        typingPresence.mounted && "typing",
+      )}
+    >
       <SidepanelHeader
         currentChat={meta}
         parentChat={parentChat}
