@@ -33,6 +33,7 @@ export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
       if (error instanceof TypeError && !signal?.aborted) unreachable = true;
       throw error;
     });
+    unreachable = false;
     errorBody = QUOTA_STATUSES.includes(response.status)
       ? readErrorBody(response.clone())
       : undefined;

@@ -429,16 +429,14 @@ test("when the SDK retries a 429, the last answer's body decides", async () => {
   }
 });
 
-test("a 402 from an Anthropic-style endpoint is reported as credit through the same fetch spy", async () => {
+test("a 429 body from an Anthropic-style endpoint is read through the same fetch spy", async () => {
   installChrome();
   const fixture = await providerFixture((_request, response) => {
-    response.writeHead(402, {
+    response.writeHead(429, {
       "content-type": "application/json",
       "x-should-retry": "false",
     });
-    response.end(
-      JSON.stringify({ error: { message: "Insufficient credits" } }),
-    );
+    response.end(JSON.stringify(RECORDED.openaiInsufficientQuota));
   });
   try {
     const config = {
@@ -466,4 +464,52 @@ test("a 402 from an Anthropic-style endpoint is reported as credit through the s
   } finally {
     await fixture.close();
   }
+});
+
+test("when the last attempt cannot connect, the earlier 429 does not decide", async () => {
+  installChrome();
+  let answered = 0;
+  const fixture = await providerFixture((_request, response) => {
+    answered += 1;
+    if (answered > 1) return response.socket?.destroy();
+    response.writeHead(429, {
+      "content-type": "application/json",
+      "retry-after-ms": "1",
+    });
+    response.end(JSON.stringify(RECORDED.openaiRateLimit));
+  });
+  try {
+    const config = {
+      provider: "openai" as const,
+      apiKey: "fixture",
+      modelName: "fixture",
+      baseUrl: `${fixture.baseUrl}/v1`,
+      providerId: "p1",
+    };
+    const reported: ReplyFailure[] = [];
+    const agent = new Agent({
+      streamFn: createProviderStream(config, undefined, undefined, (failure) =>
+        reported.push(failure),
+      ),
+      initialState: { model: piModel(config) },
+    });
+    await agent.prompt("Hi");
+    assert.ok(answered >= 2);
+    assert.deepEqual(reported, [
+      { kind: REPLY_FAILURE.offline, providerId: "p1" },
+    ]);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("a connection that failed is offline even when an earlier answer was seen", () => {
+  assert.deepEqual(
+    failureOfResponse(
+      { response: { status: 429, headers: {} }, unreachable: true },
+      provider,
+      NOW,
+    ),
+    { kind: REPLY_FAILURE.offline, providerId: "p1" },
+  );
 });

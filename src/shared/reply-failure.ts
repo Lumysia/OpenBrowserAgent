@@ -62,10 +62,8 @@ export function failureOfResponse(
   const { providerId, signIn, keyless } = provider;
   const { response } = outcome;
   const named = { ...(providerId ? { providerId } : {}) };
-  if (!response)
-    return outcome.unreachable
-      ? { kind: REPLY_FAILURE.offline, ...named }
-      : undefined;
+  if (outcome.unreachable) return { kind: REPLY_FAILURE.offline, ...named };
+  if (!response) return undefined;
   if (signIn && response.status === HTTP_STATUS.unauthorized)
     return { kind: REPLY_FAILURE.signIn, signIn, ...named };
   const quota = quotaOf(response.status, outcome.body, now);
