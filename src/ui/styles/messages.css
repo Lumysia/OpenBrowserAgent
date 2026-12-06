@@ -37,10 +37,6 @@
 .message.user.editing {
   opacity: 0.58;
 }
-.message.assistant:has(.assistant-actions)
-  + .message.assistant:has(.tool-card) {
-  margin-top: -12px;
-}
 
 .user-bubble {
   max-width: 100%;

@@ -135,8 +135,12 @@ export function MessageBubble({
   const messageEnd = ({
     text,
     onAnswerFork,
-    footer = true,
-  }: { text?: string; onAnswerFork?: () => void; footer?: boolean } = {}) =>
+    withFooter = true,
+  }: {
+    text?: string;
+    onAnswerFork?: () => void;
+    withFooter?: boolean;
+  } = {}) =>
     assistantEnded ? (
       <>
         {!!assistantText && !!displaySources.length && (
@@ -145,7 +149,7 @@ export function MessageBubble({
         {cut && (
           <RunStopNotice cut={cut} onContinue={onContinue} onRetry={onRetry} />
         )}
-        {footer && (
+        {withFooter && (
           <AnswerFooter
             text={text}
             onFork={onAnswerFork}
@@ -232,7 +236,7 @@ export function MessageBubble({
       )}
       {message.role === "assistant" &&
         !(hasParts ? finalText : message.content) &&
-        messageEnd({ footer: hasParts })}
+        messageEnd({ withFooter: hasParts })}
       {message.role === "user" && (
         <SentContextPills
           tabs={sentTabs}
