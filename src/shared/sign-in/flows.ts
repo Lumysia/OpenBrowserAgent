@@ -8,6 +8,9 @@ import {
   providerCredential,
   saveProviderCredential,
   signedInKey,
+  SIGN_IN_PORTS,
+  withSignInLock,
+  type SignInPorts,
   type TokenCredential,
 } from "./tokens";
 
@@ -57,8 +60,16 @@ export function signInProvider(
   return SIGN_IN_FLOWS[signIn].signIn(providerId, signal);
 }
 
-export async function signOutProvider(providerId: string) {
-  const credential = await providerCredential(providerId);
-  if (credential) await SIGN_IN_FLOWS[credential.signIn]?.revoke?.(credential);
-  await forgetProviderCredential(providerId);
+export function signOutProvider(
+  providerId: string,
+  ports: SignInPorts = SIGN_IN_PORTS,
+) {
+  return withSignInLock(providerId, async () => {
+    await ports.sync();
+    const credential = await providerCredential(providerId);
+    if (credential)
+      await SIGN_IN_FLOWS[credential.signIn]?.revoke?.(credential);
+    await forgetProviderCredential(providerId);
+    await ports.sync();
+  });
 }

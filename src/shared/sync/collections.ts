@@ -68,6 +68,12 @@ export const SYNC_COLLECTIONS: Collection[] = [
     part: fieldsPart(PROVIDER_KEY_FIELDS, false),
     ...keys,
   }),
+  recordMap({
+    name: "provider-credentials",
+    key: STORAGE_KEYS.providerCredentials,
+    atomic: true,
+    ...keys,
+  }),
   list({ name: "agents", key: STORAGE_KEYS.agents }),
   list({
     name: "workspaces",

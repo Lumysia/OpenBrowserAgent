@@ -30,6 +30,7 @@ export type DecisionInput = {
   base?: Version;
   remote?: SyncRecord;
   mergesContent: boolean;
+  atomic?: boolean;
   dataHash: (data: unknown) => Promise<string>;
 };
 
@@ -53,7 +54,7 @@ export async function decide(input: DecisionInput): Promise<Decision> {
 }
 
 async function conflict(
-  { mergesContent, dataHash }: DecisionInput,
+  { mergesContent, atomic, dataHash }: DecisionInput,
   mine: SyncRecord,
   theirs: SyncRecord,
   base: Version | undefined,
@@ -72,7 +73,7 @@ async function conflict(
   const theirsDataChanged = theirsData !== base?.dataHash;
   const mineWins = mineDataChanged && (!theirsDataChanged || mineNewer);
   let data = mineWins ? mine.data : theirs.data;
-  if (base && mineDataChanged && theirsDataChanged)
+  if (!atomic && base && mineDataChanged && theirsDataChanged)
     data = mergeFields(base.data, mine.data, theirs.data, mineNewer) ?? data;
 
   const mineBlobChanged = mine.blob !== base?.blob;

@@ -304,7 +304,7 @@ test("a stored token is used until three minutes before it expires, then refresh
   assert.equal((await providerCredential("openai"))?.access, "fresh-1");
 });
 
-test("a refused refresh clears the token and asks to sign in again; a network failure keeps it", async () => {
+test("a refused refresh keeps the record, asks to sign in again and stops asking the provider; a network failure changes nothing", async () => {
   await saveProviderCredential("openai", credential({ expires: NOW - 1 }));
   await assert.rejects(
     signedInKey("openai", async () => {
@@ -312,7 +312,6 @@ test("a refused refresh clears the token and asks to sign in again; a network fa
     }),
     TypeError,
   );
-  assert.ok(await providerCredential("openai"));
   await assert.rejects(
     signedInKey("openai", async () => {
       throw new SignInError(503, undefined, "busy");
@@ -320,6 +319,7 @@ test("a refused refresh clears the token and asks to sign in again; a network fa
     SignInError,
   );
   assert.ok(await providerCredential("openai"));
+  assert.deepEqual(await storage.rejectedSignIns.get(), {});
 
   for (const status of [400, 401]) {
     await saveProviderCredential("openai", credential({ expires: NOW - 1 }));
@@ -331,13 +331,28 @@ test("a refused refresh clears the token and asks to sign in again; a network fa
         error instanceof UserError &&
         error.code === USER_ERROR_CODE.signInRequired,
     );
-    assert.equal(await providerCredential("openai"), undefined);
+    assert.equal((await providerCredential("openai"))?.refresh, "refresh-1");
+    assert.deepEqual(await storage.rejectedSignIns.get(), {
+      openai: "refresh-1",
+    });
   }
+  let asked = 0;
   await assert.rejects(
-    signedInKey("openai", async () => credential()),
+    signedInKey("openai", async () => {
+      asked += 1;
+      return credential();
+    }),
     (error: unknown) =>
       error instanceof UserError &&
       error.code === USER_ERROR_CODE.signInRequired,
+  );
+  assert.equal(asked, 0);
+
+  await saveProviderCredential("openai", credential({ refresh: "refresh-9" }));
+  assert.deepEqual(await storage.rejectedSignIns.get(), {});
+  assert.equal(
+    await signedInKey("openai", async () => credential()),
+    "access-1",
   );
 });
 
@@ -424,12 +439,12 @@ test("OpenRouter refusing the code, or answering without a key, is an error", as
   }
 });
 
-test("a provider that only signs in is not locked when keys are not synced", () => {
+test("a provider that only signs in is locked while its sign-in is missing and keys are locked", () => {
+  const provider = { type: "openai", apiKey: "", signIn: "chatgpt" } as const;
   assert.equal(providerKeyLocked({ type: "openai", apiKey: "" }, true), true);
-  assert.equal(
-    providerKeyLocked({ type: "openai", apiKey: "", signIn: "chatgpt" }, true),
-    false,
-  );
+  assert.equal(providerKeyLocked(provider, true), true);
+  assert.equal(providerKeyLocked(provider, true, true), false);
+  assert.equal(providerKeyLocked(provider, false), false);
 });
 
 test("the install's agent id is made once and kept on this device", async () => {

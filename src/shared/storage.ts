@@ -300,6 +300,10 @@ export const storage = {
     STORAGE_KEYS.providerCredentials,
     () => ({}),
   ),
+  rejectedSignIns: createItem<Record<string, string>>(
+    STORAGE_KEYS.rejectedSignIns,
+    () => ({}),
+  ),
   oauthHostId: createItem<string>(STORAGE_KEYS.oauthHostId, () => ""),
 };
 
