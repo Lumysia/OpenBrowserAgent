@@ -1,4 +1,5 @@
 import type { AssistantMessageEvent } from "@earendil-works/pi-ai";
+import { HTTP_STATUS } from "../shared/http-status";
 import { providerType } from "../shared/providers";
 import {
   failureOfResponse,
@@ -48,7 +49,7 @@ export function signInUnauthorized(
     event.type === "error" &&
     !started &&
     event.reason === "error" &&
-    response?.status === 401 &&
+    response?.status === HTTP_STATUS.unauthorized &&
     !!configuration.signIn &&
     configuration.providerId
   );

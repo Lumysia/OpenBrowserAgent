@@ -52,18 +52,19 @@ const RECORDED = {
       resets_in_seconds: 5400,
     },
   },
+  chatgptUsageLimitPastThenSeconds: {
+    error: {
+      type: "usage_limit_reached",
+      message: "The usage limit has been reached",
+      resets_at: NOW / 1000 - 60,
+      resets_in_seconds: 600,
+    },
+  },
   chatgptUsageLimitPast: {
     error: {
       type: "usage_limit_reached",
       message: "The usage limit has been reached",
       resets_at: NOW / 1000 - 60,
-    },
-  },
-  chatgptNotIncluded: {
-    error: {
-      type: "usage_not_included",
-      message: "The usage limit has been reached",
-      plan_type: "free",
     },
   },
   chatgptSharedLimit: {
@@ -153,10 +154,14 @@ test("a plan's usage limit keeps the reset time the response gives", () => {
     scope: QUOTA_SCOPE.plan,
     resetsAt: NOW + 5400 * 1000,
   });
-  assert.deepEqual(failure(429, RECORDED.chatgptUsageLimitPast)?.quota, {
+  assert.deepEqual(
+    failure(429, RECORDED.chatgptUsageLimitPastThenSeconds)?.quota,
+    { scope: QUOTA_SCOPE.plan, resetsAt: NOW + 600_000 },
+  );
+  assert.deepEqual(failure(429, { error: "usage_limit_reached" })?.quota, {
     scope: QUOTA_SCOPE.plan,
   });
-  assert.deepEqual(failure(403, RECORDED.chatgptNotIncluded)?.quota, {
+  assert.deepEqual(failure(429, RECORDED.chatgptUsageLimitPast)?.quota, {
     scope: QUOTA_SCOPE.plan,
   });
   assert.deepEqual(failure(429, RECORDED.chatgptSharedLimit)?.quota, {
@@ -222,13 +227,14 @@ test("a quota failure is read back from storage and junk in it is dropped", () =
     normalizeReplyFailure(JSON.parse(JSON.stringify(stored))),
     stored,
   );
-  assert.deepEqual(
+  assert.equal(
     normalizeReplyFailure({
       kind: "quota",
       quota: { scope: "elsewhere", resetsAt: "soon" },
     }),
-    { kind: "quota" },
+    undefined,
   );
+  assert.equal(normalizeReplyFailure({ kind: "quota" }), undefined);
   assert.deepEqual(
     normalizeReplyFailure({
       kind: "quota",
@@ -375,4 +381,89 @@ test("a signed-in plan that ran out reports the plan, with its reset time only w
       },
     ],
   );
+});
+
+test("when the SDK retries a 429, the last answer's body decides", async () => {
+  installChrome();
+  let answered = 0;
+  const fixture = await providerFixture((_request, response) => {
+    answered += 1;
+    response.writeHead(429, {
+      "content-type": "application/json",
+      "retry-after-ms": "1",
+    });
+    response.end(
+      JSON.stringify(
+        answered === 1
+          ? RECORDED.openaiRateLimit
+          : RECORDED.openaiInsufficientQuota,
+      ),
+    );
+  });
+  try {
+    const config = {
+      provider: "openai" as const,
+      apiKey: "fixture",
+      modelName: "fixture",
+      baseUrl: `${fixture.baseUrl}/v1`,
+      providerId: "p1",
+    };
+    const reported: ReplyFailure[] = [];
+    const agent = new Agent({
+      streamFn: createProviderStream(config, undefined, undefined, (failure) =>
+        reported.push(failure),
+      ),
+      initialState: { model: piModel(config) },
+    });
+    await agent.prompt("Hi");
+    assert.ok(answered >= 2);
+    assert.deepEqual(reported, [
+      {
+        kind: REPLY_FAILURE.quota,
+        providerId: "p1",
+        quota: { scope: QUOTA_SCOPE.credit },
+      },
+    ]);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("a 402 from an Anthropic-style endpoint is reported as credit through the same fetch spy", async () => {
+  installChrome();
+  const fixture = await providerFixture((_request, response) => {
+    response.writeHead(402, {
+      "content-type": "application/json",
+      "x-should-retry": "false",
+    });
+    response.end(
+      JSON.stringify({ error: { message: "Insufficient credits" } }),
+    );
+  });
+  try {
+    const config = {
+      provider: "anthropic" as const,
+      apiKey: "fixture",
+      modelName: "fixture",
+      baseUrl: fixture.baseUrl,
+      providerId: "claude",
+    };
+    const reported: ReplyFailure[] = [];
+    const agent = new Agent({
+      streamFn: createProviderStream(config, undefined, undefined, (failure) =>
+        reported.push(failure),
+      ),
+      initialState: { model: piModel(config) },
+    });
+    await agent.prompt("Hi");
+    assert.deepEqual(reported, [
+      {
+        kind: REPLY_FAILURE.quota,
+        providerId: "claude",
+        quota: { scope: QUOTA_SCOPE.credit },
+      },
+    ]);
+  } finally {
+    await fixture.close();
+  }
 });

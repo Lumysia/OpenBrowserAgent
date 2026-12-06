@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "./http-status";
 import { recordOf } from "./values";
 
 export const QUOTA_SCOPE = {
@@ -10,12 +11,14 @@ export type QuotaScope = (typeof QUOTA_SCOPE)[keyof typeof QUOTA_SCOPE];
 
 export type Quota = { scope: QuotaScope; resetsAt?: number };
 
-const PAYMENT_REQUIRED = 402;
-export const QUOTA_STATUSES = [PAYMENT_REQUIRED, 403, 429];
+export const QUOTA_STATUSES: number[] = [
+  HTTP_STATUS.paymentRequired,
+  HTTP_STATUS.forbidden,
+  HTTP_STATUS.tooManyRequests,
+];
 
 const QUOTA_CODES: Record<string, QuotaScope> = {
   usage_limit_reached: QUOTA_SCOPE.plan,
-  usage_not_included: QUOTA_SCOPE.plan,
   subscription_sharing_usage_limit_exceeded: QUOTA_SCOPE.plan,
   GoUsageLimitError: QUOTA_SCOPE.plan,
   FreeUsageLimitError: QUOTA_SCOPE.plan,
@@ -34,8 +37,8 @@ function errorFields(body: unknown) {
   return Object.keys(nested).length ? nested : root;
 }
 
-function scopeOf(fields: Record<string, unknown>) {
-  for (const value of [fields.code, fields.type]) {
+function scopeOf(body: unknown, fields: Record<string, unknown>) {
+  for (const value of [fields.code, fields.type, recordOf(body).error]) {
     if (typeof value !== "string" && typeof value !== "number") continue;
     const scope = Object.hasOwn(QUOTA_CODES, String(value))
       ? QUOTA_CODES[String(value)]
@@ -45,15 +48,18 @@ function scopeOf(fields: Record<string, unknown>) {
   return undefined;
 }
 
+function secondsOf(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : undefined;
+}
+
 function resetOf(fields: Record<string, unknown>, now: number) {
-  const { resets_at: at, resets_in_seconds: after } = fields;
-  if (typeof at === "number" && Number.isFinite(at) && at > 0) {
-    const resetAt = at < EPOCH_MS_FLOOR ? at * 1000 : at;
-    return resetAt > now ? resetAt : undefined;
-  }
-  if (typeof after === "number" && Number.isFinite(after) && after > 0)
-    return now + after * 1000;
-  return undefined;
+  const at = secondsOf(fields.resets_at);
+  const resetAt = at && (at < EPOCH_MS_FLOOR ? at * 1000 : at);
+  if (resetAt && resetAt > now) return resetAt;
+  const after = secondsOf(fields.resets_in_seconds);
+  return after ? now + after * 1000 : undefined;
 }
 
 export function quotaOf(
@@ -64,8 +70,8 @@ export function quotaOf(
   if (!QUOTA_STATUSES.includes(status)) return undefined;
   const fields = errorFields(body);
   const scope =
-    scopeOf(fields) ??
-    (status === PAYMENT_REQUIRED ? QUOTA_SCOPE.credit : undefined);
+    scopeOf(body, fields) ??
+    (status === HTTP_STATUS.paymentRequired ? QUOTA_SCOPE.credit : undefined);
   if (!scope) return undefined;
   const resetsAt =
     scope === QUOTA_SCOPE.plan ? resetOf(fields, now) : undefined;

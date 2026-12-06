@@ -70,19 +70,16 @@ function useFailureText(failure: ReplyFailure | undefined) {
     case REPLY_FAILURE.keyRejected:
       return formatMessage(labels.keyRejected, { name });
     case REPLY_FAILURE.quota:
-      switch (failure.quota?.scope) {
-        case QUOTA_SCOPE.workspace:
-          return formatMessage(labels.quotaWorkspace, { name });
-        case QUOTA_SCOPE.credit:
-          return formatMessage(labels.quotaCredit, { name });
-        default:
-          return failure.quota?.resetsAt && failure.quota.resetsAt > Date.now()
-            ? formatMessage(labels.quotaPlanResets, {
-                name,
-                time: formatUpcomingTime(locale, failure.quota.resetsAt),
-              })
-            : formatMessage(labels.quotaPlan, { name });
-      }
+      if (failure.quota?.scope === QUOTA_SCOPE.workspace)
+        return formatMessage(labels.quotaWorkspace, { name });
+      if (failure.quota?.scope === QUOTA_SCOPE.credit)
+        return formatMessage(labels.quotaCredit, { name });
+      return failure.quota?.resetsAt && failure.quota.resetsAt > Date.now()
+        ? formatMessage(labels.quotaPlanResets, {
+            name,
+            time: formatUpcomingTime(locale, failure.quota.resetsAt),
+          })
+        : formatMessage(labels.quotaPlan, { name });
     case REPLY_FAILURE.rateLimited:
       return failure.retryAt && failure.retryAt > Date.now()
         ? formatMessage(labels.rateLimitedAt, {

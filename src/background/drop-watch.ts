@@ -1,6 +1,7 @@
 import { QUOTA_STATUSES } from "../shared/quota-error";
 
 const ERROR_BODY_LIMIT = 16384;
+const ERROR_BODY_WAIT_MS = 1500;
 
 async function readErrorBody(response: Response): Promise<unknown> {
   try {
@@ -28,6 +29,7 @@ export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
     const signal =
       init?.signal ?? (input instanceof Request ? input.signal : undefined);
     const response = await base(input, init).catch((error: unknown) => {
+      errorBody = undefined;
       if (error instanceof TypeError && !signal?.aborted) unreachable = true;
       throw error;
     });
@@ -43,7 +45,20 @@ export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
     fetch: watching,
     dropped: () => dropped,
     unreachable: () => unreachable,
-    errorBody: async () => errorBody,
+    errorBody: async () => {
+      if (!errorBody) return undefined;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          errorBody,
+          new Promise<undefined>((resolve) => {
+            timer = setTimeout(resolve, ERROR_BODY_WAIT_MS, undefined);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    },
   };
 }
 
