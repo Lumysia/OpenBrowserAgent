@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.9 - 2026-12-06
+
 - A group of tool steps stays open while it runs, with each step showing up as a row as it starts, and folds to its one-line summary once the reply moves on or ends. Steps no longer flash up below the folded line and vanish. A group you open or close yourself while it runs stays that way.
 
 ## 0.4.0-alpha.8 - 2026-12-06
