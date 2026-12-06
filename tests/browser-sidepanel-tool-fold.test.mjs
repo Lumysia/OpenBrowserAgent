@@ -78,6 +78,9 @@ const sampleFrames = (panel) =>
             expanded: child
               .querySelector(".ui-collapsible-trigger")
               ?.getAttribute("aria-expanded"),
+            rows: [
+              ...child.querySelectorAll(".tool-run-list > .tool-fold-row"),
+            ].map(id),
           })),
         );
       if (!window.__stopFrames) requestAnimationFrame(sample);
@@ -141,20 +144,16 @@ const runState = (panel, index) =>
     return {
       expanded: trigger.getAttribute("aria-expanded"),
       summary: trigger.textContent,
-      rows: [
-        ...run.querySelectorAll(
-          ".tool-run-list:not(.tool-run-live) > .tool-fold-row",
-        ),
-      ].map((row) => ({
-        state: row.dataset.state,
-        title: row.querySelector(".tool-fold-title").textContent,
-        expanded: row
-          .querySelector(".ui-collapsible-trigger")
-          .getAttribute("aria-expanded"),
-        detail: !!row.querySelector(".tool-fold-detail"),
-      })),
-      live: [...run.querySelectorAll(".tool-run-live > .tool-fold-row")].map(
-        (row) => row.querySelector(".shiny-text")?.textContent || "",
+      rows: [...run.querySelectorAll(".tool-run-list > .tool-fold-row")].map(
+        (row) => ({
+          state: row.dataset.state,
+          title: row.querySelector(".tool-fold-title").textContent,
+          expanded: row
+            .querySelector(".ui-collapsible-trigger")
+            .getAttribute("aria-expanded"),
+          detail: !!row.querySelector(".tool-fold-detail"),
+          running: row.querySelector(".shiny-text")?.textContent || "",
+        }),
       ),
     };
   }, index);
@@ -222,17 +221,22 @@ test(
       await send("LIVE please", actLabel.running);
       const live = await poll(async () => {
         const state = await runState(panel, 0);
-        return state?.live.length && state;
+        return state?.rows.length === 3 && state;
       });
-      assert.equal(live.expanded, "false");
-      assert.deepEqual(live.live, [actLabel.running]);
-      assert.deepEqual(live.rows, []);
+      assert.equal(live.expanded, "true");
+      assert.deepEqual(
+        live.rows.map((row) => row.running),
+        ["", "", actLabel.running],
+      );
+      await toggleRun(panel, 0);
+      await poll(async () => (await runState(panel, 0)).rows.length === 0);
+      await toggleRun(panel, 0);
       await poll(async () => (await text()).includes("LIVE done."), 60000);
       const ended = await poll(async () => {
         const state = await runState(panel, 0);
-        return !state.live.length && state;
+        return state.rows.every((row) => !row.running) && state;
       });
-      assert.equal(ended.expanded, "false");
+      assert.equal(ended.expanded, "true");
       assert.ok(
         ended.summary.includes(
           formatCount(t.display.toolSteps.actSteps.wait, 1),
@@ -241,9 +245,11 @@ test(
       );
 
       await send("FOLD please", "FOLD done.");
-      const folded = await runState(panel, 1);
+      const folded = await poll(async () => {
+        const state = await runState(panel, 1);
+        return !state.rows.length && state;
+      });
       assert.equal(folded.expanded, "false");
-      assert.deepEqual(folded.rows, []);
       const steps = t.display.toolSteps;
       assert.equal(
         folded.summary,
@@ -383,10 +389,29 @@ test(
           JSON.stringify(frame),
         );
       }
+      const runs = new Map();
+      for (const frame of frames)
+        for (const item of frame.filter((item) => item.kind === "run")) {
+          const before = runs.get(item.id);
+          if (!before) assert.equal(item.expanded, "true", "started folded");
+          else if (before.expanded === "false")
+            assert.equal(item.expanded, "false", "opened again");
+          else if (item.expanded === "true")
+            assert.deepEqual(
+              item.rows.slice(0, before.rows.length),
+              before.rows,
+              "a row left an open group",
+            );
+          runs.set(item.id, item);
+        }
+      assert.deepEqual(
+        [...runs.values()].map((item) => item.expanded),
+        ["false", "false"],
+      );
       const thinking = frames.find((frame) => frame[0]?.kind === "run");
       assert.deepEqual(
         [thinking[0].summary, thinking[0].state, thinking[0].expanded],
-        [t.sidepanel.runInfo.reasoning, "loading", "false"],
+        [t.sidepanel.runInfo.reasoning, "loading", "true"],
       );
       const kinds = frames.at(-1).map((item) => item.kind);
       assert.deepEqual(kinds, ["run", "text", "run", "text"]);

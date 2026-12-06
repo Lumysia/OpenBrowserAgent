@@ -6,16 +6,11 @@ export function foldStateKey(...parts: string[]) {
   return parts.join(":");
 }
 
-export function useFoldState(key: string, inheritFrom?: string) {
-  const [open, setOpen] = useState(
-    () =>
-      foldOpen.get(key) ??
-      (inheritFrom ? foldOpen.get(inheritFrom) : undefined) ??
-      false,
-  );
+export function useFoldState(key: string, fallback = false) {
+  const [chosen, setChosen] = useState(() => foldOpen.get(key));
   const change = (value: boolean) => {
     foldOpen.set(key, value);
-    setOpen(value);
+    setChosen(value);
   };
-  return [open, change] as const;
+  return [chosen ?? fallback, change] as const;
 }
