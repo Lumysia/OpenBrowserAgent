@@ -2,6 +2,7 @@ import type { ReplyFailureLocaleMessages } from "./en-US";
 
 export const replyFailureDeDE: ReplyFailureLocaleMessages = {
   signIn: "Ihre Anmeldung bei {name} ist abgelaufen.",
+  signInMissing: "Auf diesem Gerät sind Sie nicht bei {name} angemeldet.",
   signInAgain: "Erneut anmelden",
   keyRejected: "{name} hat den API-Schlüssel nicht akzeptiert.",
   openKey: "API-Schlüssel öffnen",

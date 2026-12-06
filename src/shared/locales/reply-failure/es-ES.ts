@@ -2,6 +2,7 @@ import type { ReplyFailureLocaleMessages } from "./en-US";
 
 export const replyFailureEsES: ReplyFailureLocaleMessages = {
   signIn: "Tu inicio de sesión en {name} ha caducado.",
+  signInMissing: "No has iniciado sesión en {name} en este dispositivo.",
   signInAgain: "Iniciar sesión de nuevo",
   keyRejected: "{name} no aceptó la clave API.",
   openKey: "Abrir clave API",

@@ -26,7 +26,7 @@ export const syncEsES: SyncMessages = {
   groupAlways: "Siempre",
   groupKeys: "Claves",
   groupKeysDescription:
-    "Claves API y cabeceras de MCP, cifradas con tu frase de contraseña de sincronización antes de salir de este dispositivo.",
+    "Claves API, cabeceras de MCP e inicios de sesión con tu plan, cifrados con tu frase de contraseña de sincronización antes de salir de este dispositivo.",
   groupChats: "Chats",
   groupChatsDescription:
     "Historial de chats, sin adjuntos. Déjalo desactivado para chats solo locales.",

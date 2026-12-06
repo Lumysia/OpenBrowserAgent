@@ -57,11 +57,14 @@ function useFailureText(failure: ReplyFailure | undefined) {
   const labels = t.replyFailure;
   switch (failure.kind) {
     case REPLY_FAILURE.signIn:
-      return formatMessage(labels.signIn, { name });
+      return formatMessage(
+        failure.missing ? labels.signInMissing : labels.signIn,
+        { name },
+      );
     case REPLY_FAILURE.keyRejected:
       return formatMessage(labels.keyRejected, { name });
     case REPLY_FAILURE.rateLimited:
-      return failure.retryAt
+      return failure.retryAt && failure.retryAt > Date.now()
         ? formatMessage(labels.rateLimitedAt, {
             name,
             time: new Intl.DateTimeFormat(locale, {

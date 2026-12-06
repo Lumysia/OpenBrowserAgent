@@ -2,6 +2,7 @@ import type { ReplyFailureLocaleMessages } from "./en-US";
 
 export const replyFailureZhTW: ReplyFailureLocaleMessages = {
   signIn: "你的 {name} 登入已失效。",
+  signInMissing: "這台裝置還沒有登入 {name}。",
   signInAgain: "重新登入",
   keyRejected: "{name} 不接受這組 API Key。",
   openKey: "開啟 API Key",

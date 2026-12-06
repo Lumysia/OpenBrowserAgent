@@ -26,7 +26,7 @@ export const syncDeDE: SyncMessages = {
   groupAlways: "Immer",
   groupKeys: "Schlüssel",
   groupKeysDescription:
-    "API-Schlüssel und MCP-Header, mit Ihrer Sync-Passphrase verschlüsselt, bevor sie dieses Gerät verlassen.",
+    "API-Schlüssel, MCP-Header und Abo-Anmeldungen, mit Ihrer Sync-Passphrase verschlüsselt, bevor sie dieses Gerät verlassen.",
   groupChats: "Chats",
   groupChatsDescription:
     "Chatverlauf ohne Anhänge. Lassen Sie dies für rein lokale Chats aus.",

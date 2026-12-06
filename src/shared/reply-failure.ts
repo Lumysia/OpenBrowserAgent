@@ -16,6 +16,7 @@ export type ReplyFailure = {
   kind: ReplyFailureKind;
   providerId?: string;
   signIn?: SignInId;
+  missing?: true;
   retryAt?: number;
 };
 
@@ -46,16 +47,23 @@ function retryAtOf(headers: Record<string, string>, now: number) {
 }
 
 export function failureOfResponse(
-  response: { status: number; headers: Record<string, string> } | undefined,
-  provider: { providerId?: string; signIn?: SignInId },
+  outcome: {
+    response?: { status: number; headers: Record<string, string> };
+    unreachable?: boolean;
+  },
+  provider: { providerId?: string; signIn?: SignInId; keyless?: boolean },
   now = Date.now(),
 ): ReplyFailure | undefined {
-  const { providerId, signIn } = provider;
+  const { providerId, signIn, keyless } = provider;
+  const { response } = outcome;
   const named = { ...(providerId ? { providerId } : {}) };
-  if (!response) return { kind: REPLY_FAILURE.offline, ...named };
+  if (!response)
+    return outcome.unreachable
+      ? { kind: REPLY_FAILURE.offline, ...named }
+      : undefined;
   if (signIn && response.status === UNAUTHORIZED)
     return { kind: REPLY_FAILURE.signIn, signIn, ...named };
-  if (!signIn && KEY_STATUSES.includes(response.status))
+  if (!signIn && !keyless && KEY_STATUSES.includes(response.status))
     return { kind: REPLY_FAILURE.keyRejected, ...named };
   if (response.status === RATE_LIMIT_STATUS) {
     const retryAt = retryAtOf(response.headers, now);
@@ -73,11 +81,13 @@ export function failureOfResponse(
 export function signInFailure(
   providerId: string | undefined,
   signIn: SignInId | undefined,
+  missing = false,
 ): ReplyFailure {
   return {
     kind: REPLY_FAILURE.signIn,
     ...(providerId ? { providerId } : {}),
     ...(signIn ? { signIn } : {}),
+    ...(missing ? { missing: true as const } : {}),
   };
 }
 
@@ -101,6 +111,7 @@ export function normalizeReplyFailure(
     ...(SIGN_IN_IDS.includes(failure.signIn as SignInId)
       ? { signIn: failure.signIn as SignInId }
       : {}),
+    ...(failure.missing === true ? { missing: true as const } : {}),
     ...(typeof failure.retryAt === "number" && Number.isFinite(failure.retryAt)
       ? { retryAt: failure.retryAt }
       : {}),

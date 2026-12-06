@@ -35,8 +35,20 @@ export default [
   {
     name: "signing out revokes the token this device last saw",
     file: "src/shared/sign-in/flows.ts",
-    from: `  return withSignInLock(providerId, async () => {
+    from: `    if (!(await providerCredential(providerId))) return;
     await ports.sync();`,
-    to: `  return withSignInLock(providerId, async () => {`,
+    to: `    if (!(await providerCredential(providerId))) return;`,
+  },
+  {
+    name: "a device without the passphrase refreshes a sign-in it cannot share",
+    file: "src/shared/sign-in/tokens.ts",
+    from: "    if (!isFresh(credential) && (await signInSyncState()).locked)",
+    to: "    if (false)",
+  },
+  {
+    name: "the sign-in port syncs while the keys are locked",
+    file: "src/shared/sign-in/ports.ts",
+    from: "    if (!state.shared || state.locked || !state.reachable) return false;",
+    to: "    if (!state.shared || !state.reachable) return false;",
   },
 ];

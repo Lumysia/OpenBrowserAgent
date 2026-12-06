@@ -10,6 +10,7 @@ export type EndedReply = {
   ending: Extract<AssistantMessageEvent, { type: "done" | "error" }>;
   dropped: boolean;
   response?: { status: number; headers: Record<string, string> };
+  unreachable: boolean;
 };
 
 const replacing = new WeakSet<object>();

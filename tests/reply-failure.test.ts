@@ -11,6 +11,9 @@ import {
   type ReplyFailure,
 } from "../src/shared/reply-failure";
 import { replyCutOff } from "../src/shared/run-stop";
+import { PROVIDER_SIGN_INS } from "../src/shared/provider-sign-in";
+import { saveProviderCredential } from "../src/shared/sign-in/tokens";
+import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { installChrome } from "./fake-chrome";
 import { providerFixture } from "./provider-fixtures";
 
@@ -22,34 +25,59 @@ const response = (status: number, headers: Record<string, string> = {}) => ({
 
 test("a refused key, a limit, a server fault and no answer at all are told apart by the response", () => {
   const provider = { providerId: "p1" };
-  assert.deepEqual(failureOfResponse(response(401), provider, NOW), {
-    kind: REPLY_FAILURE.keyRejected,
-    providerId: "p1",
-  });
-  assert.deepEqual(failureOfResponse(response(503), provider, NOW), {
-    kind: REPLY_FAILURE.unavailable,
-    providerId: "p1",
-  });
-  assert.deepEqual(failureOfResponse(undefined, provider, NOW), {
+  assert.deepEqual(
+    failureOfResponse({ response: response(401) }, provider, NOW),
+    {
+      kind: REPLY_FAILURE.keyRejected,
+      providerId: "p1",
+    },
+  );
+  assert.deepEqual(
+    failureOfResponse({ response: response(503) }, provider, NOW),
+    {
+      kind: REPLY_FAILURE.unavailable,
+      providerId: "p1",
+    },
+  );
+  assert.deepEqual(failureOfResponse({ unreachable: true }, provider, NOW), {
     kind: REPLY_FAILURE.offline,
     providerId: "p1",
   });
-  assert.equal(failureOfResponse(response(400), provider, NOW), undefined);
+  assert.equal(
+    failureOfResponse({ response: response(400) }, provider, NOW),
+    undefined,
+  );
+  assert.equal(failureOfResponse({}, provider, NOW), undefined);
+  assert.equal(
+    failureOfResponse({ response: response(401) }, { keyless: true }, NOW),
+    undefined,
+  );
   assert.deepEqual(
-    failureOfResponse(response(429, { "Retry-After": "90" }), provider, NOW),
+    failureOfResponse(
+      { response: response(429, { "Retry-After": "90" }) },
+      provider,
+      NOW,
+    ),
     {
       kind: REPLY_FAILURE.rateLimited,
       providerId: "p1",
       retryAt: NOW + 90_000,
     },
   );
-  assert.deepEqual(failureOfResponse(response(429), provider, NOW), {
-    kind: REPLY_FAILURE.rateLimited,
-    providerId: "p1",
-  });
+  assert.deepEqual(
+    failureOfResponse({ response: response(429) }, provider, NOW),
+    {
+      kind: REPLY_FAILURE.rateLimited,
+      providerId: "p1",
+    },
+  );
   assert.equal(
     failureOfResponse(
-      response(429, { "retry-after": "Wed, 21 Oct 2015 07:28:00 GMT" }),
+      {
+        response: response(429, {
+          "retry-after": "Wed, 21 Oct 2015 07:28:00 GMT",
+        }),
+      },
       provider,
       NOW,
     )?.retryAt,
@@ -59,12 +87,18 @@ test("a refused key, a limit, a server fault and no answer at all are told apart
 
 test("a signed-in provider's 401 asks to sign in again, and its 403 stays an ordinary error", () => {
   const provider = { providerId: "p1", signIn: "chatgpt" as const };
-  assert.deepEqual(failureOfResponse(response(401), provider, NOW), {
-    kind: REPLY_FAILURE.signIn,
-    signIn: "chatgpt",
-    providerId: "p1",
-  });
-  assert.equal(failureOfResponse(response(403), provider, NOW), undefined);
+  assert.deepEqual(
+    failureOfResponse({ response: response(401) }, provider, NOW),
+    {
+      kind: REPLY_FAILURE.signIn,
+      signIn: "chatgpt",
+      providerId: "p1",
+    },
+  );
+  assert.equal(
+    failureOfResponse({ response: response(403) }, provider, NOW),
+    undefined,
+  );
 });
 
 test("the failure is stored with the error notice, survives reading the chat back, and ignores junk", () => {
@@ -141,9 +175,133 @@ test("a provider that answers 401 reports a refused key, and an ordinary 400 rep
     { providerId: "p1", signIn: "chatgpt" },
   );
   assert.deepEqual(signedIn.reported, [
-    { kind: REPLY_FAILURE.signIn, signIn: "chatgpt", providerId: "p1" },
+    {
+      kind: REPLY_FAILURE.signIn,
+      signIn: "chatgpt",
+      providerId: "p1",
+      missing: true,
+    },
   ]);
   const broken = await failedReply(400, {});
   assert.deepEqual(broken.reported, []);
   assert.ok(broken.errorMessage);
+});
+
+test("a 401 on a signed-in provider refreshes the token once and retries, and a second 401 marks the token refused", async () => {
+  const { local } = installChrome();
+  const realFetch = globalThis.fetch;
+  const issued: string[] = [];
+  const fixture = await providerFixture((_request, response) => {
+    response.writeHead(401, { "content-type": "application/json" });
+    response.end("{}");
+  });
+  globalThis.fetch = async (input, init) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url !== PROVIDER_SIGN_INS.chatgpt.tokenUrl)
+      return realFetch(input, init);
+    issued.push(
+      String(new URLSearchParams(String(init?.body)).get("refresh_token")),
+    );
+    return Response.json({
+      access_token: "access-new",
+      refresh_token: "refresh-new",
+      expires_in: 3600,
+      scope: "openid chatgpt.tokens.use.direct",
+    });
+  };
+  try {
+    await saveProviderCredential("p1", {
+      signIn: "chatgpt",
+      access: "access-old",
+      refresh: "refresh-old",
+      expires: Date.now() + 3_600_000,
+      clientId: "client",
+    });
+    const config = {
+      provider: "openai" as const,
+      apiKey: "",
+      modelName: "fixture",
+      baseUrl: `${fixture.baseUrl}/v1`,
+      providerId: "p1",
+      signIn: "chatgpt" as const,
+    };
+    const reported: ReplyFailure[] = [];
+    const agent = new Agent({
+      streamFn: createProviderStream(config, undefined, undefined, (failure) =>
+        reported.push(failure),
+      ),
+      initialState: { model: piModel(config) },
+    });
+    await agent.prompt("Hi");
+    assert.deepEqual(
+      fixture.requests.map((request) => request.headers.authorization),
+      ["Bearer access-old", "Bearer access-new"],
+    );
+    assert.deepEqual(issued, ["refresh-old"]);
+    assert.deepEqual(reported, [
+      { kind: REPLY_FAILURE.signIn, signIn: "chatgpt", providerId: "p1" },
+    ]);
+    assert.deepEqual(local.data[STORAGE_KEYS.rejectedSignIns], {
+      p1: "refresh-new",
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+    await fixture.close();
+  }
+});
+
+test("a provider nobody answers for is offline, and a Gemini key error is told from a lost connection", async () => {
+  installChrome();
+  const offlineConfig = {
+    provider: "openai" as const,
+    apiKey: "k",
+    modelName: "fixture",
+    baseUrl: "http://127.0.0.1:1/v1",
+    providerId: "down",
+  };
+  const reported: ReplyFailure[] = [];
+  const agent = new Agent({
+    streamFn: createProviderStream(
+      offlineConfig,
+      undefined,
+      undefined,
+      (failure) => reported.push(failure),
+    ),
+    initialState: { model: piModel(offlineConfig) },
+  });
+  await agent.prompt("Hi");
+  assert.deepEqual(reported, [
+    { kind: REPLY_FAILURE.offline, providerId: "down" },
+  ]);
+
+  const fixture = await providerFixture((_request, response) => {
+    response.writeHead(401, { "content-type": "application/json" });
+    response.end(JSON.stringify({ error: { message: "bad key" } }));
+  });
+  try {
+    const geminiConfig = {
+      provider: "gemini" as const,
+      apiKey: "k",
+      modelName: "fixture",
+      baseUrl: `${fixture.baseUrl}/v1beta`,
+      providerId: "g",
+    };
+    const seen: ReplyFailure[] = [];
+    const gemini = new Agent({
+      streamFn: createProviderStream(
+        geminiConfig,
+        undefined,
+        undefined,
+        (failure) => seen.push(failure),
+      ),
+      initialState: { model: piModel(geminiConfig) },
+    });
+    await gemini.prompt("Hi");
+    assert.ok(gemini.state.errorMessage);
+    assert.deepEqual(seen, [
+      { kind: REPLY_FAILURE.keyRejected, providerId: "g" },
+    ]);
+  } finally {
+    await fixture.close();
+  }
 });

@@ -20,7 +20,8 @@ export const syncZhCN: SyncMessages = {
     "始终同步：语言、偏好设置、不含密钥的 AI 提供商和 MCP 服务器、含 MEMORY.md 和 USER.md 的智能体，以及不含文件的技能。",
   groupAlways: "始终",
   groupKeys: "密钥",
-  groupKeysDescription: "API Key 和 MCP 请求头，在离开本设备前用同步口令加密。",
+  groupKeysDescription:
+    "API Key、MCP 请求头和订阅登录，在离开本设备前用同步口令加密。",
   groupChats: "对话",
   groupChatsDescription: "不含附件的对话历史。只想在本地保留对话时请保持关闭。",
   groupFiles: "文件",

@@ -2,6 +2,7 @@ import type { ReplyFailureLocaleMessages } from "./en-US";
 
 export const replyFailurePtBR: ReplyFailureLocaleMessages = {
   signIn: "Seu login em {name} expirou.",
+  signInMissing: "Você não entrou em {name} neste dispositivo.",
   signInAgain: "Entrar de novo",
   keyRejected: "{name} não aceitou a chave de API.",
   openKey: "Abrir chave de API",

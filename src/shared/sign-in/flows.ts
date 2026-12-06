@@ -8,11 +8,10 @@ import {
   providerCredential,
   saveProviderCredential,
   signedInKey,
-  SIGN_IN_PORTS,
   withSignInLock,
-  type SignInPorts,
-  type TokenCredential,
 } from "./tokens";
+import type { TokenCredential } from "./credentials";
+import { SIGN_IN_PORTS, type SignInPorts } from "./ports";
 
 type SignInFlow = {
   signIn: (
@@ -61,6 +60,7 @@ export function signOutProvider(
   ports: SignInPorts = SIGN_IN_PORTS,
 ) {
   return withSignInLock(providerId, async () => {
+    if (!(await providerCredential(providerId))) return;
     await ports.sync();
     const credential = await providerCredential(providerId);
     if (credential)

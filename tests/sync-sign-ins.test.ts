@@ -3,16 +3,20 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { afterEach, beforeEach, test } from "node:test";
 import { PROVIDER_SIGN_INS } from "../src/shared/provider-sign-in";
 import { refreshChatGPT } from "../src/shared/sign-in/chatgpt";
+import { SIGN_IN_PORTS } from "../src/shared/sign-in/ports";
+import { registerSyncHandler } from "../src/shared/sync/client";
+import { DEFAULT_SYNC_STATUS } from "../src/shared/sync/state";
 import { signOutProvider } from "../src/shared/sign-in/flows";
 import {
   credentialRejected,
   forgetProviderCredential,
   providerCredential,
   saveProviderCredential,
+  SignInRequiredError,
   signedInKey,
-  type SignInPorts,
-  type TokenCredential,
 } from "../src/shared/sign-in/tokens";
+import type { TokenCredential } from "../src/shared/sign-in/credentials";
+import type { SignInPorts } from "../src/shared/sign-in/ports";
 import { storage } from "../src/shared/storage";
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { SYNC_COLLECTIONS } from "../src/shared/sync/collections";
@@ -480,4 +484,79 @@ test("a refresh that finishes after the sign-in was removed or replaced does not
   );
   assert.equal(used, "refreshed");
   assert.deepEqual(await stored(a), newer);
+});
+
+test("a device that has not been given the sync passphrase does not refresh a stale sign-in it could never share", async () => {
+  const { a, b } = pair();
+  const remote = tokenServer();
+  await signInOnA(a, b, { expires: clock.now - 1_000 });
+  b.seed(STORAGE_KEYS.syncStatus, {
+    ...DEFAULT_SYNC_STATUS,
+    keys: { onServer: true, unlocked: false },
+  });
+  await assert.rejects(
+    onDevice(b, () => signedInKey("openai", refreshChatGPT)),
+    (error: unknown) =>
+      error instanceof UserError &&
+      error.code === USER_ERROR_CODE.syncKeysLocked,
+  );
+  assert.deepEqual(remote.presented, []);
+});
+
+test("a refresh is pushed even when the edit listener has not recorded it yet", async () => {
+  const { a, b } = pair();
+  tokenServer();
+  await signInOnA(a, b, { expires: clock.now + 60_000 });
+  clock.now += 30_000;
+  a.env.local.listeners.length = 0;
+  assert.equal(await key(a), "access-1");
+  clock.now += 1_000;
+  await b.sync();
+  assert.equal((await stored(b))?.refresh, "refresh-1");
+});
+
+test("a device that never had the sign-in says so, and one whose token was refused says that", async () => {
+  const { a, b } = pair();
+  const remote = tokenServer();
+  await signInOnA(a, b, { expires: clock.now - 1_000 });
+  remote.dead = true;
+  await assert.rejects(
+    key(a),
+    (error: unknown) =>
+      error instanceof SignInRequiredError && error.missing === false,
+  );
+  await onDevice(a, () => forgetProviderCredential("openai"));
+  await assert.rejects(
+    key(a),
+    (error: unknown) =>
+      error instanceof SignInRequiredError && error.missing === true,
+  );
+});
+
+test("the sign-in sync port asks for a sync only while keys are shared, unlocked and the last round worked", async () => {
+  const { a } = pair();
+  let rounds = 0;
+  registerSyncHandler(async () => {
+    rounds += 1;
+    return DEFAULT_SYNC_STATUS;
+  });
+  const asked = () => onDevice(a, () => SIGN_IN_PORTS.sync());
+  assert.equal(await asked(), true);
+  assert.equal(rounds, 1);
+  a.seed(STORAGE_KEYS.syncStatus, {
+    ...DEFAULT_SYNC_STATUS,
+    keys: { onServer: true, unlocked: false },
+  });
+  assert.equal(await asked(), false);
+  a.seed(STORAGE_KEYS.syncStatus, {
+    ...DEFAULT_SYNC_STATUS,
+    pausedUntil: clock.now + 60_000,
+  });
+  assert.equal(await asked(), false);
+  a.seed(STORAGE_KEYS.syncStatus, { ...DEFAULT_SYNC_STATUS, error: "offline" });
+  assert.equal(await asked(), false);
+  a.seed(STORAGE_KEYS.syncGroups, { syncKeys: false });
+  a.seed(STORAGE_KEYS.syncStatus, DEFAULT_SYNC_STATUS);
+  assert.equal(await asked(), false);
+  assert.equal(rounds, 1);
 });

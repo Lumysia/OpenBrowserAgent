@@ -1,15 +1,23 @@
 export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
   let dropped = false;
+  let unreachable = false;
   const watching: typeof fetch = async (input, init) => {
-    const response = await base(input, init);
-    if (!response.ok || !response.body) return response;
     const signal =
       init?.signal ?? (input instanceof Request ? input.signal : undefined);
+    const response = await base(input, init).catch((error: unknown) => {
+      if (error instanceof TypeError && !signal?.aborted) unreachable = true;
+      throw error;
+    });
+    if (!response.ok || !response.body) return response;
     return withBodyFailure(response, (error) => {
       if (error instanceof TypeError && !signal?.aborted) dropped = true;
     });
   };
-  return { fetch: watching, dropped: () => dropped };
+  return {
+    fetch: watching,
+    dropped: () => dropped,
+    unreachable: () => unreachable,
+  };
 }
 
 function withBodyFailure(

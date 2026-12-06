@@ -23,7 +23,7 @@ export const syncEnUS = {
   groupAlways: "Always",
   groupKeys: "Keys",
   groupKeysDescription:
-    "API keys and MCP request headers, encrypted with your sync passphrase before they leave this device.",
+    "API keys, MCP request headers and plan sign-ins, encrypted with your sync passphrase before they leave this device.",
   groupChats: "Chats",
   groupChatsDescription:
     "Chat history, without attachments. Keep this off for local-only conversations.",

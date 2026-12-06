@@ -2,6 +2,7 @@ import type { ReplyFailureLocaleMessages } from "./en-US";
 
 export const replyFailureKo: ReplyFailureLocaleMessages = {
   signIn: "{name} 로그인이 만료됐어요.",
+  signInMissing: "이 기기에서는 {name}에 로그인하지 않았어요.",
   signInAgain: "다시 로그인",
   keyRejected: "{name}에서 API 키를 받아주지 않았어요.",
   openKey: "API 키 열기",

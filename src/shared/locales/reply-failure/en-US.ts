@@ -1,5 +1,6 @@
 export const replyFailureEnUS = {
   signIn: "Your {name} sign-in has expired.",
+  signInMissing: "You’re not signed in to {name} on this device.",
   signInAgain: "Sign in again",
   keyRejected: "{name} didn’t accept the API key.",
   openKey: "Open API key",

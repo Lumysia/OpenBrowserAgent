@@ -3,10 +3,8 @@ import { afterEach, beforeEach, test } from "node:test";
 import { requestText } from "../src/background/pi-provider";
 import { bytesText, gunzip } from "../src/shared/sync/codec";
 import { SYNC_COLLECTIONS } from "../src/shared/sync/collections";
-import {
-  saveProviderCredential,
-  type TokenCredential,
-} from "../src/shared/sign-in/tokens";
+import { saveProviderCredential } from "../src/shared/sign-in/tokens";
+import type { TokenCredential } from "../src/shared/sign-in/credentials";
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { installChrome } from "./fake-chrome";
 import { providerFixture, reply } from "./provider-fixtures";

@@ -20,8 +20,8 @@ import {
   providerCredential,
   saveProviderCredential,
   signedInKey,
-  type TokenCredential,
 } from "../src/shared/sign-in/tokens";
+import type { TokenCredential } from "../src/shared/sign-in/credentials";
 import { storage } from "../src/shared/storage";
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { USER_ERROR_CODE, UserError } from "../src/shared/user-errors";
@@ -452,4 +452,15 @@ test("the install's agent id is made once and kept on this device", async () => 
   assert.match(first, /^[0-9a-f-]{36}$/);
   assert.equal(await oauthHostId(), first);
   assert.equal(local.data[STORAGE_KEYS.oauthHostId], first);
+});
+
+test("synced sign-in records of an unknown shape are dropped when read", async () => {
+  const good = credential();
+  local.data[STORAGE_KEYS.providerCredentials] = {
+    openai: good,
+    junk: { signIn: "chatgpt", access: 4 },
+    other: "text",
+    future: { ...good, signIn: "somethingnew" },
+  };
+  assert.deepEqual(await storage.providerCredentials.get(), { openai: good });
 });

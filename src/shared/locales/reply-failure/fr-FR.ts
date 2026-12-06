@@ -2,6 +2,7 @@ import type { ReplyFailureLocaleMessages } from "./en-US";
 
 export const replyFailureFrFR: ReplyFailureLocaleMessages = {
   signIn: "Votre connexion à {name} a expiré.",
+  signInMissing: "Vous n’êtes pas connecté à {name} sur cet appareil.",
   signInAgain: "Se reconnecter",
   keyRejected: "{name} n’a pas accepté la clé API.",
   openKey: "Ouvrir la clé API",

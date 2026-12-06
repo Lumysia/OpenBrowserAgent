@@ -1,5 +1,8 @@
 import { normalizeAgents } from "./agents";
-import type { ProviderCredentials } from "./sign-in/tokens";
+import {
+  normalizeProviderCredentials,
+  type ProviderCredentials,
+} from "./sign-in/credentials";
 import { deleteChatArtifacts } from "./artifacts";
 import { getBrowserApi } from "./browser-api";
 import { chatContentKey } from "./chat-keys";
@@ -299,6 +302,7 @@ export const storage = {
   providerCredentials: createSyncedItem<ProviderCredentials>(
     STORAGE_KEYS.providerCredentials,
     () => ({}),
+    { normalize: normalizeProviderCredentials },
   ),
   rejectedSignIns: createItem<Record<string, string>>(
     STORAGE_KEYS.rejectedSignIns,

@@ -35,8 +35,7 @@ export function useProviders() {
   }
 
   function deleteProvider(providerId: string) {
-    if (providers?.[providerId]?.signIn)
-      void signOutProvider(providerId).catch(() => undefined);
+    void signOutProvider(providerId).catch(() => undefined);
     setProviderState((previous) => {
       const { [providerId]: _removed, ...next } = previous;
       return next;

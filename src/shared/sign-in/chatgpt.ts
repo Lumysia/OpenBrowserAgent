@@ -1,7 +1,8 @@
 import { PROVIDER_SIGN_INS } from "../provider-sign-in";
 import { createPkce, jwtClaims, randomValue } from "./pkce";
 import { captureRedirect } from "./redirect";
-import { signInError, type TokenCredential } from "./tokens";
+import type { TokenCredential } from "./credentials";
+import { signInError } from "./tokens";
 
 const CHATGPT = PROVIDER_SIGN_INS.chatgpt;
 const DYNAMIC_CLIENT_ID = "dynamic_agent_client";

@@ -23,7 +23,7 @@ export const syncKo: SyncMessages = {
   groupAlways: "항상",
   groupKeys: "키",
   groupKeysDescription:
-    "API 키와 MCP 헤더. 이 기기를 떠나기 전에 동기화 암호 문구로 암호화됩니다.",
+    "API 키, MCP 헤더, 요금제 로그인. 이 기기를 떠나기 전에 동기화 암호 문구로 암호화됩니다.",
   groupChats: "채팅",
   groupChatsDescription:
     "첨부 파일을 제외한 채팅 기록. 로컬 전용 채팅이라면 꺼 두세요.",

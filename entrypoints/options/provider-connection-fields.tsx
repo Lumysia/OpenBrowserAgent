@@ -8,6 +8,7 @@ import { ProviderAdvanced } from "./provider-advanced";
 import { ProviderBaseUrl } from "./provider-base-url";
 import { ProviderConsentField } from "./provider-consent-field";
 import { ProviderSignInField } from "./provider-sign-in-field";
+import { signOutProvider } from "../../src/shared/sign-in/flows";
 import { useSignInState } from "../../src/ui/use-sign-in-state";
 
 export function ProviderConnectionFields({
@@ -42,13 +43,16 @@ export function ProviderConnectionFields({
           <Input
             type="password"
             value={draft.apiKey || ""}
-            onChange={(event) =>
+            onChange={(event) => {
+              const apiKey = event.target.value;
+              if (apiKey && draft.signIn)
+                void signOutProvider(providerId).catch(() => undefined);
               change({
                 ...draft,
-                apiKey: event.target.value,
-                ...(event.target.value ? { signIn: undefined } : {}),
-              })
-            }
+                apiKey,
+                ...(apiKey ? { signIn: undefined } : {}),
+              });
+            }}
           />
         </Label>
       )}

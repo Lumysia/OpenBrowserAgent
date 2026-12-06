@@ -26,7 +26,7 @@ export const syncFrFR: SyncMessages = {
   groupAlways: "Toujours",
   groupKeys: "Clés",
   groupKeysDescription:
-    "Clés API et en-têtes MCP, chiffrés avec votre phrase secrète de synchronisation avant de quitter cet appareil.",
+    "Clés API, en-têtes MCP et connexions avec votre abonnement, chiffrés avec votre phrase secrète de synchronisation avant de quitter cet appareil.",
   groupChats: "Discussions",
   groupChatsDescription:
     "Historique des discussions, sans pièces jointes. Laissez désactivé pour des discussions uniquement locales.",

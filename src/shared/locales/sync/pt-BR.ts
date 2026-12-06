@@ -26,7 +26,7 @@ export const syncPtBR: SyncMessages = {
   groupAlways: "Sempre",
   groupKeys: "Chaves",
   groupKeysDescription:
-    "Chaves de API e cabeçalhos de MCP, criptografados com sua frase secreta de sincronização antes de sair deste dispositivo.",
+    "Chaves de API, cabeçalhos de MCP e logins com seu plano, criptografados com sua frase secreta de sincronização antes de sair deste dispositivo.",
   groupChats: "Conversas",
   groupChatsDescription:
     "Histórico de conversas, sem anexos. Deixe desativado para conversas apenas locais.",

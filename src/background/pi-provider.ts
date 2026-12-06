@@ -23,14 +23,13 @@ import {
 import { delay } from "../shared/cancellation";
 import { errorMessage } from "../shared/error-message";
 import { providerAuthHeader } from "../shared/providers";
+import { retriesUnauthorized } from "../shared/sign-in/tokens";
 import {
-  failureOfResponse,
-  REPLY_FAILURE,
-  signInFailure,
-} from "../shared/reply-failure";
-import { rejectStoredCredential } from "../shared/sign-in/tokens";
+  failedAfterEnd,
+  failedBeforeRequest,
+  signInUnauthorized,
+} from "./reply-failure-report";
 import type { ReplyFailure } from "../shared/reply-failure";
-import { USER_ERROR_CODE, UserError } from "../shared/user-errors";
 import { providerApiUrl } from "../shared/provider-urls";
 import type { ThinkingSwitch } from "../shared/thinking-switch";
 import type { ProviderId } from "../shared/providers";
@@ -194,6 +193,7 @@ export function createProviderStream(
     const output = new AssistantMessageEventStream();
     const reply = replyEvents(output);
     let model = requested;
+    let authRetried = false;
     const reasoning = chatReasoning(configuration, requested, stored);
     const start = async () => {
       const refuses = await known;
@@ -266,6 +266,19 @@ export function createProviderStream(
             pendingStart = event;
             continue;
           }
+          const unauthorized = signInUnauthorized(
+            event,
+            started,
+            response,
+            configuration,
+          );
+          if (
+            unauthorized &&
+            (await retriesUnauthorized(unauthorized, apiKey, authRetried))
+          ) {
+            authRetried = true;
+            return run(messages, canRetry);
+          }
           const rejection =
             event.type === "error" && !started && event.reason !== "aborted"
               ? requestRejection(
@@ -312,6 +325,7 @@ export function createProviderStream(
                 event.reason === "error" &&
                 drops.dropped(),
               response,
+              unreachable: drops.unreachable(),
             };
           started = true;
           reply.push(event);
@@ -328,6 +342,7 @@ export function createProviderStream(
             },
           },
           dropped: false,
+          unreachable: false,
         };
       };
       const images = hasImages(context.messages);
@@ -344,23 +359,14 @@ export function createProviderStream(
         reply.resend();
         ended = await attempt();
       }
-      if (ended.ending.type === "error" && ended.ending.reason === "error") {
-        const failure = failureOfResponse(ended.response, configuration);
-        if (failure) onFailure?.(failure);
-        if (failure?.kind === REPLY_FAILURE.signIn && configuration.providerId)
-          await rejectStoredCredential(configuration.providerId);
-      }
+      const failure = failedAfterEnd(ended, configuration);
+      if (failure) onFailure?.(failure);
       reply.push(ended.ending);
       output.end();
     };
     void start().catch((error) => {
-      if (
-        error instanceof UserError &&
-        error.code === USER_ERROR_CODE.signInRequired
-      )
-        onFailure?.(
-          signInFailure(configuration.providerId, configuration.signIn),
-        );
+      const failure = failedBeforeRequest(error, configuration);
+      if (failure) onFailure?.(failure);
       const message = assistantMessage(model);
       message.content = [...(reply.shown()?.content ?? [])];
       message.stopReason = options?.signal?.aborted ? "aborted" : "error";

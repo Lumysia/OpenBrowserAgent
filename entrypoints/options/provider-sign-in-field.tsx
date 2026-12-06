@@ -37,6 +37,8 @@ export function ProviderSignInField({
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
   const abort = useRef<AbortController | undefined>(undefined);
+  const latest = useRef(draft);
+  latest.current = draft;
   if (!id) return null;
   const { label, usageUrl } = signInDefinition(id);
 
@@ -47,7 +49,7 @@ export function ProviderSignInField({
     setError("");
     try {
       const patch = await signInProvider(id, providerId, abort.current.signal);
-      onDraftChange({ ...draft, ...patch });
+      onDraftChange({ ...latest.current, ...patch });
     } catch (failure) {
       if (!(failure instanceof SignInCancelled))
         setError(formatMessage(p.failed, { message: errorMessage(failure) }));
@@ -58,9 +60,12 @@ export function ProviderSignInField({
 
   async function signOut() {
     setSigningOut(true);
+    setError("");
     try {
       await signOutProvider(providerId);
-      onDraftChange({ ...draft, signIn: undefined });
+      onDraftChange({ ...latest.current, signIn: undefined });
+    } catch (failure) {
+      setError(errorMessage(failure));
     } finally {
       setSigningOut(false);
     }
@@ -101,6 +106,7 @@ export function ProviderSignInField({
             {p.signOut}
           </Button>
         </div>
+        {error && <Feedback error>{error}</Feedback>}
       </div>
     );
 

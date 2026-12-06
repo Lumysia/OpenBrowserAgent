@@ -2,6 +2,7 @@ import type { ReplyFailureLocaleMessages } from "./en-US";
 
 export const replyFailureJaJP: ReplyFailureLocaleMessages = {
   signIn: "{name} のサインインの有効期限が切れました。",
+  signInMissing: "このデバイスでは {name} にサインインしていません。",
   signInAgain: "もう一度サインイン",
   keyRejected: "{name} が API キーを受け付けませんでした。",
   openKey: "API キーを開く",
