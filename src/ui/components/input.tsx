@@ -11,11 +11,70 @@ Input.displayName = "Input";
 
 export const Textarea = React.forwardRef<
   HTMLTextAreaElement,
-  React.TextareaHTMLAttributes<HTMLTextAreaElement>
->(({ className, ...props }, ref) => (
-  <textarea ref={ref} className={cn("ui-textarea", className)} {...props} />
-));
+  React.TextareaHTMLAttributes<HTMLTextAreaElement> & { autoGrow?: boolean }
+>(({ className, autoGrow = false, ...props }, ref) => {
+  const fieldRef = React.useRef<HTMLTextAreaElement | null>(null);
+  React.useImperativeHandle(ref, () => fieldRef.current as HTMLTextAreaElement);
+  useAutoGrow(fieldRef, autoGrow, props.value);
+  return (
+    <textarea
+      ref={fieldRef}
+      className={cn("ui-textarea", autoGrow && "ui-textarea-auto", className)}
+      {...props}
+    />
+  );
+});
 Textarea.displayName = "Textarea";
+
+function useAutoGrow(
+  fieldRef: React.RefObject<HTMLTextAreaElement | null>,
+  enabled: boolean,
+  value: unknown,
+) {
+  React.useLayoutEffect(() => {
+    if (enabled && fieldRef.current) fitHeight(fieldRef.current);
+  }, [enabled, fieldRef, value]);
+  React.useEffect(() => {
+    const field = fieldRef.current;
+    if (!enabled || !field) return;
+    let width = field.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (field.offsetWidth === width) return;
+      width = field.offsetWidth;
+      fitHeight(field);
+    });
+    observer.observe(field);
+    return () => observer.disconnect();
+  }, [enabled, fieldRef]);
+}
+
+function fitHeight(field: HTMLTextAreaElement) {
+  const mirror = document.createElement("textarea");
+  mirror.className = field.className;
+  mirror.value = field.value;
+  mirror.tabIndex = -1;
+  mirror.setAttribute("aria-hidden", "true");
+  Object.assign(mirror.style, {
+    position: "absolute",
+    visibility: "hidden",
+    pointerEvents: "none",
+    width: `${field.offsetWidth}px`,
+    height: "0",
+    minHeight: "0",
+    maxHeight: "none",
+    transition: "none",
+  });
+  field.after(mirror);
+  const style = getComputedStyle(field);
+  const borders =
+    parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  const height = Math.min(
+    Math.max(mirror.scrollHeight + borders, parseFloat(style.minHeight) || 0),
+    parseFloat(style.maxHeight) || Infinity,
+  );
+  mirror.remove();
+  field.style.height = `${height}px`;
+}
 
 function useCommitDraft(
   value: string,

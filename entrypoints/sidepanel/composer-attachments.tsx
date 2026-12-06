@@ -28,6 +28,13 @@ export function ComposerAttachments() {
     attachedTabs.length > 0 ||
     selectedElements.length > 0 ||
     selectedTexts.length > 0;
+  if (
+    !hasSkillChips &&
+    !hasPageContextChips &&
+    !pendingAttachments.length &&
+    !attachmentNotice
+  )
+    return null;
 
   return (
     <div className="context-strip">
