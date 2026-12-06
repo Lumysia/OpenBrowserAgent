@@ -134,6 +134,13 @@
   padding: 10px 11px;
   resize: vertical;
 }
+.ui-textarea-auto {
+  overflow-y: auto;
+  resize: none;
+  transition:
+    var(--transition-colors),
+    height var(--duration-fast) var(--ease-standard);
+}
 :is(
   .ui-input,
   .ui-textarea,

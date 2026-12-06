@@ -199,11 +199,11 @@ function ChatView({
           onAttachFiles={composer.attachFiles}
         />
         <HolidayBurst />
-        <div className="typing-row">
-          {typingPresence.mounted && (
+        {typingPresence.mounted && (
+          <div className="typing-row">
             <TypingIndicator removing={typingPresence.removing} />
-          )}
-        </div>
+          </div>
+        )}
         <SyncKeysBanner />
         <ComposerAttachments />
         <QueuedMessages

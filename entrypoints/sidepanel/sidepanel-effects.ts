@@ -90,6 +90,7 @@ export function useAutoScroll(
     });
     const observeContent = () => {
       resizeObserver.disconnect();
+      resizeObserver.observe(element);
       for (const child of element.children) resizeObserver.observe(child);
     };
     observeContent();

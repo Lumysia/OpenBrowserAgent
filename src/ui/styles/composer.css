@@ -38,15 +38,15 @@
   }
 }
 .composer textarea {
-  min-height: 104px;
+  --field-pad-top: var(--space-3);
+  --field-pad-bottom: var(--space-1);
+  min-height: calc(2lh + var(--field-pad-top) + var(--field-pad-bottom));
   max-height: 180px;
-  padding-top: 18px;
-  overflow-y: auto;
+  padding-block: var(--field-pad-top) var(--field-pad-bottom);
   border: 0;
   border-radius: var(--radius) var(--radius) 0 0;
   background: transparent;
   box-shadow: none;
-  resize: none;
 }
 .composer textarea:focus {
   box-shadow: none;
@@ -195,9 +195,6 @@
 .typing-row {
   display: flex;
   align-items: center;
-  min-height: 42px;
-  margin-top: -34px;
-  margin-bottom: var(--space-2);
   pointer-events: none;
 }
 .typing-row .typing-indicator {

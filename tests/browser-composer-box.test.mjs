@@ -127,3 +127,75 @@ test(
     }
   },
 );
+
+test(
+  "the empty composer is two lines tall and grows with the text up to its cap",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const session = await composerFixture();
+    try {
+      await session.configure();
+      const { page } = session;
+      await poll(() =>
+        page.call(() => !!document.querySelector(".composer-box textarea")),
+      );
+      const fill = (text) =>
+        page.call((text) => {
+          const area = document.querySelector(".composer-box textarea");
+          const set = Object.getOwnPropertyDescriptor(
+            HTMLTextAreaElement.prototype,
+            "value",
+          ).set;
+          set.call(area, text);
+          area.dispatchEvent(new Event("input", { bubbles: true }));
+        }, text);
+      const size = () =>
+        page.call(async () => {
+          const area = document.querySelector(".composer-box textarea");
+          await Promise.all(
+            area.getAnimations().map((animation) => animation.finished),
+          );
+          return {
+            height: area.getBoundingClientRect().height,
+            scrolls: area.scrollHeight > area.clientHeight + 1,
+            max: parseFloat(getComputedStyle(area).maxHeight),
+          };
+        });
+      const lines = (count) =>
+        Array.from({ length: count }, (_, index) => `line ${index + 1}`).join(
+          "\n",
+        );
+
+      const empty = await size();
+      await fill(lines(2));
+      assert.equal((await size()).height, empty.height);
+      await fill(lines(3));
+      const three = await size();
+      assert.ok(three.height > empty.height, JSON.stringify([empty, three]));
+      assert.equal(three.scrolls, false);
+      await fill(lines(40));
+      const long = await size();
+      assert.equal(long.height, long.max);
+      assert.equal(long.scrolls, true);
+      await fill("");
+      assert.equal((await size()).height, empty.height);
+
+      assert.deepEqual(
+        await page
+          .call(() => {
+            const composer = document.querySelector(".composer");
+            const box = document.querySelector(".composer-box");
+            return [
+              box.getBoundingClientRect().top -
+                composer.getBoundingClientRect().top,
+              parseFloat(getComputedStyle(composer).paddingTop),
+            ];
+          })
+          .then(([gap, padding]) => gap === padding),
+        true,
+      );
+    } finally {
+      await session.close();
+    }
+  },
+);

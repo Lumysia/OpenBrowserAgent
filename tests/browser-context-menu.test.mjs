@@ -7,7 +7,7 @@ import {
 import { submitComposer } from "./browser-composer.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { click as clickAt, hoverTooltip } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, settled } from "./chromium.mjs";
 import {
   barState,
   clickInBar,
@@ -434,6 +434,10 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
 });
 
 async function sentPillTooltip(panel) {
+  await poll(() =>
+    panel.call(() => !document.querySelector(".typing-indicator")),
+  );
+  await settled(panel);
   const point = await panel.call(() => {
     const label = [...document.querySelectorAll(".message.user")]
       .at(-1)

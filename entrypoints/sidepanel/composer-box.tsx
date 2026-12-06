@@ -94,6 +94,7 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
       <PopoverAnchor asChild>
         <div className="composer-box">
           <Textarea
+            autoGrow
             ref={composerRef}
             value={input}
             aria-label={t.sidepanel.whatDoYouWant}
