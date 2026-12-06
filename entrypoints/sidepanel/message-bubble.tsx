@@ -19,8 +19,7 @@ import {
   AssistantText,
   NO_SOURCES,
 } from "./assistant-message-part";
-import { AssistantModelMeta } from "./assistant-model-meta";
-import { MessageRunInfo } from "./message-run-info";
+import { AnswerFooter } from "./answer-footer";
 import { messageAttachments } from "./message-attachments";
 import { RunStopNotice } from "./run-stop-notice";
 import {
@@ -126,6 +125,41 @@ export function MessageBubble({
     chronologicalAssistantParts(message.parts || []),
     (part) => isPinnedTool(part, runEnded),
   );
+  const lastSegment = segments.at(-1);
+  const finalText =
+    lastSegment?.type !== "run" &&
+    lastSegment?.part.type === "text" &&
+    lastSegment.part.text?.trim()
+      ? lastSegment.part
+      : undefined;
+  const messageEnd = ({
+    text,
+    onAnswerFork,
+    withFooter = true,
+  }: {
+    text?: string;
+    onAnswerFork?: () => void;
+    withFooter?: boolean;
+  } = {}) =>
+    assistantEnded ? (
+      <>
+        {!!assistantText && !!displaySources.length && (
+          <SourcesRow sources={displaySources} />
+        )}
+        {cut && (
+          <RunStopNotice cut={cut} onContinue={onContinue} onRetry={onRetry} />
+        )}
+        {withFooter && (
+          <AnswerFooter
+            text={text}
+            onFork={onAnswerFork}
+            runInfo={showRunInfo ? { message, chatMessages } : undefined}
+            modelLabel={modelLabel}
+            createdAt={message.createdAt}
+          />
+        )}
+      </>
+    ) : null;
   return (
     <div
       className={cn(
@@ -152,8 +186,6 @@ export function MessageBubble({
               text={assistantContentFallback}
               sources={sources}
               onFork={() => onFork?.(message)}
-              message={message}
-              chatMessages={chatMessages}
               hideActions={!assistantEnded}
             />
           )}
@@ -175,11 +207,18 @@ export function MessageBubble({
                 sources={sources}
                 onFork={() => onFork?.(message, segment.part.id)}
                 message={message}
-                chatMessages={chatMessages}
                 onSelectChat={onSelectChat}
                 chatExists={chatExists}
                 onAnswerQuestion={onAnswerQuestion}
                 runEnded={runEnded}
+                footer={
+                  segment.part === finalText
+                    ? messageEnd({
+                        text: finalText.text,
+                        onAnswerFork: () => onFork?.(message, finalText.id),
+                      })
+                    : undefined
+                }
               />
             ),
           )}
@@ -188,38 +227,16 @@ export function MessageBubble({
         <AssistantText
           text={message.content}
           sources={sources}
-          modelLabel={modelLabel}
-          createdAt={message.createdAt}
-          onFork={() => onFork?.(message)}
-          message={message}
-          chatMessages={chatMessages}
-          showRunInfo={showRunInfo}
           hideActions={!assistantEnded}
+          footer={messageEnd({
+            text: message.content,
+            onAnswerFork: () => onFork?.(message),
+          })}
         />
       )}
       {message.role === "assistant" &&
-        !outputActive &&
-        !!assistantText &&
-        !!displaySources.length && <SourcesRow sources={displaySources} />}
-      {cut && (
-        <RunStopNotice cut={cut} onContinue={onContinue} onRetry={onRetry} />
-      )}
-      {message.role === "assistant" &&
-        hasParts &&
-        assistantEnded &&
-        (showRunInfo || modelLabel || message.createdAt) && (
-          <div className="assistant-actions">
-            {showRunInfo && (
-              <div className="message-actions assistant-action-buttons">
-                <MessageRunInfo message={message} chatMessages={chatMessages} />
-              </div>
-            )}
-            <AssistantModelMeta
-              modelLabel={modelLabel}
-              createdAt={message.createdAt}
-            />
-          </div>
-        )}
+        !(hasParts ? finalText : message.content) &&
+        messageEnd({ withFooter: hasParts })}
       {message.role === "user" && (
         <SentContextPills
           tabs={sentTabs}

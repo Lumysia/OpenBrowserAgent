@@ -3,6 +3,7 @@
   min-width: 0;
   max-width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   animation: enter var(--duration-emphasis) var(--ease-out) backwards;
 }
@@ -214,11 +215,11 @@
   --enter-blur: 1px;
   animation: enter var(--duration-base) var(--ease-out) backwards;
 }
-.assistant-actions:has(.assistant-model-meta) {
+.message > .assistant-actions {
   margin-top: var(--space-1);
 }
 .sources-row + .assistant-actions {
-  margin-top: 6px;
+  margin-top: 0;
 }
 .assistant-model-meta {
   --enter-y: 5px;

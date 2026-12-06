@@ -300,9 +300,42 @@
   color: var(--muted-foreground);
   font-size: var(--text-xs);
 }
+.reasoning-effort-popover {
+  width: min(200px, calc(100vw - 24px));
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+}
 .reasoning-effort-item {
   min-height: 34px;
   padding: 6px 10px;
+}
+.reasoning-effort-trigger {
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 4px 8px;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.reasoning-effort-trigger strong {
+  font-weight: 600;
+}
+.reasoning-effort-current {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reasoning-effort-trigger .ui-accordion-chevron {
+  margin-inline-start: auto;
+}
+.reasoning-effort-trigger[aria-expanded="true"] .ui-accordion-chevron {
+  rotate: 180deg;
 }
 .reasoning-effort-note {
   padding: 4px 8px 6px;
