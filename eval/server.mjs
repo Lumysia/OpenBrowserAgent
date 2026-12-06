@@ -27,6 +27,7 @@ import {
   researchSourcePage,
 } from "./fixture-pages-skills.mjs";
 import { ledgerPage, reportPage } from "./fixture-pages-budget.mjs";
+import { barsPage, lightsPage, radarPage } from "./fixture-pages-visual.mjs";
 import {
   coveredPage,
   LOGIN_REFUSAL,
@@ -59,6 +60,9 @@ const PAGES = {
   "/login": loginPage,
   "/report": reportPage,
   "/ledger": ledgerPage,
+  "/lights": lightsPage,
+  "/radar": radarPage,
+  "/bars": barsPage,
 };
 
 export async function startServer({ upstream }) {
