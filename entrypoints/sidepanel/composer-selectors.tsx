@@ -187,11 +187,7 @@ function SelectorPopover({
           </TooltipTrigger>
           <TooltipContent>{label}</TooltipContent>
         </Tooltip>
-        <PopoverContent
-          className={`${kind}-popover-content`}
-          align="end"
-          updatePositionStrategy="always"
-        >
+        <PopoverContent className={`${kind}-popover-content`} align="end">
           {children(() => setOpenMenu(null))}
         </PopoverContent>
       </Popover>

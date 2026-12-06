@@ -225,10 +225,10 @@ test(
           () => !!document.querySelector(".model-popover-content"),
         ),
       );
-      await panel.call(
-        (effort) => document.querySelector(effort).focus(),
-        EFFORT,
+      await poll(() =>
+        panel.call((effort) => document.activeElement?.matches(effort), EFFORT),
       );
+      await settled(panel);
       await pressEnter(panel);
       await poll(async () => (await effortRow(panel)).focused);
       assert.equal(
