@@ -51,6 +51,7 @@ async function lookingRun(protocol: "openai" | "anthropic" | "gemini") {
   const script = [
     { calls: [looks("look_1")] },
     { calls: [looks("look_2")] },
+    { calls: [looks("look_3")] },
     { calls: [{ id: "list", name: "tabs", args: { action: "list" } }] },
     { text: "Done" },
   ];
@@ -77,16 +78,17 @@ async function lookingRun(protocol: "openai" | "anthropic" | "gemini") {
 }
 
 for (const protocol of ["openai", "anthropic", "gemini"] as const)
-  test(`${protocol}: an image a tool returned is sent once, the user's own image in every request`, async () => {
+  test(`${protocol}: the two newest images a tool returned are sent, older ones are stubs, the user's own image stays`, async () => {
     const { fixture, run, requests } = await lookingRun(protocol);
     try {
-      assert.equal(requests.length, 4);
-      assert.deepEqual(requests.map(imagesIn), [1, 2, 2, 1]);
+      assert.equal(requests.length, 5);
+      assert.deepEqual(requests.map(imagesIn), [1, 2, 3, 3, 3]);
+      assert.doesNotMatch(resultTexts(requests[2])[0], /no longer in context/);
       assert.match(
-        resultTexts(requests[2])[0],
+        resultTexts(requests[3])[0],
         new RegExp(SPENT_IMAGE.slice(1, 40)),
       );
-      assert.doesNotMatch(resultTexts(requests[1])[0], /no longer in context/);
+      assert.doesNotMatch(resultTexts(requests[3])[1], /no longer in context/);
     } finally {
       run.close();
       await fixture.close();
@@ -96,7 +98,7 @@ for (const protocol of ["openai", "anthropic", "gemini"] as const)
 test("a replayed chat shows the same stubs the run showed", async () => {
   const { fixture, run, parts, requests } = await lookingRun("openai");
   try {
-    const live = toolResults(requests[3]).map((item) => item.content);
+    const live = toolResults(requests[4]).map((item) => item.content);
     const stored = parts.find((part) => part.id === "look_1");
     assert.equal(stored?.result?.image, true);
     assert.match(
@@ -123,27 +125,40 @@ test("a replayed chat shows the same stubs the run showed", async () => {
     const replayed = toolResults(fixture.requests.at(-1)!).map(
       (item) => item.content,
     );
-    assert.deepEqual(replayed.slice(0, 2), live.slice(0, 2));
+    assert.equal(replayed[0], live[0]);
+    assert.match(String(replayed[1]), /no longer in context/);
+    assert.match(String(replayed[2]), /no longer in context/);
   } finally {
     run.close();
     await fixture.close();
   }
 });
 
-test("openai: each request starts with everything the previous one sent up to its last reply, byte for byte", async () => {
+test("openai: each request starts with what the previous one sent, except where an older image became a stub", async () => {
   const { fixture, run, requests } = await lookingRun("openai");
   try {
+    let stubbed = 0;
     for (let index = 0; index < requests.length - 1; index++) {
       const sent: Array<{ role: string }> = requests[index].body.messages;
+      const next: Array<{ role: string }> = requests[index + 1].body.messages;
       const answered = sent.findLastIndex(
         (message) => message.role === "assistant",
       );
-      assert.deepEqual(
-        requests[index + 1].body.messages.slice(0, answered + 1),
-        sent.slice(0, answered + 1),
+      const changed = sent
+        .slice(0, answered + 1)
+        .findIndex(
+          (message, position) =>
+            JSON.stringify(message) !== JSON.stringify(next[position]),
+        );
+      if (changed < 0) continue;
+      stubbed++;
+      assert.match(
+        JSON.stringify(next[changed]),
+        /no longer in context/,
         `request ${index + 2}`,
       );
     }
+    assert.equal(stubbed, 1);
   } finally {
     run.close();
     await fixture.close();

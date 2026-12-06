@@ -18,25 +18,28 @@ const screenshotsOf = (view: AgentMessage[]) =>
       message.role === "toolResult" && message.toolName === "screenshot",
   );
 
-test("a screenshot reaches the very next model call and is a text stub after the model answered it", async () => {
+test("the two newest screenshots reach the model and the third is a text stub", async () => {
   const { engine, messages, turn } = run();
   await turn("Tab 1: shot 1", {}, "", "screenshot", true);
-  const next = await engine.transform(messages);
-  assert.equal(imageCount(next), 1);
-  assert.equal(resultText(next.at(-1)), "Tab 1: shot 1");
+  assert.equal(imageCount(await engine.transform(messages)), 1);
   await turn("Tab 1: shot 2", {}, "Looking at it.", "screenshot", true);
-  const after = await engine.transform(messages);
-  assert.equal(imageCount(after), 1);
-  const [first, second] = screenshotsOf(after);
+  const two = await engine.transform(messages);
+  assert.equal(imageCount(two), 2);
+  assert.equal(resultText(screenshotsOf(two)[0]), "Tab 1: shot 1");
+  await turn("Tab 1: shot 3", {}, "Now the other state.", "screenshot", true);
+  const three = await engine.transform(messages);
+  assert.equal(imageCount(three), 2);
+  const [first, second, third] = screenshotsOf(three);
   assert.equal(resultText(first), `Tab 1: shot 1\n${SPENT_IMAGE}`);
   assert.ok(
     first.role === "toolResult" &&
       first.content.every((part) => part.type === "text"),
   );
   assert.equal(resultText(second), "Tab 1: shot 2");
+  assert.equal(resultText(third), "Tab 1: shot 3");
 });
 
-test("every screenshot of the latest parallel batch reaches the model, older ones are stubs", async () => {
+test("every screenshot of the latest parallel batch reaches the model, even above two, and older ones are stubs", async () => {
   const { engine, messages, turn } = run();
   await turn("older", {}, "", "screenshot", true);
   messages.push({
@@ -88,31 +91,37 @@ test("images the user sent stay through any number of steps", async () => {
     ).length,
     1,
   );
-  assert.equal(imageCount(view), 1);
+  assert.equal(imageCount(view), 2);
 });
 
-test("images are stubbed one step after they were shown, whatever the context size", async () => {
+test("two images stay in view however long the run, whatever the context size", async () => {
   const { engine, messages, turn } = run(1_000_000);
   for (let shot = 1; shot <= 40; shot++) {
     await turn(`shot ${shot}`, {}, "", "screenshot", true);
-    assert.equal(imageCount(await engine.transform(messages)), 1);
+    assert.equal(
+      imageCount(await engine.transform(messages)),
+      Math.min(shot, 2),
+    );
   }
 });
 
-test("a stubbed screenshot never changes again, so the request prefix before the latest step is byte-identical", async () => {
+test("a stubbed screenshot never changes again, so each request differs from the last only where a new image pushed an old one out", async () => {
   const { engine, messages, turn } = run();
   let previous: AgentMessage[] = [];
   for (let step = 1; step <= 14; step++) {
     if (step % 3 === 0) await turn(page(step, 700));
     else await turn(`shot ${step}`, {}, "", "screenshot", true);
     const view = await engine.transform(messages);
-    const answered = previous.findLastIndex(
-      (message) => message.role === "assistant",
+    const changed = previous.filter(
+      (message, index) =>
+        JSON.stringify(message) !== JSON.stringify(view[index]),
     );
-    assert.deepEqual(
-      view.slice(0, answered + 1).map((message) => JSON.stringify(message)),
-      previous.slice(0, answered + 1).map((message) => JSON.stringify(message)),
-    );
+    assert.ok(changed.length <= 1, `step ${step}`);
+    for (const message of changed)
+      assert.match(
+        resultText(view[previous.indexOf(message)]),
+        /no longer in context/,
+      );
     previous = view;
   }
 });
@@ -128,12 +137,13 @@ test("a message the user sends while the tools run does not hide the images the 
   assert.equal(imageCount(await engine.transform(messages)), 1);
 });
 
-test("a failed call that returned an image is stubbed like any other", async () => {
+test("a failed call that returned an image is stubbed like any other once two newer images exist", async () => {
   const { engine, messages, turn } = run();
   await turn("shot 1", {}, "", "screenshot", true);
   const failed = messages.at(-1);
   if (failed?.role === "toolResult") failed.isError = true;
   await turn("shot 2", {}, "", "screenshot", true);
+  await turn("shot 3", {}, "", "screenshot", true);
   const [first] = screenshotsOf(await engine.transform(messages));
   assert.equal(resultText(first), `shot 1\n${SPENT_IMAGE}`);
 });

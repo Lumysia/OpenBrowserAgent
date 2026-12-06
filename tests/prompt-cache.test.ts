@@ -170,7 +170,7 @@ async function anthropicRequests() {
   }
 }
 
-test("Anthropic: every request can read the history its predecessor cached, though each screenshot is stubbed a step later", async () => {
+test("Anthropic: every request can read the history its predecessor cached, except where an older image became a stub", async () => {
   const requests = await anthropicRequests();
   assert.equal(requests.length, 5);
   for (const [index, request] of requests.entries()) {
@@ -178,26 +178,22 @@ test("Anthropic: every request can read the history its predecessor cached, thou
     assert.ok(marks.length >= 1);
     if (index > 0) assert.equal(marks.length, 2, `request ${index + 1}`);
   }
+  let stubbed = 0;
   for (let index = 1; index < requests.length - 1; index++) {
     const [anchor] = marksOf(requests[index].body);
+    const cached = cachedPrefix(requests[index], anchor);
     const next = unmarked(requests[index + 1].body.messages);
-    assert.deepEqual(
-      cachedPrefix(requests[index], anchor),
-      next.slice(0, anchor + 1),
-      `request ${index + 1} cached history is a prefix of request ${index + 2}`,
+    const changed = cached.findIndex(
+      (message: unknown, position: number) =>
+        JSON.stringify(message) !== JSON.stringify(next[position]),
+    );
+    if (changed < 0) continue;
+    stubbed++;
+    assert.match(
+      JSON.stringify(next[changed]),
+      /no longer in context/,
+      `request ${index + 2}`,
     );
   }
-});
-
-test("Anthropic: the last message alone would miss the cache every step that stubs a screenshot", async () => {
-  const requests = await anthropicRequests();
-  const misses = requests.slice(0, -1).filter((request, index) => {
-    const tail = marksOf(request.body).at(-1)!;
-    const next = unmarked(requests[index + 1].body.messages);
-    return (
-      JSON.stringify(cachedPrefix(request, tail)) !==
-      JSON.stringify(next.slice(0, tail + 1))
-    );
-  });
-  assert.ok(misses.length >= 2);
+  assert.equal(stubbed, 1);
 });

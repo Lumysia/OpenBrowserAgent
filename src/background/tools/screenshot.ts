@@ -45,7 +45,7 @@ export const screenshotTool: ToolDefinition = {
   group: "pages",
   summary: "Image of a tab",
   description:
-    "See a tab as an image, without bringing it to the front: the visible part, or fullPage: true for the whole page through the Chrome debugger. Use it only when the layout or visuals matter; snapshot is cheaper for text and controls. You see the image in your next step only, then it is replaced by a note: write down what you need from it before you act, and take another to compare.",
+    "See a tab as an image, without bringing it to the front: the visible part, or fullPage: true for the whole page through the Chrome debugger. Use it only when the layout or visuals matter; snapshot is cheaper for text and controls. The two newest images stay in view and older ones are replaced by a note, so write down what you need from an image before you take more.",
   parameters: schema({
     tabId: RUN_TAB_ID_PARAM,
     fullPage: { type: "boolean" },
