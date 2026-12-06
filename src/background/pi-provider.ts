@@ -62,6 +62,7 @@ import {
   requestRejection,
 } from "./request-rejection";
 import { dropWatch } from "./drop-watch";
+import { anchorPromptCache } from "./prompt-cache";
 import {
   REPLY_RETRY,
   type EndedReply,
@@ -235,8 +236,9 @@ export function createProviderStream(
             response = { status: received.status, headers: received.headers };
           },
           onPayload: (payload: unknown) => {
-            if (plain) return payload;
-            const sent = withVisibleThinking(payload, thinking?.visible);
+            const cached = anchorPromptCache(payload);
+            if (plain) return cached;
+            const sent = withVisibleThinking(cached, thinking?.visible);
             thinkingFields = thinkingFieldNames(model.api, sent);
             return sent;
           },

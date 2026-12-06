@@ -33,13 +33,19 @@ type CaptureTab = (
   options: { format: string; quality: number },
 ) => Promise<string>;
 
+function tabLabel(tab: Tab) {
+  return tab.title && tab.url && tab.title !== tab.url
+    ? `${tab.title}, ${tab.url}`
+    : tab.title || tab.url;
+}
+
 export const screenshotTool: ToolDefinition = {
   name: TOOL_NAME.screenshot,
   effects: "read",
   group: "pages",
   summary: "Image of a tab",
   description:
-    "See a tab as an image, without bringing it to the front: the visible part, or fullPage: true for the whole page through the Chrome debugger. Use it only when the layout or visuals matter; snapshot is cheaper for text and controls.",
+    "See a tab as an image, without bringing it to the front: the visible part, or fullPage: true for the whole page through the Chrome debugger. Use it only when the layout or visuals matter; snapshot is cheaper for text and controls. The two newest images stay in view and older ones are replaced by a note, so write down what you need from an image before you take more.",
   parameters: schema({
     tabId: RUN_TAB_ID_PARAM,
     fullPage: { type: "boolean" },
@@ -76,7 +82,7 @@ export const screenshotTool: ToolDefinition = {
     const { image, note } = capture;
     const scale = await viewportScale(tab.id, image, signal);
     return {
-      text: `Screenshot of tab ${tab.id} (${tab.title || tab.url}) attached${scale}.${note ? ` ${note}` : ""}`,
+      text: `Screenshot of tab ${tab.id} (${tabLabel(tab)}) attached${scale}.${note ? ` ${note}` : ""}`,
       details: {
         tabId: tab.id,
         title: tab.title,
@@ -207,7 +213,7 @@ async function fullPageShot(
     signal,
   );
   return {
-    text: `Full-page screenshot of tab ${tab.id} (${tab.title || tab.url}, ${width}x${height} px${scale < 1 ? `, scaled to ${Math.round(scale * 100)}%` : ""}) attached.`,
+    text: `Full-page screenshot of tab ${tab.id} (${tabLabel(tab)}, ${width}x${height} px${scale < 1 ? `, scaled to ${Math.round(scale * 100)}%` : ""}) attached.`,
     details: {
       tabId: tab.id,
       title: tab.title,
@@ -313,7 +319,7 @@ async function croppedShot(
   const scale = Math.round(((await imageWidth(image)) / box.width) * 100) / 100;
   const per = scale === 1 ? "" : `/${scale}`;
   return {
-    text: `Screenshot of ${ref || "a region"} in tab ${tab.id} (${tab.title || tab.url}) attached: viewport x=${box.x} y=${box.y}, ${box.width}x${box.height} CSS px, at ${scale}x. Image point (a, b) is viewport point (${box.x} + a${per}, ${box.y} + b${per}), for act click x,y.`,
+    text: `Screenshot of ${ref || "a region"} in tab ${tab.id} (${tabLabel(tab)}) attached: viewport x=${box.x} y=${box.y}, ${box.width}x${box.height} CSS px, at ${scale}x. Image point (a, b) is viewport point (${box.x} + a${per}, ${box.y} + b${per}), for act click x,y.`,
     details: {
       tabId: tab.id,
       title: tab.title,

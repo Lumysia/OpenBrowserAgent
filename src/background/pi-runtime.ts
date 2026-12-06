@@ -20,6 +20,7 @@ import {
 } from "./pi-provider";
 import { indexedDbArtifacts, type ArtifactStore } from "../shared/artifacts";
 import { createContextEngine } from "./context/engine";
+import { receivedNote } from "./context/images";
 import {
   historyMessages,
   imageContent,
@@ -211,8 +212,12 @@ export async function runPiAgent(options: {
                 !outcome.isError &&
                 tool.name !== TOOL_NAME.read,
             });
-            const { artifact, text } = accepted;
+            const { artifact } = accepted;
             const image = outcome.image;
+            const described = image
+              ? `${accepted.text}\n${receivedNote(Date.now())}`
+              : accepted.text;
+            const text = described;
             postPart(
               outcome.isError
                 ? CHAT_PART_STATE.outputError

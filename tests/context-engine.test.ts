@@ -1,100 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
-import type { JsonObject } from "@earendil-works/pi-ai";
 import { createContextEngine } from "../src/background/context/engine";
 import { contextLimits } from "../src/background/context/policy";
-import { assistantMessage, piModel } from "../src/background/pi-provider";
-import { textSlice } from "../src/background/tools/read-text";
+import { assistantMessage } from "../src/background/pi-provider";
 import { memoryArtifacts } from "./pi-runtime-helpers";
-
-const model = piModel({
-  provider: "openai",
-  apiKey: "",
-  baseUrl: "",
-  modelName: "fixture",
-});
-
-function run(contextWindow = 20_000) {
-  const summaries: string[] = [];
-  const store = memoryArtifacts();
-  const engine = createContextEngine({
-    chatId: "chat",
-    store,
-    limits: contextLimits(contextWindow),
-    compactArgs: (name) => name === "editPage",
-    async summarize(_system, prompt) {
-      summaries.push(prompt);
-      return `summary ${summaries.length}`;
-    },
-  });
-  const messages: AgentMessage[] = [
-    {
-      role: "system",
-      content: "Prompt",
-      toolsAdded: [
-        {
-          name: "snapshot",
-          description: "snapshot",
-          parameters: { type: "object" },
-        },
-      ],
-      timestamp: 0,
-    },
-    { role: "user", content: "Task", timestamp: 0 },
-  ];
-  let calls = 0;
-  async function turn(
-    output: string,
-    input: JsonObject = {},
-    say = "",
-    name = "snapshot",
-    image = false,
-  ) {
-    const id = `call-${++calls}`;
-    messages.push({
-      ...assistantMessage(model),
-      content: [
-        ...(say ? [{ type: "text" as const, text: say }] : []),
-        { type: "toolCall" as const, id, name, arguments: input },
-      ],
-    });
-    const { text } = await engine.acceptToolOutput({
-      toolCallId: id,
-      toolName: name,
-      input: { ...input, call: calls },
-      text: output,
-      repeatable: true,
-    });
-    messages.push({
-      role: "toolResult",
-      toolCallId: id,
-      toolName: name,
-      content: [
-        { type: "text", text },
-        ...(image
-          ? [{ type: "image" as const, data: "AA==", mimeType: "image/png" }]
-          : []),
-      ],
-      isError: false,
-      timestamp: 0,
-    });
-    return text;
-  }
-  const read = async (handle: string | undefined, offset = 0) => {
-    const artifact = await store.get("chat", String(handle));
-    return textSlice(String(handle), artifact?.text || "", { offset }, 17_500);
-  };
-  return { engine, messages, turn, summaries, read };
-}
-
-const page = (index: number, chars = 6_000) =>
-  `page ${index} `.repeat(chars / 8).slice(0, chars);
-const resultText = (message: AgentMessage | undefined) =>
-  message?.role === "toolResult" && message.content[0]?.type === "text"
-    ? message.content[0].text
-    : "";
-const handleIn = (text: string) => text.match(/art-[0-9a-f]{8}/)?.[0];
+import {
+  handleIn,
+  model,
+  page,
+  resultText,
+  run,
+} from "./context-engine-fixture";
 
 test("an oversized output is capped at the source and fully readable by handle", async () => {
   const { turn, read } = run();
@@ -313,92 +230,6 @@ test("compaction keeps tool declarations and recent turns and folds earlier summ
     ),
   );
   assert.equal(resultText(view.at(-1)), page(29, 1_500));
-});
-
-const imageCount = (view: AgentMessage[]) =>
-  view.flatMap((message) =>
-    message.role === "toolResult"
-      ? message.content.filter((part) => part.type === "image")
-      : [],
-  ).length;
-
-test("screenshots stay until a masking batch, which keeps the newest three and replaces the rest with a note", async () => {
-  const { engine, messages, turn } = run();
-  for (let shot = 1; shot <= 4; shot++)
-    await turn(`shot ${shot}`, {}, "", "screenshot", true);
-  const early = await engine.transform(messages);
-  assert.equal(imageCount(early), 4);
-  assert.doesNotMatch(JSON.stringify(early), /earlier image was removed/);
-  for (let shot = 5; shot <= 12; shot++)
-    await turn(`shot ${shot}`, {}, "", "screenshot", true);
-  const batched = await engine.transform(messages);
-  assert.equal(imageCount(batched), 3);
-  assert.match(JSON.stringify(batched), /earlier image was removed/);
-  await turn("shot 13", {}, "", "screenshot", true);
-  const next = await engine.transform(messages);
-  assert.equal(imageCount(next), 4);
-  assert.deepEqual(
-    next.slice(0, batched.length).map((message) => JSON.stringify(message)),
-    batched.map((message) => JSON.stringify(message)),
-  );
-});
-
-test("every screenshot of the latest parallel batch reaches the model", async () => {
-  const { engine, messages, turn } = run();
-  await turn("older", {}, "", "screenshot", true);
-  messages.push({
-    ...assistantMessage(model),
-    content: [1, 2].map((tabId) => ({
-      type: "toolCall" as const,
-      id: `shot-${tabId}`,
-      name: "screenshot",
-      arguments: { tabId },
-    })),
-  });
-  for (const tabId of [1, 2])
-    messages.push({
-      role: "toolResult",
-      toolCallId: `shot-${tabId}`,
-      toolName: "screenshot",
-      content: [
-        { type: "text", text: `Tab ${tabId}` },
-        { type: "image", data: "AA==", mimeType: "image/png" },
-      ],
-      isError: false,
-      timestamp: 0,
-    });
-  assert.equal(imageCount(await engine.transform(messages)), 3);
-});
-
-test("a batch of five screenshots all reach the model, even with older ones to drop", async () => {
-  const { engine, messages, turn } = run();
-  for (let shot = 1; shot <= 8; shot++)
-    await turn(`shot ${shot}`, {}, "", "screenshot", true);
-  messages.push({
-    ...assistantMessage(model),
-    content: [1, 2, 3, 4, 5].map((tabId) => ({
-      type: "toolCall" as const,
-      id: `wide-${tabId}`,
-      name: "screenshot",
-      arguments: { tabId },
-    })),
-  });
-  for (const tabId of [1, 2, 3, 4, 5])
-    messages.push({
-      role: "toolResult",
-      toolCallId: `wide-${tabId}`,
-      toolName: "screenshot",
-      content: [
-        { type: "text", text: `Tab ${tabId}` },
-        { type: "image", data: "AA==", mimeType: "image/png" },
-      ],
-      isError: false,
-      timestamp: 0,
-    });
-  const view = await engine.transform(messages);
-  const latest = view.slice(-5);
-  assert.equal(imageCount(latest), 5);
-  assert.equal(imageCount(view), 5);
 });
 
 test("old editPage arguments shrink with the masking batch, newer ones stay", async () => {

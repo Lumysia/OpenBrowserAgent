@@ -24,7 +24,8 @@ import {
 } from "../../shared/types";
 import { assistantMessage } from "../pi-provider";
 import { getUploadedAttachments, renderMessageText } from "../message-helpers";
-import { DROPPED_IMAGE, shrinkArguments } from "./engine";
+import { shrinkArguments } from "./engine";
+import { spentImageText } from "./images";
 import type { RestoredOutput } from "./tool-outputs";
 
 type HistoryOptions = {
@@ -212,7 +213,7 @@ function replayedResults(calls: ChatPart[], options: HistoryOptions) {
         artifact: result.artifact,
       });
     results.set(call.id, {
-      text: result.image ? `${result.text}\n${DROPPED_IMAGE}` : result.text,
+      text: result.image ? spentImageText(result.text) : result.text,
       isError: result.isError,
     });
   }

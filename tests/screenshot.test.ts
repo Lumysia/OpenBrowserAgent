@@ -52,7 +52,10 @@ test("a browser that captures background tabs leaves the user's tab in front", a
   const result = await screenshotTool.execute({}, context());
   assert.deepEqual(captured, [1]);
   assert.deepEqual(state.activated, []);
-  assert.match(result.text, /^Screenshot of tab 1 \(Tab 1\) attached\.$/);
+  assert.match(
+    result.text,
+    /^Screenshot of tab 1 \(Tab 1, https:\/\/example\.test\/1\) attached\.$/,
+  );
 });
 
 test("a browser that captures only the front tab shows it, then puts the user's tab back", async () => {

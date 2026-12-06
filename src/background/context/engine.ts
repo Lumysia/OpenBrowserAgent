@@ -2,7 +2,6 @@ import { errorMessage } from "../../shared/error-message";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { Message } from "@earendil-works/pi-ai";
 import { estimateMessageTokens } from "@earendil-works/pi-ai/utils/estimate";
-import { ESTIMATED_IMAGE_CHARS } from "../../shared/config";
 import type { ArtifactStore } from "../../shared/artifacts";
 import {
   buildCompactionPrompt,
@@ -10,6 +9,7 @@ import {
   renderTranscript,
   summaryMessage,
 } from "./compaction";
+import { spendImages } from "./images";
 import { CONTEXT_POLICY, tokenChars, type ContextLimits } from "./policy";
 import { createToolOutputs } from "./tool-outputs";
 
@@ -28,9 +28,6 @@ type ContextEngineOptions = {
   compactArgs?: (toolName: string) => boolean;
 };
 
-export const DROPPED_IMAGE =
-  "[An earlier image was removed to save context; take a new screenshot if you need it.]";
-
 export function createContextEngine(options: ContextEngineOptions) {
   const { chatId, store, limits } = options;
   const transcriptChars = tokenChars(
@@ -39,7 +36,6 @@ export function createContextEngine(options: ContextEngineOptions) {
   );
   const outputs = createToolOutputs(chatId, store, limits);
   const masks = new Map<string, string>();
-  const droppedImages = new Set<string>();
   type ToolCallArguments = Extract<
     Extract<AgentMessage, { role: "assistant" }>["content"][number],
     { type: "toolCall" }
@@ -67,17 +63,6 @@ export function createContextEngine(options: ContextEngineOptions) {
       const stub = masks.get(message.toolCallId);
       if (stub)
         return { ...message, content: [{ type: "text" as const, text: stub }] };
-      if (
-        droppedImages.has(message.toolCallId) &&
-        message.content.some((part) => part.type === "image")
-      )
-        return {
-          ...message,
-          content: [
-            ...message.content.filter((part) => part.type !== "image"),
-            { type: "text" as const, text: DROPPED_IMAGE },
-          ],
-        };
       return message;
     });
     if (!compaction) return masked;
@@ -101,7 +86,6 @@ export function createContextEngine(options: ContextEngineOptions) {
     const candidates: Extract<AgentMessage, { role: "toolResult" }>[] = [];
     const oldCalls = new Set<string>();
     const argCandidates: Array<{ id: string; args: ToolCallArguments }> = [];
-    const images: Array<{ id: string; tokens: number; latest: boolean }> = [];
     let recent = 0;
     let maskable = 0;
     for (let index = messages.length - 1; index >= 0; index--) {
@@ -122,16 +106,6 @@ export function createContextEngine(options: ContextEngineOptions) {
         }
       if (message.role !== "toolResult") continue;
       const tokens = estimateMessageTokens(message);
-      if (
-        !droppedImages.has(message.toolCallId) &&
-        !masks.has(message.toolCallId) &&
-        message.content.some((part) => part.type === "image")
-      )
-        images.push({
-          id: message.toolCallId,
-          tokens,
-          latest: index > latestBatch,
-        });
       recent += tokens;
       if (index > latestBatch || recent <= limits.protectRecentTokens) continue;
       if (index < (compaction?.covered || 0)) break;
@@ -142,18 +116,7 @@ export function createContextEngine(options: ContextEngineOptions) {
       candidates.push(message);
       maskable += tokens;
     }
-    const keptOlder = Math.max(
-      0,
-      CONTEXT_POLICY.imagesKept - images.filter((image) => image.latest).length,
-    );
-    const droppable = images.filter((image) => !image.latest).slice(keptOlder);
-    const candidateIds = new Set(candidates.map((item) => item.toolCallId));
-    maskable += droppable.reduce(
-      (sum, { id, tokens }) => sum + (candidateIds.has(id) ? 0 : tokens),
-      0,
-    );
     if (maskable < limits.maskBatchTokens) return;
-    for (const { id } of droppable) droppedImages.add(id);
     for (const { id, args } of argCandidates)
       argMasks.set(id, shrinkArguments(args) as ToolCallArguments);
     for (const message of candidates) {
@@ -205,7 +168,8 @@ export function createContextEngine(options: ContextEngineOptions) {
     acceptToolOutput: outputs.accept,
     restoreToolOutput: outputs.restore,
     storeText: outputs.store,
-    async transform(messages: AgentMessage[], signal?: AbortSignal) {
+    async transform(transcript: AgentMessage[], signal?: AbortSignal) {
+      const messages = spendImages(transcript);
       await mask(messages);
       let next = view(messages);
       const tokens = estimateTokens(next);
@@ -233,8 +197,7 @@ function estimateTokens(messages: AgentMessage[]) {
 
 function contentChars(message: Extract<AgentMessage, { role: "toolResult" }>) {
   return message.content.reduce(
-    (sum, part) =>
-      sum + (part.type === "text" ? part.text.length : ESTIMATED_IMAGE_CHARS),
+    (sum, part) => sum + (part.type === "text" ? part.text.length : 0),
     0,
   );
 }

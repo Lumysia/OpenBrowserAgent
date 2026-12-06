@@ -6,6 +6,7 @@ import {
   QUIZ_SECONDS,
 } from "./fixture-pages-tools.mjs";
 import { SKILL_TASKS } from "./tasks-skills.mjs";
+import { VISUAL_TASKS } from "./tasks-visual.mjs";
 
 const has = (answer, ...patterns) =>
   patterns.every((pattern) => pattern.test(answer));
@@ -386,6 +387,7 @@ export const TASKS = [
     },
   },
   ...SKILL_TASKS,
+  ...VISUAL_TASKS,
 ];
 
 async function topStory(tab) {

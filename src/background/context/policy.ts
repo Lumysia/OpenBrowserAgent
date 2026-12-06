@@ -18,7 +18,6 @@ export const CONTEXT_POLICY = {
   compactAtRatio: 0.75,
   keepRecentRatio: 0.2,
   helperInputRatio: 0.6,
-  imagesKept: 3,
   charsPerListedLine: 90,
   charsPerFoundMatch: 580,
   summaryToolOutputChars: 2_000,
