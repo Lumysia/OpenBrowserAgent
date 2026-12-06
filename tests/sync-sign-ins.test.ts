@@ -576,3 +576,20 @@ test("signing out on a device that has not pulled the sign-in yet still revokes 
   await a.sync();
   assert.equal(await stored(a), undefined);
 });
+
+test("a refused refresh still pulls once when the last sync round failed, and takes the other device's tokens", async () => {
+  const { a, b } = pair();
+  const remote = tokenServer();
+  await signInOnA(a, b, { expires: clock.now + 60_000 });
+  clock.now += 30_000;
+  assert.equal(await key(a), "access-1");
+  b.seed(STORAGE_KEYS.syncStatus, { ...DEFAULT_SYNC_STATUS, error: "offline" });
+  registerSyncHandler(async () => {
+    await b.sync("manual");
+    return DEFAULT_SYNC_STATUS;
+  });
+  const used = await onDevice(b, () => signedInKey("openai", refreshChatGPT));
+  assert.equal(used, "access-1");
+  assert.deepEqual(remote.presented, [SECRETS[1], SECRETS[1]]);
+  assert.deepEqual(await onDevice(b, () => storage.rejectedSignIns.get()), {});
+});
