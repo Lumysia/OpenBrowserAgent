@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.11 - 2026-12-07
+
 - Follow-up messages in a chat now reuse the prompt cache across turns instead of re-reading earlier messages and tool steps uncached.
 
 ## 0.4.0-alpha.10 - 2026-12-06
