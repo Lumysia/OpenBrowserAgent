@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
+import { DEVICE_AGE } from "../src/shared/tasks/devices.ts";
 import { TOOL_NAME } from "../src/shared/tool-names.ts";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { clickElement } from "./cdp-input.mjs";
@@ -362,6 +363,79 @@ test(
         return all.length && all;
       });
       assert.match(ids[0], /asks:/);
+    } finally {
+      await session.close();
+    }
+  },
+);
+
+test(
+  "a task on a device that went quiet says so and moves to this device in one click",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const session = await startTaskExtension({
+      model: () => ({ text: "Done." }),
+    });
+    const { browser, extensionUrl, options } = session;
+    try {
+      const deviceId = await thisDevice(options);
+      const now = Date.now();
+      const quiet = { id: "quiet", name: "Edge · Windows · 21D9" };
+      const stale = { id: "stale", name: "Safari · macOS · 9C1E" };
+      const [mine] = await storageValue(options, STORAGE_KEYS.taskDevices);
+      await options.call((items) => chrome.storage.local.set(items), {
+        [STORAGE_KEYS.taskDevices]: [
+          mine,
+          { ...quiet, seenAt: now - 9 * 24 * 60 * 60_000 },
+          { ...stale, seenAt: now - 2 * DEVICE_AGE.keepMs },
+        ],
+      });
+      await seedTasks(options, [
+        {
+          id: "weekly",
+          title: "Weekly report",
+          prompt: "Draft the weekly report",
+          agentId: "general-agent",
+          trigger: { kind: "weekly", time: "17:00", days: [5] },
+          deviceId: quiet.id,
+          enabled: true,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ]);
+      const panel = await openSidePanel(browser, extensionUrl);
+      await openTaskList(panel);
+      const row = '[data-task-id="weekly"]';
+      await poll(async () =>
+        (await taskRowText(panel, "weekly")).includes(quiet.name),
+      );
+      assert.ok(
+        (await taskRowText(panel, "weekly")).includes(
+          t.tasks.status.deviceOffline.other
+            .replace("{device}", quiet.name)
+            .replace("{count}", "9"),
+        ),
+      );
+      await clickElement(panel, `${row} .task-row-actions button`, {
+        text: t.tasks.actions.moveHere,
+        exact: true,
+      });
+      await poll(
+        async () =>
+          (await storageValue(options, STORAGE_KEYS.tasks))[0].deviceId ===
+          deviceId,
+      );
+      await poll(() =>
+        panel.call(
+          (row) =>
+            !!document.querySelector(row) &&
+            !document.querySelector(`${row} .task-row-actions`),
+          row,
+        ),
+      );
+      const moved = await taskRowText(panel, "weekly");
+      assert.ok(!moved.includes(quiet.name));
+      assert.ok(moved.includes(t.tasks.nextRun.replace(" {time}", "")));
     } finally {
       await session.close();
     }

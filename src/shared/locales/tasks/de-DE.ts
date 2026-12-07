@@ -78,7 +78,11 @@ export const tasksDeDE: TasksLocaleMessages = {
     pausedFailures: "Nach wiederholten Fehlern pausiert",
     needsUser: "Braucht Sie",
     allPaused: "Alle Aufgaben sind pausiert",
+    thisDevice: "Läuft auf diesem Gerät",
     otherDevice: "Läuft auf {device}",
+    deviceOffline: plural({
+      other: "{device} war seit {count} Tagen nicht online",
+    }),
     done: "Erledigt",
   },
   results: {
@@ -102,6 +106,7 @@ export const tasksDeDE: TasksLocaleMessages = {
     deleteConfirm:
       "Diese Aufgabe löschen? Ihre bisherigen Ergebnisse bleiben im Chatverlauf.",
     openResult: "Ergebnis öffnen",
+    moveHere: "Auf dieses Gerät verschieben",
   },
   notify: {
     needsOk:

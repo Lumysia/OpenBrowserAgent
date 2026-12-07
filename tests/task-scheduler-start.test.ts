@@ -29,3 +29,17 @@ test("an alarm at the worker's start waits for the cut-off run's recovery", asyn
   assert.deepEqual(env.removed, [9], "the cut-off run's tab is closed");
   assert.equal(task().id, "t1");
 });
+
+test("this device lists itself again when sync took its entry from the list", async () => {
+  await schedulerEnv();
+  setupTasks();
+  await settle(100);
+  await storage.taskDevices.replace([
+    { id: "other", name: "Other", seenAt: Date.now() },
+  ]);
+  await settle(100);
+  assert.deepEqual(
+    (await storage.taskDevices.get()).map((device) => device.id).sort(),
+    ["me", "other"],
+  );
+});

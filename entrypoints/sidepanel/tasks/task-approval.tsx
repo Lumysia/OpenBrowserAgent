@@ -7,7 +7,7 @@ export function TaskApprovalActions({ taskId }: { taskId: string }) {
   const t = useMessages();
   const fail = (error: unknown) => console.warn(error);
   return (
-    <div className="task-approval-actions">
+    <div className="task-row-actions">
       <Button size="sm" onClick={() => void approveTask(taskId).catch(fail)}>
         <Check size={14} />
         {t.tasks.approval.allow}

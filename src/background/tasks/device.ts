@@ -1,7 +1,7 @@
+import { readBrowserName } from "../../shared/browser-name";
 import { getBrowserApi } from "../../shared/browser-api";
 import { storage } from "../../shared/storage";
-
-const SEEN_REFRESH_MS = 24 * 60 * 60_000;
+import { DEVICE_AGE, keptDevices } from "../../shared/tasks/devices";
 
 const OS_NAMES: Record<string, string> = {
   mac: "macOS",
@@ -13,12 +13,20 @@ const OS_NAMES: Record<string, string> = {
   fuchsia: "Fuchsia",
 };
 
-async function defaultName(id: string) {
+const joinName = (parts: Array<string | undefined>) =>
+  parts.filter(Boolean).join(" · ");
+
+async function deviceNames(id: string) {
   const platform = await Promise.resolve()
     .then(() => getBrowserApi().runtime.getPlatformInfo())
     .catch(() => undefined);
   const os = (platform && OS_NAMES[platform.os]) || platform?.os;
-  return [os, id.slice(0, 4).toUpperCase()].filter(Boolean).join(" · ");
+  const browser = await readBrowserName().catch(() => undefined);
+  const code = id.slice(0, 4).toUpperCase();
+  return {
+    current: joinName([browser, os, code]),
+    firstVersion: joinName([os, code]),
+  };
 }
 
 export async function ensureTaskDevice(now = Date.now()) {
@@ -33,19 +41,30 @@ export async function ensureTaskDevice(now = Date.now()) {
   }
   if (syncId !== pairedSyncId) await storage.taskDeviceSyncId.set(syncId);
   const deviceId = id;
-  const devices = await storage.taskDevices.get();
+  const [devices, names] = await Promise.all([
+    storage.taskDevices.get(),
+    deviceNames(deviceId),
+  ]);
   const listed = devices.find((device) => device.id === deviceId);
   if (!listed) {
-    const name = await defaultName(deviceId);
     await storage.taskDevices.update((items) => [
       ...items.filter((device) => device.id !== deviceId),
-      { id: deviceId, name, seenAt: now },
+      { id: deviceId, name: names.current, seenAt: now },
     ]);
-  } else if (now - listed.seenAt > SEEN_REFRESH_MS)
-    await storage.taskDevices.update((items) =>
-      items.map((device) =>
-        device.id === deviceId ? { ...device, seenAt: now } : device,
-      ),
+    return deviceId;
+  }
+  const name = listed.name === names.firstVersion ? names.current : listed.name;
+  if (name === listed.name && now - listed.seenAt <= DEVICE_AGE.refreshMs)
+    return deviceId;
+  const viewIsFresh = now - listed.seenAt < DEVICE_AGE.recentMs;
+  const tasks = viewIsFresh ? await storage.tasks.get() : [];
+  await storage.taskDevices.update((items) => {
+    const refreshed = items.map((device) =>
+      device.id === deviceId ? { ...device, name, seenAt: now } : device,
     );
+    return viewIsFresh
+      ? keptDevices(refreshed, tasks, deviceId, now)
+      : refreshed;
+  });
   return deviceId;
 }
