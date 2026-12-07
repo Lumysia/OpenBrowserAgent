@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0-alpha.12 - 2026-12-07
+
 - Web searches no longer fail on result pages whose links hide where they lead, as Brave Search sometimes does: the results are listed with the address the page shows, and the search tab stays open so you can click one. A search with nothing to read now closes its tab and says so; only a page that looks like it is waiting for a check stays open.
 - Tasks and watches now use the agent's tools the way a chat does, so a run can click, type and submit instead of only looking. The agent setting "Act on its own" and the extra per-device OK it needed are gone, and tasks that used to only look now act too; turn on "Only look in this task" to keep one to reading and reporting. The task form says plainly what a run may do.
 - The task device picker now lists this device, the devices your tasks use and devices seen in the last three days, and devices nothing has used for a month drop off the list. Device names include the browser, such as "Chrome · macOS · 8FBB". A task on a device that hasn't been online for three days says so in its tag, and "Move to this device" moves it here in one click.
