@@ -4,7 +4,6 @@ import {
   RETIRED_ASK_AGENT,
   DEFAULT_AGENT,
   createAgentDraft,
-  mayActUnattended,
   normalizeAgents,
 } from "../src/shared/agents";
 import { DEFAULT_PREFERENCES } from "../src/shared/default-preferences";
@@ -19,7 +18,6 @@ import {
   readingTool,
 } from "../src/background/tools/registry";
 import { runBackgroundChat } from "../src/background/sub-agent-run";
-import { agentActApproval } from "../src/shared/tasks/approval";
 import * as sessions from "../src/background/stream-sessions";
 import type { ToolSetup } from "../src/background/tools/types";
 import { installPiRuntimeBrowser } from "./pi-runtime-helpers";
@@ -162,39 +160,32 @@ function readAgentIn020(agent: Agent) {
   };
 }
 
-test("agents of 0.2.0 read as not acting; built-ins never act", () => {
+test("agents the last release stored with Act on its own load as they were and a save keeps the field", () => {
   const stored = [
-    {
-      id: "custom",
-      name: "Researcher",
-      prompt: "",
-      toolGroups: ["pages", "browser"],
-      workspace: true,
-      createdAt: 5,
-      updatedAt: 6,
-    },
+    { ...createAgentDraft("Buyer"), id: "buyer", actUnattended: true },
+    { ...createAgentDraft("Reader"), id: "reader", actUnattended: false },
   ] as unknown as Agent[];
   const agents = normalizeAgents(stored);
-  const custom = agents.find((agent) => agent.id === "custom")!;
-  assert.equal(custom.actUnattended, false);
-  assert.equal(mayActUnattended(custom), false);
   assert.deepEqual(keepStoredForm(stored, agents, agents), stored);
-  for (const builtin of [DEFAULT_AGENT]) {
-    const read = normalizeAgents([{ ...builtin, actUnattended: true }])[0];
-    assert.equal(mayActUnattended(read), false, builtin.id);
-  }
-  assert.equal(createAgentDraft("New").actUnattended, false);
+  const buyer = agents.find((agent) => agent.id === "buyer")!;
+  const edited = keepStoredForm(stored, agents, [
+    { ...buyer, prompt: "x" },
+    agents.find((agent) => agent.id === "reader")!,
+  ]) as Array<Agent & { actUnattended?: boolean }>;
+  assert.equal(edited[0].prompt, "x");
+  assert.equal(edited[0].actUnattended, true);
+  assert.equal("actUnattended" in createAgentDraft("New"), false);
+  assert.equal("actUnattended" in DEFAULT_AGENT, false);
 });
 
-test("an agent this version stores keeps its permission through a 0.2.0 read and save", () => {
-  const saved = { ...createAgentDraft("Buyer"), actUnattended: true };
+test("an agent stored by an older version keeps what it stored through a 0.2.0 read and save", () => {
+  const saved = createAgentDraft("Buyer");
   const old = readAgentIn020(saved);
-  assert.equal(old.actUnattended, true);
   const edited = keepStoredForm([saved], [old], [{ ...old, prompt: "x" }]);
-  assert.equal((edited as Agent[])[0].actUnattended, true);
+  assert.equal((edited as Agent[])[0].prompt, "x");
 });
 
-async function offeredInTaskRun(agent: Agent, allowedHere = true) {
+async function offeredInTaskRun(agent: Agent, readOnly: boolean) {
   const fixture = await providerFixture((request, response) =>
     reply(response, request.protocol, { text: "done" }),
   );
@@ -207,9 +198,6 @@ async function offeredInTaskRun(agent: Agent, allowedHere = true) {
     },
   }));
   mock.method(storage.agents, "get", async () => [agent]);
-  mock.method(storage.agentActApprovals, "get", async () =>
-    allowedHere ? { [agent.id]: agentActApproval(agent) } : {},
-  );
   try {
     const run = await runBackgroundChat({
       agent,
@@ -217,7 +205,7 @@ async function offeredInTaskRun(agent: Agent, allowedHere = true) {
       title: "t",
       link: { kind: "normal", taskId: "task" },
       depth: 0,
-      unattended: { needsUser: () => {}, report: () => {} },
+      unattended: { readOnly, needsUser: () => {}, report: () => {} },
       onStart: () => {},
     });
     sessions.abortSession(run.chatId);
@@ -233,24 +221,16 @@ async function offeredInTaskRun(agent: Agent, allowedHere = true) {
   }
 }
 
-test("a task run of an agent without the permission is not offered act; with it, it is", async () => {
-  const looking = await offeredInTaskRun({
-    ...ALL_GROUPS_AGENT,
-    actUnattended: false,
-  });
-  assert.ok(looking.includes(TOOL_NAME.read));
-  assert.ok(looking.includes(TOOL_NAME.taskResult));
-  assert.match(looking.user, /<current_time>\w+day \d{4}-\d\d-\d\dT/);
-  assert.ok(!looking.includes(TOOL_NAME.act));
-  const acting = await offeredInTaskRun({
-    ...ALL_GROUPS_AGENT,
-    actUnattended: true,
-  });
-  assert.ok(acting.includes(TOOL_NAME.act));
-  const synced = await offeredInTaskRun(
-    { ...ALL_GROUPS_AGENT, actUnattended: true },
-    false,
-  );
-  assert.ok(synced.includes(TOOL_NAME.read));
-  assert.ok(!synced.includes(TOOL_NAME.act));
+test("a task run offers its agent's acting tools unless the task only looks", async () => {
+  for (const agent of [ALL_GROUPS_AGENT, DEFAULT_AGENT]) {
+    const acting = await offeredInTaskRun(agent, false);
+    assert.ok(acting.includes(TOOL_NAME.read), agent.id);
+    assert.ok(acting.includes(TOOL_NAME.act), agent.id);
+    assert.ok(acting.includes(TOOL_NAME.taskResult), agent.id);
+    assert.match(acting.user, /<current_time>\w+day \d{4}-\d\d-\d\dT/);
+    const looking = await offeredInTaskRun(agent, true);
+    assert.ok(looking.includes(TOOL_NAME.read), agent.id);
+    assert.ok(looking.includes(TOOL_NAME.taskResult), agent.id);
+    assert.ok(!looking.includes(TOOL_NAME.act), agent.id);
+  }
 });

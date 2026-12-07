@@ -29,7 +29,7 @@ YOU STAY IN CONTROL
 
 • Every step the agent takes is shown as it runs, with its details.
 • When it's unsure, the agent asks before submitting, buying, sending or deleting anything.
-• Tasks that run on their own only read and report, unless you allow an agent to act on its own.
+• Tasks that run on their own can use all of the agent's tools, unless you set a task to only look.
 • The interface is available in many languages, with light and dark themes.
 
 OpenBrowserAgent is open source. Source code, documentation and issue tracker: https://github.com/Lumysia/OpenBrowserAgent

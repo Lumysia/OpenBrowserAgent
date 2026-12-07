@@ -7,7 +7,6 @@ import {
   oneOf,
   trimmedString,
 } from "../values";
-import type { AgentActApprovals } from "./approval";
 import { parseClockTime } from "./schedule";
 import {
   INTERVAL_UNITS,
@@ -248,17 +247,6 @@ function normalizeApproval(value: unknown): TaskApproval | undefined {
     ...(value.readOnly === true ? { readOnly: true } : {}),
     at: finiteNumber(value.at, 0),
   };
-}
-
-export function normalizeAgentActApprovals(value: unknown): AgentActApprovals {
-  if (!isRecord(value)) return {};
-  return Object.fromEntries(
-    Object.entries(value).flatMap(([id, approval]) =>
-      isRecord(approval) && Array.isArray(approval.toolGroups)
-        ? [[id, { toolGroups: approval.toolGroups.map(String) }]]
-        : [],
-    ),
-  );
 }
 
 export function normalizeTaskStates(value: unknown): TaskStates {

@@ -17,6 +17,7 @@ type Migration = {
 const PREVIOUS_DEFAULT_MAX_TOOL_STEPS = 50;
 const REMOVED_USER_ID_KEY = "userId";
 const REMOVED_DEBUG_LOGGING_KEY = "debug-logging-enabled";
+const REMOVED_AGENT_ACT_APPROVALS_KEY = "agent-act-approvals";
 
 async function imageModelIsTheSwitch() {
   const providers = await storage.provider.get();
@@ -110,6 +111,12 @@ const MIGRATIONS: readonly Migration[] = [
     id: "ask-agent-becomes-custom",
     until: "0.5.0",
     run: askAgentBecomesCustom,
+  },
+  {
+    id: "remove-agent-act-approvals",
+    until: "0.5.0",
+    run: () =>
+      getBrowserApi().storage.local.remove(REMOVED_AGENT_ACT_APPROVALS_KEY),
   },
   {
     id: "default-step-cap-100",

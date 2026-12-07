@@ -1,5 +1,4 @@
 import { hasToolGroup, resolveAgent } from "../shared/agents";
-import { mayActHere, type AgentActApprovals } from "../shared/tasks/approval";
 import { clampMaxToolSteps } from "../shared/config";
 import { getMessages } from "../shared/i18n";
 import { currentTimeNote } from "../shared/local-time";
@@ -36,10 +35,6 @@ import { tryRunOf } from "../shared/teach/try-run";
 import { refuseRecordingTab } from "./teach/guard";
 import type { TryRun, ToolDefinition, UnattendedRun } from "./tools/types";
 
-export type UnattendedRequest = Omit<UnattendedRun, "readOnly"> & {
-  readOnly?: boolean;
-};
-
 type RunRequest = {
   agentId?: string;
   modelId?: string;
@@ -47,21 +42,9 @@ type RunRequest = {
   depth?: number;
   parentChatId?: string;
   tabId?: number;
-  unattended?: UnattendedRequest;
+  unattended?: UnattendedRun;
   tryRun?: TryRun;
 };
-
-function unattendedRun(
-  request: UnattendedRequest | undefined,
-  agent: Agent,
-  approvals: AgentActApprovals,
-): UnattendedRun | undefined {
-  if (!request) return undefined;
-  return {
-    ...request,
-    readOnly: request.readOnly === true || !mayActHere(agent, approvals),
-  };
-}
 
 async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
   const [
@@ -72,7 +55,6 @@ async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
     skillSettings,
     mcpServers,
     bridges,
-    approvals,
   ] = await Promise.all([
     storage.agents.get(),
     storage.preferences.get(),
@@ -81,7 +63,6 @@ async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
     storage.skillSettings.get(),
     storage.mcpServers.get(),
     storage.localExecutionBridges.get(),
-    storage.agentActApprovals.get(),
   ]);
   const depth = request.depth || 0;
   const resolved = resolveAgent(agents, request.agentId);
@@ -111,7 +92,7 @@ async function runSetup(request: RunRequest, store: boolean, tab: RunTab) {
     depth,
     parentChatId: request.parentChatId,
     tab,
-    unattended: unattendedRun(request.unattended, resolved, approvals),
+    unattended: request.unattended,
     ...(request.tryRun ? { tryRun: request.tryRun } : {}),
   };
   const tested = normalizeLocalExecutionBridges(bridges).filter(

@@ -1,12 +1,7 @@
-import { normalizeAgents } from "../../shared/agents";
 import { storage } from "../../shared/storage";
-import { canonicalJson, sameJson } from "../../shared/sync/codec";
-import { approvalKey, keptAgentApprovals } from "../../shared/tasks/approval";
-import {
-  agentOkNeeded,
-  idleReason,
-  type RunContext,
-} from "../../shared/tasks/lifecycle";
+import { canonicalJson } from "../../shared/sync/codec";
+import { approvalKey } from "../../shared/tasks/approval";
+import { idleReason, type RunContext } from "../../shared/tasks/lifecycle";
 import { taskState } from "../../shared/tasks/normalize";
 import type { ScheduledTask, TaskStates } from "../../shared/tasks/types";
 import { notifyTask } from "./notify";
@@ -30,10 +25,6 @@ export function goneStates(
     .map(([id]) => id);
 }
 
-function waitingKey(task: ScheduledTask, context: RunContext) {
-  return `${approvalKey(task)}${agentOkNeeded(task, context) ? ":agent" : ""}`;
-}
-
 export async function noticeTasksAwaitingOk(
   tasks: ScheduledTask[],
   states: TaskStates,
@@ -42,7 +33,7 @@ export async function noticeTasksAwaitingOk(
   const waiting = tasks.filter(
     (task) =>
       idleReason(task, taskState(states, task.id), context) === "needsOk" &&
-      taskState(states, task.id).okNotified !== waitingKey(task, context),
+      taskState(states, task.id).okNotified !== approvalKey(task),
   );
   if (!waiting.length) return;
   await storage.taskStates.update((current) => ({
@@ -52,21 +43,13 @@ export async function noticeTasksAwaitingOk(
         task.id,
         {
           ...taskState(current, task.id),
-          okNotified: waitingKey(task, context),
+          okNotified: approvalKey(task),
         },
       ]),
     ),
   }));
   for (const task of waiting)
     await notifyTask(task, "needsOk", { status: "needsUser", at: Date.now() });
-}
-
-export async function pruneAgentApprovals() {
-  const agents = normalizeAgents(await storage.agents.get());
-  await storage.agentActApprovals.update((approvals) => {
-    const kept = keptAgentApprovals(agents, approvals);
-    return sameJson(kept, approvals) ? approvals : kept;
-  });
 }
 
 export function approvalsOf(states: TaskStates) {

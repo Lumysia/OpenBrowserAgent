@@ -7,7 +7,6 @@ import {
   RETIRED_ASK_AGENT,
   findAgent,
   hasToolGroup,
-  mayActUnattended,
   normalizeAgents,
   resolveAgent,
 } from "../src/shared/agents";
@@ -62,7 +61,6 @@ test("a chosen Ask agent stays, read-only, as an agent of their own", async () =
   assert.equal(ask.builtin, undefined);
   assert.deepEqual(ask.toolGroups, READ_ONLY);
   assert.equal(ask.askGroups, undefined);
-  assert.equal(mayActUnattended(ask), false);
   assert.equal(ask.name, "Ask");
   await askAgentBecomesCustom();
   assert.equal((await ids()).filter((id) => id === ASK_AGENT_ID).length, 1);
@@ -86,7 +84,6 @@ test("a task bound to Ask keeps an agent that cannot act", async () => {
   const agent = resolveAgent(await storage.agents.get(), task.agentId);
   assert.equal(agent.id, ASK_AGENT_ID);
   assert.deepEqual(agent.toolGroups, READ_ONLY);
-  assert.equal(mayActUnattended(agent), false);
 });
 
 test("a binding that arrives after the migration, or never migrated, still gets the read-only Ask, never Browse", async () => {

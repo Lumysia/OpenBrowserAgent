@@ -33,7 +33,6 @@ export function outsideRunAgent(entry: OutsideAgent): Agent {
     prompt: "",
     toolGroups: outsideAgentToolGroups(entry),
     workspace: false,
-    actUnattended: false,
     createdAt: 0,
     updatedAt: 0,
   };

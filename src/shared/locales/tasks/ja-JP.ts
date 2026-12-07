@@ -50,7 +50,7 @@ export const tasksJaJP: TasksLocaleMessages = {
       "毎回の確認ではモデルを使わずにページを読み、監視するテキストが変わったときだけエージェントを実行します。",
     agent: "エージェント",
     mayAct:
-      "このエージェントは自律操作できます。実行時にクリック、入力、変更を行うツールを使えます。",
+      "実行時はクリック、入力、送信ができます。チャットで頼んだときと同じです。",
     looksOnly:
       "実行時は見るだけです。読み取り、検索、報告のみで、クリック、入力、変更は行いません。",
     readOnly: "このタスクでは見るだけ",
@@ -124,14 +124,6 @@ export const tasksJaJP: TasksLocaleMessages = {
   approval: {
     allow: "許可",
     discard: "取り消す",
-  },
-  agentPermission: {
-    pendingHere:
-      "別のデバイスでオンにされました。許可するまで、ここでは自律操作しません。",
-    allowHere: "このデバイスで許可",
-    label: "自律操作",
-    description:
-      "スケジュールされたタスクと監視で、クリック、入力、送信、変更を行うツールを使えます。オフの場合、これらの実行は見るだけです。",
   },
   settings: {
     title: "スケジュールされたタスク",

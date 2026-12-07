@@ -47,7 +47,7 @@ export const tasksZhCN: TasksLocaleMessages = {
     checkEvery: "检查间隔（分钟）",
     watchHint: "每次检查不调用模型读取网页；只有监视的文字变化时才运行智能体。",
     agent: "智能体",
-    mayAct: "此智能体可以自主操作：运行时可使用会点击、输入或更改内容的工具。",
+    mayAct: "运行时可以点击、输入和提交，像你在对话里让它做事一样。",
     looksOnly: "运行时只查看：读取、搜索并报告，不会点击、输入或更改任何内容。",
     readOnly: "此任务只查看",
     device: "运行设备",
@@ -117,13 +117,6 @@ export const tasksZhCN: TasksLocaleMessages = {
   approval: {
     allow: "允许",
     discard: "放弃",
-  },
-  agentPermission: {
-    pendingHere: "已在另一台设备上开启：你允许之前，它不会在这里自主操作。",
-    allowHere: "在此设备上允许",
-    label: "自主操作",
-    description:
-      "在定时任务和监视中，可使用会点击、输入、提交或更改内容的工具。关闭时，这些运行只查看。",
   },
   settings: {
     title: "定时任务",

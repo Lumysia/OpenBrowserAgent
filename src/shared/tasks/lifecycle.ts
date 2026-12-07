@@ -18,22 +18,7 @@ const ONCE_RETRY_MS = 5 * 60_000;
 export type RunContext = {
   deviceId: string;
   allPaused: boolean;
-  agentsAwaitingOk?: string[];
 };
-
-export function agentOkNeeded(task: ScheduledTask, context: RunContext) {
-  return !task.readOnly && !!context.agentsAwaitingOk?.includes(task.agentId);
-}
-
-export function okNeeded(
-  task: ScheduledTask,
-  state: TaskState,
-  context: RunContext,
-) {
-  if (!taskApproved(task, state)) return "task" as const;
-  if (agentOkNeeded(task, context)) return "agent" as const;
-  return undefined;
-}
 
 export function idleReason(
   task: ScheduledTask,
@@ -44,7 +29,7 @@ export function idleReason(
   if (!task.deviceId || task.deviceId !== context.deviceId)
     return "otherDevice" as const;
   if (!task.enabled) return "disabled" as const;
-  if (okNeeded(task, state, context)) return "needsOk" as const;
+  if (!taskApproved(task, state)) return "needsOk" as const;
   if (state.pausedBy) return state.pausedBy;
   if (context.allPaused) return "allPaused" as const;
   return undefined;

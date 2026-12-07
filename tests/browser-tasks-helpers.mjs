@@ -1,6 +1,6 @@
 import { getMessages } from "../src/shared/i18n.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
-import { agentActApproval, approvalOf } from "../src/shared/tasks/approval.ts";
+import { approvalOf } from "../src/shared/tasks/approval.ts";
 import { TASK_MESSAGE } from "../src/shared/tasks/messages.ts";
 import { TOOL_NAME } from "../src/shared/tool-names.ts";
 import {
@@ -190,14 +190,6 @@ export async function seedTasks(page, tasks, { allowed = true } = {}) {
         }
       : {}),
     [STORAGE_KEYS.tasks]: tasks,
-  });
-}
-
-export function allowAgents(page, agents) {
-  return page.call((items) => chrome.storage.local.set(items), {
-    [STORAGE_KEYS.agentActApprovals]: Object.fromEntries(
-      agents.map((agent) => [agent.id, agentActApproval(agent)]),
-    ),
   });
 }
 

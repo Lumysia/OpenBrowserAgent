@@ -66,7 +66,6 @@ export const DEFAULT_AGENT: Agent = {
     "tasks",
   ],
   workspace: false,
-  actUnattended: false,
   builtin: true,
   createdAt: 0,
   updatedAt: 0,
@@ -81,7 +80,6 @@ export const RETIRED_ASK_AGENT: Agent = {
     "Answer questions about the pages, files and text the user shares. Read pages, but do not operate the browser or change pages.",
   toolGroups: ["pages", "web", "images", "skills"],
   workspace: false,
-  actUnattended: false,
   createdAt: 0,
   updatedAt: 0,
 };
@@ -102,7 +100,6 @@ export function createAgentDraft(name: string): Agent {
     prompt: "",
     toolGroups: [...CUSTOM_AGENT_TOOL_GROUPS],
     workspace: true,
-    actUnattended: false,
     createdAt: now,
     updatedAt: now,
   };
@@ -154,7 +151,6 @@ function normalizeAgent(agent: Agent): Agent {
     askGroups,
     modelId: agent.modelId || undefined,
     workspace: agent.workspace !== false,
-    actUnattended: agent.actUnattended === true,
     createdAt: agent.createdAt || 0,
     updatedAt: agent.updatedAt || agent.createdAt || 0,
   };
@@ -176,10 +172,6 @@ export function resolveAgent(agents: Agent[] | undefined, agentId?: string) {
 
 export function isBuiltinAgentId(agentId: string) {
   return BUILTIN_AGENTS.some((agent) => agent.id === agentId);
-}
-
-export function mayActUnattended(agent: Agent) {
-  return !agent.builtin && agent.actUnattended === true;
 }
 
 export function hasToolGroup(agent: Agent, group: ToolGroup) {
