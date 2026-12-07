@@ -224,6 +224,36 @@
       }
     ]
   },
+  "brave-4": {
+    "url": "https://search.brave.com/search?q=mechanical+keyboard+hot+swap+switches+%E9%9D%99%E9%9F%B3+%E8%BD%B4%E4%BD%93+%E6%8E%A8%E8%8D%90+gateron+cherry+98%E9%85%8D%E5%88%97+%E8%AF%84%E6%B5%8B+%E5%85%A5%E9%97%A8&source=desktop",
+    "results": [
+      {
+        "title": "Hot-swap switches explained: how to pick a first set",
+        "url": "",
+        "address": "https://switch-lab.example › guides › hot-swap-switches"
+      },
+      {
+        "title": "热插拔轴体怎么选？静音红轴与茶轴对比",
+        "url": "",
+        "address": "https://keyboard-notes.example › post › 1024"
+      },
+      {
+        "title": "98-layout mechanical keyboard review: feel, sound and keycaps",
+        "url": "",
+        "address": "https://keycap-weekly.example.org › reviews › 98-layout-board"
+      },
+      {
+        "title": "Cherry vs Gateron for beginners: which feels better out of the box?",
+        "url": "",
+        "address": "https://forum.hotswap.example › t › cherry-vs-gateron-for-beginners"
+      },
+      {
+        "title": "2026年静音轴体评测：十款热插拔键盘横向对比",
+        "url": "",
+        "address": "https://geek-review.example.cn › keyboard › 2026 › quiet-switches"
+      }
+    ]
+  },
   "ddg-1": {
     "url": "https://duckduckgo.com/?q=rust+borrow+checker&ia=web",
     "results": [

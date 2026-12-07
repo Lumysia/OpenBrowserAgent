@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Web searches no longer fail on result pages whose links hide where they lead, as Brave Search sometimes does: the results are listed with the address the page shows, and the search tab stays open so you can click one. A search with nothing to read now closes its tab and says so; only a page that looks like it is waiting for a check stays open.
+
 ## 0.4.0-alpha.11 - 2026-12-07
 
 - Follow-up messages in a chat now reuse the prompt cache across turns instead of re-reading earlier messages and tool steps uncached.
