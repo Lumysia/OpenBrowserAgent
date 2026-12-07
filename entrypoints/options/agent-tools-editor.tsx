@@ -6,18 +6,13 @@ import {
   withCapability,
   type Capability,
 } from "../../src/shared/agent-capabilities";
-import { mayActUnattended } from "../../src/shared/agents";
 import { areCdpAvailable } from "../../src/shared/runtime-capabilities";
-import { storage } from "../../src/shared/storage";
-import { mayActHere } from "../../src/shared/tasks/approval";
-import { allowAgentHere } from "../../src/shared/tasks/edit";
 import type { Agent } from "../../src/shared/types";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Button,
   Label,
   Switch,
   SettingsSummary,
@@ -25,7 +20,6 @@ import {
   ToggleGroupItem,
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
-import { useStoredState } from "../../src/ui/useStoredState";
 
 export function AgentToolsEditor({
   agent,
@@ -37,12 +31,6 @@ export function AgentToolsEditor({
   onChange: (patch: Partial<Agent>) => void;
 }) {
   const t = useMessages();
-  const [approvals] = useStoredState(storage.agentActApprovals);
-  const pendingHere =
-    !readOnly &&
-    !!approvals &&
-    mayActUnattended(agent) &&
-    !mayActHere(agent, approvals);
   const rows = [
     {
       id: "workspace-files",
@@ -50,13 +38,6 @@ export function AgentToolsEditor({
       description: t.options.agentWorkspaceToggleDescription,
       checked: agent.workspace,
       onChange: (checked: boolean) => onChange({ workspace: checked }),
-    },
-    {
-      id: "act-unattended",
-      label: t.tasks.agentPermission.label,
-      description: t.tasks.agentPermission.description,
-      checked: mayActUnattended(agent),
-      onChange: (checked: boolean) => onChange({ actUnattended: checked }),
     },
   ];
   const capabilities = CAPABILITIES.filter(
@@ -105,18 +86,6 @@ export function AgentToolsEditor({
               </div>
             ))}
           </div>
-          {pendingHere && (
-            <div className="agent-tool-pending">
-              <small>{t.tasks.agentPermission.pendingHere}</small>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => void allowAgentHere(agent).catch(console.warn)}
-              >
-                {t.tasks.agentPermission.allowHere}
-              </Button>
-            </div>
-          )}
         </AccordionContent>
       </AccordionItem>
     </Accordion>

@@ -1,9 +1,7 @@
 import { storage, removeById, updateById } from "../storage";
 import { localIsoTime } from "../local-time";
 import { sameJson } from "../sync/codec";
-import { mayActUnattended } from "../agents";
-import type { Agent } from "../types";
-import { agentActApproval, approvalOf } from "./approval";
+import { approvalOf } from "./approval";
 import { normalizeTask } from "./normalize";
 import {
   isKnownTrigger,
@@ -103,22 +101,9 @@ const RESTART = {
   conditionMet: undefined,
 } satisfies Partial<TaskState>;
 
-export function allowAgentHere(agent: Agent) {
-  return storage.agentActApprovals.update((approvals) => {
-    const next = { ...approvals };
-    if (mayActUnattended(agent)) next[agent.id] = agentActApproval(agent);
-    else delete next[agent.id];
-    return sameJson(next, approvals) ? approvals : next;
-  });
-}
-
 export async function approveTask(id: string) {
   const task = (await storage.tasks.get()).find((item) => item.id === id);
   if (!task) return false;
-  const agent = (await storage.agents.get()).find(
-    (item) => item.id === task.agentId,
-  );
-  if (agent && mayActUnattended(agent)) await allowAgentHere(agent);
   await updateTaskState(id, (state) => ({
     ...state,
     approved: approvalOf(task, Date.now()),

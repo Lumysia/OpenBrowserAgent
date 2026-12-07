@@ -3,13 +3,7 @@ import test from "node:test";
 import { STORAGE_KEYS } from "../src/shared/storage-keys";
 import { SYNC_COLLECTIONS } from "../src/shared/sync/collections";
 import { decodeRoot } from "../src/shared/sync/root";
-import { createAgentDraft } from "../src/shared/agents";
-import {
-  agentActApproval,
-  approvalOf,
-  mayActHere,
-  type AgentActApprovals,
-} from "../src/shared/tasks/approval";
+import { approvalOf } from "../src/shared/tasks/approval";
 import { idleReason, plannedRunAt } from "../src/shared/tasks/lifecycle";
 import { runContextFrom } from "../src/shared/tasks/run-context";
 import type { ScheduledTask } from "../src/shared/tasks/types";
@@ -41,7 +35,7 @@ const allowed = (task: ScheduledTask) => ({
   approved: approvalOf(task, 0),
 });
 
-test("task definitions and agent permissions sync; what a device learned stays there", async () => {
+test("task definitions sync, and an agent the last release stored with Act on its own arrives as it was; what a device learned stays there", async () => {
   const { a, b } = setup();
   await a.set(STORAGE_KEYS.agents, [
     { id: "buyer", name: "Buyer", toolGroups: ["pages"], actUnattended: true },
@@ -114,40 +108,10 @@ test("a task that comes by sync does not run here until the user allows it here"
   }
 });
 
-test("acting turned on by sync does not act here until allowed here", () => {
-  const agent = {
-    ...createAgentDraft("Buyer"),
-    id: "buyer",
-    actUnattended: true,
-  };
-  const task = normalizeTasks([{ ...WATCH, deviceId: "taskdev-b" }])[0];
-  const onB = (approvals: AgentActApprovals) =>
-    runContextFrom({
-      deviceId: "taskdev-b",
-      preferences: { tasksPaused: false },
-      agents: [agent],
-      approvals,
-    });
-  assert.equal(mayActHere(agent, {}), false);
-  assert.equal(idleReason(task, allowed(task), onB({})), "needsOk");
-  const here = { buyer: agentActApproval(agent) };
-  assert.equal(mayActHere(agent, here), true);
-  assert.equal(idleReason(task, allowed(task), onB(here)), undefined);
-  const wider = { ...agent, toolGroups: [...agent.toolGroups, "scripts"] };
-  assert.equal(mayActHere(wider as typeof agent, here), false);
-});
-
 test("a task's read-only choice is part of what the user allowed", () => {
-  const agent = {
-    ...createAgentDraft("Buyer"),
-    id: "buyer",
-    actUnattended: true,
-  };
   const onB = runContextFrom({
     deviceId: "taskdev-b",
     preferences: { tasksPaused: false },
-    agents: [agent],
-    approvals: {},
   });
   const looking = normalizeTasks([
     { ...WATCH, deviceId: "taskdev-b", readOnly: true },
@@ -157,33 +121,9 @@ test("a task's read-only choice is part of what the user allowed", () => {
   const acting = normalizeTasks([{ ...WATCH, deviceId: "taskdev-b" }])[0];
   assert.equal(acting.readOnly, undefined);
   assert.equal(idleReason(acting, allowed(looking), onB), "needsOk");
+  assert.equal(idleReason(acting, allowed(acting), onB), undefined);
   const widened = { ...looking, readOnly: undefined };
   assert.equal(idleReason(widened, allowed(looking), onB), "needsOk");
-  const older = { failures: 0, approved: approvalOf(acting, 0) };
-  assert.equal(idleReason(acting, older, onB), "needsOk");
-  assert.equal(
-    idleReason(acting, older, {
-      ...onB,
-      agentsAwaitingOk: [],
-    }),
-    undefined,
-  );
-});
-
-test("what an agent was allowed is compared on the groups it still has", () => {
-  const agent = {
-    ...createAgentDraft("Buyer"),
-    id: "buyer",
-    actUnattended: true,
-    toolGroups: ["web", "pages"],
-  } as ReturnType<typeof createAgentDraft>;
-  assert.deepEqual(agentActApproval(agent).toolGroups, ["pages", "web"]);
-  assert.equal(
-    mayActHere(agent, { buyer: { toolGroups: ["web", "gone", "pages"] } }),
-    true,
-  );
-  assert.equal(mayActHere(agent, { buyer: { toolGroups: ["pages"] } }), false);
-  assert.equal(mayActHere(agent, {}), false);
 });
 
 test("a 0.2.0 device, which has no task collections, leaves tasks in the sync data", async () => {

@@ -49,7 +49,7 @@ export const tasksEnUS = {
       "Each check reads the page without the model; the agent runs only when the watched text changed.",
     agent: "Agent",
     mayAct:
-      "This agent may act on its own: runs can use its tools that click, type or change things.",
+      "Runs can click, type and submit, as when you ask the agent in a chat.",
     looksOnly:
       "Runs only look: they read, search and report, and never click, type or change anything.",
     readOnly: "Only look in this task",
@@ -126,14 +126,6 @@ export const tasksEnUS = {
   approval: {
     allow: "Allow",
     discard: "Discard",
-  },
-  agentPermission: {
-    pendingHere:
-      "Turned on on another device: it acts here only after you allow it.",
-    allowHere: "Allow on this device",
-    label: "Act on its own",
-    description:
-      "In scheduled tasks and watches, may use its tools that click, type, submit or change things. Off: those runs only look.",
   },
   settings: {
     title: "Scheduled tasks",

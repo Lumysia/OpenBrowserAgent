@@ -29,7 +29,7 @@ VOCÊ NO CONTROLE
 
 • Cada passo do agente aparece enquanto é executado, com os detalhes.
 • Quando não tem certeza, o agente pergunta antes de enviar um formulário, comprar, mandar ou excluir qualquer coisa.
-• Tarefas que são executadas sozinhas só leem e informam, a menos que você permita que um agente aja sozinho.
+• Tarefas que são executadas sozinhas podem usar todas as ferramentas do agente, a menos que você defina uma tarefa para só observar.
 • A interface está disponível em vários idiomas, com temas claro e escuro.
 
 O OpenBrowserAgent é open source. Código-fonte, documentação e rastreador de issues: https://github.com/Lumysia/OpenBrowserAgent

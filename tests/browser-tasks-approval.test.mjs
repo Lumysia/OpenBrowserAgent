@@ -83,8 +83,6 @@ test(
         .find((m) => m.role === "tool" && String(m.content).includes(task.id));
       assert.match(String(toolResult.content), /"waitingForOk":false/);
       assert.equal((await taskStates(options))[task.id].okNotified, undefined);
-      const agents = (await storageValue(options, STORAGE_KEYS.agents)) || [];
-      assert.ok(agents.every((agent) => agent.actUnattended !== true));
     } finally {
       await session.close();
     }

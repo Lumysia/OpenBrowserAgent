@@ -51,7 +51,7 @@ export const tasksDeDE: TasksLocaleMessages = {
       "Jede Prüfung liest die Seite ohne das Modell; der Agent läuft nur, wenn sich der beobachtete Text geändert hat.",
     agent: "Agent",
     mayAct:
-      "Dieser Agent darf selbstständig handeln: Läufe können seine Werkzeuge nutzen, die klicken, tippen oder etwas ändern.",
+      "Läufe können klicken, tippen und absenden, wie wenn Sie den Agenten im Chat darum bitten.",
     looksOnly:
       "Läufe sehen nur nach: Sie lesen, suchen und berichten und klicken, tippen oder ändern nie etwas.",
     readOnly: "In dieser Aufgabe nur nachsehen",
@@ -128,14 +128,6 @@ export const tasksDeDE: TasksLocaleMessages = {
   approval: {
     allow: "Erlauben",
     discard: "Verwerfen",
-  },
-  agentPermission: {
-    pendingHere:
-      "Auf einem anderen Gerät eingeschaltet: Hier handelt der Agent erst, wenn Sie es erlauben.",
-    allowHere: "Auf diesem Gerät erlauben",
-    label: "Selbstständig handeln",
-    description:
-      "Darf in geplanten Aufgaben und Beobachtungen seine Werkzeuge nutzen, die klicken, tippen, absenden oder etwas ändern. Aus: Diese Läufe sehen nur nach.",
   },
   settings: {
     title: "Geplante Aufgaben",

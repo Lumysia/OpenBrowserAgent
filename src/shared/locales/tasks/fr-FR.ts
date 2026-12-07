@@ -51,7 +51,7 @@ export const tasksFrFR: TasksLocaleMessages = {
       "Chaque vérification lit la page sans le modèle ; l’agent ne s’exécute que si le texte surveillé a changé.",
     agent: "Agent",
     mayAct:
-      "Cet agent peut agir seul : ses exécutions peuvent utiliser les outils qui cliquent, saisissent ou modifient.",
+      "Les exécutions peuvent cliquer, saisir et envoyer, comme lorsque vous le demandez à l’agent dans une conversation.",
     looksOnly:
       "Les exécutions se contentent de regarder : elles lisent, cherchent et signalent, sans jamais cliquer, saisir ni modifier.",
     readOnly: "Se contenter de regarder dans cette tâche",
@@ -126,14 +126,6 @@ export const tasksFrFR: TasksLocaleMessages = {
   approval: {
     allow: "Autoriser",
     discard: "Annuler",
-  },
-  agentPermission: {
-    pendingHere:
-      "Activé sur un autre appareil : l’agent n’agit ici qu’une fois que vous l’autorisez.",
-    allowHere: "Autoriser sur cet appareil",
-    label: "Agir seul",
-    description:
-      "Dans les tâches planifiées et les surveillances, peut utiliser ses outils qui cliquent, saisissent, envoient ou modifient. Désactivé : ces exécutions se contentent de regarder.",
   },
   settings: {
     title: "Tâches planifiées",

@@ -27,12 +27,7 @@ import {
   setupTaskNotificationClicks,
   updateTaskBadge,
 } from "./notify";
-import {
-  approvalsOf,
-  goneStates,
-  noticeTasksAwaitingOk,
-  pruneAgentApprovals,
-} from "./approvals";
+import { approvalsOf, goneStates, noticeTasksAwaitingOk } from "./approvals";
 import { taskRunner } from "./runner";
 import { closeAgentTabs } from "../agent-tabs";
 import { closeTaskTab } from "./watch-page";
@@ -324,15 +319,6 @@ export function setupTasks() {
   storage.taskStates.watch((next, previous) => {
     if (approvalsOf(next) !== approvalsOf(previous)) rearm();
   });
-  storage.agentActApprovals.watch(rearm);
-  storage.agents.watch(
-    () =>
-      void pruneAgentApprovals()
-        .then(rearm)
-        .catch((error: unknown) =>
-          console.warn("Failed to update agent approvals", error),
-        ),
-  );
   const badge = () =>
     void updateTaskBadge().catch((error: unknown) =>
       console.warn("Failed to update the task badge", error),
@@ -340,14 +326,11 @@ export function setupTasks() {
   for (const item of [
     storage.taskStates,
     storage.tasks,
-    storage.agents,
-    storage.agentActApprovals,
     storage.taskDeviceId,
   ] as const)
     item.watch(badge);
   void (async () => {
     await tasksReady();
-    await pruneAgentApprovals();
     await armTasks();
     await updateTaskBadge();
   })().catch((error: unknown) => console.warn("Failed to start tasks", error));

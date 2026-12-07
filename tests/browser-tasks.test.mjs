@@ -7,8 +7,8 @@ import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { clickElement } from "./cdp-input.mjs";
 import { poll } from "./chromium.mjs";
 import {
-  allowAgents,
   createWatchInUi,
+  fill,
   notifications,
   offeredTools,
   openTaskList,
@@ -99,22 +99,21 @@ test(
   },
 );
 
-const agent = (actUnattended) => ({
-  id: actUnattended ? "doer" : "looker",
-  name: actUnattended ? "Doer" : "Looker",
+const DOER = {
+  id: "doer",
+  name: "Doer",
   prompt: "",
   toolGroups: ["pages", "browser", "web"],
   workspace: false,
-  actUnattended,
   createdAt: 1,
   updatedAt: 1,
-});
+};
 
 const BUTTON_PAGE = `<!doctype html><title>Order</title><main>
 <button onclick="fetch('/clicked')">Reorder</button></main>`;
 
 test(
-  "a read-only task run is not offered act; an agent that may act clicks",
+  "a task set to only look is not offered act; a task of the same agent clicks",
   { timeout: BROWSER_TEST_TIMEOUT },
   async () => {
     let clicks = 0;
@@ -160,18 +159,19 @@ test(
     const session = await startTaskExtension({
       pages: { "/order": BUTTON_PAGE },
       model,
-      extraStorage: () => ({ agents: [agent(false), agent(true)] }),
+      extraStorage: () => ({ agents: [DOER] }),
     });
     const { fixture, options } = session;
     baseUrl = fixture.baseUrl;
     const original = fixture.requests;
     try {
       const deviceId = await thisDevice(options);
-      const task = (id, agentId) => ({
+      const task = (id, extra = {}) => ({
         id,
         title: id,
         prompt: "Reorder the bracket",
-        agentId,
+        agentId: DOER.id,
+        ...extra,
         trigger: { kind: "daily", time: "09:00" },
         deviceId,
         enabled: true,
@@ -179,10 +179,9 @@ test(
         updatedAt: Date.now(),
       });
       await seedTasks(options, [
-        task("read-only", "looker"),
-        task("acting", "doer"),
+        task("read-only", { readOnly: true }),
+        task("acting"),
       ]);
-      await allowAgents(options, [agent(true)]);
       await runNow(options, "read-only");
       const readOnly = await ranAfter(options, "read-only");
       const lookerRuns = runStarts(original);
@@ -436,6 +435,41 @@ test(
       const moved = await taskRowText(panel, "weekly");
       assert.ok(!moved.includes(quiet.name));
       assert.ok(moved.includes(t.tasks.nextRun.replace(" {time}", "")));
+    } finally {
+      await session.close();
+    }
+  },
+);
+
+test(
+  "the task form says a run may click, type and submit, and Only look in this task turns that off, for the built-in agent too",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const session = await startTaskExtension({
+      model: () => ({ text: "Done." }),
+    });
+    const { browser, extensionUrl, options } = session;
+    try {
+      const panel = await openSidePanel(browser, extensionUrl);
+      await openTaskList(panel);
+      await clickElement(panel, `[aria-label="${t.tasks.newTask}"]`);
+      await poll(() =>
+        panel.call(() => !!document.querySelector("form.task-form")),
+      );
+      const hint = () =>
+        panel.call(
+          () => document.querySelector(".task-form-access")?.textContent,
+        );
+      assert.equal(await hint(), t.tasks.form.mayAct);
+      await clickElement(panel, 'form.task-form [role="switch"]');
+      await poll(async () => (await hint()) === t.tasks.form.looksOnly);
+      await fill(panel, 'form.task-form [name="prompt"]', "Check the news");
+      await clickElement(panel, "form.task-form button[type=submit]");
+      const [saved] = await poll(async () => {
+        const tasks = await storageValue(options, STORAGE_KEYS.tasks);
+        return tasks?.length && tasks;
+      });
+      assert.equal(saved.readOnly, true);
     } finally {
       await session.close();
     }

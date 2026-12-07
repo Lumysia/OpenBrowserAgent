@@ -6,8 +6,9 @@ import { replyFailureOf } from "../shared/reply-failure";
 import { userErrorText } from "../shared/user-errors";
 import type { Agent, Chat, ChatMessage } from "../shared/types";
 import { recordChatRun, type RecordedRunEnd } from "./chat-recorder";
-import { runChat, type UnattendedRequest } from "./run-chat";
+import { runChat } from "./run-chat";
 import * as sessions from "./stream-sessions";
+import type { UnattendedRun } from "./tools/types";
 
 type SubAgentProgress = { toolName: string; state?: string };
 
@@ -24,7 +25,7 @@ export async function runBackgroundChat(options: {
   link: ChatLink;
   tabId?: number;
   depth: number;
-  unattended?: UnattendedRequest;
+  unattended?: UnattendedRun;
   messageMetadata?: Record<string, unknown>;
   onStart(chatId: string): void;
   onProgress?(progress: SubAgentProgress[]): void;
@@ -133,7 +134,7 @@ export function runSubAgentChat(options: {
     toolCallId: string;
     tabId?: number;
   };
-  unattended?: UnattendedRequest;
+  unattended?: UnattendedRun;
   onStart(chatId: string): void;
   onProgress(progress: SubAgentProgress[]): void;
   signal?: AbortSignal;

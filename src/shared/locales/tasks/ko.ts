@@ -50,7 +50,7 @@ export const tasksKo: TasksLocaleMessages = {
       "확인할 때마다 모델 없이 페이지를 읽고, 감시하는 텍스트가 바뀐 경우에만 에이전트를 실행합니다.",
     agent: "에이전트",
     mayAct:
-      "이 에이전트는 스스로 작업을 수행할 수 있습니다. 실행 중 클릭, 입력, 변경을 하는 도구를 사용할 수 있습니다.",
+      "실행 중 클릭, 입력, 제출을 할 수 있습니다. 채팅에서 요청할 때와 같습니다.",
     looksOnly:
       "실행은 보기만 합니다. 읽고, 검색하고, 보고할 뿐 클릭, 입력, 변경은 하지 않습니다.",
     readOnly: "이 작업은 보기만 함",
@@ -121,14 +121,6 @@ export const tasksKo: TasksLocaleMessages = {
   approval: {
     allow: "허용",
     discard: "취소",
-  },
-  agentPermission: {
-    pendingHere:
-      "다른 기기에서 켜졌습니다. 허용하기 전까지 여기서는 스스로 작업하지 않습니다.",
-    allowHere: "이 기기에서 허용",
-    label: "스스로 작업 수행",
-    description:
-      "예약 작업과 감시에서 클릭, 입력, 제출, 변경을 하는 도구를 사용할 수 있습니다. 끄면 이런 실행은 보기만 합니다.",
   },
   settings: {
     title: "예약 작업",

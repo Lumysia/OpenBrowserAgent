@@ -51,7 +51,7 @@ export const tasksEsES: TasksLocaleMessages = {
       "Cada comprobación lee la página sin el modelo; el agente solo se ejecuta si el texto vigilado cambió.",
     agent: "Agente",
     mayAct:
-      "Este agente puede actuar por su cuenta: sus ejecuciones pueden usar las herramientas que hacen clic, escriben o cambian cosas.",
+      "Las ejecuciones pueden hacer clic, escribir y enviar, igual que cuando el agente actúa en un chat.",
     looksOnly:
       "Las ejecuciones solo miran: leen, buscan e informan, y nunca hacen clic, escriben ni cambian nada.",
     readOnly: "Solo mirar en esta tarea",
@@ -126,14 +126,6 @@ export const tasksEsES: TasksLocaleMessages = {
   approval: {
     allow: "Permitir",
     discard: "Descartar",
-  },
-  agentPermission: {
-    pendingHere:
-      "Activado en otro dispositivo: aquí solo actúa cuando lo permitas.",
-    allowHere: "Permitir en este dispositivo",
-    label: "Actuar por su cuenta",
-    description:
-      "En tareas programadas y vigilancias, puede usar sus herramientas que hacen clic, escriben, envían o cambian cosas. Desactivado: esas ejecuciones solo miran.",
   },
   settings: {
     title: "Tareas programadas",

@@ -29,7 +29,7 @@ SIE BEHALTEN DIE KONTROLLE
 
 • Jeder Schritt des Agenten wird angezeigt, während er läuft, mit seinen Details.
 • Ist sich der Agent unsicher, fragt er nach, bevor er etwas absendet, kauft, verschickt oder löscht.
-• Aufgaben, die selbstständig laufen, lesen und berichten nur, es sei denn, Sie erlauben einem Agenten, selbstständig zu handeln.
+• Aufgaben, die selbstständig laufen, können alle Tools des Agenten nutzen, es sei denn, Sie stellen eine Aufgabe auf „nur nachsehen“ ein.
 • Die Oberfläche gibt es in vielen Sprachen, mit hellem und dunklem Design.
 
 OpenBrowserAgent ist Open Source. Quellcode, Dokumentation und Issue-Tracker: https://github.com/Lumysia/OpenBrowserAgent
