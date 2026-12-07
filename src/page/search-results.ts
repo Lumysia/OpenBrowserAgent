@@ -2,7 +2,12 @@ import { HEADING_SELECTOR } from "../shared/dom-vocabulary";
 import { compact } from "../shared/text";
 import { clip, isBlock, isHidden, roleOf } from "./dom";
 
-type SearchResult = { title: string; url: string; snippet: string };
+type SearchResult = {
+  title: string;
+  url: string;
+  snippet: string;
+  address?: string;
+};
 
 const SNIPPET_MAX = 300;
 const SNIPPET_MIN = 40;
@@ -24,11 +29,17 @@ const AD_WORDS = new Set([
   "sponsored",
   "promoted",
 ]);
+const SHOWN_HOST = /^(?:https?:\/\/)?([\p{L}\d-]+(?:\.[\p{L}\d-]+)+)/iu;
 const URL_LIKE =
   /^(https?:\/\/|www\.)|[›»]|^[\p{L}\d-]+(\.[\p{L}\d-]+)+(\/\S*)?$/iu;
 
 type Title = { text: string; heading: boolean; size: number };
-type Candidate = { link: HTMLAnchorElement; url: string; title?: Title };
+type Candidate = {
+  link: HTMLAnchorElement;
+  url: string;
+  title?: Title;
+  address?: string;
+};
 
 export function searchResults(limit: number): SearchResult[] {
   const candidates = outboundLinks();
@@ -38,9 +49,13 @@ export function searchResults(limit: number): SearchResult[] {
     linkBlocks(candidates),
   ]) {
     const results = readRecords(records, candidates, limit);
-    if (results.length) return results;
+    if (results.length) return results.map(withoutOpaqueUrl);
   }
   return [];
+}
+
+function withoutOpaqueUrl(result: SearchResult): SearchResult {
+  return result.address ? { ...result, url: "" } : result;
 }
 
 function readRecords(
@@ -68,21 +83,39 @@ function outboundLinks(): Candidate[] {
   const links: Candidate[] = [];
   for (const link of Array.from(document.querySelectorAll("a[href]"))) {
     if (!(link instanceof HTMLAnchorElement)) continue;
+    if (isHidden(link) || inChrome(link)) continue;
     const url = targetUrl(link, host);
-    if (!url || isHidden(link) || inChrome(link)) continue;
-    links.push({ link, url, title: linkTitle(link) });
+    if (url) {
+      links.push({ link, url, title: linkTitle(link) });
+      continue;
+    }
+    const address = /^https?:$/.test(link.protocol)
+      ? shownAddress(link, host)
+      : undefined;
+    if (address)
+      links.push({ link, url: link.href, title: linkTitle(link), address });
   }
   return links;
+}
+
+function shownAddress(link: Element, host: string) {
+  const { lines, urls } = textLines(link);
+  const text = lines.find(({ line }) => urls.includes(line))?.text;
+  const shown = text && SHOWN_HOST.exec(text)?.[1];
+  return shown && isOtherSite(shown, host) ? text : undefined;
 }
 
 function siteHost(hostname: string) {
   return hostname.replace(/^www\./, "");
 }
 
-function isOffSite(url: URL, host: string) {
-  if (!/^https?:$/.test(url.protocol)) return false;
-  const target = siteHost(url.hostname);
+function isOtherSite(hostname: string, host: string) {
+  const target = siteHost(hostname);
   return target !== host && !target.endsWith(`.${host}`);
+}
+
+function isOffSite(url: URL, host: string) {
+  return /^https?:$/.test(url.protocol) && isOtherSite(url.hostname, host);
 }
 
 function targetUrl(link: HTMLAnchorElement, host: string) {
@@ -270,18 +303,21 @@ function readRecord(
   record: Element,
   links: Candidate[],
 ): SearchResult | undefined {
-  let main: { url: string; title: string; score: number[] } | undefined;
-  for (const { link, url, title } of links) {
+  let main:
+    | { url: string; title: string; address?: string; score: number[] }
+    | undefined;
+  for (const { link, url, title, address } of links) {
     if (isSponsored(link, record)) return undefined;
     if (!title) continue;
     const score = [title.heading ? 1 : 0, title.size];
     if (!main || isGreater(score, main.score))
-      main = { url, title: title.text, score };
+      main = { url, title: title.text, address, score };
   }
   if (!main || isModule(record)) return undefined;
   return {
     title: main.title,
     url: main.url,
+    ...(main.address ? { address: main.address } : {}),
     snippet: clip(snippetOf(record, main.title), SNIPPET_MAX),
   };
 }
@@ -297,13 +333,7 @@ function isModule(record: Element) {
   );
 }
 
-function linkTitle(link: Element): Title | undefined {
-  const heading =
-    link.closest(HEADING_SELECTOR) || link.querySelector(HEADING_SELECTOR);
-  if (heading && !isHidden(heading)) {
-    const text = compact(heading.textContent);
-    if (text) return { text, heading: true, size: fontSize(heading) };
-  }
+function textLines(link: Element) {
   const blocks = new Set<Element>();
   for (const element of [link, ...Array.from(link.querySelectorAll("*"))]) {
     const own = Array.from(element.childNodes).some(
@@ -317,6 +347,17 @@ function linkTitle(link: Element): Title | undefined {
   const urls = lines
     .filter(({ line, text }) => line.closest("cite") || URL_LIKE.test(text))
     .map(({ line }) => line);
+  return { lines, urls };
+}
+
+function linkTitle(link: Element): Title | undefined {
+  const heading =
+    link.closest(HEADING_SELECTOR) || link.querySelector(HEADING_SELECTOR);
+  if (heading && !isHidden(heading)) {
+    const text = compact(heading.textContent);
+    if (text) return { text, heading: true, size: fontSize(heading) };
+  }
+  const { lines, urls } = textLines(link);
   let best: (Title & { score: number[] }) | undefined;
   for (const { line, text } of lines) {
     if (!text || urls.includes(line)) continue;

@@ -21,6 +21,21 @@ import { refuseRecordingTabs } from "../teach/guard";
 const SEARCH_RESULT_LIMIT = 8;
 const SEARCH_RESULT_POLL_MS = 300;
 
+type SearchHit = {
+  title: string;
+  url: string;
+  snippet: string;
+  address?: string;
+};
+
+function normalizedText(text: string | undefined) {
+  return (text || "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
+}
+
+function titledForQuery(tab: chrome.tabs.Tab, query: string) {
+  return normalizedText(tab.title).includes(normalizedText(query).trim());
+}
+
 function isLoadedPage(tab: chrome.tabs.Tab) {
   return (
     isScriptableUrl(tab.url) &&
@@ -335,7 +350,7 @@ export const webSearchTool: ToolDefinition = {
   readOnly: true,
   summary: "Search the web",
   description:
-    "Search the web with the browser's default search engine and get the results (title, URL, snippet). Read a result with read and its URL; open it in a tab only to interact with it or to show it to the user.",
+    "Search the web with the browser's default search engine and get the results (title, URL, snippet). Read a result with read and its URL; open it in a tab only to interact with it or to show it to the user. When the engine hides where a result leads, it lists the address shown for it and keeps the search tab open to click the result in.",
   parameters: schema({ query: { type: "string" } }, ["query"]),
   async execute(input, { run, signal }) {
     const query = trimmedString(input.query);
@@ -362,9 +377,12 @@ export const webSearchTool: ToolDefinition = {
       }
       const read = async () =>
         (
-          await callPage<
-            Array<{ title: string; url: string; snippet: string }>
-          >(tabId, "searchResults", { limit: SEARCH_RESULT_LIMIT }, signal)
+          await callPage<SearchHit[]>(
+            tabId,
+            "searchResults",
+            { limit: SEARCH_RESULT_LIMIT },
+            signal,
+          )
         ).value;
       let results = await read();
       while (!results.length && Date.now() < end) {
@@ -372,27 +390,46 @@ export const webSearchTool: ToolDefinition = {
         results = await read();
       }
       tab = await api.tabs.get(tabId);
+      const label = tab.title || tab.url;
+      if (!results.length && titledForQuery(tab, query))
+        return fail(
+          `No search results could be read from the search page (${label}); its tab was closed. Try other words or another way to search.`,
+          { query },
+        );
       if (!results.length) {
         keep = true;
         await adoptAgentTab(run, tab);
         return fail(
-          `The search page has no result links (tab ${tabId}: ${tab.title || tab.url}); it may be showing a check instead of results. The tab stays open.`,
+          `The search page is not showing results (tab ${tabId}: ${label}); it may be waiting for a check only the user can complete. The tab stays open.`,
           { query, tabId },
         );
       }
+      const linked = results.filter((result) => result.url);
+      const hidden = results.length - linked.length;
+      if (hidden) {
+        keep = true;
+        await adoptAgentTab(run, tab);
+      }
+      const lines = results.map(
+        (result, index) =>
+          `${index + 1}. ${result.title} | ${result.url || result.address}\n   ${result.snippet}`,
+      );
       return {
-        text: results
-          .map(
-            (result, index) =>
-              `${index + 1}. ${result.title} | ${result.url}\n   ${result.snippet}`,
-          )
-          .join("\n"),
+        text: [
+          ...lines,
+          ...(hidden
+            ? [
+                `${hidden} of these results hide where they lead and show only an address: open one by clicking it on the search page, tab ${tabId}, which stays open.`,
+              ]
+            : []),
+        ].join("\n"),
         details: {
           query,
           count: results.length,
           results: results.map(({ title, url }) => ({ title, url })),
+          ...(hidden ? { tabId } : {}),
         },
-        sources: results.map((result) => ({
+        sources: linked.map((result) => ({
           kind: "search" as const,
           title: result.title,
           url: result.url,
