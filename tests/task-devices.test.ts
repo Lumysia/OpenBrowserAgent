@@ -31,18 +31,18 @@ const usedBy = (...ids: string[]): ScheduledTask[] =>
 
 const ids = (devices: TaskDevice[]) => devices.map((device) => device.id);
 
-test("the picker lists this device, devices tasks use and devices seen this week", () => {
+test("the picker lists this device, devices tasks use and devices seen in the last few days", () => {
   const devices = [
     seen("old-unused", 40),
     seen("recent", 2),
     seen("old-used", 20),
-    seen("week-old", 6.9),
+    seen("almost-quiet", 2.9),
     seen("two-weeks", 14),
     seen(HERE, 0),
   ];
   assert.deepEqual(
     ids(pickableDevices(devices, usedBy("old-used"), HERE, NOW)),
-    [HERE, "recent", "week-old", "old-used"],
+    [HERE, "recent", "almost-quiet", "old-used"],
   );
 });
 
@@ -68,9 +68,9 @@ test("devices unseen for a month and unused are dropped; used ones and this one 
   assert.equal(DEVICE_AGE.keepMs, 30 * DAY);
 });
 
-test("a task's place is here, on a device seen this week, or on one that went quiet", () => {
+test("a task's place is here, on a device seen lately, or on one that went quiet", () => {
   const devices = [
-    seen("away", 3, "Edge · Windows · 21D9"),
+    seen("away", 2, "Edge · Windows · 21D9"),
     seen("quiet", 9.6),
   ];
   assert.deepEqual(devicePlace(HERE, devices, HERE, NOW), { kind: "here" });
@@ -83,11 +83,11 @@ test("a task's place is here, on a device seen this week, or on one that went qu
     name: "name quiet",
     days: 9,
   });
-  const edge = [seen("a", 7), seen("b", 7 - 1 / 1440)];
+  const edge = [seen("a", 3), seen("b", 3 - 1 / 1440)];
   assert.deepEqual(devicePlace("a", edge, HERE, NOW), {
     kind: "offline",
     name: "name a",
-    days: 7,
+    days: 3,
   });
   assert.equal(devicePlace("b", edge, HERE, NOW).kind, "online");
   assert.deepEqual(devicePlace("0123456789", [], HERE, NOW), {
@@ -164,10 +164,10 @@ test("a name from before browsers were named is refreshed; a name anyone chose s
     "Edge · macOS · 8FBB",
   );
 
-  await storage.taskDevices.replace([seen(HERE, 3, "Livia's laptop")]);
+  await storage.taskDevices.replace([seen(HERE, 3, "Work laptop")]);
   await ensureTaskDevice(NOW);
   const [mine] = await storage.taskDevices.get();
-  assert.equal(mine.name, "Livia's laptop");
+  assert.equal(mine.name, "Work laptop");
   assert.equal(mine.seenAt, NOW);
 });
 
@@ -189,7 +189,7 @@ test("refreshing its own entry prunes devices nothing uses and nobody has seen f
 });
 
 test("nothing is pruned while its own entry is fresh, or when this device was away itself", async () => {
-  await storage.taskDevices.replace([seen(HERE, 0.5), seen("long-gone", 45)]);
+  await storage.taskDevices.replace([seen(HERE, 0.2), seen("long-gone", 45)]);
   await ensureTaskDevice(NOW);
   assert.deepEqual(ids(await storage.taskDevices.get()), [HERE, "long-gone"]);
 

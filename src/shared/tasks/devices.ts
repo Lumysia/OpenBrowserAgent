@@ -3,8 +3,8 @@ import type { ScheduledTask, TaskDevice } from "./types";
 const DAY_MS = 24 * 60 * 60_000;
 
 export const DEVICE_AGE = {
-  refreshMs: DAY_MS,
-  recentMs: 7 * DAY_MS,
+  refreshMs: DAY_MS / 4,
+  recentMs: 3 * DAY_MS,
   keepMs: 30 * DAY_MS,
 } as const;
 
