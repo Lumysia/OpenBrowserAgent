@@ -202,6 +202,20 @@
   flex: 0 0 auto;
   font-size: var(--text-2xs);
 }
+.history-item.multiline .history-title-row {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.history-item.multiline .history-title-row strong {
+  flex-basis: 7em;
+}
+.history-item.multiline .history-title-row .ui-badge {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.25;
+}
 .history-pinned-icon {
   flex: 0 0 auto;
   color: var(--accent-strong);

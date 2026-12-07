@@ -77,7 +77,11 @@ export const tasksJaJP: TasksLocaleMessages = {
     pausedFailures: "失敗が続いたため一時停止中",
     needsUser: "対応が必要",
     allPaused: "すべてのタスクが一時停止中",
+    thisDevice: "このデバイスで実行",
     otherDevice: "{device} で実行",
+    deviceOffline: plural({
+      other: "{device} は {count}日間オンラインになっていません",
+    }),
     done: "完了",
   },
   results: {
@@ -101,6 +105,7 @@ export const tasksJaJP: TasksLocaleMessages = {
     deleteConfirm:
       "このタスクを削除しますか？これまでの結果はチャット履歴に残ります。",
     openResult: "結果を開く",
+    moveHere: "このデバイスに移す",
   },
   notify: {
     needsOk: "タスク一覧で許可するまで、このデバイスでは実行されません。",

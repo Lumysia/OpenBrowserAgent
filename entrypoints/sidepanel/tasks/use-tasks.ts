@@ -12,6 +12,7 @@ import {
   sendTaskMessage,
   TASK_MESSAGE,
 } from "../../../src/shared/tasks/messages";
+import { pickableDevices } from "../../../src/shared/tasks/devices";
 import { runContextFrom } from "../../../src/shared/tasks/run-context";
 import type { ScheduledTask, TaskState } from "../../../src/shared/tasks/types";
 import { useStoredState } from "../../../src/ui/useStoredState";
@@ -35,7 +36,12 @@ export function useTasks() {
     loading: !tasks || !states || !devices,
     tasks: tasks || [],
     states: states || {},
-    devices: devices || [],
+    devices: pickableDevices(
+      devices || [],
+      tasks || [],
+      context.deviceId,
+      Date.now(),
+    ),
     context,
     save: (draft: TaskDraft, id?: string) =>
       id ? updateTask(id, draft) : createTask(draft),

@@ -73,7 +73,9 @@ export const tasksZhCN: TasksLocaleMessages = {
     pausedFailures: "多次失败后已暂停",
     needsUser: "需要你处理",
     allPaused: "所有任务已暂停",
+    thisDevice: "在此设备上运行",
     otherDevice: "在 {device} 上运行",
+    deviceOffline: plural({ other: "{device} 已 {count} 天未在线" }),
     done: "已完成",
   },
   results: {
@@ -96,6 +98,7 @@ export const tasksZhCN: TasksLocaleMessages = {
     delete: "删除任务",
     deleteConfirm: "删除此任务？已有结果仍保留在对话历史中。",
     openResult: "打开结果",
+    moveHere: "改到此设备",
   },
   notify: {
     needsOk: "在任务列表中允许之前，它不会在此设备上运行。",

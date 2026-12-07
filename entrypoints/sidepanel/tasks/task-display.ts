@@ -5,6 +5,10 @@ import {
   type Messages,
 } from "../../../src/shared/i18n";
 import {
+  devicePlace,
+  type DevicePlace,
+} from "../../../src/shared/tasks/devices";
+import {
   idleReason,
   type RunContext,
 } from "../../../src/shared/tasks/lifecycle";
@@ -77,12 +81,33 @@ export type TaskStatus = {
   tone: "running" | "attention" | "paused" | "idle";
 };
 
+export function placeStatus(t: Messages, place: DevicePlace): TaskStatus {
+  const s = t.tasks.status;
+  switch (place.kind) {
+    case "here":
+      return { label: s.thisDevice, tone: "idle" };
+    case "online":
+      return {
+        label: s.otherDevice.replace("{device}", place.name),
+        tone: "idle",
+      };
+    case "offline":
+      return {
+        label: formatCount(s.deviceOffline, place.days, {
+          device: place.name,
+        }),
+        tone: "attention",
+      };
+  }
+}
+
 export function taskStatus(
   t: Messages,
   task: ScheduledTask,
   state: TaskState,
   context: RunContext,
   devices: TaskDevice[],
+  now = Date.now(),
 ): TaskStatus | undefined {
   const s = t.tasks.status;
   if (state.running) return { label: s.running, tone: "running" };
@@ -97,14 +122,10 @@ export function taskStatus(
   if (reason === "disabled") return { label: s.paused, tone: "paused" };
   if (reason === "allPaused") return { label: s.allPaused, tone: "paused" };
   if (reason === "otherDevice")
-    return {
-      label: s.otherDevice.replace(
-        "{device}",
-        devices.find((device) => device.id === task.deviceId)?.name ||
-          task.deviceId.slice(0, 8),
-      ),
-      tone: "idle",
-    };
+    return placeStatus(
+      t,
+      devicePlace(task.deviceId, devices, context.deviceId, now),
+    );
   if (task.trigger.kind === "once" && state.lastRunAt !== undefined)
     return { label: s.done, tone: "idle" };
   return undefined;

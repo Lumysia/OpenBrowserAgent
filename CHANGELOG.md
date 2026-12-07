@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- The task device picker now lists this device, the devices your tasks use and devices seen in the past week, and devices nothing has used for a month drop off the list. Device names include the browser, such as "Chrome · macOS · 8FBB". A task on a device that hasn't been online for a week says so in its tag, and "Move to this device" moves it here in one click.
+
 ## 0.4.0-alpha.11 - 2026-12-07
 
 - Follow-up messages in a chat now reuse the prompt cache across turns instead of re-reading earlier messages and tool steps uncached.

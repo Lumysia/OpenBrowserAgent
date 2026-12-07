@@ -78,7 +78,11 @@ export const tasksEsES: TasksLocaleMessages = {
     pausedFailures: "En pausa tras varios fallos",
     needsUser: "Te necesita",
     allPaused: "Todas las tareas están en pausa",
+    thisDevice: "Se ejecuta en este dispositivo",
     otherDevice: "Se ejecuta en {device}",
+    deviceOffline: plural({
+      other: "{device} no está en línea desde hace {count} días",
+    }),
     done: "Hecha",
   },
   results: {
@@ -102,6 +106,7 @@ export const tasksEsES: TasksLocaleMessages = {
     deleteConfirm:
       "¿Eliminar esta tarea? Sus resultados anteriores siguen en el historial de chats.",
     openResult: "Abrir resultado",
+    moveHere: "Mover a este dispositivo",
   },
   notify: {
     needsOk:

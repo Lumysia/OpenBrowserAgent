@@ -77,7 +77,9 @@ export const tasksKo: TasksLocaleMessages = {
     pausedFailures: "실패가 반복되어 일시 중지됨",
     needsUser: "확인 필요",
     allPaused: "모든 작업이 일시 중지됨",
+    thisDevice: "이 기기에서 실행",
     otherDevice: "{device}에서 실행",
+    deviceOffline: plural({ other: "{device}에서 {count}일째 접속 없음" }),
     done: "완료",
   },
   results: {
@@ -100,6 +102,7 @@ export const tasksKo: TasksLocaleMessages = {
     delete: "작업 삭제",
     deleteConfirm: "이 작업을 삭제할까요? 지난 결과는 채팅 기록에 남습니다.",
     openResult: "결과 열기",
+    moveHere: "이 기기로 옮기기",
   },
   notify: {
     needsOk: "작업 목록에서 허용하기 전까지 이 기기에서 실행되지 않습니다.",

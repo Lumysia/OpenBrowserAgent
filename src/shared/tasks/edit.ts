@@ -85,6 +85,17 @@ export async function updateTask(id: string, patch: TaskPatch) {
   );
 }
 
+export async function moveTaskHere(id: string) {
+  const deviceId = await storage.taskDeviceId.get();
+  if (!deviceId) return undefined;
+  const now = Date.now();
+  return updateById(
+    storage.tasks,
+    id,
+    (task) => editedTask(task, { deviceId }, now)?.task ?? task,
+  );
+}
+
 const RESTART = {
   nextRunAt: undefined,
   lastRunAt: undefined,

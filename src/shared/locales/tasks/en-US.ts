@@ -79,7 +79,11 @@ export const tasksEnUS = {
     pausedFailures: "Paused after repeated failures",
     needsUser: "Needs you",
     allPaused: "All tasks are paused",
+    thisDevice: "Runs on this device",
     otherDevice: "Runs on {device}",
+    deviceOffline: plural({
+      other: "{device} hasn't been online for {count} days",
+    }),
     done: "Done",
   },
   results: {
@@ -102,6 +106,7 @@ export const tasksEnUS = {
     delete: "Delete task",
     deleteConfirm: "Delete this task? Its past results stay in chat history.",
     openResult: "Open result",
+    moveHere: "Move to this device",
   },
   notify: {
     needsOk:

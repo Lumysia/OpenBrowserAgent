@@ -75,9 +75,7 @@ test(
       assert.ok(!text.includes(t.tasks.status.needsOk));
       assert.ok(!text.includes(t.tasks.approval.allow));
       assert.equal(
-        await panel.call(
-          () => !!document.querySelector(".task-approval-actions"),
-        ),
+        await panel.call(() => !!document.querySelector(".task-row-actions")),
         false,
       );
       const toolResult = fixture.requests
@@ -228,7 +226,7 @@ test(
       );
       await clickElement(
         panel,
-        '[data-task-id="synced"] .task-approval-actions button',
+        '[data-task-id="synced"] .task-row-actions button',
         { text: t.tasks.approval.allow, exact: true },
       );
       await ranAfter(options, "synced");

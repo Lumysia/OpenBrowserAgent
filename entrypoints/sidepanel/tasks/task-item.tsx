@@ -11,6 +11,7 @@ import {
   type TaskState,
 } from "../../../src/shared/tasks/types";
 import { formatDateTime } from "../../../src/shared/format";
+import { devicePlace } from "../../../src/shared/tasks/devices";
 import {
   Badge,
   Button,
@@ -20,8 +21,9 @@ import {
 import { useLocale, useMessages } from "../../../src/ui/messages";
 import { cn } from "../../../src/ui/utils";
 import { formatRelativeTime } from "../format";
-import { scheduleText, taskStatus } from "./task-display";
+import { placeStatus, scheduleText, taskStatus } from "./task-display";
 import { TaskApprovalActions } from "./task-approval";
+import { TaskMoveAction } from "./task-move";
 
 export function TaskItem({
   task,
@@ -46,7 +48,14 @@ export function TaskItem({
 }) {
   const t = useMessages();
   const locale = useLocale();
-  const status = taskStatus(t, task, state, context, devices);
+  const now = Date.now();
+  const status = taskStatus(t, task, state, context, devices, now);
+  const place = devicePlace(task.deviceId, devices, context.deviceId, now);
+  const tag =
+    status ??
+    (devices.length > 1 && place.kind === "here"
+      ? placeStatus(t, place)
+      : undefined);
   const result = state.lastResult;
   const paused = !task.enabled || !!state.pausedBy;
   const mine = task.deviceId === context.deviceId;
@@ -87,9 +96,9 @@ export function TaskItem({
           {state.unseen && (
             <span className="history-unread-dot" aria-hidden="true" />
           )}
-          {status && (
-            <Badge className="task-status" data-tone={status.tone}>
-              {status.label}
+          {tag && (
+            <Badge className="task-status" data-tone={tag.tone}>
+              {tag.label}
             </Badge>
           )}
           <strong>{task.title || t.tasks.untitled}</strong>
@@ -98,7 +107,6 @@ export function TaskItem({
         {resultLine && <small className="task-result">{resultLine}</small>}
         {nextLine && <small>{nextLine}</small>}
       </Button>
-      {waiting && <TaskApprovalActions taskId={task.id} />}
       <div className="history-item-actions">
         <IconTooltip label={t.tasks.actions.runNow}>
           <Button
@@ -148,6 +156,8 @@ export function TaskItem({
           onConfirm={onDelete}
         />
       </div>
+      {waiting && <TaskApprovalActions taskId={task.id} />}
+      {place.kind === "offline" && <TaskMoveAction taskId={task.id} />}
     </div>
   );
 }

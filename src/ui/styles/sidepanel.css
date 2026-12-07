@@ -200,7 +200,7 @@
   justify-self: end;
 }
 
-.task-approval-actions {
+.task-row-actions {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
