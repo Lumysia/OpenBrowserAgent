@@ -32,7 +32,6 @@ const DEVICE_LOCAL: Record<string, string> = {
   taskDeviceId: "this device's identity",
   taskDeviceSyncId: "this device's identity",
   taskStates: "what this device learned running tasks",
-  agentActApprovals: "what the user allowed on this device",
   holidayBurstDay: "a daily animation on this device",
   pageTranslateButtonPosition: "a place on this device's screen",
   ignoreSyncedProvidersForBootstrap: "this device's setup flag",

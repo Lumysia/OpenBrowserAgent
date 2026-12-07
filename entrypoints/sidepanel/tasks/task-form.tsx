@@ -1,6 +1,6 @@
 import { MousePointerClick } from "lucide-react";
 import { useState } from "react";
-import { mayActUnattended, resolveAgent } from "../../../src/shared/agents";
+import { resolveAgent } from "../../../src/shared/agents";
 import {
   INTERVAL_UNITS,
   TASK_LIMITS,
@@ -287,17 +287,15 @@ export function TaskFormView({
           </SelectContent>
         </Select>
         <small className="muted task-form-access">
-          {mayActUnattended(agent) && !form.readOnly ? f.mayAct : f.looksOnly}
+          {form.readOnly ? f.looksOnly : f.mayAct}
         </small>
       </Label>
-      {mayActUnattended(agent) && (
-        <SettingSwitch
-          variant="field"
-          title={f.readOnly}
-          checked={form.readOnly}
-          onChange={(readOnly) => set({ readOnly })}
-        />
-      )}
+      <SettingSwitch
+        variant="field"
+        title={f.readOnly}
+        checked={form.readOnly}
+        onChange={(readOnly) => set({ readOnly })}
+      />
       {devices.length > 1 && (
         <Label>
           {f.device}

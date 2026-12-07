@@ -1,5 +1,4 @@
 import { resolveAgent } from "../../shared/agents";
-import { mayActHere } from "../../shared/tasks/approval";
 import { storage } from "../../shared/storage";
 import {
   TASK_RESULT,
@@ -59,9 +58,7 @@ async function runAgent(
   tabId?: number,
 ): Promise<RunOutcome> {
   const agent = resolveAgent(await storage.agents.get(), task.agentId);
-  const readOnly =
-    task.readOnly === true ||
-    !mayActHere(agent, await storage.agentActApprovals.get());
+  const readOnly = task.readOnly === true;
   let reported: TaskOutcome | undefined;
   let question: string | undefined;
   const run = await runBackgroundChat({
@@ -73,6 +70,7 @@ async function runAgent(
     tabId,
     depth: 0,
     unattended: {
+      readOnly,
       needsUser: (text) => (question ??= text),
       report: (outcome) => (reported = outcome),
     },

@@ -23,14 +23,12 @@ export function useTasks() {
   const [devices] = useStoredState(storage.taskDevices);
   const [deviceId] = useStoredState(storage.taskDeviceId);
   const [preferences] = useStoredState(storage.preferences);
-  const [agents] = useStoredState(storage.agents);
-  const [approvals] = useStoredState(storage.agentActApprovals);
 
   useEffect(() => {
     sendTaskMessage({ type: TASK_MESSAGE.seen }).catch(() => undefined);
   }, []);
 
-  const context = runContextFrom({ deviceId, preferences, agents, approvals });
+  const context = runContextFrom({ deviceId, preferences });
 
   return {
     loading: !tasks || !states || !devices,

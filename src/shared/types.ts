@@ -99,7 +99,6 @@ export type Agent = {
   askGroups?: ToolGroup[];
   modelId?: string;
   workspace: boolean;
-  actUnattended?: boolean;
   builtin?: boolean;
   createdAt: number;
   updatedAt: number;

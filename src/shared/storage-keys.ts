@@ -49,7 +49,6 @@ export const STORAGE_KEYS = {
   taskDeviceId: "task-device-id",
   taskDeviceSyncId: "task-device-sync-id",
   taskStates: "task-states",
-  agentActApprovals: "agent-act-approvals",
   outsideAgents: "outside-agents",
 } as const;
 

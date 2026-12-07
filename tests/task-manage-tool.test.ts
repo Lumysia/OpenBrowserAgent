@@ -8,9 +8,8 @@ import {
 import { DEFAULT_PREFERENCES } from "../src/shared/default-preferences";
 import { storage } from "../src/shared/storage";
 import { TOOL_NAME } from "../src/shared/tool-names";
-import { agentActApproval } from "../src/shared/tasks/approval";
 import { localIsoTime } from "../src/shared/local-time";
-import { discardTask } from "../src/shared/tasks/edit";
+import { approveTask, discardTask } from "../src/shared/tasks/edit";
 import { idleReason } from "../src/shared/tasks/lifecycle";
 import { loadRunContext } from "../src/shared/tasks/run-context";
 import type { ScheduledTask } from "../src/shared/tasks/types";
@@ -85,42 +84,23 @@ test("list and get show each task's schedule, state and runs (read)", async () =
   assert.deepEqual(actions, ["list", "get"]);
 });
 
-test("a waiting task says what it waits for and where the user allows it", async () => {
-  await schedulerEnv({ tasks: [] });
-  const buyer = { ...AGENT, actUnattended: true };
-  await storage.agents.replace([buyer]);
-  const created = await call({
-    action: "create",
-    title: "Buy",
-    prompt: "Buy the ticket",
-    kind: "daily",
-    time: "09:00",
-  });
-  assert.equal(created.waitingForOk, true);
-  const note = String(created.note);
-  assert.match(note, /Its agent "Helper" may act on its own/);
-  assert.match(note, /not allowed on this device yet/);
-  assert.match(note, /open Tasks \(the header button\).*click Allow/);
-  assert.match(
-    note,
-    /Settings, Agents, the agent, Tools.*Allow on this device/,
-  );
-  assert.match(note, /readOnly: true/);
-  assert.doesNotMatch(note, /another device/);
-  const listed = (await call({ action: "list" })).tasks as Array<
-    Record<string, unknown>
-  >;
-  assert.equal(listed[0].waitingFor, "agent");
+test("a task that came by sync is listed as waiting for the user's OK until it is allowed", async () => {
+  const env = await schedulerEnv({ tasks: [] });
   await storage.tasks.replace([task({ id: "synced" })]);
-  const synced = (
+  const listed = (
     (await call({ action: "list" })).tasks as Array<Record<string, unknown>>
   ).find((item) => item.id === "synced")!;
-  assert.equal(synced.waitingFor, "task");
+  assert.equal(listed.waitingForOk, true);
+  assert.equal(listed.status, "waiting for the user's OK");
+  assert.equal(await runTask("synced", { manual: true }), false);
+  await approveTask("synced");
+  assert.equal((await stored("synced")).reason, undefined);
+  assert.equal(await runTask("synced", { manual: true }), true);
+  assert.equal(env.runs.length, 1);
 });
 
-test("a read-only task runs without the agent being allowed to act here", async () => {
+test("a read-only task is created and narrowed through the tool and runs as made", async () => {
   const env = await schedulerEnv({ tasks: [] });
-  await storage.agents.replace([{ ...AGENT, actUnattended: true }]);
   const created = await call({
     action: "create",
     title: "Look",
@@ -131,15 +111,15 @@ test("a read-only task runs without the agent being allowed to act here", async 
   });
   assert.equal(created.waitingForOk, false);
   assert.equal(created.readOnly, true);
-  assert.equal(created.mayAct, false);
   assert.match(String(created.note), /Runs only look/);
   const id = String(created.taskId);
   assert.equal((await stored(id)).reason, undefined);
   assert.equal(await runTask(id, { manual: true }), true);
   assert.equal(env.runs.length, 1);
   const widened = await call({ action: "update", id, readOnly: false });
-  assert.equal(widened.waitingForOk, true);
+  assert.equal(widened.waitingForOk, false);
   assert.equal(widened.readOnly, false);
+  assert.match(String(widened.note), /all of the agent's tools/);
   const narrowed = await call({ action: "update", id, readOnly: true });
   assert.equal(narrowed.waitingForOk, false);
 });
@@ -157,6 +137,8 @@ test("create makes a task that runs without a separate OK", async () => {
   assert.equal(created.waitingForOk, false);
   assert.equal(created.status, "scheduled");
   assert.doesNotMatch(String(created.note), /OK/);
+  assert.match(String(created.note), /all of the agent's tools/);
+  assert.equal(created.readOnly, false);
   const id = String(created.taskId);
   assert.equal((await stored(id)).reason, undefined);
   await armTasks();
@@ -166,29 +148,6 @@ test("create makes a task that runs without a separate OK", async () => {
   assert.equal(badgeCount([made], { [id]: state }, await loadRunContext()), 0);
   assert.equal((await call({ action: "runNow", id })).started, true);
   await settle();
-  assert.equal(env.runs.length, 1);
-});
-
-test("a task of an agent whose acting is not allowed here still waits", async () => {
-  const env = await schedulerEnv({ tasks: [] });
-  const buyer = { ...AGENT, actUnattended: true };
-  await storage.agents.replace([buyer]);
-  const created = await call({
-    action: "create",
-    title: "Buy",
-    prompt: "Buy the ticket when it is on sale",
-    kind: "daily",
-    time: "09:00",
-  });
-  assert.equal(created.waitingForOk, true);
-  assert.match(String(created.note), /not allowed on this device yet/);
-  const id = String(created.taskId);
-  assert.equal((await stored(id)).reason, "needsOk");
-  assert.equal(await runTask(id, { manual: true }), false);
-  assert.deepEqual(await storage.agentActApprovals.get(), {});
-  await storage.agentActApprovals.set({ [buyer.id]: agentActApproval(buyer) });
-  assert.equal((await stored(id)).reason, undefined);
-  assert.equal(await runTask(id, { manual: true }), true);
   assert.equal(env.runs.length, 1);
 });
 
@@ -267,14 +226,11 @@ test("update, pause and resume run as made; discard goes back to what was allowe
   assert.equal((await stored("t1")).reason, undefined);
 });
 
-test("update can name another agent but never changes what an agent may do", async () => {
+test("update can name another agent and leaves the agent as it is", async () => {
   await schedulerEnv();
-  const acting = {
-    ...createAgentDraft("Buyer"),
-    id: "buyer",
-    actUnattended: false,
-  };
-  await storage.agents.replace([acting]);
+  const buyer = { ...createAgentDraft("Buyer"), id: "buyer" };
+  await storage.agents.replace([buyer]);
+  const before = await storage.agents.get();
   const moved = await call({ action: "update", id: "t1", agent: "Buyer" });
   assert.equal(moved.agent, "Buyer");
   assert.equal(moved.waitingForOk, false);
@@ -282,10 +238,7 @@ test("update can name another agent but never changes what an agent may do", asy
     (await call({ action: "update", id: "t1", agent: "Nobody" })).isError,
     true,
   );
-  const [agent] = (await storage.agents.get()).filter(
-    (item) => item.id === "buyer",
-  );
-  assert.equal(agent.actUnattended, false);
+  assert.deepEqual(await storage.agents.get(), before);
 });
 
 test("delete removes the task; discard of a synced task never allowed deletes it", async () => {
