@@ -4,6 +4,7 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Web searches no longer fail on result pages whose links hide where they lead, as Brave Search sometimes does: the results are listed with the address the page shows, and the search tab stays open so you can click one. A search with nothing to read now closes its tab and says so; only a page that looks like it is waiting for a check stays open.
 - The task device picker now lists this device, the devices your tasks use and devices seen in the past week, and devices nothing has used for a month drop off the list. Device names include the browser, such as "Chrome · macOS · 8FBB". A task on a device that hasn't been online for a week says so in its tag, and "Move to this device" moves it here in one click.
 
 ## 0.4.0-alpha.11 - 2026-12-07

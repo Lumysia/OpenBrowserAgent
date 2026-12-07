@@ -16,6 +16,9 @@ const pages = await Promise.all(
     html: await readFile(new URL(`${name}.html`, FIXTURES)),
   })),
 );
+const checkPage = {
+  html: await readFile(new URL("brave-check.html", FIXTURES)),
+};
 const BRAVE_SEARCH = "https://search.brave.com/search?q={searchTerms}";
 
 const braveDefault = {
@@ -93,12 +96,16 @@ test(
         }, item.url);
         assert.ok(results.length >= 5, `${results.length} results`);
         assert.deepEqual(
-          results.slice(0, 5).map(({ title, url }) => ({ title, url })),
+          results.slice(0, 5).map(({ title, url, address }) => ({
+            title,
+            url,
+            ...(address ? { address } : {}),
+          })),
           item.results,
         );
         for (const result of results) {
           assert.ok(result.title.trim());
-          assert.match(result.url, /^https?:\/\//);
+          assert.match(result.url || result.address, /^https?:\/\//);
         }
       });
 
@@ -123,6 +130,57 @@ test(
         );
         assert.equal((text.match(/^\d+\. /gm) || []).length, 8);
         await poll(async () => (await tabCount()) === before);
+      },
+    );
+
+    const searchTabs = async (query) => {
+      const tabCount = () =>
+        page.call(async () => (await chrome.tabs.query({})).length);
+      const before = await tabCount();
+      const [text] = await fixture.run([
+        { name: "webSearch", args: { query } },
+      ]);
+      return { text, opened: (await tabCount()) - before };
+    };
+
+    await t.test(
+      "webSearch lists the address shown for results that hide where they lead and keeps the tab",
+      async () => {
+        searched = pages.find((item) => item.name === "brave-4");
+        const { text, opened } = await searchTabs("hot swap keyboard switches");
+        const [first] = searched.results;
+        assert.ok(
+          text.startsWith(`1. ${first.title} | ${first.address}\n`),
+          text.slice(0, 300),
+        );
+        assert.match(text, /hide where they lead.*tab \d+/);
+        assert.equal(opened, 1);
+      },
+    );
+
+    await t.test(
+      "webSearch closes the tab when a results page has nothing to read",
+      async () => {
+        const query = "nothing to read here";
+        searched = {
+          html: Buffer.from(
+            `<!doctype html><title>${query} - Brave Search</title><main><p>No results.</p></main>`,
+          ),
+        };
+        const { text, opened } = await searchTabs(query);
+        assert.match(text, /^No search results could be read/);
+        assert.doesNotMatch(text, /check/);
+        assert.equal(opened, 0);
+      },
+    );
+
+    await t.test(
+      "webSearch keeps a page open that waits for a check",
+      async () => {
+        searched = checkPage;
+        const { text, opened } = await searchTabs("hot swap keyboard switches");
+        assert.match(text, /waiting for a check/);
+        assert.equal(opened, 1);
       },
     );
   },
