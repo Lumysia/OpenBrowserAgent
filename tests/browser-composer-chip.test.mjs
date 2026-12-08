@@ -95,11 +95,13 @@ test(
         ),
         false,
       );
-      const stored = await session.options.call(
-        (key) => chrome.storage.local.get(key).then((items) => items[key]),
-        STORAGE_KEYS.preferences,
-      );
-      assert.equal(stored.reasoningEffort, "high");
+      const stored = await poll(async () => {
+        const preferences = await session.options.call(
+          (key) => chrome.storage.local.get(key).then((items) => items[key]),
+          STORAGE_KEYS.preferences,
+        );
+        return preferences?.reasoningEffort === "high" && preferences;
+      });
       assert.equal(stored.selectedModelId, "model-0");
 
       await clickElement(panel, TRIGGER);
