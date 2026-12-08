@@ -19,6 +19,7 @@ import {
   type KnownTrigger,
   type ScheduledTask,
   type TriggerKind,
+  type EarlierRun,
   type TaskApproval,
   type TaskDevice,
   type TaskResultStatus,
@@ -228,11 +229,34 @@ function normalizeState(value: unknown): TaskState {
             at: finiteNumber(baseline.at, 0),
           }
         : undefined,
+    earlierRuns: normalizeEarlierRuns(item.earlierRuns),
     conditionMet: item.conditionMet === true || undefined,
     approved: normalizeApproval(item.approved),
     okNotified: trimmedString(item.okNotified) || undefined,
     tabId: finiteNumber(item.tabId),
   };
+}
+
+function normalizeEarlierRuns(value: unknown): EarlierRun[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const runs = value.flatMap((run): EarlierRun[] => {
+    if (!isRecord(run) || !RESULT_STATUSES.includes(run.status as never))
+      return [];
+    const answer = trimmedString(run.answer).slice(
+      0,
+      TASK_LIMITS.earlierRunChars,
+    );
+    return answer
+      ? [
+          {
+            at: finiteNumber(run.at, 0),
+            status: run.status as TaskResultStatus,
+            answer,
+          },
+        ]
+      : [];
+  });
+  return runs.length ? runs.slice(0, TASK_LIMITS.earlierRuns) : undefined;
 }
 
 function normalizeApproval(value: unknown): TaskApproval | undefined {

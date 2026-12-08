@@ -10,6 +10,8 @@ export const TASK_LIMITS = {
   changeChars: 8_000,
   changeContextLines: 3,
   summaryChars: 280,
+  earlierRuns: 3,
+  earlierRunChars: 2_000,
 } as const;
 
 export const INTERVAL_UNITS = ["minutes", "hours", "days"] as const;
@@ -89,6 +91,12 @@ export type TaskResult = {
   summary?: string;
 };
 
+export type EarlierRun = {
+  at: number;
+  status: TaskResultStatus;
+  answer: string;
+};
+
 export const TASK_PAUSE = {
   failures: "failures",
   needsUser: "needsUser",
@@ -122,6 +130,7 @@ export type TaskState = {
   failures: number;
   pausedBy?: TaskPause;
   baseline?: WatchBaseline;
+  earlierRuns?: EarlierRun[];
   conditionMet?: boolean;
   approved?: TaskApproval;
   okNotified?: string;

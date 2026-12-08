@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Scheduled tasks and watches now remember what they found before. Each run sees the answers of its last three runs, so a task such as "tell me what's new on this blog" reports only what is new since last time.
+
 ## 0.4.0-alpha.12 - 2026-12-07
 
 - Web searches no longer fail on result pages whose links hide where they lead, as Brave Search sometimes does: the results are listed with the address the page shows, and the search tab stays open so you can click one. A search with nothing to read now closes its tab and says so; only a page that looks like it is waiting for a check stays open.

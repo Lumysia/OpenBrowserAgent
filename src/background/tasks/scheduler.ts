@@ -150,8 +150,8 @@ async function runQueued(taskId: string, manual: boolean) {
   try {
     end =
       task.trigger.kind === "watch"
-        ? await taskRunner.runWatch(task, state.baseline, hooks)
-        : await taskRunner.runTimeTask(task, hooks);
+        ? await taskRunner.runWatch(task, state, hooks)
+        : await taskRunner.runTimeTask(task, state, hooks);
   } catch (error) {
     end = {
       failed: true,

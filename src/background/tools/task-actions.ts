@@ -194,6 +194,9 @@ export async function getTask(input: Input): Promise<Outcome> {
     prompt: task.prompt,
     trigger: task.trigger,
     recentRuns: runs,
+    earlierAnswers: (taskState(view.states, task.id).earlierRuns ?? []).map(
+      (run) => ({ at: iso(run.at), outcome: run.status, answer: run.answer }),
+    ),
   };
 }
 

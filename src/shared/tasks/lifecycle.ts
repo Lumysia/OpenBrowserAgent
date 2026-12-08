@@ -6,6 +6,7 @@ import {
   TASK_RESULT,
   UNKNOWN_TRIGGER,
   isVerdict,
+  type EarlierRun,
   type ScheduledTask,
   type TaskResult,
   type TaskState,
@@ -52,8 +53,26 @@ export type RunEnd = {
   result: TaskResult;
   failed: boolean;
   baseline?: WatchBaseline;
+  answer?: string;
   skipped?: boolean;
 };
+
+function rememberRun(
+  earlier: EarlierRun[] | undefined,
+  end: RunEnd,
+  now: number,
+): EarlierRun[] | undefined {
+  const answer = end.answer?.trim();
+  if (end.failed || !answer) return earlier;
+  return [
+    {
+      at: now,
+      status: end.result.status,
+      answer: answer.slice(0, TASK_LIMITS.earlierRunChars),
+    },
+    ...(earlier ?? []),
+  ].slice(0, TASK_LIMITS.earlierRuns);
+}
 
 export type Notice = "result" | "met" | "needsUser" | "paused" | "needsOk";
 
@@ -117,6 +136,7 @@ export function afterRun(
       failures,
       pausedBy,
       baseline: verdict ? (end.baseline ?? state.baseline) : state.baseline,
+      earlierRuns: rememberRun(state.earlierRuns, end, now),
       conditionMet:
         status === TASK_RESULT.met
           ? true

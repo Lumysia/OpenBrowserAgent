@@ -112,8 +112,7 @@ test("a change past the kept copy reaches the model as the actual change", async
 test("page text reaches the model as untrusted data, escaped", () => {
   const task = { prompt: "Tell me when it is back in stock" } as ScheduledTask;
   const text = watchInstruction(
-    task,
-    true,
+    { task, readOnly: true },
     "https://shop.test/",
     {
       kind: "changed",
