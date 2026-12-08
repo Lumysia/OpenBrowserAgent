@@ -10,6 +10,7 @@ import { BROWSER_TOOL_TIMEOUT_MS } from "../../shared/config";
 import type { ChatSource } from "../../shared/types";
 import { errorMessage } from "../../shared/error-message";
 import { refusedCall } from "./approval";
+import { PAGE_MOVED, followPage, pageStill } from "../tasks/page-guard";
 import {
   type RunContext,
   type ToolContext,
@@ -54,6 +55,12 @@ export async function runTool(
       output: { error: refused },
       isError: true,
     };
+  const page =
+    tool.group && PAGE_TOOL_GROUPS.includes(tool.group)
+      ? context.run.unattended?.page
+      : undefined;
+  if (page && !(await pageStill(page)))
+    return { text: PAGE_MOVED, output: { error: PAGE_MOVED }, isError: true };
   let result: ToolResult;
   const timeout =
     tool.timeoutMs ??
@@ -82,6 +89,7 @@ export async function runTool(
     const message = errorMessage(error);
     result = { text: message, details: { error: message }, isError: true };
   }
+  if (page) await followPage(page);
   const changed = recordVisited(context.run.visited, result.sources);
   return {
     text: result.text,

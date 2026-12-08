@@ -11,9 +11,10 @@ import { taskState } from "../../shared/tasks/normalize";
 import { loadRunContext } from "../../shared/tasks/run-context";
 import type { TaskStates } from "../../shared/tasks/types";
 import { agentTabIds } from "../agent-tabs";
-import { taskTabOwner } from "./watch-page";
+import { downloadOwner } from "../downloads/tracker";
+import { TASK_OWNER_PREFIX, taskTabOwner } from "./watch-page";
 
-export type EventOrigin = { byExtension?: boolean };
+export type EventOrigin = { downloadId?: number };
 
 async function taskRunTabs(states: TaskStates) {
   const tabs = new Set<number>();
@@ -21,9 +22,8 @@ async function taskRunTabs(states: TaskStates) {
     const running = state.running;
     if (!running) continue;
     if (state.tabId !== undefined) tabs.add(state.tabId);
-    for (const event of state.events?.recent ?? [])
-      if (event.tabId !== undefined && event.at <= running.startedAt)
-        tabs.add(event.tabId);
+    for (const event of running.events?.recent ?? [])
+      if (event.tabId !== undefined) tabs.add(event.tabId);
     const owners = [
       taskTabOwner(taskId),
       ...(running.chatId ? [{ chatId: running.chatId }] : []),
@@ -34,17 +34,28 @@ async function taskRunTabs(states: TaskStates) {
   return tabs;
 }
 
+async function taskDownload(downloadId: number) {
+  const owner = (await downloadOwner(downloadId))?.chat;
+  if (!owner) return false;
+  if (owner.startsWith(TASK_OWNER_PREFIX)) return true;
+  return (await storage.chats.get()).some(
+    (chat) => chat.id === owner && !!chat.taskId,
+  );
+}
+
 async function fromTaskRun(
   event: TaskEvent,
   origin: EventOrigin,
   states: TaskStates,
 ) {
-  const running = Object.values(states).some((state) => state.running);
-  if (!running) return false;
-  if (origin.byExtension) return true;
-  return (
-    event.tabId !== undefined && (await taskRunTabs(states)).has(event.tabId)
-  );
+  if (
+    origin.downloadId !== undefined &&
+    (await taskDownload(origin.downloadId))
+  )
+    return true;
+  if (event.tabId === undefined) return false;
+  if (!Object.values(states).some((state) => state.running)) return false;
+  return (await taskRunTabs(states)).has(event.tabId);
 }
 
 export async function recordTaskEvent(
@@ -97,6 +108,7 @@ export function listenTaskEvents(
       at: Date.now(),
       url: details.url,
       tabId: details.tabId,
+      ...(details.documentId ? { documentId: details.documentId } : {}),
     };
     void api.tabs
       .get(details.tabId)
@@ -121,7 +133,7 @@ export function listenTaskEvents(
             ...(item.mime ? { mime: item.mime } : {}),
             ...(item.fileSize >= 0 ? { bytes: item.fileSize } : {}),
           },
-          { byExtension: item.byExtensionId === api.runtime.id },
+          { downloadId: item.id },
         );
       })
       .catch((error: unknown) =>

@@ -1,5 +1,5 @@
 import { taskApproved } from "./approval";
-import { eventRunAt, eventsAfter } from "./events";
+import { eventAvailable, eventRunAt, mergeEvents } from "./events";
 import { isRecurring, nextRunAt, scheduleFrom } from "./schedule";
 import {
   TASK_LIMITS,
@@ -32,6 +32,8 @@ export function idleReason(
   if (task.trigger.kind === UNKNOWN_TRIGGER) return "unsupported" as const;
   if (!task.deviceId || task.deviceId !== context.deviceId)
     return "otherDevice" as const;
+  if (task.trigger.kind === "event" && !eventAvailable(task.trigger.event))
+    return "unavailable" as const;
   if (!task.enabled) return "disabled" as const;
   if (!taskApproved(task, state)) return "needsOk" as const;
   if (state.pausedBy) return state.pausedBy;
@@ -55,7 +57,9 @@ export type RunEnd = {
   baseline?: WatchBaseline;
   answer?: string;
   skipped?: boolean;
+  stale?: boolean;
   outage?: ReplyFailure;
+  reached?: string;
 };
 
 function rememberRun(
@@ -78,8 +82,20 @@ function rememberRun(
 export type Notice =
   "result" | "met" | "needsUser" | "paused" | "needsOk" | "modelOutage";
 
-const outageSource = (failure: ReplyFailure) =>
-  failure.signIn ?? failure.providerId ?? "";
+const outageSource = (failure: ReplyFailure) => failure.providerId ?? "";
+
+export function endOutage(states: TaskStates, providerId: string | undefined) {
+  if (providerId === undefined) return states;
+  return Object.fromEntries(
+    Object.entries(states).map(([id, state]) => [
+      id,
+      state.modelOutage &&
+      outageSource(state.modelOutage.failure) === providerId
+        ? { ...state, modelOutage: undefined }
+        : state,
+    ]),
+  );
+}
 
 export function outageKnown(
   states: TaskStates,
@@ -94,12 +110,28 @@ export function outageKnown(
   );
 }
 
+function eventsAfterRun(task: ScheduledTask, state: TaskState, end: RunEnd) {
+  const kept = end.skipped && !end.stale ? state.running?.events : undefined;
+  return mergeEvents(kept, state.events);
+}
+
+function eventWake(
+  task: ScheduledTask,
+  state: TaskState,
+  events: TaskState["events"],
+  now: number,
+) {
+  if (task.trigger.kind !== "event" || !state.events) return undefined;
+  return eventRunAt(task.trigger, events, state.eventRuns, now);
+}
+
 export function afterRun(
   task: ScheduledTask,
   state: TaskState,
   end: RunEnd,
   now: number,
 ): { state: TaskState; notice: Notice | null } {
+  const events = eventsAfterRun(task, state, end);
   if (end.skipped)
     return {
       notice: end.outage && !state.modelOutage ? "modelOutage" : null,
@@ -115,10 +147,13 @@ export function afterRun(
             }
           : state.modelOutage,
         ...(task.trigger.kind === "repeat" ? { scheduleCursor: now } : {}),
+        events,
         nextRunAt:
-          task.trigger.kind === "once"
-            ? now + ONCE_RETRY_MS
-            : nextRunAt(task.trigger, { from: now, ran: true }),
+          task.trigger.kind === "event"
+            ? eventWake(task, state, events, now)
+            : task.trigger.kind === "once"
+              ? now + ONCE_RETRY_MS
+              : nextRunAt(task.trigger, { from: now, ran: true }),
       },
     };
   const failures = end.failed ? state.failures + 1 : 0;
@@ -129,10 +164,6 @@ export function afterRun(
         ? TASK_PAUSE.needsUser
         : undefined;
   const ran = { from: now, ran: true };
-  const events =
-    task.trigger.kind === "event"
-      ? eventsAfter(state.events, state.running?.startedAt ?? now)
-      : state.events;
   const nextRunAtValue = pausedBy
     ? undefined
     : task.trigger.kind === "event"
@@ -190,7 +221,13 @@ export function recoverInterrupted(
   if (!running) return { state, retry: false, notice: null };
   if (running.attempt < MAX_ATTEMPTS)
     return {
-      state: { ...state, running: undefined, nextRunAt: now, retrying: true },
+      state: {
+        ...state,
+        running: undefined,
+        events: mergeEvents(running.events, state.events),
+        nextRunAt: now,
+        retrying: true,
+      },
       retry: true,
       notice: null,
     };

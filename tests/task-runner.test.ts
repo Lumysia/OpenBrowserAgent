@@ -166,6 +166,38 @@ test("a run the AI provider refuses is skipped as an outage, not failed", async 
   assert.ok(value.result.chatId);
 });
 
+test("a provider refusal after some text is still an outage, with no answer kept", async () => {
+  const { value } = await withModel(
+    (request, response, requests) =>
+      requests.length === 1
+        ? reply(response, request.protocol, {
+            text: "Checking.",
+            calls: [
+              {
+                id: "r",
+                name: TOOL_NAME.taskResult,
+                args: { outcome: "nothing", summary: "Nothing." },
+              },
+            ],
+          })
+        : response
+            .writeHead(402, {
+              "content-type": "application/json",
+              "x-should-retry": "false",
+            })
+            .end(
+              JSON.stringify({
+                error: { message: "Out of credit", code: "insufficient_quota" },
+              }),
+            ),
+    () => runTimeTask(HOURLY, {}, hooks),
+  );
+  sessions.abortSession(value.result.chatId!);
+  assert.equal(value.skipped, true);
+  assert.equal(value.outage?.kind, REPLY_FAILURE.quota);
+  assert.equal(value.answer, undefined);
+});
+
 test("a run that fails for its own reasons still fails", async () => {
   const { value } = await withModel(
     (_request, response) =>

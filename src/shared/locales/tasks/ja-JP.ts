@@ -116,6 +116,7 @@ export const tasksJaJP: TasksLocaleMessages = {
     watch: plural({ other: "{page} を{count}分ごとに監視" }),
   },
   status: {
+    unavailableHere: "このブラウザでは使えません",
     modelOutage: "AI プロバイダー待ち",
     needsOk: "許可が必要",
     unsupported: "新しいバージョンが必要",

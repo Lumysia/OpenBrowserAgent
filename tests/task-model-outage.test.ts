@@ -3,7 +3,11 @@ import { test } from "node:test";
 import { storage } from "../src/shared/storage";
 import { runTask } from "../src/background/tasks/scheduler";
 import { schedulerEnv, task as schedulerTask } from "./task-scheduler-env";
-import { afterRun, outageKnown } from "../src/shared/tasks/lifecycle";
+import {
+  afterRun,
+  endOutage,
+  outageKnown,
+} from "../src/shared/tasks/lifecycle";
 import { normalizeTaskStates } from "../src/shared/tasks/normalize";
 import { REPLY_FAILURE, type ReplyFailure } from "../src/shared/reply-failure";
 import {
@@ -138,4 +142,25 @@ test("two tasks hit by one outage notify once and keep one error chat each", asy
     (await storage.chats.get()).map((chat) => chat.id),
     ["t2-2", "t1-3"],
   );
+});
+
+test("an answer from the provider ends its outage for every task, so the next one is told", () => {
+  const blocked = afterRun(
+    TASK,
+    { failures: 0 },
+    outageRun(NOW, "c"),
+    NOW,
+  ).state;
+  const other = { kind: REPLY_FAILURE.offline, providerId: "p2" } as const;
+  const elsewhere = afterRun(
+    TASK,
+    { failures: 0 },
+    outageRun(NOW, "d", other),
+    NOW,
+  ).state;
+  const states = endOutage({ t1: blocked, t2: blocked, t3: elsewhere }, "p1");
+  assert.equal(states.t1.modelOutage, undefined);
+  assert.equal(states.t2.modelOutage, undefined);
+  assert.ok(states.t3.modelOutage);
+  assert.equal(outageKnown(states, "t1", QUOTA), false);
 });

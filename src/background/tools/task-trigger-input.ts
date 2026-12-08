@@ -1,5 +1,5 @@
 import { MINUTE_MS, calendarDateText } from "../../shared/tasks/clock";
-import { TASK_EVENT_KINDS } from "../../shared/tasks/events";
+import { TASK_EVENT_KINDS, eventAvailable } from "../../shared/tasks/events";
 import { normalizeTrigger } from "../../shared/tasks/normalize";
 import {
   compileSchedule,
@@ -158,6 +158,10 @@ export function triggerFromInput(
           : kind === "event"
             ? `event must be one of ${TASK_EVENT_KINDS.join(", ")}; pageLoaded needs urlPattern.`
             : "Give a valid schedule: kind and its fields.",
+    };
+  if (trigger.kind === "event" && !eventAvailable(trigger.event))
+    return {
+      error: `This browser cannot report the ${trigger.event} event, so the task would never start here.`,
     };
   return { trigger };
 }

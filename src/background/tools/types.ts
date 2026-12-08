@@ -1,3 +1,4 @@
+import type { PageGuard } from "../tasks/page-guard";
 import type { ToolGroup } from "../../shared/agents";
 import type {
   Agent,
@@ -28,6 +29,7 @@ export type ToolResult = {
 
 export type UnattendedRun = {
   readOnly: boolean;
+  page?: PageGuard;
   needsUser(question: string): void;
   report?(outcome: TaskOutcome): void;
 };

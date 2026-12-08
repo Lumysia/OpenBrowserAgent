@@ -293,6 +293,7 @@ function normalizeState(value: unknown): TaskState {
           chatId: trimmedString(running.chatId) || undefined,
           startedAt: finiteNumber(running.startedAt, 0),
           attempt: clampInt(running.attempt, { fallback: 1, min: 1 }),
+          ...optionalEvents(running.events),
         }
       : undefined,
     lastResult:
@@ -372,9 +373,18 @@ function normalizeOutage(value: unknown): TaskState["modelOutage"] {
   };
 }
 
+function approvedTrigger(value: unknown): TaskTrigger | undefined {
+  if (!isRecord(value) || value.kind !== UNKNOWN_TRIGGER)
+    return normalizeTrigger(value);
+  return {
+    kind: UNKNOWN_TRIGGER,
+    storedKind: trimmedString(value.storedKind) || UNKNOWN_TRIGGER,
+  };
+}
+
 function normalizeApproval(value: unknown): TaskApproval | undefined {
   if (!isRecord(value)) return undefined;
-  const trigger = normalizeTrigger(value.trigger);
+  const trigger = approvedTrigger(value.trigger);
   if (!trigger || typeof value.prompt !== "string") return undefined;
   return {
     prompt: value.prompt,
@@ -395,4 +405,9 @@ export function normalizeTaskStates(value: unknown): TaskStates {
 
 export function taskState(states: TaskStates, id: string): TaskState {
   return states[id] ?? { failures: 0 };
+}
+
+function optionalEvents(value: unknown) {
+  const events = normalizePendingEvents(value);
+  return events ? { events } : {};
 }

@@ -92,15 +92,22 @@ export async function notifyTask(
               (notice === "met" ? t.notify.conditionMet : t.notify.finished);
   const windowId = await lastFocusedWindowId();
   await api
-    .create(notificationId(task.id, result.chatId, windowId), {
-      type: "basic",
-      iconUrl: getBrowserApi().runtime.getURL(ICON_PATH),
-      title:
-        notice === "modelOutage"
-          ? t.notify.titlePrefix[notice]
-          : `${t.notify.titlePrefix[notice]} · ${title}`,
-      message,
-    })
+    .create(
+      notificationId(
+        task.id,
+        notice === "modelOutage" ? undefined : result.chatId,
+        windowId,
+      ),
+      {
+        type: "basic",
+        iconUrl: getBrowserApi().runtime.getURL(ICON_PATH),
+        title:
+          notice === "modelOutage"
+            ? t.notify.titlePrefix[notice]
+            : `${t.notify.titlePrefix[notice]} · ${title}`,
+        message,
+      },
+    )
     .catch((error: unknown) =>
       console.warn("Failed to show a task notification", error),
     );
@@ -120,6 +127,12 @@ function trackFocusedWindow() {
   });
 }
 
+async function noticeChat(taskId: string, chatId: string | undefined) {
+  if (chatId) return chatId;
+  const states = await storage.taskStates.get();
+  return taskState(states, taskId).modelOutage?.chatId;
+}
+
 export function setupTaskNotificationClicks() {
   const api = notificationsApi();
   if (!api) return;
@@ -128,12 +141,16 @@ export function setupTaskNotificationClicks() {
     const parsed = parseNotificationId(id);
     if (!parsed) return;
     void api.clear(id).catch(() => undefined);
-    handOffToSidePanel(
-      { windowId: parsed.windowId ?? focusedWindowId } as chrome.tabs.Tab,
-      parsed.chatId
-        ? { task: SIDE_PANEL_TASK.openChat, chatId: parsed.chatId }
-        : { task: SIDE_PANEL_TASK.openTasks },
-    ).catch(console.warn);
+    void noticeChat(parsed.taskId, parsed.chatId)
+      .then((chatId) =>
+        handOffToSidePanel(
+          { windowId: parsed.windowId ?? focusedWindowId } as chrome.tabs.Tab,
+          chatId
+            ? { task: SIDE_PANEL_TASK.openChat, chatId }
+            : { task: SIDE_PANEL_TASK.openTasks },
+        ),
+      )
+      .catch(console.warn);
   });
 }
 

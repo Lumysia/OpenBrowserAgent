@@ -121,6 +121,7 @@ export const tasksDeDE: TasksLocaleMessages = {
     watch: plural({ other: "Beobachtet {page} alle {count} Min." }),
   },
   status: {
+    unavailableHere: "In diesem Browser nicht unterstützt",
     modelOutage: "Wartet auf den KI-Anbieter",
     needsOk: "Braucht Ihr OK",
     unsupported: "Braucht eine neuere Version",

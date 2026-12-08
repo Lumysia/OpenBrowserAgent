@@ -1,4 +1,6 @@
+import { getBrowserApi } from "../browser-api";
 import { clampInt, finiteNumber, isRecord, trimmedString } from "../values";
+import { parseUrlPattern, urlMatches } from "./url-pattern";
 
 export const URL_FIELD = {
   required: "required",
@@ -7,14 +9,32 @@ export const URL_FIELD = {
 } as const;
 export type UrlField = (typeof URL_FIELD)[keyof typeof URL_FIELD];
 
+type EventApi = (api: typeof chrome) => boolean;
+
 export const TASK_EVENTS = {
-  pageLoaded: { url: URL_FIELD.required },
-  browserStarted: { url: URL_FIELD.none },
-  downloadFinished: { url: URL_FIELD.optional },
-} as const satisfies Record<string, { url: UrlField }>;
+  pageLoaded: {
+    url: URL_FIELD.required,
+    available: (api) => !!api.webNavigation?.onCompleted,
+  },
+  browserStarted: {
+    url: URL_FIELD.none,
+    available: (api) => !!api.runtime?.onStartup,
+  },
+  downloadFinished: {
+    url: URL_FIELD.optional,
+    available: (api) => !!api.downloads?.onChanged && !!api.downloads.search,
+  },
+} as const satisfies Record<string, { url: UrlField; available: EventApi }>;
 
 export type TaskEventKind = keyof typeof TASK_EVENTS;
 export const TASK_EVENT_KINDS = Object.keys(TASK_EVENTS) as TaskEventKind[];
+
+export function eventAvailable(
+  kind: TaskEventKind,
+  api: typeof chrome = getBrowserApi(),
+) {
+  return TASK_EVENTS[kind].available(api);
+}
 
 export function isTaskEventKind(value: unknown): value is TaskEventKind {
   return typeof value === "string" && Object.hasOwn(TASK_EVENTS, value);
@@ -28,6 +48,7 @@ export const EVENT_LIMITS = {
   keptEvents: 5,
   patternChars: 500,
   textChars: 500,
+  urlChars: 4_000,
 } as const;
 
 const HOUR_MS = 3_600_000;
@@ -45,6 +66,7 @@ export type TaskEvent = {
   at: number;
   url?: string;
   tabId?: number;
+  documentId?: string;
   title?: string;
   file?: string;
   mime?: string;
@@ -68,6 +90,8 @@ export function normalizeEventTrigger(
     EVENT_LIMITS.patternChars,
   );
   if (field === URL_FIELD.required && !urlPattern) return undefined;
+  if (urlPattern && field !== URL_FIELD.none && !parseUrlPattern(urlPattern))
+    return undefined;
   return {
     kind: "event",
     event,
@@ -83,23 +107,6 @@ export function normalizeEventTrigger(
       max: EVENT_LIMITS.maxRunsPerHour,
     }),
   };
-}
-
-function escapeRegExp(text: string) {
-  return text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function withoutScheme(url: string) {
-  return url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
-}
-
-export function urlMatches(pattern: string, url: string) {
-  const wanted = pattern.trim();
-  if (!wanted) return true;
-  const scheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(wanted);
-  const target = scheme ? url : withoutScheme(url);
-  const source = wanted.split("*").map(escapeRegExp).join(".*");
-  return new RegExp(`^${source}`, "i").test(target);
 }
 
 export function eventMatches(trigger: EventTrigger, event: TaskEvent) {
@@ -137,15 +144,16 @@ export function eventRunAt(
   return recent[recent.length - trigger.maxRunsPerHour] + HOUR_MS;
 }
 
-export function eventsAfter(
-  pending: PendingEvents | undefined,
-  startedAt: number,
+export function mergeEvents(
+  older: PendingEvents | undefined,
+  newer: PendingEvents | undefined,
 ): PendingEvents | undefined {
-  const recent = pending?.recent.filter((event) => event.at > startedAt) ?? [];
-  if (!pending || pending.since > startedAt) return pending;
-  return recent.length
-    ? { since: recent[0].at, count: recent.length, recent }
-    : undefined;
+  if (!older || !newer) return older ?? newer;
+  return {
+    since: Math.min(older.since, newer.since),
+    count: older.count + newer.count,
+    recent: [...older.recent, ...newer.recent].slice(-EVENT_LIMITS.keptEvents),
+  };
 }
 
 function normalizeEvent(value: unknown): TaskEvent[] {
@@ -153,13 +161,16 @@ function normalizeEvent(value: unknown): TaskEvent[] {
   const text = (field: unknown) =>
     trimmedString(field).slice(0, EVENT_LIMITS.textChars) || undefined;
   const tabId = finiteNumber(value.tabId);
+  const url =
+    trimmedString(value.url).slice(0, EVENT_LIMITS.urlChars) || undefined;
   const bytes = finiteNumber(value.bytes);
   return [
     {
       kind: value.kind,
       at: finiteNumber(value.at, 0),
-      ...(text(value.url) ? { url: text(value.url) } : {}),
+      ...(url ? { url } : {}),
       ...(tabId !== undefined ? { tabId } : {}),
+      ...(text(value.documentId) ? { documentId: text(value.documentId) } : {}),
       ...(text(value.title) ? { title: text(value.title) } : {}),
       ...(text(value.file) ? { file: text(value.file) } : {}),
       ...(text(value.mime) ? { mime: text(value.mime) } : {}),

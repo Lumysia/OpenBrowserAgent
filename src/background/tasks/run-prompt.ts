@@ -1,6 +1,10 @@
 import { localIsoTime } from "../../shared/local-time";
 import { TOOL_NAME } from "../../shared/tool-names";
-import type { PendingEvents, TaskEvent } from "../../shared/tasks/events";
+import {
+  EVENT_LIMITS,
+  type PendingEvents,
+  type TaskEvent,
+} from "../../shared/tasks/events";
 import type { EarlierRun, ScheduledTask } from "../../shared/tasks/types";
 import type { WatchCheck } from "../../shared/tasks/watch-text";
 import { xmlBlock, xmlTag } from "../../shared/xml";
@@ -81,7 +85,9 @@ function eventText(event: TaskEvent) {
   return xmlBlock("event", [
     xmlTag("kind", event.kind),
     xmlTag("time", localIsoTime(event.at)),
-    event.url ? xmlTag("url", event.url) : undefined,
+    event.url
+      ? xmlTag("url", event.url.slice(0, EVENT_LIMITS.textChars))
+      : undefined,
     event.title ? xmlTag("title", event.title) : undefined,
     event.tabId !== undefined ? xmlTag("tab", event.tabId) : undefined,
     event.file ? xmlTag("file", event.file) : undefined,

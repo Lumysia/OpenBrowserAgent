@@ -3,6 +3,7 @@ import {
   TASK_EVENTS,
   TASK_EVENT_KINDS,
   URL_FIELD,
+  eventAvailable,
   type TaskEventKind,
 } from "../../../src/shared/tasks/events";
 import {
@@ -40,7 +41,9 @@ export function EventFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {TASK_EVENT_KINDS.map((event) => (
+            {TASK_EVENT_KINDS.filter(
+              (event) => event === form.event || eventAvailable(event),
+            ).map((event) => (
               <SelectItem key={event} value={event}>
                 {t.tasks.events[event]}
               </SelectItem>

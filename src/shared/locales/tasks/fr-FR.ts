@@ -120,6 +120,7 @@ export const tasksFrFR: TasksLocaleMessages = {
     watch: plural({ other: "Surveille {page} toutes les {count} min" }),
   },
   status: {
+    unavailableHere: "Non pris en charge par ce navigateur",
     modelOutage: "En attente du fournisseur d’IA",
     needsOk: "Attend votre accord",
     unsupported: "Nécessite une version plus récente",
