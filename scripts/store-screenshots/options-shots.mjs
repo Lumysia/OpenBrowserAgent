@@ -1,5 +1,6 @@
 import {
   FRAME,
+  SETTINGS,
   capture,
   click,
   delay,
@@ -8,6 +9,7 @@ import {
   poll,
   size,
   useLocale,
+  zoomTab,
 } from "./browser.mjs";
 import { OPTIONS_ROUTE } from "../../src/shared/config.ts";
 import { movePointer } from "../../tests/cdp-input.mjs";
@@ -19,8 +21,11 @@ export const OPTIONS_SHOTS = [
   {
     name: "agents",
     route: OPTIONS_ROUTE.agents,
-    trigger: "#agent-general-agent .ui-accordion-trigger",
-    fit: "page",
+    triggers: [
+      "#agent-general-agent .ui-accordion-trigger",
+      ".agent-tools-accordion .ui-accordion-trigger",
+    ],
+    fit: "tools",
   },
   {
     name: "providers",
@@ -32,41 +37,46 @@ export const OPTIONS_SHOTS = [
 
 function fitFrame(page, fit) {
   return page.call(
-    ({ fit, margin, height }) => {
+    ({ fit, margin }) => {
+      const height = window.innerHeight;
       const scroller = document.querySelector(".ui-scroll-area-viewport");
       const card = document
         .querySelector(".ui-accordion-trigger[data-state=open]")
         ?.closest(".ui-accordion-item");
       if (!scroller || !card) return ["expanded card not found"];
       const visible = (element) => element.getBoundingClientRect().height > 0;
-      const target =
-        fit === "card"
-          ? [...card.querySelectorAll("button, input, textarea")]
-              .filter(visible)
-              .sort(
-                (a, b) =>
-                  a.getBoundingClientRect().bottom -
-                  b.getBoundingClientRect().bottom,
-              )
-              .at(-1)
-          : [...scroller.querySelectorAll(".ui-card, .ui-accordion-item")]
-              .filter(visible)
-              .at(-1);
+      const lastBelow = (elements) =>
+        elements
+          .filter(visible)
+          .sort(
+            (a, b) =>
+              a.getBoundingClientRect().bottom -
+              b.getBoundingClientRect().bottom,
+          )
+          .at(-1);
+      const target = {
+        tools: () => scroller.querySelector(".agent-tools-accordion"),
+        card: () =>
+          lastBelow([...card.querySelectorAll("button, input, textarea")]),
+      }[fit]();
       const heading = scroller.querySelector("h1, h2");
       const bottom = target.getBoundingClientRect().bottom + margin;
       const limit = heading
         ? Math.max(0, heading.getBoundingClientRect().top - margin / 2)
         : Infinity;
-      scroller.scrollTo(0, Math.min(Math.max(0, bottom - height), limit));
-      const sliver = (element, rect) =>
-        element.matches(".ui-card, .ui-accordion-item") &&
-        rect.top > height - margin * 1.5;
+      scroller.scrollTo(
+        0,
+        fit === "tools"
+          ? scroller.scrollTop + target.getBoundingClientRect().top - margin / 2
+          : Math.min(Math.max(0, bottom - height), limit),
+      );
+      const targetBottom = target.getBoundingClientRect().bottom;
       const cut = (element) => {
         const rect = element.getBoundingClientRect();
         return (
           rect.height > 0 &&
           (element === target || !element.contains(target)) &&
-          !sliver(element, rect) &&
+          rect.top < targetBottom &&
           ((rect.top < 0 && rect.bottom > 0) ||
             (rect.top < height && rect.bottom > height))
         );
@@ -82,7 +92,7 @@ function fitFrame(page, fit) {
             `cut by the frame: ${element.textContent.trim().slice(0, 60) || element.className}`,
         );
     },
-    { fit, margin: MARGIN, height: FRAME.height },
+    { fit, margin: MARGIN },
   );
 }
 
@@ -91,6 +101,7 @@ export async function optionsShots(demo) {
   try {
     const page = await chromium.open(extensionUrl(chromium, "options.html"));
     await size(page, FRAME);
+    await zoomTab(page, SETTINGS.zoom);
     await useLocale(page, demo.locale);
     await seedOptions(page, demo);
     await poll(() =>
@@ -101,9 +112,12 @@ export async function optionsShots(demo) {
     for (const item of OPTIONS_SHOTS) {
       await page.call((route) => (location.hash = `#${route}`), item.route);
       await delay(1200);
-      await (item.trigger
-        ? click(page, item.trigger)
-        : click(page, ".ui-accordion-trigger", item.expand(demo)));
+      if (item.triggers) {
+        for (const trigger of item.triggers) {
+          await click(page, trigger);
+          await delay(600);
+        }
+      } else await click(page, ".ui-accordion-trigger", item.expand(demo));
       await delay(1000);
       const warnings = await fitFrame(page, item.fit);
       await movePointer(page, { x: FRAME.width - 1, y: FRAME.height - 1 });
