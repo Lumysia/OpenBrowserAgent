@@ -1,12 +1,7 @@
 import { MousePointerClick } from "lucide-react";
 import { useState } from "react";
 import { resolveAgent } from "../../../src/shared/agents";
-import {
-  INTERVAL_UNITS,
-  TASK_LIMITS,
-  TRIGGER_KINDS,
-  type TaskDevice,
-} from "../../../src/shared/tasks/types";
+import { TASK_LIMITS, type TaskDevice } from "../../../src/shared/tasks/types";
 import type { TaskDraft } from "../../../src/shared/tasks/edit";
 import type { Agent } from "../../../src/shared/types";
 import {
@@ -21,21 +16,19 @@ import {
   SelectValue,
   SettingSwitch,
   Textarea,
-  ToggleGroup,
-  ToggleGroupItem,
 } from "../../../src/ui/components";
-import { useLocale, useMessages } from "../../../src/ui/messages";
+import { useMessages } from "../../../src/ui/messages";
 import { agentDisplayName } from "../../../src/ui/agent-display";
 import { useComposer } from "../sidepanel-providers";
-import { weekdayName } from "./task-display";
+import { ScheduleFields } from "./task-form-schedule";
 import {
+  FORM_KINDS,
   draftFromForm,
   type FormError,
   type TaskForm,
 } from "./task-form-state";
 
 const PART_PAGE = "page";
-const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 export function TaskFormView({
   initial,
@@ -54,7 +47,6 @@ export function TaskFormView({
 }) {
   const t = useMessages();
   const f = t.tasks.form;
-  const locale = useLocale();
   const composer = useComposer();
   const [form, setForm] = useState(initial);
   const [error, setError] = useState<FormError>();
@@ -127,7 +119,7 @@ export function TaskFormView({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {TRIGGER_KINDS.map((kind) => (
+            {FORM_KINDS.map((kind) => (
               <SelectItem key={kind} value={kind}>
                 {t.tasks.kinds[kind]}
               </SelectItem>
@@ -135,79 +127,7 @@ export function TaskFormView({
           </SelectContent>
         </Select>
       </Label>
-      {form.kind === "once" && (
-        <Label>
-          {f.at}
-          <Input
-            name="at"
-            type="datetime-local"
-            value={form.at}
-            onChange={(event) => set({ at: event.target.value })}
-          />
-        </Label>
-      )}
-      {form.kind === "interval" && (
-        <div className="task-form-row">
-          <Label>
-            {f.every}
-            <Input
-              name="every"
-              type="number"
-              min={1}
-              max={TASK_LIMITS.maxIntervalCount}
-              value={form.every}
-              onChange={(event) => set({ every: event.target.value })}
-            />
-          </Label>
-          <Label>
-            {f.unit}
-            <Select
-              value={form.unit}
-              onValueChange={(unit) => set({ unit: unit as TaskForm["unit"] })}
-            >
-              <SelectTrigger aria-label={f.unit}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {INTERVAL_UNITS.map((unit) => (
-                  <SelectItem key={unit} value={unit}>
-                    {t.tasks.unitNames[unit]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Label>
-        </div>
-      )}
-      {(form.kind === "daily" || form.kind === "weekly") && (
-        <Label>
-          {f.time}
-          <Input
-            name="time"
-            type="time"
-            value={form.time}
-            onChange={(event) => set({ time: event.target.value })}
-          />
-        </Label>
-      )}
-      {form.kind === "weekly" && (
-        <div className="stack">
-          <span className="settings-field-heading">{f.days}</span>
-          <ToggleGroup
-            type="multiple"
-            size="sm"
-            aria-label={f.days}
-            value={form.days}
-            onValueChange={(days) => days.length && set({ days })}
-          >
-            {WEEK.map((day) => (
-              <ToggleGroupItem key={day} value={String(day)}>
-                {weekdayName(locale, day)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-      )}
+      <ScheduleFields form={form} set={set} />
       {form.kind === "watch" && (
         <>
           <Label>

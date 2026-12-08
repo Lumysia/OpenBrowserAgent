@@ -13,18 +13,15 @@ import {
   plannedRunAt,
   type RunContext,
 } from "../../shared/tasks/lifecycle";
-import { normalizeTrigger, taskState } from "../../shared/tasks/normalize";
-import { MINUTE_MS } from "../../shared/tasks/schedule";
+import { taskState } from "../../shared/tasks/normalize";
+import { scheduleEnded } from "../../shared/tasks/schedule";
 import { loadRunContext } from "../../shared/tasks/run-context";
-import {
-  TRIGGER_FIELDS,
-  type ScheduledTask,
-  type TaskState,
-} from "../../shared/tasks/types";
+import { type ScheduledTask, type TaskState } from "../../shared/tasks/types";
 import { cutText } from "../../shared/text-limit";
 import { trimmedString } from "../../shared/values";
 import type { Agent } from "../../shared/types";
 import { resumeTask, startTaskRun } from "../tasks/scheduler";
+import { triggerFromInput } from "./task-trigger-input";
 
 const RECENT_RUNS = 10;
 
@@ -54,8 +51,7 @@ function statusText(
   if (reason) return STATUS[reason] ?? reason;
   if (state.modelOutage)
     return `waiting for the AI provider (${state.modelOutage.failure.kind}); runs are skipped until it works, the task is not paused`;
-  if (task.trigger.kind === "once" && state.lastRunAt !== undefined)
-    return "done";
+  if (scheduleEnded(task, state)) return "done";
   return "scheduled";
 }
 
@@ -121,53 +117,6 @@ function namedAgent(agents: Agent[], value: unknown) {
   );
 }
 
-function triggerFrom(
-  input: Input,
-  current?: ScheduledTask["trigger"],
-): { trigger?: ScheduledTask["trigger"]; error?: string } {
-  const relative = relativeAt(input, current);
-  if (relative.error) return relative;
-  const given = TRIGGER_FIELDS.filter((field) => input[field] !== undefined);
-  if (!given.length && relative.at === undefined) return {};
-  const fields: Input = Object.fromEntries(
-    given.map((field) => [field, input[field]]),
-  );
-  if (relative.at !== undefined) fields.at = relative.at;
-  else if (fields.at !== undefined) {
-    const at = Date.parse(trimmedString(fields.at));
-    if (!Number.isFinite(at))
-      return {
-        error: "at must be a local date and time such as 2026-05-01T09:00.",
-      };
-    fields.at = at;
-  }
-  const base = !fields.kind || fields.kind === current?.kind ? current : {};
-  const trigger = normalizeTrigger({ ...base, ...fields });
-  if (!trigger || trigger.kind === "unknown")
-    return {
-      error:
-        (fields.kind ?? current?.kind) === "watch"
-          ? "url must be an http(s) page address."
-          : "Give a valid schedule: kind and its fields.",
-    };
-  return { trigger };
-}
-
-function relativeAt(
-  input: Input,
-  current?: ScheduledTask["trigger"],
-): { at?: number; error?: string } {
-  if (input.inMinutes === undefined) return {};
-  if (input.at !== undefined)
-    return { error: "Give at or inMinutes, not both." };
-  if ((input.kind ?? current?.kind) !== "once")
-    return { error: "inMinutes is only for kind once." };
-  const minutes = input.inMinutes;
-  if (typeof minutes !== "number" || !(minutes > 0))
-    return { error: "inMinutes must be a number of minutes above 0." };
-  return { at: Date.now() + minutes * MINUTE_MS };
-}
-
 function changeNote(task: ScheduledTask) {
   return task.readOnly
     ? "Runs only look (read, search, report); they cannot click, type or change anything."
@@ -209,7 +158,7 @@ export async function createTaskAction(
   const prompt = trimmedString(input.prompt);
   if (!prompt) return { error: "prompt is required." };
   if (!input.kind) return { error: "kind is required." };
-  const { trigger, error } = triggerFrom(input);
+  const { trigger, error } = triggerFromInput(input);
   if (!trigger) return { error: error || "Give a valid schedule." };
   const task = await createTask({
     title:
@@ -244,7 +193,7 @@ export async function updateTaskAction(input: Input): Promise<Outcome> {
   }
   if (typeof input.enabled === "boolean") patch.enabled = input.enabled;
   if (typeof input.readOnly === "boolean") patch.readOnly = input.readOnly;
-  const { trigger, error } = triggerFrom(input, task.trigger);
+  const { trigger, error } = triggerFromInput(input, task.trigger);
   if (error) return { error };
   if (trigger) patch.trigger = trigger;
   if (!Object.keys(patch).length)

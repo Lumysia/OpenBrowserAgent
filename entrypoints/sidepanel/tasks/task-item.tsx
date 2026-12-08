@@ -105,7 +105,9 @@ export function TaskItem({
           )}
           <strong>{task.title || t.tasks.untitled}</strong>
         </span>
-        <small>{scheduleText(t, task.trigger)}</small>
+        <small className="history-item-wrap">
+          {scheduleText(t, task.trigger)}
+        </small>
         {resultLine && <small className="task-result">{resultLine}</small>}
         {nextLine && <small>{nextLine}</small>}
       </Button>

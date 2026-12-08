@@ -12,7 +12,7 @@ import { localIsoTime } from "../src/shared/local-time";
 import { approveTask, discardTask } from "../src/shared/tasks/edit";
 import { idleReason } from "../src/shared/tasks/lifecycle";
 import { loadRunContext } from "../src/shared/tasks/run-context";
-import type { ScheduledTask } from "../src/shared/tasks/types";
+import type { RepeatTrigger, ScheduledTask } from "../src/shared/tasks/types";
 import { badgeCount } from "../src/background/tasks/notify";
 import { armTasks, runTask } from "../src/background/tasks/scheduler";
 import { createToolSet, readingTool } from "../src/background/tools/registry";
@@ -282,4 +282,50 @@ test("the task tool belongs to the tasks group: Browse has it, Ask does not, tas
   assert.ok(names(AGENT).includes(TOOL_NAME.tasks));
   assert.ok(!names(RETIRED_ASK_AGENT).includes(TOOL_NAME.tasks));
   assert.ok(!names(DEFAULT_AGENT, true).includes(TOOL_NAME.tasks));
+});
+
+test("the tool makes several times a day, monthly, an end date and a run count", async () => {
+  await schedulerEnv({ tasks: [] });
+  const created = await call({
+    action: "create",
+    prompt: "Check the queue",
+    kind: "weekly",
+    days: [1, 2, 3, 4, 5],
+    times: ["09:00", "18:00"],
+    until: "2030-01-31",
+  });
+  const id = String(created.taskId);
+  const { task: made } = await stored(id);
+  const trigger = made.trigger as RepeatTrigger;
+  assert.equal(trigger.kind, "repeat");
+  assert.deepEqual(trigger.times, ["09:00", "18:00"]);
+  assert.equal(trigger.until, new Date(2030, 1, 1).getTime() - 1);
+  assert.match(String(created.schedule), /^every week on days 1, 2, 3, 4, 5/);
+  await call({ action: "update", id, title: "Queue" });
+  assert.deepEqual((await stored(id)).task.trigger, trigger);
+  await call({ action: "update", id, until: "", count: 10 });
+  const counted = (await stored(id)).task.trigger as RepeatTrigger;
+  assert.equal(counted.until, undefined);
+  assert.equal(counted.count, 10);
+  await call({ action: "update", id, count: 0, times: ["09:00"] });
+  assert.deepEqual((await stored(id)).task.trigger, {
+    kind: "weekly",
+    time: "09:00",
+    days: [1, 2, 3, 4, 5],
+  });
+  const monthly = await call({
+    action: "update",
+    id,
+    kind: "monthly",
+    monthDays: [-1],
+    time: "08:00",
+  });
+  assert.match(
+    String(monthly.schedule),
+    /^every month on days of the month -1/,
+  );
+  assert.match(
+    String((await call({ action: "update", id, until: "soon" })).error),
+    /until must be/,
+  );
 });

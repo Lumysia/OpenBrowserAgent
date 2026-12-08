@@ -5,22 +5,40 @@ import {
   watchableUrl,
 } from "../../../src/shared/tasks/normalize";
 import {
+  SCHEDULE_KINDS,
+  compileSchedule,
+  scheduleSpecOf,
+  type ScheduleKind,
+  type ScheduleSpec,
+} from "../../../src/shared/tasks/schedule-spec";
+import { endOfLocalDay } from "../../../src/shared/tasks/clock";
+import {
   TASK_LIMITS,
   isKnownTrigger,
   type IntervalUnit,
   type ScheduledTask,
-  type TriggerKind,
 } from "../../../src/shared/tasks/types";
+
+export const FORM_KINDS = [...SCHEDULE_KINDS, "watch"] as const;
+export type FormKind = (typeof FORM_KINDS)[number];
+
+export const SCHEDULE_ENDS = ["never", "until", "count"] as const;
+export type ScheduleEnd = (typeof SCHEDULE_ENDS)[number];
 
 export type TaskForm = {
   title: string;
   prompt: string;
-  kind: TriggerKind;
+  kind: FormKind;
   at: string;
   every: string;
   unit: IntervalUnit;
-  time: string;
+  period: number;
+  times: string[];
   days: string[];
+  monthDays: string[];
+  ends: ScheduleEnd;
+  until: string;
+  count: string;
   url: string;
   selector: string;
   everyMinutes: string;
@@ -31,9 +49,22 @@ export type TaskForm = {
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
+export function localDate(value: number) {
+  const date = new Date(value);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export function localDateTime(value: number) {
   const date = new Date(value);
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${localDate(value)}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const DEFAULT_RUN_COUNT = 5;
+const DEFAULT_END_DAYS = 30;
+
+function endsOf(spec: ScheduleSpec | undefined): ScheduleEnd {
+  if (spec?.count !== undefined) return "count";
+  return spec?.until !== undefined ? "until" : "never";
 }
 
 function nextHour(now: number) {
@@ -49,20 +80,24 @@ export function formFor(
 ): TaskForm {
   const source = task ?? draft;
   const trigger = source?.trigger;
+  const known = trigger && isKnownTrigger(trigger) ? trigger : undefined;
+  const spec = known && scheduleSpecOf(known);
   return {
     title: source?.title ?? "",
     prompt: source?.prompt ?? "",
-    kind: trigger && isKnownTrigger(trigger) ? trigger.kind : "daily",
-    at: localDateTime(
-      trigger?.kind === "once" ? trigger.at : nextHour(defaults.now),
+    kind: spec?.kind ?? (known?.kind === "watch" ? "watch" : "daily"),
+    at: localDateTime(spec?.at ?? nextHour(defaults.now)),
+    every: String(spec?.every ?? 1),
+    unit: spec?.unit ?? "hours",
+    period: spec?.period ?? 1,
+    times: spec?.times ?? ["09:00"],
+    days: (spec?.days ?? [1]).map(String),
+    monthDays: (spec?.monthDays ?? [1]).map(String),
+    ends: endsOf(spec),
+    until: localDate(
+      spec?.until ?? defaults.now + DEFAULT_END_DAYS * 86_400_000,
     ),
-    every: String(trigger?.kind === "interval" ? trigger.every : 1),
-    unit: trigger?.kind === "interval" ? trigger.unit : "hours",
-    time:
-      trigger?.kind === "daily" || trigger?.kind === "weekly"
-        ? trigger.time
-        : "09:00",
-    days: (trigger?.kind === "weekly" ? trigger.days : [1]).map(String),
+    count: String(spec?.count ?? DEFAULT_RUN_COUNT),
     url: trigger?.kind === "watch" ? trigger.url : (defaults.url ?? ""),
     selector: trigger?.kind === "watch" ? (trigger.selector ?? "") : "",
     everyMinutes: String(
@@ -76,7 +111,42 @@ export function formFor(
   };
 }
 
-export type FormError = "invalidPrompt" | "invalidUrl" | "invalidAt";
+export type FormError =
+  "invalidPrompt" | "invalidUrl" | "invalidAt" | "invalidUntil";
+
+export function isScheduleKind(kind: FormKind): kind is ScheduleKind {
+  return kind !== "watch";
+}
+
+function scheduleOf(form: TaskForm, now: number): ScheduleSpec {
+  const until = Date.parse(`${form.until}T00:00`);
+  return {
+    kind: form.kind as ScheduleKind,
+    at: Date.parse(form.at),
+    every: Number(form.every),
+    unit: form.unit,
+    period: form.period,
+    times: form.times,
+    days: form.days.map(Number),
+    monthDays: form.monthDays.map(Number),
+    ...(form.ends === "until" && Number.isFinite(until)
+      ? { until: endOfLocalDay(until) }
+      : {}),
+    ...(form.ends === "count" ? { count: Number(form.count) || 1 } : {}),
+    start: now,
+  };
+}
+
+function formTrigger(form: TaskForm, now: number) {
+  if (!isScheduleKind(form.kind))
+    return normalizeTrigger({
+      kind: form.kind,
+      url: form.url,
+      selector: form.selector,
+      everyMinutes: form.everyMinutes,
+    });
+  return compileSchedule(scheduleOf(form, now), now);
+}
 
 export function draftFromForm(
   form: TaskForm,
@@ -85,20 +155,17 @@ export function draftFromForm(
   if (!prompt) return { error: "invalidPrompt" };
   if (form.kind === "watch" && !watchableUrl(form.url))
     return { error: "invalidUrl" };
-  const at = Date.parse(form.at);
-  if (form.kind === "once" && !Number.isFinite(at))
+  if (form.kind === "once" && !Number.isFinite(Date.parse(form.at)))
     return { error: "invalidAt" };
-  const trigger = normalizeTrigger({
-    kind: form.kind,
-    at,
-    every: form.every,
-    unit: form.unit,
-    time: form.time,
-    days: form.days.map(Number),
-    url: form.url,
-    selector: form.selector,
-    everyMinutes: form.everyMinutes,
-  });
+  const now = Date.now();
+  if (
+    isScheduleKind(form.kind) &&
+    form.kind !== "once" &&
+    form.ends === "until" &&
+    !(endOfLocalDay(Date.parse(`${form.until}T00:00`)) > now)
+  )
+    return { error: "invalidUntil" };
+  const trigger = formTrigger(form, now);
   if (!trigger)
     return { error: form.kind === "watch" ? "invalidUrl" : "invalidAt" };
   return {
