@@ -57,7 +57,7 @@ test("the form saves several times, a month day and an end, and reads them back"
     ends: "count",
     count: "4",
     scheduleEdited: true,
-    endsEdited: true,
+    endsModeEdited: true,
   });
   assert.ok("draft" in monthly);
   const trigger = monthly.draft.trigger;
@@ -72,7 +72,7 @@ test("the form saves several times, a month day and an end, and reads them back"
       ...base,
       ends: "until",
       until: "2001-01-01",
-      endsEdited: true,
+      endsModeEdited: true,
     }),
     { error: "invalidUntil" },
   );
@@ -113,7 +113,7 @@ test("saving without touching the schedule keeps it exactly; changed times keep 
     ...form,
     ends: "until",
     until: "2030-02-01",
-    endsEdited: true,
+    endsModeEdited: true,
   });
   assert.ok("draft" in dated);
   const ends = dated.draft.trigger as RepeatTrigger;
@@ -121,4 +121,34 @@ test("saving without touching the schedule keeps it exactly; changed times keep 
     [ends.untilDate, ends.until, ends.count],
     ["2030-02-01", undefined, undefined],
   );
+});
+
+test("changing only the run count keeps an end the user never touched", () => {
+  const bounded: ScheduledTask = {
+    ...task,
+    trigger: {
+      kind: "repeat",
+      frequency: "days",
+      interval: 1,
+      times: ["09:00"],
+      start: 5,
+      until: Date.UTC(2030, 0, 1, 14, 15),
+      count: 5,
+    },
+  };
+  const form = formFor(bounded, undefined, defaults);
+  const recounted = draftFromForm({ ...form, count: "6", countEdited: true });
+  assert.ok("draft" in recounted);
+  const trigger = recounted.draft.trigger as RepeatTrigger;
+  assert.deepEqual(
+    [trigger.count, trigger.until],
+    [6, Date.UTC(2030, 0, 1, 14, 15)],
+  );
+  const switched = draftFromForm({
+    ...form,
+    ends: "never",
+    endsModeEdited: true,
+  });
+  assert.ok("draft" in switched);
+  assert.equal(switched.draft.trigger.kind, "daily");
 });

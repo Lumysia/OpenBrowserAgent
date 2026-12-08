@@ -4,7 +4,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { endOfLocalDay } from "../src/shared/tasks/clock";
 import { normalizeTrigger } from "../src/shared/tasks/normalize";
-import { nextRunAt, scheduleEnded } from "../src/shared/tasks/schedule";
+import {
+  nextRunAt,
+  scheduleEnded,
+  waitsForProvider,
+} from "../src/shared/tasks/schedule";
+import type { ReplyFailure } from "../src/shared/reply-failure";
 import {
   compileSchedule,
   sameSchedule,
@@ -19,7 +24,10 @@ import {
 import { getMessages } from "../src/shared/i18n";
 import { approvalOf } from "../src/shared/tasks/approval";
 import { afterRun, plannedRunAt } from "../src/shared/tasks/lifecycle";
-import { scheduleText } from "../entrypoints/sidepanel/tasks/task-display";
+import {
+  scheduleText,
+  taskStatus,
+} from "../entrypoints/sidepanel/tasks/task-display";
 
 const local = (...parts: [number, number, number, number?, number?]) =>
   new Date(
@@ -349,4 +357,21 @@ test("a skipped last slot of a finite schedule ends it instead of running again"
   assert.equal(skipped.lastRunAt, undefined);
   assert.equal(plannedRunAt(task, skipped, context), undefined);
   assert.equal(scheduleEnded(task, skipped), true);
+  const outage = afterRun(
+    task,
+    { ...state, running: { startedAt: slot, attempt: 1 } },
+    {
+      result: { status: "failed", at: slot, chatId: "chat-1" },
+      failed: false,
+      skipped: true,
+      outage: { kind: "quota" } as ReplyFailure,
+    },
+    slot + 1000,
+  ).state;
+  assert.equal(outage.modelOutage?.chatId, "chat-1");
+  assert.equal(waitsForProvider(task, outage), false);
+  assert.equal(
+    taskStatus(getMessages("en-US"), task, outage, context, [])?.label,
+    getMessages("en-US").tasks.status.done,
+  );
 });

@@ -54,7 +54,9 @@ export type TaskForm = {
   count: string;
   original?: KnownTrigger;
   scheduleEdited: boolean;
-  endsEdited: boolean;
+  endsModeEdited: boolean;
+  untilEdited: boolean;
+  countEdited: boolean;
   url: string;
   selector: string;
   everyMinutes: string;
@@ -126,7 +128,9 @@ export function formFor(
     count: String(spec?.count ?? DEFAULT_RUN_COUNT),
     original: known,
     scheduleEdited: false,
-    endsEdited: false,
+    endsModeEdited: false,
+    untilEdited: false,
+    countEdited: false,
     url: trigger?.kind === "watch" ? trigger.url : (defaults.url ?? ""),
     selector: trigger?.kind === "watch" ? (trigger.selector ?? "") : "",
     everyMinutes: String(
@@ -166,13 +170,28 @@ function eventFields(trigger: KnownTrigger | undefined) {
   };
 }
 
+function endsEdited(form: TaskForm) {
+  return form.endsModeEdited || form.untilEdited || form.countEdited;
+}
+
+function untilFromForm(form: TaskForm) {
+  return form.endsModeEdited || form.untilEdited || !form.original;
+}
+
 function boundsFromForm(form: TaskForm): ScheduleBounds {
-  if (!form.endsEdited && form.original)
-    return boundsOf(scheduleSpecOf(form.original));
   const untilDate = calendarDateText(form.until);
+  const until: ScheduleBounds = {
+    until: undefined,
+    untilDate: form.ends === "until" ? untilDate : undefined,
+  };
+  const count: ScheduleBounds = {
+    count: form.ends === "count" ? Number(form.count) || 1 : undefined,
+  };
+  if (form.endsModeEdited || !form.original) return { ...until, ...count };
   return {
-    ...(form.ends === "until" && untilDate ? { untilDate } : {}),
-    ...(form.ends === "count" ? { count: Number(form.count) || 1 } : {}),
+    ...boundsOf(scheduleSpecOf(form.original)),
+    ...(form.untilEdited ? until : {}),
+    ...(form.countEdited ? count : {}),
   };
 }
 
@@ -207,7 +226,7 @@ function formTrigger(form: TaskForm, now: number) {
       selector: form.selector,
       everyMinutes: form.everyMinutes,
     });
-  if (form.original && !form.scheduleEdited && !form.endsEdited)
+  if (form.original && !form.scheduleEdited && !endsEdited(form))
     return form.original;
   return compileSchedule(scheduleOf(form, now), now);
 }
@@ -237,7 +256,7 @@ export function draftFromForm(
     isScheduleKind(form.kind) &&
     form.kind !== "once" &&
     form.ends === "until" &&
-    (form.endsEdited || !form.original) &&
+    untilFromForm(form) &&
     !untilAhead(form.until, now)
   )
     return { error: "invalidUntil" };
