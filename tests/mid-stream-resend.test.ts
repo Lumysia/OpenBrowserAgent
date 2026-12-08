@@ -123,6 +123,7 @@ for (const provider of [
   "openai",
   "openai-responses",
   "anthropic",
+  "gemini",
 ] as ProviderId[]) {
   test(`${provider}: a reply whose connection drops mid-stream is requested again and replaces what it streamed`, async () => {
     const { requests, replies, executed, reply } = await run(

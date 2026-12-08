@@ -44,7 +44,7 @@ import {
   TEXT_ONLY_INSTRUCTION,
 } from "../shared/model-notes";
 import { CONTEXT_POLICY } from "./context/policy";
-import { knownOutputLimit, modelRoute } from "./model-catalog";
+import { knownLimits, knownOutputLimit, modelRoute } from "./model-catalog";
 import { catalogProvider } from "../shared/provider-catalog";
 import type { SignInId } from "../shared/provider-sign-in";
 import { providerRequestKey } from "../shared/sign-in/flows";
@@ -111,6 +111,7 @@ const REQUEST_COMPAT: Partial<Record<Api, object>> = {
 export function piModel(model: ProviderModel): Model<Api> {
   const { api, baseUrl, known, template } = modelRoute(model);
   const source = known ?? template;
+  const limits = knownLimits(model);
   const compat = {
     ...REQUEST_COMPAT[api],
     ...(model.catalog && source?.api === api
@@ -128,9 +129,9 @@ export function piModel(model: ProviderModel): Model<Api> {
     input: known?.input ?? ["text", "image"],
     contextWindow:
       model.contextLength ||
-      known?.contextWindow ||
+      limits?.contextWindow ||
       CONTEXT_POLICY.defaultContextWindow,
-    maxTokens: known?.maxTokens || CONTEXT_POLICY.fallbackOutputTokens,
+    maxTokens: limits?.maxTokens || CONTEXT_POLICY.fallbackOutputTokens,
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     ...(Object.keys(compat).length ? { compat } : {}),
   } as Model<Api>;
@@ -231,7 +232,7 @@ export function createProviderStream(
             ? undefined
             : { [providerAuthHeader(configuration.provider)]: null },
           maxRetries: PROVIDER_RETRIES,
-          fetch: model.api === "google-generative-ai" ? undefined : drops.fetch,
+          fetch: drops.fetch,
           onResponse: (received: ProviderResponse) => {
             response = { status: received.status, headers: received.headers };
           },
