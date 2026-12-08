@@ -106,7 +106,7 @@ export function TasksPanel({
           />
         ) : (
           <>
-            <TaskOutageNotice states={data.states} />
+            <TaskOutageNotice tasks={data.tasks} states={data.states} />
             {!data.loading && !data.tasks.length && (
               <EmptyState
                 variant={EMPTY_STATE_VARIANT.plain}

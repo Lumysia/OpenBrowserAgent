@@ -256,8 +256,8 @@ export function taskStatus(
       t,
       devicePlace(task.deviceId, devices, context.deviceId, now),
     );
-  if (state.modelOutage) return { label: s.modelOutage, tone: "attention" };
   if (scheduleEnded(task, state)) return { label: s.done, tone: "idle" };
+  if (state.modelOutage) return { label: s.modelOutage, tone: "attention" };
   return undefined;
 }
 

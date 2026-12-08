@@ -57,6 +57,10 @@ export function scheduleFrom(task: ScheduledTask, state: TaskState) {
     : { from: task.updatedAt, ran: false };
 }
 
+export function waitsForProvider(task: ScheduledTask, state: TaskState) {
+  return !!state.modelOutage && !scheduleEnded(task, state);
+}
+
 export function scheduleEnded(task: ScheduledTask, state: TaskState) {
   const { trigger } = task;
   if (trigger.kind !== "once" && trigger.kind !== "repeat") return false;
