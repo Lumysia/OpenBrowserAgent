@@ -6,12 +6,17 @@ import {
 } from "../../../src/shared/tasks/normalize";
 import {
   SCHEDULE_KINDS,
+  boundsOf,
   compileSchedule,
   scheduleSpecOf,
+  type ScheduleBounds,
   type ScheduleKind,
   type ScheduleSpec,
 } from "../../../src/shared/tasks/schedule-spec";
-import { endOfLocalDay } from "../../../src/shared/tasks/clock";
+import {
+  calendarDateText,
+  endOfCalendarDate,
+} from "../../../src/shared/tasks/clock";
 import {
   EVENT_LIMITS,
   TASK_EVENTS,
@@ -47,6 +52,9 @@ export type TaskForm = {
   ends: ScheduleEnd;
   until: string;
   count: string;
+  original?: KnownTrigger;
+  scheduleEdited: boolean;
+  endsEdited: boolean;
   url: string;
   selector: string;
   everyMinutes: string;
@@ -76,7 +84,9 @@ const DEFAULT_END_DAYS = 30;
 
 function endsOf(spec: ScheduleSpec | undefined): ScheduleEnd {
   if (spec?.count !== undefined) return "count";
-  return spec?.until !== undefined ? "until" : "never";
+  return spec?.until !== undefined || spec?.untilDate !== undefined
+    ? "until"
+    : "never";
 }
 
 function nextHour(now: number) {
@@ -110,10 +120,13 @@ export function formFor(
     days: (spec?.days ?? [1]).map(String),
     monthDays: (spec?.monthDays ?? [1]).map(String),
     ends: endsOf(spec),
-    until: localDate(
-      spec?.until ?? defaults.now + DEFAULT_END_DAYS * 86_400_000,
-    ),
+    until:
+      spec?.untilDate ??
+      localDate(spec?.until ?? defaults.now + DEFAULT_END_DAYS * 86_400_000),
     count: String(spec?.count ?? DEFAULT_RUN_COUNT),
+    original: known,
+    scheduleEdited: false,
+    endsEdited: false,
     url: trigger?.kind === "watch" ? trigger.url : (defaults.url ?? ""),
     selector: trigger?.kind === "watch" ? (trigger.selector ?? "") : "",
     everyMinutes: String(
@@ -153,8 +166,17 @@ function eventFields(trigger: KnownTrigger | undefined) {
   };
 }
 
+function boundsFromForm(form: TaskForm): ScheduleBounds {
+  if (!form.endsEdited && form.original)
+    return boundsOf(scheduleSpecOf(form.original));
+  const untilDate = calendarDateText(form.until);
+  return {
+    ...(form.ends === "until" && untilDate ? { untilDate } : {}),
+    ...(form.ends === "count" ? { count: Number(form.count) || 1 } : {}),
+  };
+}
+
 function scheduleOf(form: TaskForm, now: number): ScheduleSpec {
-  const until = Date.parse(`${form.until}T00:00`);
   return {
     kind: form.kind as ScheduleKind,
     at: Date.parse(form.at),
@@ -164,10 +186,7 @@ function scheduleOf(form: TaskForm, now: number): ScheduleSpec {
     times: form.times,
     days: form.days.map(Number),
     monthDays: form.monthDays.map(Number),
-    ...(form.ends === "until" && Number.isFinite(until)
-      ? { until: endOfLocalDay(until) }
-      : {}),
-    ...(form.ends === "count" ? { count: Number(form.count) || 1 } : {}),
+    ...boundsFromForm(form),
     start: now,
   };
 }
@@ -188,7 +207,14 @@ function formTrigger(form: TaskForm, now: number) {
       selector: form.selector,
       everyMinutes: form.everyMinutes,
     });
+  if (form.original && !form.scheduleEdited && !form.endsEdited)
+    return form.original;
   return compileSchedule(scheduleOf(form, now), now);
+}
+
+function untilAhead(value: string, now: number) {
+  const date = calendarDateText(value);
+  return !!date && endOfCalendarDate(date) > now;
 }
 
 export function draftFromForm(
@@ -211,7 +237,8 @@ export function draftFromForm(
     isScheduleKind(form.kind) &&
     form.kind !== "once" &&
     form.ends === "until" &&
-    !(endOfLocalDay(Date.parse(`${form.until}T00:00`)) > now)
+    (form.endsEdited || !form.original) &&
+    !untilAhead(form.until, now)
   )
     return { error: "invalidUntil" };
   const trigger = formTrigger(form, now);

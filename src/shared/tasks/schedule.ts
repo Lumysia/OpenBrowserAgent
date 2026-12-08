@@ -48,12 +48,18 @@ export function isRecurring(trigger: TaskTrigger) {
   return trigger.kind !== "once";
 }
 
+export function scheduleFrom(task: ScheduledTask, state: TaskState) {
+  const used = [state.lastRunAt, state.scheduleCursor].filter(
+    (at): at is number => at !== undefined,
+  );
+  return used.length
+    ? { from: Math.max(...used), ran: true }
+    : { from: task.updatedAt, ran: false };
+}
+
 export function scheduleEnded(task: ScheduledTask, state: TaskState) {
   const { trigger } = task;
   if (trigger.kind !== "once" && trigger.kind !== "repeat") return false;
-  const ran = state.lastRunAt !== undefined;
-  return (
-    nextRunAt(trigger, { from: state.lastRunAt ?? task.updatedAt, ran }) ===
-    undefined
-  );
+  if (trigger.kind === "once") return state.lastRunAt !== undefined;
+  return nextRunAt(trigger, scheduleFrom(task, state)) === undefined;
 }

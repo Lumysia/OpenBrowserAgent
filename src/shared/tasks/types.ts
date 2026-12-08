@@ -61,6 +61,7 @@ export const TRIGGER_FIELDS = [
   "monthDays",
   "start",
   "until",
+  "untilDate",
   "count",
   "event",
   "urlPattern",
@@ -92,6 +93,7 @@ export type RepeatTrigger = {
   monthDays?: number[];
   start: number;
   until?: number;
+  untilDate?: string;
   count?: number;
 };
 
@@ -173,6 +175,7 @@ export type TaskApproval = {
 export type TaskState = {
   nextRunAt?: number;
   lastRunAt?: number;
+  scheduleCursor?: number;
   running?: { chatId?: string; startedAt: number; attempt: number };
   retrying?: boolean;
   lastResult?: TaskResult;

@@ -105,6 +105,7 @@ export async function moveTaskHere(id: string) {
 const RESTART = {
   nextRunAt: undefined,
   lastRunAt: undefined,
+  scheduleCursor: undefined,
   baseline: undefined,
   conditionMet: undefined,
   events: undefined,
@@ -200,8 +201,14 @@ function describeRepeat(trigger: RepeatTrigger) {
       ? ` on days of the month ${trigger.monthDays.join(", ")} (-1 = last day)`
       : "";
   const at = trigger.times ? ` at ${trigger.times.join(", ")} local time` : "";
-  const until =
-    trigger.until !== undefined ? `, until ${localIsoTime(trigger.until)}` : "";
+  const until = [
+    ...(trigger.untilDate
+      ? [`, until the end of ${trigger.untilDate} local time`]
+      : []),
+    ...(trigger.until !== undefined
+      ? [`, until ${localIsoTime(trigger.until)}`]
+      : []),
+  ].join("");
   const count =
     trigger.count !== undefined
       ? `, ${trigger.count} runs in all counted from ${localIsoTime(trigger.start)}`

@@ -52,3 +52,22 @@ export function daysBetween(from: Date, to: Date) {
 export function endOfLocalDay(at: number) {
   return localDay(at, 1).getTime() - 1;
 }
+
+const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function calendarDateText(value: string) {
+  const match = CALENDAR_DATE.exec(value.trim());
+  if (!match) return undefined;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+    ? match[0]
+    : undefined;
+}
+
+export function endOfCalendarDate(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day + 1).getTime() - 1;
+}

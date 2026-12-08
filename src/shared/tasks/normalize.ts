@@ -8,7 +8,7 @@ import {
   oneOf,
   trimmedString,
 } from "../values";
-import { DEFAULT_CLOCK_TIME, clockTimeText } from "./clock";
+import { DEFAULT_CLOCK_TIME, calendarDateText, clockTimeText } from "./clock";
 import {
   isTaskEventKind,
   normalizeEventRuns,
@@ -76,8 +76,9 @@ function repeatTrigger(
 ): RepeatTrigger | undefined {
   const start = finiteNumber(value.start);
   if (start === undefined) return undefined;
-  const frequency = oneOf(REPEAT_FREQUENCIES, value.frequency, "days");
+  const frequency = value.frequency as RepeatTrigger["frequency"];
   const until = finiteNumber(value.until);
+  const untilDate = calendarDateText(trimmedString(value.untilDate));
   const count =
     value.count === undefined
       ? undefined
@@ -110,6 +111,7 @@ function repeatTrigger(
       : {}),
     start,
     ...(until !== undefined ? { until } : {}),
+    ...(untilDate ? { untilDate } : {}),
     ...(count !== undefined ? { count } : {}),
   };
 }
@@ -125,6 +127,18 @@ export function watchableUrl(value: unknown) {
     return "";
   }
 }
+
+const KNOWN_VARIANT = new Map<
+  unknown,
+  (value: Record<string, unknown>) => boolean
+>([
+  ["event", (value) => isTaskEventKind(value.event)],
+  [
+    "repeat",
+    (value) =>
+      (REPEAT_FREQUENCIES as readonly unknown[]).includes(value.frequency),
+  ],
+]);
 
 export function normalizeTrigger(value: unknown): TaskTrigger | undefined {
   if (!isRecord(value)) return undefined;
@@ -142,8 +156,9 @@ export function normalizeTrigger(value: unknown): TaskTrigger | undefined {
     if (restored) return restored;
   }
   const kind = oneOf(TRIGGER_KINDS, value.kind, "once");
-  if (value.kind === "event" && !isTaskEventKind(value.event))
-    return { ...fields, kind: UNKNOWN_TRIGGER, storedKind: "event" };
+  const knowsVariant = KNOWN_VARIANT.get(value.kind);
+  if (knowsVariant && !knowsVariant(value))
+    return { ...fields, kind: UNKNOWN_TRIGGER, storedKind: String(value.kind) };
   if (value.kind !== kind) {
     const storedKind =
       value.kind === UNKNOWN_TRIGGER
@@ -272,6 +287,7 @@ function normalizeState(value: unknown): TaskState {
   return {
     nextRunAt: finiteNumber(item.nextRunAt),
     lastRunAt: finiteNumber(item.lastRunAt),
+    scheduleCursor: finiteNumber(item.scheduleCursor),
     running: running
       ? {
           chatId: trimmedString(running.chatId) || undefined,

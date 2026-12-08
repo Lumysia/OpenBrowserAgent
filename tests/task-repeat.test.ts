@@ -17,6 +17,8 @@ import {
   type ScheduledTask,
 } from "../src/shared/tasks/types";
 import { getMessages } from "../src/shared/i18n";
+import { approvalOf } from "../src/shared/tasks/approval";
+import { afterRun, plannedRunAt } from "../src/shared/tasks/lifecycle";
 import { scheduleText } from "../entrypoints/sidepanel/tasks/task-display";
 
 const local = (...parts: [number, number, number, number?, number?]) =>
@@ -193,6 +195,7 @@ test("the form and the tool keep the old kinds when they can say it", () => {
     monthDays: [1, 15],
     start: now,
     until: undefined,
+    untilDate: undefined,
     count: undefined,
   });
   assert.ok(sameSchedule(monthly, { ...monthly, start: now + HOUR }));
@@ -267,4 +270,83 @@ test("three or more weekdays in a row read as a range", () => {
     scheduleText(t, { kind: "weekly", time: "09:00", days });
   assert.match(text([0, 1, 2, 3, 6]), /^Mon–Wed, Sat, Sun at/);
   assert.match(text([1, 3]), /^Mon, Wed at/);
+});
+
+test("a DST gap moves a time without losing the next real one", () => {
+  const trigger = repeat({
+    frequency: "days",
+    times: ["02:30", "03:00"],
+    start: local(2026, 3, 8),
+    count: 2,
+  });
+  assert.deepEqual(runs(trigger, trigger.start), [
+    local(2026, 3, 8, 3),
+    local(2026, 3, 8, 3, 30),
+  ]);
+});
+
+test("an end date is the end of that day where the task runs", () => {
+  const trigger = repeat({
+    frequency: "days",
+    times: ["18:00"],
+    start: local(2026, 5, 1, 12),
+    untilDate: "2026-05-03",
+  });
+  assert.deepEqual(runs(trigger, trigger.start), [
+    local(2026, 5, 1, 18),
+    local(2026, 5, 2, 18),
+    local(2026, 5, 3, 18),
+  ]);
+  assert.equal(
+    repeat({ ...trigger, untilDate: "2026-02-30" }).untilDate,
+    undefined,
+  );
+});
+
+test("a repeat frequency from a newer version is kept and not scheduled", () => {
+  const stored = {
+    kind: "repeat",
+    frequency: "years",
+    interval: 1,
+    times: ["09:00"],
+    start: 1,
+    leapRule: "skip",
+  };
+  const trigger = normalizeTrigger(stored);
+  assert.deepEqual(trigger, {
+    ...stored,
+    kind: "unknown",
+    storedKind: "repeat",
+  });
+  assert.equal(nextRunAt(trigger!, { from: 0, ran: false }), undefined);
+});
+
+test("a skipped last slot of a finite schedule ends it instead of running again", () => {
+  const trigger = repeat({
+    frequency: "days",
+    times: ["09:00"],
+    start: local(2026, 3, 1, 10),
+    count: 1,
+  });
+  const task = {
+    id: "t",
+    trigger,
+    updatedAt: trigger.start,
+    deviceId: "dev",
+    enabled: true,
+  } as ScheduledTask;
+  const context = { deviceId: "dev", allPaused: false };
+  const state = { failures: 0, approved: approvalOf(task, 0) };
+  const slot = local(2026, 3, 2, 9);
+  assert.equal(plannedRunAt(task, state, context), slot);
+  const skipped = afterRun(
+    task,
+    { ...state, running: { startedAt: slot, attempt: 1 } },
+    { result: { status: "failed", at: slot }, failed: false, skipped: true },
+    slot + 1000,
+  ).state;
+  assert.equal(skipped.nextRunAt, undefined);
+  assert.equal(skipped.lastRunAt, undefined);
+  assert.equal(plannedRunAt(task, skipped, context), undefined);
+  assert.equal(scheduleEnded(task, skipped), true);
 });

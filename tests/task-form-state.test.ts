@@ -4,7 +4,7 @@ import {
   draftFromForm,
   formFor,
 } from "../entrypoints/sidepanel/tasks/task-form-state";
-import type { ScheduledTask } from "../src/shared/tasks/types";
+import type { RepeatTrigger, ScheduledTask } from "../src/shared/tasks/types";
 
 const defaults = { agentId: "general-agent", deviceId: "dev", now: 0 };
 
@@ -56,6 +56,8 @@ test("the form saves several times, a month day and an end, and reads them back"
     monthDays: ["15", "-1"],
     ends: "count",
     count: "4",
+    scheduleEdited: true,
+    endsEdited: true,
   });
   assert.ok("draft" in monthly);
   const trigger = monthly.draft.trigger;
@@ -66,10 +68,57 @@ test("the form saves several times, a month day and an end, and reads them back"
     ["monthly", ["09:00", "18:30"], ["15", "-1"], "count", "4"],
   );
   assert.deepEqual(
-    draftFromForm({ ...base, ends: "until", until: "2001-01-01" }),
+    draftFromForm({
+      ...base,
+      ends: "until",
+      until: "2001-01-01",
+      endsEdited: true,
+    }),
     { error: "invalidUntil" },
   );
   const plain = draftFromForm({ ...base, ends: "never" });
   assert.ok("draft" in plain);
   assert.deepEqual(plain.draft.trigger, task.trigger);
+});
+
+test("saving without touching the schedule keeps it exactly; changed times keep the bounds", () => {
+  const exact: ScheduledTask = {
+    ...task,
+    trigger: {
+      kind: "repeat",
+      frequency: "days",
+      interval: 1,
+      times: ["09:00"],
+      start: 5,
+      until: Date.UTC(2030, 0, 1, 14, 15),
+      count: 7,
+    },
+  };
+  const form = { ...formFor(exact, undefined, defaults), title: "Renamed" };
+  const kept = draftFromForm(form);
+  assert.ok("draft" in kept);
+  assert.equal(kept.draft.trigger, exact.trigger);
+  const retimed = draftFromForm({
+    ...form,
+    times: ["09:00", "21:00"],
+    scheduleEdited: true,
+  });
+  assert.ok("draft" in retimed);
+  const trigger = retimed.draft.trigger as RepeatTrigger;
+  assert.deepEqual(
+    [trigger.times, trigger.until, trigger.count],
+    [["09:00", "21:00"], Date.UTC(2030, 0, 1, 14, 15), 7],
+  );
+  const dated = draftFromForm({
+    ...form,
+    ends: "until",
+    until: "2030-02-01",
+    endsEdited: true,
+  });
+  assert.ok("draft" in dated);
+  const ends = dated.draft.trigger as RepeatTrigger;
+  assert.deepEqual(
+    [ends.untilDate, ends.until, ends.count],
+    ["2030-02-01", undefined, undefined],
+  );
 });

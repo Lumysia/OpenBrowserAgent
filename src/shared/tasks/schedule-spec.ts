@@ -27,8 +27,22 @@ export type ScheduleSpec = {
   monthDays?: number[];
   start?: number;
   until?: number;
+  untilDate?: string;
   count?: number;
 };
+
+export type ScheduleBounds = Pick<
+  ScheduleSpec,
+  "until" | "untilDate" | "count"
+>;
+
+export function boundsOf(spec: ScheduleSpec | undefined): ScheduleBounds {
+  return {
+    until: spec?.until,
+    untilDate: spec?.untilDate,
+    count: spec?.count,
+  };
+}
 
 const CALENDAR_FREQUENCY = {
   daily: "days",
@@ -62,7 +76,11 @@ export function scheduleSpecOf(
       return { kind: "weekly", times: [trigger.time], days: trigger.days };
     case "repeat": {
       const kind = KIND_OF_FREQUENCY[trigger.frequency];
-      const ends = { until: trigger.until, count: trigger.count };
+      const ends = {
+        until: trigger.until,
+        untilDate: trigger.untilDate,
+        count: trigger.count,
+      };
       if (kind === "interval")
         return {
           kind,
@@ -87,7 +105,11 @@ export function scheduleSpecOf(
 }
 
 function hasEnd(spec: ScheduleSpec) {
-  return spec.until !== undefined || spec.count !== undefined;
+  return (
+    spec.until !== undefined ||
+    spec.untilDate !== undefined ||
+    spec.count !== undefined
+  );
 }
 
 function plainTrigger(spec: ScheduleSpec, times: string[]) {
@@ -104,7 +126,7 @@ function plainTrigger(spec: ScheduleSpec, times: string[]) {
 
 function repeatTrigger(spec: ScheduleSpec, times: string[], now: number) {
   const start = spec.start ?? now;
-  const ends = { until: spec.until, count: spec.count };
+  const ends = boundsOf(spec);
   if (spec.kind === "interval") {
     const unit = spec.unit ?? "hours";
     return unit === "days"
