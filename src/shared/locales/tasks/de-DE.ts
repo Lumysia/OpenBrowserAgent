@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksDeDE: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "Eine Seite lädt",
+    browserStarted: "Der Browser startet",
+    downloadFinished: "Ein Download ist fertig",
+  },
   title: "Aufgaben",
   untitled: "Unbenannte Aufgabe",
   count: plural({ one: "{count} Aufgabe", other: "{count} Aufgaben" }),
@@ -12,6 +17,7 @@ export const tasksDeDE: TasksLocaleMessages = {
   emptyHint:
     "Lassen Sie den Agenten etwas später, nach Zeitplan oder bei einer Änderung einer Seite erledigen.",
   kinds: {
+    event: "Bei einem Browser-Ereignis",
     once: "Einmal",
     interval: "Wiederholen",
     daily: "Täglich",
@@ -32,6 +38,19 @@ export const tasksDeDE: TasksLocaleMessages = {
     days: "Tage",
   },
   form: {
+    event: "Ereignis",
+    urlPattern: "Seitenadresse",
+    downloadPattern: "Download-Adresse (optional)",
+    patternHint:
+      "* steht für beliebigen Text, etwa shop.example/products/*. Ohne http:// oder https:// passt jedes Schema.",
+    pageTabHint:
+      "Die Ausführung arbeitet im Tab, in dem die Seite geladen wurde; Seiten, die eine Aufgabe selbst öffnet, starten nie eine Aufgabe.",
+    coalesceSeconds: "Ereignisse sammeln für (Sekunden)",
+    maxRunsPerHour: "Höchstens Ausführungen pro Stunde",
+    eventHint:
+      "Ereignisse kurz hintereinander starten eine Ausführung. 0 Ausführungen pro Stunde heißt ohne Grenze.",
+    invalidPattern:
+      "Geben Sie die Seitenadresse ein, auf die reagiert werden soll.",
     title: "Titel",
     prompt: "Was zu tun ist",
     promptPlaceholder:
@@ -78,6 +97,10 @@ export const tasksDeDE: TasksLocaleMessages = {
     invalidUntil: "Wählen Sie ein Enddatum, das noch bevorsteht.",
   },
   schedule: {
+    pageLoaded: "Wenn {pattern} lädt",
+    browserStarted: "Wenn der Browser startet",
+    downloadFinished: "Wenn ein Download fertig ist",
+    downloadFinishedFrom: "Wenn ein Download von {pattern} fertig ist",
     unknown: "Zeitplan aus einer neueren Version",
     once: "Einmal, {time}",
     every: "Alle {amount}",

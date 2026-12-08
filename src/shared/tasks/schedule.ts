@@ -38,6 +38,7 @@ export function nextRunAt(
       return nextRepeatAt(trigger, from);
     case "watch":
       return ran ? from + trigger.everyMinutes * MINUTE_MS : from;
+    case "event":
     case "unknown":
       return undefined;
   }

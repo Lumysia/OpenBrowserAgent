@@ -1,4 +1,5 @@
 import { taskApproved } from "./approval";
+import { eventRunAt, eventsAfter } from "./events";
 import { isRecurring, nextRunAt } from "./schedule";
 import {
   TASK_LIMITS,
@@ -130,11 +131,17 @@ export function afterRun(
         ? TASK_PAUSE.needsUser
         : undefined;
   const ran = { from: now, ran: true };
+  const events =
+    task.trigger.kind === "event"
+      ? eventsAfter(state.events, state.running?.startedAt ?? now)
+      : state.events;
   const nextRunAtValue = pausedBy
     ? undefined
-    : end.failed && task.trigger.kind === "once"
-      ? now + ONCE_RETRY_MS * failures
-      : nextRunAt(task.trigger, ran);
+    : task.trigger.kind === "event"
+      ? eventRunAt(task.trigger, events, state.eventRuns, now)
+      : end.failed && task.trigger.kind === "once"
+        ? now + ONCE_RETRY_MS * failures
+        : nextRunAt(task.trigger, ran);
   const { status } = end.result;
   const verdict = !end.failed && isVerdict(status);
   const notice: Notice | null =
@@ -165,6 +172,7 @@ export function afterRun(
       baseline: verdict ? (end.baseline ?? state.baseline) : state.baseline,
       earlierRuns: rememberRun(state.earlierRuns, end, now),
       modelOutage: undefined,
+      events,
       conditionMet:
         status === TASK_RESULT.met
           ? true

@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksKo: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "페이지 로드 완료",
+    browserStarted: "브라우저 시작",
+    downloadFinished: "다운로드 완료",
+  },
   title: "작업",
   untitled: "제목 없는 작업",
   count: plural({ other: "작업 {count}개" }),
@@ -12,6 +17,7 @@ export const tasksKo: TasksLocaleMessages = {
   emptyHint:
     "에이전트가 나중에, 일정에 따라, 또는 페이지가 바뀔 때 일을 하게 합니다.",
   kinds: {
+    event: "브라우저 이벤트",
     once: "한 번",
     interval: "반복",
     daily: "매일",
@@ -32,6 +38,18 @@ export const tasksKo: TasksLocaleMessages = {
     days: "일",
   },
   form: {
+    event: "이벤트",
+    urlPattern: "페이지 주소",
+    downloadPattern: "다운로드 주소(선택)",
+    patternHint:
+      "*는 아무 텍스트나 뜻합니다(예: shop.example/products/*). http:// 또는 https://를 빼면 모든 스킴과 일치합니다.",
+    pageTabHint:
+      "실행은 페이지가 로드된 탭에서 이루어지며, 작업이 직접 연 페이지는 작업을 시작하지 않습니다.",
+    coalesceSeconds: "이벤트 모으는 시간(초)",
+    maxRunsPerHour: "시간당 최대 실행 횟수",
+    eventHint:
+      "가까운 시각에 온 이벤트는 한 번의 실행으로 묶습니다. 시간당 0회는 제한 없음입니다.",
+    invalidPattern: "반응할 페이지 주소를 입력하세요.",
     title: "제목",
     prompt: "할 일",
     promptPlaceholder: "이 페이지의 뉴스를 확인하고 새 내용을 요약",
@@ -77,6 +95,10 @@ export const tasksKo: TasksLocaleMessages = {
     invalidUntil: "아직 지나지 않은 종료일을 선택하세요.",
   },
   schedule: {
+    pageLoaded: "{pattern} 로드 시",
+    browserStarted: "브라우저 시작 시",
+    downloadFinished: "다운로드 완료 시",
+    downloadFinishedFrom: "{pattern}에서 다운로드 완료 시",
     unknown: "최신 버전의 일정",
     once: "한 번, {time}",
     every: "{amount}마다",

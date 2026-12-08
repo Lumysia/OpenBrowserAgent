@@ -10,6 +10,12 @@ import {
 } from "../values";
 import { DEFAULT_CLOCK_TIME, clockTimeText } from "./clock";
 import {
+  isTaskEventKind,
+  normalizeEventRuns,
+  normalizeEventTrigger,
+  normalizePendingEvents,
+} from "./events";
+import {
   INTERVAL_UNITS,
   LAST_DAY_OF_MONTH,
   REPEAT_FREQUENCIES,
@@ -127,7 +133,17 @@ export function normalizeTrigger(value: unknown): TaskTrigger | undefined {
       ([key]) => !(TRIGGER_FIELDS as readonly string[]).includes(key),
     ),
   );
+  const { storedKind: rewrittenKind, ...fields } = value;
+  if (
+    value.kind === UNKNOWN_TRIGGER &&
+    (TRIGGER_KINDS as readonly unknown[]).includes(rewrittenKind)
+  ) {
+    const restored = normalizeTrigger({ ...fields, kind: rewrittenKind });
+    if (restored) return restored;
+  }
   const kind = oneOf(TRIGGER_KINDS, value.kind, "once");
+  if (value.kind === "event" && !isTaskEventKind(value.event))
+    return { ...fields, kind: UNKNOWN_TRIGGER, storedKind: "event" };
   if (value.kind !== kind) {
     const storedKind =
       value.kind === UNKNOWN_TRIGGER
@@ -187,6 +203,8 @@ function knownTrigger(
         }),
       };
     }
+    case "event":
+      return normalizeEventTrigger(value);
   }
 }
 
@@ -296,6 +314,8 @@ function normalizeState(value: unknown): TaskState {
     earlierRuns: normalizeEarlierRuns(item.earlierRuns),
     conditionMet: item.conditionMet === true || undefined,
     modelOutage: normalizeOutage(item.modelOutage),
+    events: normalizePendingEvents(item.events),
+    eventRuns: normalizeEventRuns(item.eventRuns),
     approved: normalizeApproval(item.approved),
     okNotified: trimmedString(item.okNotified) || undefined,
     tabId: finiteNumber(item.tabId),

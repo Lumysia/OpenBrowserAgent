@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksEsES: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "Se carga una página",
+    browserStarted: "Se inicia el navegador",
+    downloadFinished: "Termina una descarga",
+  },
   title: "Tareas",
   untitled: "Tarea sin título",
   count: plural({ one: "{count} tarea", other: "{count} tareas" }),
@@ -12,6 +17,7 @@ export const tasksEsES: TasksLocaleMessages = {
   emptyHint:
     "Haz que el agente haga algo más tarde, según un horario o cuando cambie una página.",
   kinds: {
+    event: "Con un evento del navegador",
     once: "Una vez",
     interval: "Repetir",
     daily: "Cada día",
@@ -32,6 +38,18 @@ export const tasksEsES: TasksLocaleMessages = {
     days: "días",
   },
   form: {
+    event: "Evento",
+    urlPattern: "Dirección de la página",
+    downloadPattern: "Dirección de la descarga (opcional)",
+    patternHint:
+      "* equivale a cualquier texto, como en shop.example/products/*. Sin http:// ni https://, vale cualquier esquema.",
+    pageTabHint:
+      "La ejecución trabaja en la pestaña donde se cargó la página; las páginas que abre una tarea nunca inician una tarea.",
+    coalesceSeconds: "Agrupar eventos durante (segundos)",
+    maxRunsPerHour: "Ejecuciones por hora, como máximo",
+    eventHint:
+      "Los eventos muy seguidos inician una sola ejecución. 0 ejecuciones por hora significa sin límite.",
+    invalidPattern: "Escribe la dirección de la página a la que reaccionar.",
     title: "Título",
     prompt: "Qué hacer",
     promptPlaceholder:
@@ -78,6 +96,10 @@ export const tasksEsES: TasksLocaleMessages = {
     invalidUntil: "Elige una fecha de fin que aún no haya pasado.",
   },
   schedule: {
+    pageLoaded: "Cuando se carga {pattern}",
+    browserStarted: "Al iniciar el navegador",
+    downloadFinished: "Cuando termina una descarga",
+    downloadFinishedFrom: "Cuando termina una descarga de {pattern}",
     unknown: "Programación de una versión más reciente",
     once: "Una vez, {time}",
     every: "Cada {amount}",

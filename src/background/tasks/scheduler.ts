@@ -13,6 +13,7 @@ import {
   type RunContext,
   type RunEnd,
 } from "../../shared/tasks/lifecycle";
+import { recentEventRuns } from "../../shared/tasks/events";
 import { taskState } from "../../shared/tasks/normalize";
 import { loadRunContext } from "../../shared/tasks/run-context";
 import { TASK_RESULT, type ScheduledTask } from "../../shared/tasks/types";
@@ -30,6 +31,7 @@ import {
   updateTaskBadge,
 } from "./notify";
 import { approvalsOf, goneStates, noticeTasksAwaitingOk } from "./approvals";
+import { listenTaskEvents, recordTaskEvent } from "./event-triggers";
 import { taskRunner } from "./runner";
 import { closeAgentTabs } from "../agent-tabs";
 import { closeTaskTab } from "./watch-page";
@@ -134,10 +136,19 @@ async function runQueued(taskId: string, manual: boolean) {
   if (!found) return false;
   const { task, state } = found;
   const attempt = nextAttempt(state);
+  const startedAt = Date.now();
   await updateTaskState(taskId, (current) => ({
     ...current,
     retrying: undefined,
-    running: { startedAt: Date.now(), attempt },
+    running: { startedAt, attempt },
+    ...(task.trigger.kind === "event" && !manual
+      ? {
+          eventRuns: [
+            ...recentEventRuns(current.eventRuns, startedAt),
+            startedAt,
+          ],
+        }
+      : {}),
   }));
   const hooks = {
     onChat: (chatId: string) =>
@@ -153,7 +164,9 @@ async function runQueued(taskId: string, manual: boolean) {
     end =
       task.trigger.kind === "watch"
         ? await taskRunner.runWatch(task, state, hooks)
-        : await taskRunner.runTimeTask(task, state, hooks);
+        : task.trigger.kind === "event"
+          ? await taskRunner.runEventTask(task, state, hooks)
+          : await taskRunner.runTimeTask(task, state, hooks);
   } catch (error) {
     end = {
       failed: true,
@@ -318,6 +331,15 @@ export function setupTasks() {
       );
   storage.tasks.watch(rearm);
   storage.taskDeviceId.watch(rearm);
+  listenTaskEvents(
+    (event, origin) =>
+      void tasksReady()
+        .then(() => recordTaskEvent(event, origin))
+        .then((matched) => (matched ? armTasks() : undefined))
+        .catch((error: unknown) =>
+          console.warn("Failed to record a task event", error),
+        ),
+  );
   const listDevice = () =>
     void tasksReady()
       .then(() => ensureTaskDevice())

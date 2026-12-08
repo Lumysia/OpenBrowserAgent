@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksPtBR: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "Uma página carrega",
+    browserStarted: "O navegador inicia",
+    downloadFinished: "Um download termina",
+  },
   title: "Tarefas",
   untitled: "Tarefa sem título",
   count: plural({ one: "{count} tarefa", other: "{count} tarefas" }),
@@ -12,6 +17,7 @@ export const tasksPtBR: TasksLocaleMessages = {
   emptyHint:
     "Peça ao agente para fazer algo mais tarde, em uma programação ou quando uma página mudar.",
   kinds: {
+    event: "Em um evento do navegador",
     once: "Uma vez",
     interval: "Repetir",
     daily: "Todo dia",
@@ -32,6 +38,18 @@ export const tasksPtBR: TasksLocaleMessages = {
     days: "dias",
   },
   form: {
+    event: "Evento",
+    urlPattern: "Endereço da página",
+    downloadPattern: "Endereço do download (opcional)",
+    patternHint:
+      "* vale qualquer texto, como em shop.example/products/*. Sem http:// ou https://, qualquer esquema serve.",
+    pageTabHint:
+      "A execução trabalha na aba em que a página carregou; páginas que uma tarefa abre nunca iniciam uma tarefa.",
+    coalesceSeconds: "Agrupar eventos por (segundos)",
+    maxRunsPerHour: "Execuções por hora, no máximo",
+    eventHint:
+      "Eventos muito próximos iniciam uma só execução. 0 execuções por hora significa sem limite.",
+    invalidPattern: "Digite o endereço da página a que reagir.",
     title: "Título",
     prompt: "O que fazer",
     promptPlaceholder:
@@ -78,6 +96,10 @@ export const tasksPtBR: TasksLocaleMessages = {
     invalidUntil: "Escolha uma data final que ainda não passou.",
   },
   schedule: {
+    pageLoaded: "Quando {pattern} carrega",
+    browserStarted: "Quando o navegador inicia",
+    downloadFinished: "Quando um download termina",
+    downloadFinishedFrom: "Quando um download de {pattern} termina",
     unknown: "Agendamento de uma versão mais recente",
     once: "Uma vez, {time}",
     every: "A cada {amount}",
