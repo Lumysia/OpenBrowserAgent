@@ -32,15 +32,14 @@ export function sameDefinition(a: Definition, b: Definition) {
   return sameJson(definitionOf(a), definitionOf(b));
 }
 
-export function restartsSchedule(
+export type ScheduleReset = "none" | "observation" | "schedule";
+
+export function scheduleReset(
   before: Pick<Definition, "prompt" | "trigger"> | undefined,
   after: Pick<Definition, "prompt" | "trigger">,
-) {
-  return (
-    !before ||
-    before.prompt !== after.prompt ||
-    !sameJson(before.trigger, after.trigger)
-  );
+): ScheduleReset {
+  if (!before || !sameJson(before.trigger, after.trigger)) return "schedule";
+  return before.prompt === after.prompt ? "none" : "observation";
 }
 
 export function approvalKey(task: ScheduledTask) {

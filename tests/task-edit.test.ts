@@ -68,7 +68,7 @@ test("saving a watch unchanged keeps its baseline and writes nothing", async () 
   assert.equal(after.state.nextRunAt, 20);
 });
 
-test("a real change of the trigger or the prompt starts over", async () => {
+test("a new trigger starts over; a new prompt takes a fresh look at the watched page", async () => {
   const task = (await createTask({
     title: "Price",
     prompt: "Tell me when it is below 50",
@@ -89,6 +89,29 @@ test("a real change of the trigger or the prompt starts over", async () => {
   await formSave(after.task, { prompt: "Tell me when it is below 40" });
   after = await stored(task.id);
   assert.equal(after.state.baseline, undefined);
+  assert.equal(after.state.lastRunAt, 10);
+  assert.equal(after.state.nextRunAt, 20);
+});
+
+test("saving a pending synced watch prompt from the form takes a fresh look", async () => {
+  const task = (await createTask({
+    title: "Price",
+    prompt: "Tell me when it is below 50",
+    agentId: "custom",
+    trigger: { kind: "watch", url: "https://shop.test/", everyMinutes: 5 },
+  }))!;
+  const { state } = await stored(task.id);
+  const baseline = await observation("price 60", 1);
+  await storage.taskStates.set({
+    [task.id]: { ...state, lastRunAt: 10, nextRunAt: 20, baseline },
+  });
+  const synced = { ...task, prompt: "Tell me when it is below 40" };
+  await storage.tasks.replace([synced]);
+  await formSave(synced, { readOnly: true });
+  const after = await stored(task.id);
+  assert.equal(after.state.approved?.prompt, "Tell me when it is below 40");
+  assert.equal(after.state.baseline, undefined);
+  assert.equal(after.state.nextRunAt, 20);
 });
 
 test("an edit that makes no valid task is refused and stores nothing", async () => {

@@ -78,6 +78,33 @@ test("allowing a changed trigger drops the old schedule and waiting events", asy
   assert.equal(plannedRunAt(task(), state, here), undefined);
 });
 
+test("allowing a synced change of wording keeps the schedule and waiting events", async () => {
+  const done = task({ trigger: { kind: "once", at: NOW - 60_000 } });
+  await seed(
+    { ...done, id: "t1", prompt: "Summarize my whole day" },
+    { failures: 0, approved: approvalOf(done, NOW), lastRunAt: NOW },
+  );
+  await approveTask("t1");
+  let state = (await storage.taskStates.get()).t1;
+  assert.equal(state.lastRunAt, NOW);
+  const [reworded] = await storage.tasks.get();
+  assert.equal(plannedRunAt(reworded, state, here), undefined);
+
+  const events = {
+    since: NOW,
+    count: 1,
+    recent: [{ kind: "browserStarted" as const, at: NOW }],
+  };
+  await seed(task({ prompt: "Summarize my week" }), {
+    failures: 0,
+    approved: approvalOf(task(), NOW),
+    events,
+  });
+  await approveTask("t1");
+  state = (await storage.taskStates.get()).t1;
+  assert.deepEqual(state.events, events);
+});
+
 test("discarding a synced change restores the allowed look-only setting too", async () => {
   const allowed = task({ readOnly: true });
   await seed(task({ prompt: "Do more", readOnly: undefined }), {
