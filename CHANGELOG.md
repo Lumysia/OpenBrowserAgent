@@ -4,10 +4,37 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
-- Picking a tab with @ in the message box now puts the cursor after the mention straight away, instead of a moment after the text changes.
-- Signed in with a ChatGPT plan, the context size and the reply length limit now follow what the plan's own models allow, instead of the API's figures for the same model, so the context meter and the point where a long chat is shortened match your plan.
-- When Gemini says your quota is used up for the day, or that the model has no free allowance, the notice now says the credit or quota ran out and to check your plan, instead of "try again in a few minutes". Limits per minute still ask you to try again later. A Gemini reply that drops partway is now requested again, as with the other providers.
-- An empty Anthropic credit balance now shows the same "credit or quota has run out" notice as the other providers, instead of the raw error.
+0.4.0 is the fourth public release of OpenBrowserAgent, after 13 test pre-releases. You can now sign in with a ChatGPT or OpenRouter plan instead of an API key, coding agents on your computer can use your browser, tasks can start on browser events, and the agent's steps fold into short lines. The notes of each pre-release are in this file, from 0.4.0-alpha.1 to 0.4.0-alpha.13.
+
+**Status:** the same as 0.3.0. Chrome and other Chromium-based browsers (Edge, Brave, Arc) are the supported target. The Firefox and Safari builds are experimental: they build and pass the shared tests, but they have not been tested on real browsers yet. Safari has no system notifications, so there task results show only on the toolbar button and in the task list.
+
+### Install or update
+
+- **Chrome / Chromium:** unzip `open-browser-agent-0.4.0-chrome.zip`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, and select the unzipped folder. To update, replace the folder's contents and click the reload button on the extension's card.
+- **Firefox (experimental):** `open-browser-agent-0.4.0-firefox.zip`. Load it as a temporary add-on from `about:debugging`.
+- **Safari (experimental):** `open-browser-agent-0.4.0-safari.zip`. It needs Xcode's Safari web extension converter.
+- `open-browser-agent-0.4.0-sources.zip` is the source package for store review.
+
+### Highlights
+
+- **Sign in with your plan.** A ChatGPT plan (Go, Plus, Pro, Business) or OpenRouter can stand in for an API key; the provider's own sign-in page opens in a tab. A ChatGPT sign-in follows you to your other devices when you sync keys, and its context size follows what the plan's own models allow. Adding a provider opens a searchable catalog of about thirty services with their addresses, models and reasoning levels filled in, and a custom endpoint for any OpenAI-, OpenAI Responses-, Anthropic- or Ollama-compatible server. The models you can add come from the provider's own server.
+- **Failed replies say what to do.** A reply that fails says what ran out (a plan's usage, a workspace limit, an account's credit or quota, including Gemini's daily quota and an empty Anthropic balance), or that the key was refused, a rate limit was hit or the server was down, and offers the one action that fixes it: sign in again, retry, open the key field or manage usage. A Gemini reply that drops partway is requested again, as with the other providers.
+- **Coding agents in your browser.** Coding agents on your computer, such as Claude Code, Codex and OpenCode, can use OpenBrowserAgent's browser tools with your tabs and sign-ins. Connect them in Settings → Advanced → **Local agents**, choose for each whether it may act or only read, and stop it from its chat in the side panel. This needs the local execution bridge's connector, version 1.1.0 or later.
+- **Tasks that start on events and remember.** A task can start when a page matching an address loads, when the browser starts or when a download finishes. Schedules can run several times a day or monthly, and end on a date or after a number of runs. Each run sees what the last three found, so it can report only what is new. When your AI provider is out of quota or signed out, tasks wait instead of pausing, and you get one notification for the whole outage.
+- **Skills where you use them.** Pin a skill to the smart bar, the right-click menu or a new chat. Explain, Improve writing, Fix spelling & grammar and Summarize are skills pinned by default. After you record a skill, review it and choose **Save** or **Save and try it now**.
+- **Simpler agents.** One built-in agent, Browse, and a short list of capabilities in place of thirteen tool switches. Each is Allow or Off, and connected tools and commands on this computer can also be **Ask**, which shows the whole call and waits for your answer.
+- **A calmer chat.** Tool steps fold into one line. An answer links the pages it relied on, with one **Sources** row below it. The composer has one chip for the model and its reasoning effort, `@` attaches an open tab, and the message box grows as you type.
+- **A more capable agent.** It sizes what it reads by the model's real context window, works inside embedded frames and rich text editors, reads several pages in one step, tells you plainly when a click did nothing, and starts with shorter instructions and no step countdown.
+
+### Good to know
+
+- **New permission: `favicon`** (Chrome and other Chromium browsers). It shows a site's icon next to a source link, read from the browser's own icon cache. It adds no install warning, because `tabs` and all-sites access already cover it.
+- **Tasks now act by default.** In 0.3.0 a task only read and reported unless you allowed its agent to act on its own. That setting is gone: a task uses its agent's tools the way a chat does, so one that used to only look can now click, type and submit. Turn on **Only look in this task** in a task's form to keep it to reading and reporting.
+- **Your settings and data carry over.** Providers you added keep their keys, models and addresses. Your smart bar model and helper model are now one **Fast model** (the helper model, if you set both). If you used the built-in Ask agent, you keep an agent named Ask that can still only read, and agents you made keep exactly the tools they had.
+- **Sync works as before.** The sync format did not change, so there is nothing to redo and no order to update your devices in. A device still on 0.3.0 keeps a task that starts on an event or uses a new kind of schedule, shows it as needing a newer version and does not run it.
+- You bring your own model provider. Nothing is sent anywhere except the providers, MCP servers, translation engine and sync servers you choose.
+
+Please report problems on the [issue tracker](https://github.com/Lumysia/OpenBrowserAgent/issues).
 
 ## 0.4.0-alpha.13 - 2026-12-08
 

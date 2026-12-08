@@ -13,6 +13,7 @@ export { delay, poll };
 
 export const FRAME = { width: 1280, height: 800 };
 export const PANEL = { width: 440, height: 800, zoom: 0.8 };
+export const SETTINGS = { zoom: 0.85 };
 export const PAGE = { width: 839, height: 800 };
 
 export async function launch(locale) {
@@ -54,6 +55,14 @@ export async function size(page, { width, height }) {
     deviceScaleFactor: 1,
     mobile: false,
   });
+}
+
+export function zoomTab(page, zoom) {
+  return page.call(
+    async (value) =>
+      chrome.tabs.setZoom((await chrome.tabs.getCurrent()).id, value),
+    zoom,
+  );
 }
 
 export async function capture(page, attempts = 2) {
@@ -115,11 +124,7 @@ export async function openPanel(chromium, locale) {
     ),
   );
   await size(panel, PANEL);
-  await panel.call(
-    async (zoom) =>
-      chrome.tabs.setZoom((await chrome.tabs.getCurrent()).id, zoom),
-    PANEL.zoom,
-  );
+  await zoomTab(panel, PANEL.zoom);
   await poll(
     () => panel.call(() => !!document.querySelector(".composer-box textarea")),
     30000,

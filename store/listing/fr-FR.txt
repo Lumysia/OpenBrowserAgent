@@ -6,7 +6,7 @@ CE QUE VOUS POUVEZ FAIRE
 
 • Poser des questions sur une page ou plusieurs onglets : résumés, comparaisons, explications et réponses avec des sources cliquables.
 • Confier du travail dans le navigateur à l’agent, comme remplir des formulaires, rassembler des informations de plusieurs pages ou ranger vos onglets. Il peut aussi faire des captures d’écran et enregistrer des fichiers pour vous.
-• Faites faire une tâche à l’agent plus tard ou selon un planning, ou faites-lui surveiller une page et recevez une notification quand le changement que vous décrivez se produit.
+• Faites faire une tâche à l’agent plus tard, selon un planning ou quand quelque chose se passe dans le navigateur, comme l’ouverture d’une page ou la fin d’un téléchargement, ou faites-lui surveiller une page et recevez une notification quand le changement que vous décrivez se produit. Chaque exécution connaît ce qu’ont trouvé les précédentes et peut ne vous signaler que ce qui est nouveau.
 • Traduire des pages web sans casser leur mise en page, à côté de l’original ou à sa place, et traduire les sous-titres d’une vidéo pendant que vous la regardez. Vous choisissez le moteur : votre modèle d’IA, le traducteur intégré du navigateur s’il en a un, ou un service de traduction en ligne gratuit.
 • Sélectionner du texte sur une page pour des actions rapides, comme l’expliquer, le traduire ou chercher un mot avec le sens qu’il a sur cette page. Vous décidez sur quels sites cela apparaît.
 • Partir de la page elle-même : le menu contextuel du navigateur et le bouton de l’extension dans la barre d’outils mènent à l’agent et aux outils de la page.
@@ -14,15 +14,15 @@ CE QUE VOUS POUVEZ FAIRE
 AGENTS, COMPÉTENCES ET OUTILS
 
 • Créez des agents avec leurs propres instructions, outils et modèle. Les agents peuvent confier du travail à des sous-agents qui s’exécutent en arrière-plan. Pour chaque type d’action, vous choisissez si un agent la fait directement, vous demande d’abord ou n’y touche pas.
-• Les compétences sont des instructions réutilisables : choisissez-en une vous-même, ou laissez l’agent l’utiliser quand une demande s’y prête. Écrivez les vôtres, importez-les ou exportez-les. Ou faites une tâche une fois pendant l’enregistrement, et l’agent en fait une compétence, sans garder ce que vous tapez.
+• Les compétences sont des instructions réutilisables : choisissez-en une vous-même, ou laissez l’agent l’utiliser quand une demande s’y prête. Écrivez les vôtres, importez-les ou exportez-les, et épinglez celles que vous utilisez le plus aux actions rapides, au menu contextuel ou à une nouvelle discussion. Ou faites une tâche une fois pendant l’enregistrement, et l’agent en fait une compétence, sans garder ce que vous tapez.
 • Connectez des serveurs MCP pour donner à l’agent davantage d’outils, comme la recherche sur le Web.
 • Pour des chiffres exacts, l’agent peut écrire du code et l’exécuter dans un bac à sable sur votre appareil, sans accès à Internet.
 • Un pont local facultatif permet à un agent d’exécuter des commandes sur votre ordinateur, seulement après que vous l’avez installé et activé.
-• Par le même pont, laissez les agents de programmation de votre ordinateur, comme Claude Code ou Codex, utiliser votre navigateur : connexion en un clic, lecture seule ou droit d’agir, et arrêt depuis leur discussion.
+• Par le même pont, laissez les agents de programmation qui tournent sur votre ordinateur utiliser votre navigateur : connexion en un clic, lecture seule ou droit d’agir, et arrêt depuis leur discussion.
 
 SYNCHRONISATION ENTRE APPAREILS
 
-• Synchronisez paramètres, agents et compétences via le compte de votre navigateur ou votre propre stockage WebDAV. Si vous le souhaitez, synchronisez aussi vos discussions, fichiers et clés API ; les clés sont chiffrées sur votre appareil avec votre propre phrase secrète.
+• Synchronisez paramètres, agents et compétences via le compte de votre navigateur ou votre propre stockage WebDAV. Si vous le souhaitez, synchronisez aussi vos discussions, fichiers, clés API et connexions par abonnement ; les clés et les connexions sont chiffrées sur votre appareil avec votre propre phrase secrète.
 • Les modifications sont fusionnées élément par élément, si bien que les changements faits sur deux appareils ne s’écrasent pas.
 
 VOUS GARDEZ LE CONTRÔLE

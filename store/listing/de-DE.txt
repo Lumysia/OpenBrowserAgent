@@ -6,7 +6,7 @@ WAS SIE DAMIT TUN KÖNNEN
 
 • Fragen zu einer Seite oder zu mehreren Tabs stellen: Zusammenfassungen, Vergleiche, Erklärungen und Antworten mit anklickbaren Quellen.
 • Browserarbeit an den Agenten abgeben, etwa Formulare ausfüllen, Informationen von mehreren Seiten sammeln oder Tabs aufräumen. Er kann auch Screenshots aufnehmen und Dateien für Sie speichern.
-• Lassen Sie den Agenten eine Aufgabe später oder nach Zeitplan erledigen oder eine Seite beobachten, und erhalten Sie eine Benachrichtigung, wenn die beschriebene Änderung eintritt.
+• Lassen Sie den Agenten eine Aufgabe später, nach Zeitplan oder bei einem Ereignis im Browser erledigen, etwa wenn Sie eine Seite öffnen oder ein Download fertig wird, oder eine Seite beobachten, und erhalten Sie eine Benachrichtigung, wenn die beschriebene Änderung eintritt. Jeder Lauf kennt die Ergebnisse der früheren und kann Ihnen nur das Neue melden.
 • Webseiten übersetzen, ohne ihr Layout zu zerstören, neben dem Original oder an seiner Stelle, und Video-Untertitel beim Ansehen übersetzen. Sie wählen die Übersetzung: Ihr KI-Modell, den integrierten Übersetzer des Browsers, wo vorhanden, oder einen kostenlosen Online-Übersetzungsdienst.
 • Text auf einer Seite markieren und Schnellaktionen nutzen, etwa ihn erklären, übersetzen oder ein Wort mit der Bedeutung nachschlagen, die es auf dieser Seite hat. Sie legen fest, auf welchen Websites das erscheint.
 • Direkt von der Seite aus starten: Das Kontextmenü des Browsers und die Symbolleisten-Schaltfläche der Erweiterung führen zum Agenten und zu den Seitenwerkzeugen.
@@ -14,15 +14,15 @@ WAS SIE DAMIT TUN KÖNNEN
 AGENTEN, SKILLS UND TOOLS
 
 • Erstellen Sie Agenten mit eigenen Anweisungen, Tools und eigenem Modell. Agenten können Arbeit an Subagenten übergeben, die im Hintergrund laufen. Für jede Art von Aktion legen Sie fest, ob ein Agent sie einfach ausführt, vorher nachfragt oder die Finger davon lässt.
-• Skills sind wiederverwendbare Anweisungen: Wählen Sie selbst einen aus oder lassen Sie den Agenten einen verwenden, wenn er zur Anfrage passt. Schreiben Sie eigene und importieren oder exportieren Sie sie. Oder erledigen Sie eine Aufgabe einmal während einer Aufzeichnung, und der Agent macht daraus einen Skill, ohne Ihre Eingaben zu speichern.
+• Skills sind wiederverwendbare Anweisungen: Wählen Sie selbst einen aus oder lassen Sie den Agenten einen verwenden, wenn er zur Anfrage passt. Schreiben Sie eigene, importieren oder exportieren Sie sie und heften Sie oft genutzte Skills an die Schnellaktionen, das Kontextmenü oder einen neuen Chat an. Oder erledigen Sie eine Aufgabe einmal während einer Aufzeichnung, und der Agent macht daraus einen Skill, ohne Ihre Eingaben zu speichern.
 • Verbinden Sie MCP-Server, um dem Agenten weitere Tools zu geben, etwa die Websuche.
 • Für genaue Zahlen kann der Agent Code schreiben und ihn in einer Sandbox auf Ihrem Gerät ausführen, die keinen Internetzugriff hat.
 • Mit einer optionalen lokalen Bridge kann ein Agent Befehle auf Ihrem Computer ausführen – erst, nachdem Sie sie installiert und aktiviert haben.
-• Über dieselbe Bridge können Coding-Agents auf Ihrem Computer, etwa Claude Code oder Codex, Ihren Browser verwenden: mit einem Klick verbinden, „Nur lesen“ oder „Darf handeln“ wählen und im Chat jederzeit stoppen.
+• Über dieselbe Bridge können Coding-Agents, die auf Ihrem Computer laufen, Ihren Browser verwenden: mit einem Klick verbinden, „Nur lesen“ oder „Darf handeln“ wählen und im Chat jederzeit stoppen.
 
 SYNCHRONISIERUNG ÜBER GERÄTE HINWEG
 
-• Synchronisieren Sie Einstellungen, Agenten und Skills über Ihr Browserkonto oder Ihren eigenen WebDAV-Speicher. Auf Wunsch auch Ihre Chats, Dateien und API-Schlüssel; Schlüssel werden auf Ihrem Gerät mit Ihrer eigenen Passphrase verschlüsselt.
+• Synchronisieren Sie Einstellungen, Agenten und Skills über Ihr Browserkonto oder Ihren eigenen WebDAV-Speicher. Auf Wunsch auch Ihre Chats, Dateien, API-Schlüssel und Abo-Anmeldungen; Schlüssel und Anmeldungen werden auf Ihrem Gerät mit Ihrer eigenen Passphrase verschlüsselt.
 • Änderungen werden Eintrag für Eintrag zusammengeführt, sodass sich Bearbeitungen auf zwei Geräten nicht gegenseitig überschreiben.
 
 SIE BEHALTEN DIE KONTROLLE
