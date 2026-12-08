@@ -71,6 +71,7 @@ export const tasksFrFR: TasksLocaleMessages = {
     watch: plural({ other: "Surveille {page} toutes les {count} min" }),
   },
   status: {
+    modelOutage: "En attente du fournisseur d’IA",
     needsOk: "Attend votre accord",
     unsupported: "Nécessite une version plus récente",
     running: "En cours",
@@ -109,9 +110,13 @@ export const tasksFrFR: TasksLocaleMessages = {
     moveHere: "Déplacer vers cet appareil",
   },
   notify: {
+    modelOutage:
+      "Les tâches sautent leurs exécutions jusqu’à son rétablissement ; aucune n’est mise en pause.",
+    modelUnreachable: "Le fournisseur d’IA est indisponible pour le moment.",
     needsOk:
       "Elle ne s’exécute pas sur cet appareil tant que vous ne l’autorisez pas dans la liste des tâches.",
     titlePrefix: {
+      modelOutage: "Les tâches attendent le fournisseur d’IA",
       needsOk: "Une tâche attend votre accord",
       result: "Résultat de tâche",
       met: "Surveillance",

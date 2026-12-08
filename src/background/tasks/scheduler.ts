@@ -1,10 +1,12 @@
 import { getBrowserApi } from "../../shared/browser-api";
+import { deleteChats } from "../../shared/chat-storage";
 import { storage } from "../../shared/storage";
 import { dropTaskStates, updateTaskState } from "../../shared/tasks/edit";
 import {
   afterRun,
   idleReason,
   nextAttempt,
+  outageKnown,
   plannedRunAt,
   recoverInterrupted,
   type Notice,
@@ -175,10 +177,20 @@ async function recordRun(
     return async () => {};
   }
   let notice: Notice | null = null;
+  let replacedChat: string | undefined;
   await storage.taskStates.update((states) => {
     const current = taskState(states, task.id);
     const next = afterRun(task, current, end, Date.now());
-    notice = next.notice;
+    notice =
+      next.notice === "modelOutage" &&
+      end.outage &&
+      outageKnown(states, task.id, end.outage)
+        ? null
+        : next.notice;
+    replacedChat =
+      end.outage && current.modelOutage?.chatId !== end.result.chatId
+        ? current.modelOutage?.chatId
+        : undefined;
     const state =
       manual && !task.enabled
         ? { ...next.state, nextRunAt: undefined }
@@ -186,7 +198,8 @@ async function recordRun(
     return { ...states, [task.id]: state };
   });
   return async () => {
-    if (notice) await notifyTask(task, notice, end.result);
+    if (replacedChat) await deleteChats([replacedChat]);
+    if (notice) await notifyTask(task, notice, end.result, end.outage);
     await armTasks();
   };
 }

@@ -1,4 +1,5 @@
 import { resolveAgent } from "../../shared/agents";
+import type { ReplyFailure } from "../../shared/reply-failure";
 import { storage } from "../../shared/storage";
 import {
   TASK_RESULT,
@@ -36,6 +37,7 @@ export type RunOutcome = {
   answer?: string;
   failed: boolean;
   skipped?: boolean;
+  outage?: ReplyFailure;
 };
 
 export type RunMemory = Pick<TaskState, "baseline" | "earlierRuns">;
@@ -102,6 +104,12 @@ async function runAgent(
         chatId: run.chatId,
         summary: firstLine(run.answer) || firstLine(question),
       },
+    };
+  if (run.error && !run.answer && run.failure)
+    return {
+      ...skippedRun(),
+      outage: run.failure,
+      result: { status: TASK_RESULT.unchanged, at, chatId: run.chatId },
     };
   if (run.error && !run.answer && (await pageUnreachable(tabId)))
     return skippedRun();
@@ -208,5 +216,7 @@ export async function judgeWatch(
     hooks,
     tabId,
   );
-  return outcome.failed ? outcome : { ...outcome, baseline: current };
+  return outcome.failed || outcome.skipped
+    ? outcome
+    : { ...outcome, baseline: current };
 }

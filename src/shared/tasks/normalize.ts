@@ -1,4 +1,5 @@
 import { DEFAULT_AGENT_ID } from "../agents";
+import { normalizeReplyFailure } from "../reply-failure";
 import { cutText } from "../text-limit";
 import {
   clampInt,
@@ -231,6 +232,7 @@ function normalizeState(value: unknown): TaskState {
         : undefined,
     earlierRuns: normalizeEarlierRuns(item.earlierRuns),
     conditionMet: item.conditionMet === true || undefined,
+    modelOutage: normalizeOutage(item.modelOutage),
     approved: normalizeApproval(item.approved),
     okNotified: trimmedString(item.okNotified) || undefined,
     tabId: finiteNumber(item.tabId),
@@ -257,6 +259,18 @@ function normalizeEarlierRuns(value: unknown): EarlierRun[] | undefined {
       : [];
   });
   return runs.length ? runs.slice(0, TASK_LIMITS.earlierRuns) : undefined;
+}
+
+function normalizeOutage(value: unknown): TaskState["modelOutage"] {
+  if (!isRecord(value)) return undefined;
+  const failure = normalizeReplyFailure(value.failure);
+  if (!failure) return undefined;
+  const chatId = trimmedString(value.chatId);
+  return {
+    failure,
+    at: finiteNumber(value.at, 0),
+    ...(chatId ? { chatId } : {}),
+  };
 }
 
 function normalizeApproval(value: unknown): TaskApproval | undefined {

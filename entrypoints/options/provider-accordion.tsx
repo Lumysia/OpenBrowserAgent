@@ -26,7 +26,7 @@ import {
 import {
   providerNameDisplay,
   providerTypeLabel,
-} from "../../src/ui/provider-display";
+} from "../../src/shared/provider-names";
 import { ProviderConnectionFields } from "./provider-connection-fields";
 import { ModelPicker, ModelList } from "./provider-controls";
 import { modelWithProviderLabel, renameProviderDraft } from "./provider-drafts";

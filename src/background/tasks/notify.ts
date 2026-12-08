@@ -1,5 +1,10 @@
 import { getBrowserApi } from "../../shared/browser-api";
-import { getMessages } from "../../shared/i18n";
+import { getMessages, languageOf } from "../../shared/i18n";
+import type { ReplyFailure } from "../../shared/reply-failure";
+import {
+  replyFailureName,
+  replyFailureText,
+} from "../../shared/reply-failure-text";
 import { storage } from "../../shared/storage";
 import { SIDE_PANEL_TASK } from "../../shared/side-panel-handoff";
 import type {
@@ -50,30 +55,50 @@ async function lastFocusedWindowId() {
   )?.id;
 }
 
+async function outageText(failure: ReplyFailure) {
+  const language = await storage.language.get();
+  const messages = getMessages(language);
+  const name = replyFailureName(
+    failure,
+    await storage.provider.get(),
+    messages,
+  );
+  const reason = name
+    ? replyFailureText(failure, name, messages, languageOf(messages))
+    : messages.tasks.notify.modelUnreachable;
+  return `${reason} ${messages.tasks.notify.modelOutage}`;
+}
+
 export async function notifyTask(
   task: ScheduledTask,
   notice: Notice,
   result: TaskResult,
+  outage?: ReplyFailure,
 ) {
   const api = notificationsApi();
   if (!api) return;
   const t = getMessages(await storage.language.get()).tasks;
   const title = task.title || t.untitled;
   const message =
-    notice === "needsOk"
-      ? t.notify.needsOk
-      : notice === "paused"
-        ? t.notify.paused
-        : notice === "needsUser"
-          ? result.summary || t.notify.needsUser
-          : result.summary ||
-            (notice === "met" ? t.notify.conditionMet : t.notify.finished);
+    notice === "modelOutage" && outage
+      ? await outageText(outage)
+      : notice === "needsOk"
+        ? t.notify.needsOk
+        : notice === "paused"
+          ? t.notify.paused
+          : notice === "needsUser"
+            ? result.summary || t.notify.needsUser
+            : result.summary ||
+              (notice === "met" ? t.notify.conditionMet : t.notify.finished);
   const windowId = await lastFocusedWindowId();
   await api
     .create(notificationId(task.id, result.chatId, windowId), {
       type: "basic",
       iconUrl: getBrowserApi().runtime.getURL(ICON_PATH),
-      title: `${t.notify.titlePrefix[notice]} · ${title}`,
+      title:
+        notice === "modelOutage"
+          ? t.notify.titlePrefix[notice]
+          : `${t.notify.titlePrefix[notice]} · ${title}`,
       message,
     })
     .catch((error: unknown) =>

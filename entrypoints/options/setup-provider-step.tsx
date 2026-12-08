@@ -18,11 +18,11 @@ import {
   SelectValue,
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
+import { modelNameDisplay } from "../../src/ui/provider-display";
 import {
-  modelNameDisplay,
   providerNameDisplay,
   providerTypeLabel,
-} from "../../src/ui/provider-display";
+} from "../../src/shared/provider-names";
 import { UI_STATE, stateWhen } from "../../src/ui/ui-state";
 import { ProviderConnectionFields } from "./provider-connection-fields";
 import { modelWithProviderLabel } from "./provider-drafts";

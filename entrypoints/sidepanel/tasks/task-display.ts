@@ -126,6 +126,7 @@ export function taskStatus(
       t,
       devicePlace(task.deviceId, devices, context.deviceId, now),
     );
+  if (state.modelOutage) return { label: s.modelOutage, tone: "attention" };
   if (task.trigger.kind === "once" && state.lastRunAt !== undefined)
     return { label: s.done, tone: "idle" };
   return undefined;

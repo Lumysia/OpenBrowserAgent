@@ -15,6 +15,7 @@ import { useMessages } from "../../../src/ui/messages";
 import { formFor } from "./task-form-state";
 import { TaskFormView } from "./task-form";
 import { TaskItem } from "./task-item";
+import { TaskOutageNotice } from "./task-outage-notice";
 import { useTasks } from "./use-tasks";
 
 type Editing = { id?: string; draft?: Partial<TaskDraft> } | undefined;
@@ -105,6 +106,7 @@ export function TasksPanel({
           />
         ) : (
           <>
+            <TaskOutageNotice states={data.states} />
             {!data.loading && !data.tasks.length && (
               <EmptyState
                 variant={EMPTY_STATE_VARIANT.plain}

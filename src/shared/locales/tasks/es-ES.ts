@@ -71,6 +71,7 @@ export const tasksEsES: TasksLocaleMessages = {
     watch: plural({ other: "Vigila {page} cada {count} min" }),
   },
   status: {
+    modelOutage: "Esperando al proveedor de IA",
     needsOk: "Necesita tu aprobación",
     unsupported: "Necesita una versión más reciente",
     running: "En curso",
@@ -109,9 +110,13 @@ export const tasksEsES: TasksLocaleMessages = {
     moveHere: "Mover a este dispositivo",
   },
   notify: {
+    modelOutage:
+      "Las tareas omiten sus ejecuciones hasta que vuelva a funcionar; ninguna se pausa.",
+    modelUnreachable: "El proveedor de IA no está disponible ahora.",
     needsOk:
       "No se ejecuta en este dispositivo hasta que la permitas en la lista de tareas.",
     titlePrefix: {
+      modelOutage: "Las tareas esperan al proveedor de IA",
       needsOk: "La tarea necesita tu aprobación",
       result: "Resultado de tarea",
       met: "Vigilancia",

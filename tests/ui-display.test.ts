@@ -16,10 +16,8 @@ import {
 } from "../src/shared/workspace-errors";
 import { workspaceErrorText } from "../entrypoints/options/workspace-error-text";
 import { mcpServerDescription } from "../src/ui/mcp-display";
-import {
-  modelNameDisplay,
-  providerNameDisplay,
-} from "../src/ui/provider-display";
+import { modelNameDisplay } from "../src/ui/provider-display";
+import { providerNameDisplay } from "../src/shared/provider-names";
 
 const zh = getMessages("zh-CN");
 getMessages("en-US");

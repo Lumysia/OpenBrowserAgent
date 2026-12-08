@@ -71,6 +71,7 @@ export const tasksDeDE: TasksLocaleMessages = {
     watch: plural({ other: "Beobachtet {page} alle {count} Min." }),
   },
   status: {
+    modelOutage: "Wartet auf den KI-Anbieter",
     needsOk: "Braucht Ihr OK",
     unsupported: "Braucht eine neuere Version",
     running: "Läuft",
@@ -109,9 +110,13 @@ export const tasksDeDE: TasksLocaleMessages = {
     moveHere: "Auf dieses Gerät verschieben",
   },
   notify: {
+    modelOutage:
+      "Aufgaben überspringen ihre Ausführungen, bis er wieder funktioniert; keine wird pausiert.",
+    modelUnreachable: "Der KI-Anbieter ist gerade nicht nutzbar.",
     needsOk:
       "Sie läuft auf diesem Gerät erst, wenn Sie sie in der Aufgabenliste erlauben.",
     titlePrefix: {
+      modelOutage: "Aufgaben warten auf den KI-Anbieter",
       needsOk: "Aufgabe braucht Ihr OK",
       result: "Aufgabenergebnis",
       met: "Beobachtung",

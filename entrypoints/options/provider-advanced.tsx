@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../src/ui/components";
-import { providerTypeLabel } from "../../src/ui/provider-display";
+import { providerTypeLabel } from "../../src/shared/provider-names";
 import { ProviderBaseUrl } from "./provider-base-url";
 import { ProviderThinkingSwitch } from "./provider-thinking-switch";
 

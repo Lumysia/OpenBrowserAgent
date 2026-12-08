@@ -10,13 +10,16 @@ import {
   Scissors,
 } from "lucide-react";
 import { providerOptionsHash } from "../../src/shared/config";
-import { formatUpcomingTime } from "../../src/shared/format";
 import { signInDefinition } from "../../src/shared/provider-sign-in";
 import {
   REPLY_FAILURE,
   type ReplyFailure,
 } from "../../src/shared/reply-failure";
 import { QUOTA_SCOPE } from "../../src/shared/quota-error";
+import {
+  replyFailureName,
+  replyFailureText,
+} from "../../src/shared/reply-failure-text";
 import { RUN_STOP_REASON, type replyCutOff } from "../../src/shared/run-stop";
 import { signInProvider } from "../../src/shared/sign-in/flows";
 import { SignInCancelled } from "../../src/shared/sign-in/redirect";
@@ -25,12 +28,7 @@ import {
   openOrFocusOptions,
   openOrFocusUrl,
 } from "../../src/shared/tab-navigation";
-import { formatMessage } from "../../src/shared/text";
 import { Button, Feedback } from "../../src/ui/components";
-import {
-  providerNameDisplay,
-  providerTypeLabel,
-} from "../../src/ui/provider-display";
 import { UI_STATE, stateWhen } from "../../src/ui/ui-state";
 import { useLocale, useMessages } from "../../src/ui/messages";
 import { useStoredState } from "../../src/ui/useStoredState";
@@ -41,60 +39,17 @@ const ICONS = {
   [RUN_STOP_REASON.error]: CircleAlert,
 };
 
-function useFailureName(failure: ReplyFailure | undefined) {
-  const t = useMessages();
-  const [providers] = useStoredState(storage.provider);
-  if (failure?.signIn) return signInDefinition(failure.signIn).label;
-  if (!failure?.providerId) return undefined;
-  if (!providers) return null;
-  const provider = providers[failure.providerId];
-  if (!provider) return undefined;
-  return provider.label
-    ? providerNameDisplay(provider.label, t)
-    : providerTypeLabel(provider.type || "openai", t);
-}
-
-function useFailureText(failure: ReplyFailure | undefined) {
+export function useFailureText(failure: ReplyFailure | undefined) {
   const t = useMessages();
   const locale = useLocale();
-  const name = useFailureName(failure);
-  if (name === null) return null;
-  if (!failure || !name) return undefined;
-  const labels = t.replyFailure;
-  switch (failure.kind) {
-    case REPLY_FAILURE.signIn:
-      return formatMessage(
-        failure.missing ? labels.signInMissing : labels.signIn,
-        { name },
-      );
-    case REPLY_FAILURE.keyRejected:
-      return formatMessage(labels.keyRejected, { name });
-    case REPLY_FAILURE.quota:
-      if (failure.quota?.scope === QUOTA_SCOPE.workspace)
-        return formatMessage(labels.quotaWorkspace, { name });
-      if (failure.quota?.scope === QUOTA_SCOPE.credit)
-        return formatMessage(labels.quotaCredit, { name });
-      return failure.quota?.resetsAt && failure.quota.resetsAt > Date.now()
-        ? formatMessage(labels.quotaPlanResets, {
-            name,
-            time: formatUpcomingTime(locale, failure.quota.resetsAt),
-          })
-        : formatMessage(labels.quotaPlan, { name });
-    case REPLY_FAILURE.rateLimited:
-      return failure.retryAt && failure.retryAt > Date.now()
-        ? formatMessage(labels.rateLimitedAt, {
-            name,
-            time: formatUpcomingTime(locale, failure.retryAt),
-          })
-        : formatMessage(labels.rateLimited, { name });
-    case REPLY_FAILURE.unavailable:
-      return formatMessage(labels.unavailable, { name });
-    case REPLY_FAILURE.offline:
-      return formatMessage(labels.offline, { name });
-  }
+  const [providers] = useStoredState(storage.provider);
+  if (!failure) return undefined;
+  if (!failure.signIn && failure.providerId && !providers) return null;
+  const name = replyFailureName(failure, providers ?? {}, t);
+  return name ? replyFailureText(failure, name, t, locale) : undefined;
 }
 
-function FailureAction({
+export function FailureAction({
   failure,
   onRetry,
 }: {

@@ -60,8 +60,10 @@ export function TaskItem({
   const paused = !task.enabled || !!state.pausedBy;
   const mine = task.deviceId === context.deviceId;
   const known = isKnownTrigger(task.trigger);
-  const waiting = idleReason(task, state, context) === "needsOk";
-  const chatId = state.running?.chatId || result?.chatId;
+  const reason = idleReason(task, state, context);
+  const waiting = reason === "needsOk";
+  const chatId =
+    state.running?.chatId || state.modelOutage?.chatId || result?.chatId;
   const resultLine = result
     ? `${t.tasks.results[result.status]} · ${formatRelativeTime(t, result.at)}${
         result.summary && result.status !== TASK_RESULT.unchanged
@@ -70,7 +72,7 @@ export function TaskItem({
       }`
     : "";
   const nextLine =
-    !status && state.nextRunAt !== undefined
+    !reason && !state.running && state.nextRunAt !== undefined
       ? t.tasks.nextRun.replace(
           "{time}",
           formatDateTime(locale, Math.max(state.nextRunAt, Date.now())),

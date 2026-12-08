@@ -66,6 +66,7 @@ export const tasksZhCN: TasksLocaleMessages = {
     watch: plural({ other: "每 {count} 分钟监视 {page}" }),
   },
   status: {
+    modelOutage: "等待 AI 提供商",
     needsOk: "需要你允许",
     unsupported: "需要更新版本",
     running: "运行中",
@@ -101,8 +102,11 @@ export const tasksZhCN: TasksLocaleMessages = {
     moveHere: "改到此设备",
   },
   notify: {
+    modelOutage: "恢复之前，任务会跳过运行，不会被暂停。",
+    modelUnreachable: "目前无法使用 AI 提供商。",
     needsOk: "在任务列表中允许之前，它不会在此设备上运行。",
     titlePrefix: {
+      modelOutage: "任务正在等待 AI 提供商",
       needsOk: "任务需要你允许",
       result: "任务结果",
       met: "监视",

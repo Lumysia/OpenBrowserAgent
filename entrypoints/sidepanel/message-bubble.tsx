@@ -11,7 +11,7 @@ import type {
   UploadedAttachment,
 } from "../../src/shared/types";
 import { UserText } from "../../src/ui/components";
-import { providerNameDisplay } from "../../src/ui/provider-display";
+import { providerNameDisplay } from "../../src/shared/provider-names";
 import { skillDisplay } from "../../src/ui/skill-display";
 import { messageRunEnded } from "./run-state";
 import {

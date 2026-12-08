@@ -66,6 +66,7 @@ export const tasksZhTW: TasksLocaleMessages = {
     watch: plural({ other: "每 {count} 分鐘監看 {page}" }),
   },
   status: {
+    modelOutage: "等待 AI 提供者",
     needsOk: "需要你允許",
     unsupported: "需要較新版本",
     running: "執行中",
@@ -101,8 +102,11 @@ export const tasksZhTW: TasksLocaleMessages = {
     moveHere: "改到此裝置",
   },
   notify: {
+    modelOutage: "恢復之前，任務會略過執行，不會被暫停。",
+    modelUnreachable: "目前無法使用 AI 提供者。",
     needsOk: "在任務清單中允許之前，它不會在此裝置上執行。",
     titlePrefix: {
+      modelOutage: "任務正在等待 AI 提供者",
       needsOk: "任務需要你允許",
       result: "任務結果",
       met: "監看",

@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- When your AI provider is out of quota, rate-limited, signed out or down, scheduled tasks no longer pause after three tries. They skip their runs and wait, the task list says why with a button to sign in again or check usage, and you get one notification for the whole outage instead of one per task.
+
 - Scheduled tasks and watches now remember what they found before. Each run sees the answers of its last three runs, so a task such as "tell me what's new on this blog" reports only what is new since last time.
 
 ## 0.4.0-alpha.12 - 2026-12-07
