@@ -70,6 +70,7 @@ export const tasksJaJP: TasksLocaleMessages = {
     watch: plural({ other: "{page} を{count}分ごとに監視" }),
   },
   status: {
+    modelOutage: "AI プロバイダー待ち",
     needsOk: "許可が必要",
     unsupported: "新しいバージョンが必要",
     running: "実行中",
@@ -108,8 +109,12 @@ export const tasksJaJP: TasksLocaleMessages = {
     moveHere: "このデバイスに移す",
   },
   notify: {
+    modelOutage:
+      "復旧するまでタスクの実行はスキップされます。一時停止はされません。",
+    modelUnreachable: "現在 AI プロバイダーを利用できません。",
     needsOk: "タスク一覧で許可するまで、このデバイスでは実行されません。",
     titlePrefix: {
+      modelOutage: "タスクは AI プロバイダーを待っています",
       needsOk: "タスクに許可が必要",
       result: "タスクの結果",
       met: "監視",

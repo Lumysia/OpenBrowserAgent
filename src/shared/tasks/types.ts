@@ -1,3 +1,5 @@
+import type { ReplyFailure } from "../reply-failure";
+
 export const TASK_LIMITS = {
   minWatchMinutes: 1,
   defaultWatchMinutes: 5,
@@ -111,6 +113,12 @@ export type WatchBaseline = {
   at: number;
 };
 
+export type ModelOutage = {
+  failure: ReplyFailure;
+  at: number;
+  chatId?: string;
+};
+
 export type TaskApproval = {
   prompt: string;
   trigger: TaskTrigger;
@@ -132,6 +140,7 @@ export type TaskState = {
   baseline?: WatchBaseline;
   earlierRuns?: EarlierRun[];
   conditionMet?: boolean;
+  modelOutage?: ModelOutage;
   approved?: TaskApproval;
   okNotified?: string;
   tabId?: number;

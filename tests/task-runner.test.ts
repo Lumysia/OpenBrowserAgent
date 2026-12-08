@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { createAgentDraft } from "../src/shared/agents";
 import { storage } from "../src/shared/storage";
+import { REPLY_FAILURE } from "../src/shared/reply-failure";
 import { TOOL_NAME } from "../src/shared/tool-names";
 import { observation } from "../src/shared/tasks/watch-text";
 import { TASK_RESULT, type ScheduledTask } from "../src/shared/tasks/types";
@@ -10,7 +11,12 @@ import { judgeWatch, runTimeTask } from "../src/background/tasks/runner";
 import { pageUnreachable } from "../src/background/tasks/watch-page";
 import * as sessions from "../src/background/stream-sessions";
 import { installPiRuntimeBrowser } from "./pi-runtime-helpers";
-import { providerFixture, reply, type FixtureReply } from "./provider-fixtures";
+import {
+  providerFixture,
+  reply,
+  type FixtureHandler,
+  type FixtureReply,
+} from "./provider-fixtures";
 
 installPiRuntimeBrowser();
 
@@ -38,13 +44,19 @@ const WATCH = task({
 });
 const HOURLY = task({ kind: "interval", every: 1, unit: "hours" });
 
-async function withModel<T>(replies: FixtureReply[], body: () => Promise<T>) {
-  const fixture = await providerFixture((request, response, requests) =>
-    reply(
-      response,
-      request.protocol,
-      replies[Math.min(requests.length, replies.length) - 1],
-    ),
+async function withModel<T>(
+  replies: FixtureReply[] | FixtureHandler,
+  body: () => Promise<T>,
+) {
+  const fixture = await providerFixture(
+    typeof replies === "function"
+      ? replies
+      : (request, response, requests) =>
+          reply(
+            response,
+            request.protocol,
+            replies[Math.min(requests.length, replies.length) - 1],
+          ),
   );
   mock.method(storage.provider, "get", async () => ({
     fx: {
@@ -129,6 +141,45 @@ test("a run sees its earlier answers and hands back its own", async () => {
   assert.match(sent[0], /earlier_runs/);
   assert.match(sent[0], /Three posts: A, B and C\./);
   assert.equal(value.answer, "New since last time: D.");
+});
+
+test("a run the AI provider refuses is skipped as an outage, not failed", async () => {
+  const { value } = await withModel(
+    (_request, response) =>
+      response
+        .writeHead(402, {
+          "content-type": "application/json",
+          "x-should-retry": "false",
+        })
+        .end(
+          JSON.stringify({
+            error: { message: "Out of credit", code: "insufficient_quota" },
+          }),
+        ),
+    () => runTimeTask(HOURLY, {}, hooks),
+  );
+  sessions.abortSession(value.result.chatId!);
+  assert.equal(value.failed, false);
+  assert.equal(value.skipped, true);
+  assert.equal(value.outage?.kind, REPLY_FAILURE.quota);
+  assert.equal(value.outage?.providerId, "fx");
+  assert.ok(value.result.chatId);
+});
+
+test("a run that fails for its own reasons still fails", async () => {
+  const { value } = await withModel(
+    (_request, response) =>
+      response
+        .writeHead(400, {
+          "content-type": "application/json",
+          "x-should-retry": "false",
+        })
+        .end(JSON.stringify({ error: { message: "Bad request" } })),
+    () => runTimeTask(HOURLY, {}, hooks),
+  );
+  sessions.abortSession(value.result.chatId!);
+  assert.equal(value.failed, true);
+  assert.equal(value.outage, undefined);
 });
 
 test("tabs a task run opened close when it ends; the user's tabs stay", async () => {

@@ -52,6 +52,8 @@ function statusText(
   if (state.running) return "running now";
   const reason = idleReason(task, state, context);
   if (reason) return STATUS[reason] ?? reason;
+  if (state.modelOutage)
+    return `waiting for the AI provider (${state.modelOutage.failure.kind}); runs are skipped until it works, the task is not paused`;
   if (task.trigger.kind === "once" && state.lastRunAt !== undefined)
     return "done";
   return "scheduled";

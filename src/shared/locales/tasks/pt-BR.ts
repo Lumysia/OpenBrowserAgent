@@ -71,6 +71,7 @@ export const tasksPtBR: TasksLocaleMessages = {
     watch: plural({ other: "Monitora {page} a cada {count} min" }),
   },
   status: {
+    modelOutage: "Aguardando o provedor de IA",
     needsOk: "Precisa da sua aprovação",
     unsupported: "Precisa de uma versão mais recente",
     running: "Em execução",
@@ -107,9 +108,13 @@ export const tasksPtBR: TasksLocaleMessages = {
     moveHere: "Mover para este dispositivo",
   },
   notify: {
+    modelOutage:
+      "As tarefas pulam as execuções até que ele volte a funcionar; nenhuma é pausada.",
+    modelUnreachable: "O provedor de IA não está disponível agora.",
     needsOk:
       "Ela não é executada neste dispositivo até você permitir na lista de tarefas.",
     titlePrefix: {
+      modelOutage: "As tarefas estão aguardando o provedor de IA",
       needsOk: "A tarefa precisa da sua aprovação",
       result: "Resultado da tarefa",
       met: "Monitoramento",

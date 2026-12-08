@@ -10,8 +10,10 @@ import {
   type ScheduledTask,
   type TaskResult,
   type TaskState,
+  type TaskStates,
   type WatchBaseline,
 } from "./types";
+import type { ReplyFailure } from "../reply-failure";
 
 const MAX_ATTEMPTS = 2;
 const ONCE_RETRY_MS = 5 * 60_000;
@@ -55,6 +57,7 @@ export type RunEnd = {
   baseline?: WatchBaseline;
   answer?: string;
   skipped?: boolean;
+  outage?: ReplyFailure;
 };
 
 function rememberRun(
@@ -74,7 +77,24 @@ function rememberRun(
   ].slice(0, TASK_LIMITS.earlierRuns);
 }
 
-export type Notice = "result" | "met" | "needsUser" | "paused" | "needsOk";
+export type Notice =
+  "result" | "met" | "needsUser" | "paused" | "needsOk" | "modelOutage";
+
+const outageSource = (failure: ReplyFailure) =>
+  failure.signIn ?? failure.providerId ?? "";
+
+export function outageKnown(
+  states: TaskStates,
+  taskId: string,
+  failure: ReplyFailure,
+) {
+  return Object.entries(states).some(
+    ([id, state]) =>
+      id !== taskId &&
+      state.modelOutage &&
+      outageSource(state.modelOutage.failure) === outageSource(failure),
+  );
+}
 
 export function afterRun(
   task: ScheduledTask,
@@ -84,11 +104,18 @@ export function afterRun(
 ): { state: TaskState; notice: Notice | null } {
   if (end.skipped)
     return {
-      notice: null,
+      notice: end.outage && !state.modelOutage ? "modelOutage" : null,
       state: {
         ...state,
         running: undefined,
         retrying: undefined,
+        modelOutage: end.outage
+          ? {
+              failure: end.outage,
+              at: state.modelOutage?.at ?? now,
+              chatId: end.result.chatId,
+            }
+          : state.modelOutage,
         nextRunAt:
           task.trigger.kind === "once"
             ? now + ONCE_RETRY_MS
@@ -137,6 +164,7 @@ export function afterRun(
       pausedBy,
       baseline: verdict ? (end.baseline ?? state.baseline) : state.baseline,
       earlierRuns: rememberRun(state.earlierRuns, end, now),
+      modelOutage: undefined,
       conditionMet:
         status === TASK_RESULT.met
           ? true

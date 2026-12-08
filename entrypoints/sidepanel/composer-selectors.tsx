@@ -31,7 +31,7 @@ import { reasoningEffortLabel } from "../../src/ui/reasoning-labels";
 import {
   providerNameDisplay,
   providerTypeLabel,
-} from "../../src/ui/provider-display";
+} from "../../src/shared/provider-names";
 import { cn } from "../../src/ui/utils";
 import { COMPOSER_MENU, type ComposerMenu } from "./sidepanel-menu-state";
 import { useChat, useComposer } from "./sidepanel-providers";

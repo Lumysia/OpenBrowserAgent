@@ -70,6 +70,7 @@ export const tasksKo: TasksLocaleMessages = {
     watch: plural({ other: "{count}분마다 {page} 감시" }),
   },
   status: {
+    modelOutage: "AI 제공업체 대기 중",
     needsOk: "허용 필요",
     unsupported: "최신 버전 필요",
     running: "실행 중",
@@ -105,8 +106,12 @@ export const tasksKo: TasksLocaleMessages = {
     moveHere: "이 기기로 옮기기",
   },
   notify: {
+    modelOutage:
+      "다시 작동할 때까지 작업 실행을 건너뜁니다. 일시 중지되지는 않습니다.",
+    modelUnreachable: "지금은 AI 제공업체를 사용할 수 없습니다.",
     needsOk: "작업 목록에서 허용하기 전까지 이 기기에서 실행되지 않습니다.",
     titlePrefix: {
+      modelOutage: "작업이 AI 제공업체를 기다리고 있습니다",
       needsOk: "작업에 허용이 필요합니다",
       result: "작업 결과",
       met: "감시",

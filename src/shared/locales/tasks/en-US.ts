@@ -72,6 +72,7 @@ export const tasksEnUS = {
     }),
   },
   status: {
+    modelOutage: "Waiting for the AI provider",
     needsOk: "Needs your OK",
     unsupported: "Needs a newer version",
     running: "Running",
@@ -109,9 +110,12 @@ export const tasksEnUS = {
     moveHere: "Move to this device",
   },
   notify: {
+    modelOutage: "Tasks skip their runs until it works again; none are paused.",
+    modelUnreachable: "The AI provider can't be used right now.",
     needsOk:
       "It does not run on this device until you allow it in the task list.",
     titlePrefix: {
+      modelOutage: "Tasks are waiting for the AI provider",
       needsOk: "Task needs your OK",
       result: "Task result",
       met: "Watch",

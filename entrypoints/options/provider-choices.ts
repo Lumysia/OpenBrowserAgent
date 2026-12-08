@@ -12,7 +12,7 @@ import {
   providerType,
   type ProviderId,
 } from "../../src/shared/providers";
-import { providerTypeLabel } from "../../src/ui/provider-display";
+import { providerTypeLabel } from "../../src/shared/provider-names";
 
 export type ProviderChoice = {
   key: string;
