@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { configureComposer, submitComposer } from "./browser-composer.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
-import { launchExtension, poll, settled } from "./chromium.mjs";
+import { launchExtension, poll, reload, settled } from "./chromium.mjs";
 import {
   pieces,
   providerFixture,
@@ -32,7 +32,7 @@ async function checkPage(browser, path, readySelector) {
   await page.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(${recordErrors})()`,
   });
-  await page.send("Page.reload");
+  await reload(page);
   await poll(
     () =>
       page.call(

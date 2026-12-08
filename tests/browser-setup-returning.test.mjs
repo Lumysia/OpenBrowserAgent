@@ -6,7 +6,7 @@ import { SETUP_PATH_STEPS } from "../src/shared/setup-steps.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { BROWSER_TEST_TIMEOUT, setupStepSaved } from "./browser-harness.mjs";
 import { clickElement, typeText } from "./cdp-input.mjs";
-import { launchExtension, poll } from "./chromium.mjs";
+import { launchExtension, poll, reload } from "./chromium.mjs";
 import { webDavServer } from "./webdav-server.mjs";
 
 const t = getMessages("en-US");
@@ -97,7 +97,7 @@ test(
       );
 
       await poll(() => setupStepSaved(setup, "sync"));
-      await setup.send("Page.reload");
+      await reload(setup);
       setup = await browser.attach((url) => url === setupUrl);
       await atStep(setup, t.setup.syncTitle);
       await clickElement(setup, "button", { text: t.setup.back });

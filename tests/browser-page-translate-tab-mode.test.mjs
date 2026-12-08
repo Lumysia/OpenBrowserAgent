@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BROWSER_TEST_TIMEOUT, unchangedFor } from "./browser-harness.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, reload } from "./chromium.mjs";
 import {
   articlePage,
   fixtureTranslator,
@@ -70,7 +70,7 @@ test(
 
       await page.call(() => history.forward());
       await at(page, "/next", "#intro");
-      await page.send("Page.reload");
+      await reload(page);
       await poll(
         async () => (await menuTitles()).at(-1) === "Translate this page",
       );

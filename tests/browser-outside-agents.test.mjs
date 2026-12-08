@@ -25,7 +25,7 @@ import {
   servePages,
   startExtension,
 } from "./browser-harness.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, reload } from "./chromium.mjs";
 
 const FIXTURE = `<!doctype html><title>Counter fixture</title>
 <main><h1>Counter</h1><p id="count">Clicked 0</p>
@@ -300,7 +300,7 @@ test(
       });
       assert.ok(stopped);
 
-      await page.call(() => location.reload());
+      await reload(page);
       await poll(() => clickButton(page, "Claude Code"));
       await poll(() => clickButton(page, localAgentsEnUS.disconnect));
       await poll(() => clickButton(page, "Confirm"));

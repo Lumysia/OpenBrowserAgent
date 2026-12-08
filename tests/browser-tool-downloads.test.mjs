@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { UI_STATE } from "../src/ui/ui-state.ts";
 import { setPreferences } from "./browser-harness.mjs";
 import { browserToolFixture, ref } from "./browser-tool-fixture.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, reload } from "./chromium.mjs";
 import { sendComposer, typeComposer } from "./browser-composer.mjs";
 
 const PDF = Buffer.from("%PDF-1.4\n% fixture report\n%%EOF\n");
@@ -389,7 +389,7 @@ test(
           await panel.call(async () => {
             await chrome.storage.local.set({ language: "en-US" });
           });
-          await panel.send("Page.reload");
+          await reload(panel);
           await poll(
             () =>
               panel.call(

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { startExtension } from "./browser-harness.mjs";
 import { pressKey, typeText } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, reload } from "./chromium.mjs";
 import { composerStatus, installComposerProbe } from "./composer-probe.mjs";
 
 export async function composerFixture(handle) {
@@ -91,7 +91,7 @@ export async function configureComposer(page, config) {
     },
     { config },
   );
-  await page.send("Page.reload");
+  await reload(page);
   await page.send("Page.bringToFront");
   await poll(() =>
     page.call(() => !!document.querySelector(".composer-box textarea")),

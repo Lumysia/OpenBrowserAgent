@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { clickElement, pressKey } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, reload } from "./chromium.mjs";
 import {
   articlePage,
   fixtureTranslator,
@@ -147,7 +147,7 @@ test("translation engines", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
           STORAGE_KEYS.preferences,
         ),
       );
-      await settings.call(() => location.reload());
+      await reload(settings);
       await poll(() =>
         settings.call(
           () =>
