@@ -275,7 +275,10 @@ async function connect(url, timeoutMs) {
     if (!waiter) return;
     pending.delete(message.id);
     clearTimeout(waiter.timer);
-    if (message.error) waiter.reject(new Error(`CDP ${waiter.method} failed`));
+    if (message.error)
+      waiter.reject(
+        new Error(`CDP ${waiter.method} failed: ${message.error.message}`),
+      );
     else waiter.resolve(message.result);
   });
   const send = (method, params = {}) =>

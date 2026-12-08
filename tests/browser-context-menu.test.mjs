@@ -6,8 +6,8 @@ import {
 } from "../src/shared/context-menu.ts";
 import { submitComposer } from "./browser-composer.mjs";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
-import { click as clickAt, hoverTooltip } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { click as clickAt, elementCenter, hoverTooltip } from "./cdp-input.mjs";
+import { poll, settled } from "./chromium.mjs";
 import {
   barState,
   clickInBar,
@@ -433,14 +433,23 @@ test("context menu", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
   }
 });
 
+const LATEST_TEXT_PILL =
+  ".message.user.latest-user .sent-context-pills [data-kind='text']";
+
 async function sentPillTooltip(panel) {
-  const point = await panel.call(() => {
-    const label = [...document.querySelectorAll(".message.user")]
-      .at(-1)
-      .querySelector(".sent-context-pills [data-kind='text']");
-    label.scrollIntoView({ block: "center" });
-    const rect = label.getBoundingClientRect();
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-  });
+  await poll(() =>
+    panel.call(() => {
+      const reply = [...document.querySelectorAll(".message")]
+        .at(-1)
+        ?.querySelector(".assistant-text");
+      return (
+        !!reply &&
+        !reply.classList.contains("streaming") &&
+        !document.querySelector(".stop-button, .typing-indicator")
+      );
+    }),
+  );
+  await settled(panel);
+  const point = await elementCenter(panel, LATEST_TEXT_PILL);
   return hoverTooltip(panel, point, { timeoutMs: 15000 });
 }
