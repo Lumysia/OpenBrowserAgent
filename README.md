@@ -4,7 +4,7 @@
 
 OpenBrowserAgent puts an AI agent in your browser's side panel. Ask about the page you're on, research a question across tabs, or hand over a task: the agent reads pages, clicks, types and moves between tabs while you watch every step. It also translates web pages and video subtitles, and adds quick actions to text you select.
 
-You bring your own model, from a cloud provider with your own API key or running on your own computer. OpenBrowserAgent has no account and no server of its own.
+You bring your own model: a cloud provider with your own API key, a ChatGPT or OpenRouter plan you already pay for, or a model running on your own computer. OpenBrowserAgent has no account and no server of its own.
 
 <p align="center">
   <img src="store/screenshots/en-US/screenshot-1-ask.png" alt="The side panel answering a question about the open article, with its source" width="900">
@@ -29,11 +29,11 @@ You bring your own model, from a cloud provider with your own API key or running
 
 ### Run tasks on a schedule and watch pages
 
-- Have the agent do something later or on a schedule: once, every few minutes, hours or days, or daily or weekly at a set time. Or watch a page (all of it or one part you pick) and get told when it changes the way you describe, such as a price dropping below a number.
-- A watch reads the page without the AI model and calls the model only when the content changed, so checking often costs little.
+- Have the agent do something later or on a schedule: once, every few minutes, hours or days, several times a day, weekly, or monthly on chosen days, with an optional end date or number of runs. Or start a task when something happens in the browser: a page matching an address you give finishes loading, the browser starts, or a download finishes. Or watch a page (all of it or one part you pick) and get told when it changes the way you describe, such as a price dropping below a number.
+- A watch reads the page without the AI model and calls the model only when the content changed, so checking often costs little. Each run is told what the last few runs found, so a task such as "tell me what's new on this blog" reports only what is new.
 - Results arrive as system notifications and as ordinary chats in the side panel's task list, where you create, edit, pause, run or delete tasks. You can also ask the agent to set one up, change it or remove it in words.
 - Tasks use the agent's tools like a chat does, so they can click, type and submit; turn on Only look in this task to keep one to reading and reporting. Tasks you ask the agent for in a chat run as asked; tasks that arrive by sync wait for your OK on each device.
-- Tasks run while the browser is open, each on the device it belongs to.
+- Tasks run while the browser is open, each on the device it belongs to. When your AI provider turns a run away (quota used up, signed out, rate-limited, unreachable), tasks skip the run and wait instead of pausing, the task list says why with a button to sign in again or check usage, and one notification covers the whole outage.
 
 ### Translate pages and video subtitles
 
@@ -59,10 +59,12 @@ You bring your own model, from a cloud provider with your own API key or running
 - Skills are reusable instructions for one kind of task. Pick one with `/` or "+" in the message box, or let the agent use it when a request fits. Built-in skills update with the extension; write your own, ask the agent to "save what we just did as a skill", or import and export skill packages. See [Skills](docs/skills.md).
 - Connect remote MCP servers (Streamable HTTP) for more tools such as web search. Recommended servers are added in one click; any server can be added by URL or imported from JSON. A server must pass a connection test before it can be turned on, and each of its tools can be turned off.
 - The optional [local execution bridge](packages/local-execution-bridge/README.md) lets an agent run shell commands on your computer. It is a separate program: nothing runs on your computer until you install it and add it in Settings, and each agent's tool settings decide whether it may use it.
+- With the same bridge, coding agents on your computer such as Claude Code, Codex and OpenCode can use your browser's tools. Connect each one in Settings → Advanced → Local agents, choose whether it may act or only read, and stop it from its chat in the side panel. See [Local agents](docs/product-overview.md#local-agents).
 
 ### Use your own models
 
-- Add providers that speak the OpenAI (Chat Completions or Responses), Anthropic, Gemini or Ollama APIs, at any base URL, or pick a named service from the list. Fetch a provider's models or add them by name.
+- Pick a provider from the catalog that ships with the extension, with its address, models and reasoning levels filled in, or add any server that speaks the OpenAI (Chat Completions or Responses), Anthropic or Ollama API at a base URL. The models come from the provider's own server, and you can add others by name.
+- Instead of an API key you can sign in with a ChatGPT plan or continue with OpenRouter. A ChatGPT sign-in follows you to your other devices when you sync keys.
 - One Models table chooses the model for chat, the fast model (smart bar, reading long pages, summarizing long chats), page translation and image generation.
 - An AI provider on another server receives nothing until you agree to send your content to it. Models on your own computer or local network need no permission.
 

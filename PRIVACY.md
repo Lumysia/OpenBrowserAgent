@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: December 5, 2026
+Last updated: December 8, 2026
 
 This policy covers the OpenBrowserAgent browser extension ("the extension"). The extension is open source; its code is at https://github.com/Lumysia/OpenBrowserAgent.
 
@@ -18,7 +18,7 @@ To work, the extension handles:
 - **The text of pages you translate**, and the subtitles of videos you translate: the video's own subtitle tracks, the caption files its player loads, or the captions it shows.
 - **A tab's network requests and console messages**, only while the agent records them to debug a page for you (for example a login that fails). The recording stays in memory, ends with the agent's reply, and is discarded when the tab closes. Cookies, authorization headers, passwords, tokens and other credentials are removed before your model provider sees it.
 - **What you do on a page while you record a task** to teach the agent (you start and stop it, and a "Recording" pill stays on the page): which buttons, links and fields you use, by what the page calls them, and the pages the tab goes to. What you type is not recorded (only which field and how long the entry was), passwords, codes and card numbers are never kept, and an entry is kept as an example only when you tick it. The steps go to your AI provider once to write a skill and are saved with it.
-- **Scheduled tasks and page watches** you set up: their instructions, schedule and the address of a watched page. To notice a change, a watch keeps a fingerprint (hash) and a limited copy of the watched text in your browser; the agent and your AI provider get the text only when it changed.
+- **Scheduled tasks and page watches** you set up: their instructions, schedule, the address of a watched page and, for a task that starts on a browser event, its address pattern or download filter. To notice a change, a watch keeps a fingerprint (hash) and a limited copy of the watched text in your browser; the agent and your AI provider get the text only when it changed. A run is told the answers of the task's last few runs, which stay in your browser with the task. While you have a task that starts when a page loads or a download finishes, the extension checks each page you open (its address) and each finished download (its address, file name, type and size) against it. It keeps and uses only a match, and nothing about other pages or downloads is kept or sent.
 - **Browsing activity needed for a task**: the list of open tabs, and the pages the agent opens, reads, or interacts with.
 - **Settings and credentials** you enter: AI provider settings and API keys, agents, skills, MCP server settings, sync settings, and local execution bridge settings. If you sign in to an AI provider with your plan, also the sign-in tokens that provider issues to the extension.
 
@@ -37,7 +37,7 @@ It sends data only to services you configure and turn on:
 - **Coding agents on your computer** that you connect in Settings → Local agents (such as Claude Code or Codex). They receive the page content and tool results they ask the extension for, over a connection that stays on your computer; what they send on to their own AI provider is governed by that program and its provider. Each connected agent is shown as its own chat with a Stop button, can be limited to reading, and stops working once you disconnect it.
 - **The translation engine you select** for page and subtitle translation (see below).
 
-The extension also fetches web pages, images, and link previews that you or the agent open as part of a task, and, when you translate a video's subtitles, the caption files its player loaded.
+The extension also fetches web pages, images, and link previews that you or the agent open as part of a task, and, when you translate a video's subtitles, the caption files its player loaded. The site icons next to the sources of an answer come from your browser's own icon cache; the extension requests no icons from any server.
 
 When the agent runs code it wrote (for example, to add up a table), the code runs on your device in a sandboxed interpreter that ships with the extension. It cannot reach the internet, web pages, or the extension's data; it only gets the input and the agent workspace files the agent passes to it, and files it writes are saved to that agent's workspace. Its result goes to your model provider like any other tool result.
 

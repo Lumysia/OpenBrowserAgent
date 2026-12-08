@@ -6,7 +6,7 @@ QUÉ PUEDES HACER
 
 • Pregunta sobre una página o varias pestañas: resúmenes, comparaciones, explicaciones y respuestas con fuentes en las que puedes hacer clic.
 • Deja que el agente haga trabajo en el navegador por ti, como rellenar formularios, reunir información de varias páginas u ordenar tus pestañas. También puede hacer capturas de pantalla y guardar archivos.
-• Haz que el agente haga una tarea más tarde o según un horario, o que vigile una página y te avise con una notificación cuando ocurra el cambio que describes.
+• Haz que el agente haga una tarea más tarde, según un horario o cuando ocurra algo en el navegador, como abrir una página o terminar una descarga, o que vigile una página y te avise con una notificación cuando ocurra el cambio que describes. Cada ejecución conoce lo que encontraron las anteriores, así que puede contarte solo lo nuevo.
 • Traduce páginas web sin romper su diseño, junto al original o en su lugar, y traduce los subtítulos de un vídeo mientras lo ves. Tú eliges el motor: tu modelo de IA, el traductor integrado del navegador si lo tiene, o un servicio de traducción en línea gratuito.
 • Selecciona texto en una página para usar acciones rápidas, como explicarlo, traducirlo o buscar una palabra con el significado que tiene en esa página. Tú decides en qué sitios aparece.
 • Empieza desde la propia página: el menú contextual del navegador y el botón de la extensión en la barra de herramientas llevan al agente y a las herramientas de la página.
@@ -14,15 +14,15 @@ QUÉ PUEDES HACER
 AGENTES, HABILIDADES Y HERRAMIENTAS
 
 • Crea agentes con sus propias instrucciones, herramientas y modelo. Los agentes pueden pasar trabajo a subagentes que se ejecutan en segundo plano. Para cada tipo de acción, eliges si el agente la hace sin más, te pregunta antes o no la toca.
-• Las habilidades son instrucciones reutilizables: elige una tú mismo o deja que el agente la use cuando encaje con la petición. Escribe las tuyas e impórtalas o expórtalas. O haz una tarea una vez mientras se graba y el agente la convierte en una habilidad, sin guardar lo que escribes.
+• Las habilidades son instrucciones reutilizables: elige una tú mismo o deja que el agente la use cuando encaje con la petición. Escribe las tuyas, impórtalas o expórtalas y fija las que más uses en las acciones rápidas, el menú contextual o un chat nuevo. O haz una tarea una vez mientras se graba y el agente la convierte en una habilidad, sin guardar lo que escribes.
 • Conecta servidores MCP para dar al agente más herramientas, como la búsqueda web.
 • Para obtener cifras exactas, el agente puede escribir código y ejecutarlo en un entorno aislado de tu dispositivo sin acceso a internet.
 • Un puente local opcional permite que un agente ejecute comandos en tu ordenador, solo después de que lo instales y lo actives.
-• Con el mismo puente, los agentes de programación de tu ordenador, como Claude Code o Codex, pueden usar tu navegador: conéctalos con un clic, elige solo lectura o que puedan actuar y detenlos desde su chat.
+• Con el mismo puente, los agentes de programación que se ejecutan en tu ordenador pueden usar tu navegador: conéctalos con un clic, elige solo lectura o que puedan actuar y detenlos desde su chat.
 
 SINCRONIZACIÓN ENTRE DISPOSITIVOS
 
-• Sincroniza ajustes, agentes y habilidades a través de la cuenta de tu navegador o de tu propio almacenamiento WebDAV. Si quieres, sincroniza también tus chats, archivos y claves API; las claves se cifran en tu dispositivo con tu propia frase de contraseña.
+• Sincroniza ajustes, agentes y habilidades a través de la cuenta de tu navegador o de tu propio almacenamiento WebDAV. Si quieres, sincroniza también tus chats, archivos, claves API e inicios de sesión con tu plan; las claves y los inicios de sesión se cifran en tu dispositivo con tu propia frase de contraseña.
 • Los cambios se combinan elemento por elemento, así que las ediciones en dos dispositivos no se sobrescriben entre sí.
 
 TÚ TIENES EL CONTROL
