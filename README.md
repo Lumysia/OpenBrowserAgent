@@ -96,13 +96,13 @@ You bring your own model: a cloud provider with your own API key, a ChatGPT or O
 
 Chrome and other Chromium-based browsers (Edge, Brave, Arc) are the supported target. The Firefox and Safari builds are experimental: they build and pass the shared tests but have not been tested on real browsers yet, and tools that need Chrome's debugger (such as typing into some rich editors, page JavaScript and developer diagnostics) are not available there.
 
-Download the zip for your browser from the [latest release](https://github.com/Lumysia/OpenBrowserAgent/releases/latest):
+On Chrome, install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/openbrowseragent/agklnmanaindpkdlmjnkodiainbkmabn). Or download the zip for your browser from the [latest release](https://github.com/Lumysia/OpenBrowserAgent/releases/latest):
 
 - **Chrome / Chromium:** unzip `open-browser-agent-<version>-chrome.zip`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select the unzipped folder. To update, replace the folder's contents and click the reload button on the extension's card.
 - **Firefox (experimental):** load `open-browser-agent-<version>-firefox.zip` as a temporary add-on from `about:debugging`.
 - **Safari (experimental):** convert `open-browser-agent-<version>-safari.zip` with Xcode's Safari web extension converter.
 
-A Chrome Web Store listing is coming. To build from source instead, see [Development](#development).
+To build from source instead, see [Development](#development).
 
 ## Privacy
 
