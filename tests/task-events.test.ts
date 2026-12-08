@@ -300,6 +300,21 @@ test("without a document id, a navigation in the tab ends the binding", async ()
   assert.ok(env);
 });
 
+test("a jump to another fragment of the page ends the binding", async () => {
+  const env = await schedulerEnv({ tabs: [{ id: 7 }] });
+  countPageCommits();
+  env.frames.set(7, "doc-a");
+  const guard = await boundPage([pageEvent(7, NOW, "doc-a")]);
+  assert.equal(guard?.tabId, 7);
+  (
+    chrome.webNavigation.onReferenceFragmentUpdated as unknown as {
+      emit(d: unknown): void;
+    }
+  ).emit({ tabId: 7, frameId: 0 });
+  await settle();
+  assert.equal(await pageStill(guard!), false);
+});
+
 test("a run binds to the page that loaded and notices when the tab moved on", async () => {
   const env = await schedulerEnv({ tabs: [{ id: 5 }] });
   env.frames.set(5, "doc-a");

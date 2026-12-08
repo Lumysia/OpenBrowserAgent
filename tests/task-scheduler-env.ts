@@ -71,6 +71,7 @@ export async function schedulerEnv({
       onCompleted: eventListeners(),
       onCommitted: eventListeners(),
       onHistoryStateUpdated: eventListeners(),
+      onReferenceFragmentUpdated: eventListeners(),
       getFrame: async ({ tabId }: { tabId: number }) =>
         frames.has(tabId) ? { documentId: frames.get(tabId) } : null,
     },

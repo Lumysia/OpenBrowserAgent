@@ -36,6 +36,7 @@ export function countPageCommits() {
   };
   api.webNavigation?.onCommitted?.addListener(onTopFrame);
   api.webNavigation?.onHistoryStateUpdated?.addListener(onTopFrame);
+  api.webNavigation?.onReferenceFragmentUpdated?.addListener(onTopFrame);
   api.tabs?.onRemoved?.addListener((tabId) => {
     void generations
       .update((record) => {

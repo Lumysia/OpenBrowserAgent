@@ -3,7 +3,8 @@ import { localIsoTime } from "../local-time";
 import { sameJson } from "../sync/codec";
 import {
   approvalOf,
-  restartsSchedule,
+  scheduleReset,
+  type ScheduleReset,
   sameDefinition,
   taskApproved,
 } from "./approval";
@@ -52,7 +53,7 @@ export function editedTask(
   task: ScheduledTask,
   patch: TaskPatch,
   now: number,
-): { task: ScheduledTask; changed: boolean; restart: boolean } | undefined {
+): { task: ScheduledTask; changed: boolean } | undefined {
   const trigger =
     patch.trigger && sameSchedule(patch.trigger, task.trigger)
       ? task.trigger
@@ -67,12 +68,10 @@ export function editedTask(
   });
   if (!next) return undefined;
   if (patch.trigger && !isKnownTrigger(next.trigger)) return undefined;
-  const restart = restartsSchedule(task, next);
   const changed = !sameJson(next, task);
   return {
     task: changed ? { ...next, updatedAt: now } : task,
     changed,
-    restart,
   };
 }
 
@@ -83,14 +82,17 @@ export async function updateTask(id: string, patch: TaskPatch) {
   const edit = editedTask(current, patch, now);
   if (!edit) return undefined;
   const ownsDefinition = !sameDefinition(edit.task, current);
-  await updateTaskState(id, (state) => ({
-    ...state,
-    ...(edit.restart ? RESTART : {}),
-    approved:
-      ownsDefinition || taskApproved(current, state)
-        ? approvalOf(edit.task, now)
-        : state.approved,
-  }));
+  await updateTaskState(id, (state) => {
+    const approves = ownsDefinition || taskApproved(current, state);
+    const reset = approves
+      ? scheduleReset(state.approved ?? current, edit.task)
+      : scheduleReset(current, edit.task);
+    return {
+      ...state,
+      ...RESETS[reset],
+      approved: approves ? approvalOf(edit.task, now) : state.approved,
+    };
+  });
   if (!edit.changed) return current;
   return updateById(
     storage.tasks,
@@ -110,21 +112,29 @@ export async function moveTaskHere(id: string) {
   );
 }
 
-const RESTART = {
-  nextRunAt: undefined,
-  lastRunAt: undefined,
-  scheduleCursor: undefined,
+const OBSERVATION = {
   baseline: undefined,
   conditionMet: undefined,
-  events: undefined,
 } satisfies Partial<TaskState>;
+
+const RESETS: Record<ScheduleReset, Partial<TaskState>> = {
+  none: {},
+  observation: OBSERVATION,
+  schedule: {
+    ...OBSERVATION,
+    nextRunAt: undefined,
+    lastRunAt: undefined,
+    scheduleCursor: undefined,
+    events: undefined,
+  },
+};
 
 export async function approveTask(id: string) {
   const task = (await storage.tasks.get()).find((item) => item.id === id);
   if (!task) return false;
   await updateTaskState(id, (state) => ({
     ...state,
-    ...(restartsSchedule(state.approved, task) ? RESTART : {}),
+    ...RESETS[scheduleReset(state.approved, task)],
     approved: approvalOf(task, Date.now()),
     okNotified: undefined,
   }));
