@@ -122,10 +122,8 @@ function CapabilityRow({
         id={`agent-capability-${capability.id}`}
       >
         {text.label}
-        <small>
-          {text.description}
-          {state === CAPABILITY_STATE.mixed && ` ${states.mixed}.`}
-        </small>
+        <small>{text.description}</small>
+        {state === CAPABILITY_STATE.mixed && <small>{states.mixed}</small>}
       </Label>
       <ToggleGroup
         type="single"

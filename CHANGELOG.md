@@ -10,7 +10,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ### Install or update
 
-- **Chrome / Chromium:** unzip `open-browser-agent-0.4.0-chrome.zip`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, and select the unzipped folder. To update, replace the folder's contents and click the reload button on the extension's card.
+- **Chrome Web Store:** [OpenBrowserAgent](https://chromewebstore.google.com/detail/openbrowseragent/agklnmanaindpkdlmjnkodiainbkmabn) updates by itself once the store has reviewed 0.4.0.
+- **Chrome / Chromium from the zip:** unzip `open-browser-agent-0.4.0-chrome.zip`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, and select the unzipped folder. To update, replace the folder's contents and click the reload button on the extension's card.
 - **Firefox (experimental):** `open-browser-agent-0.4.0-firefox.zip`. Load it as a temporary add-on from `about:debugging`.
 - **Safari (experimental):** `open-browser-agent-0.4.0-safari.zip`. It needs Xcode's Safari web extension converter.
 - `open-browser-agent-0.4.0-sources.zip` is the source package for store review.
