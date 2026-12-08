@@ -34,8 +34,8 @@ export function idleReason(
     return "otherDevice" as const;
   if (task.trigger.kind === "event" && !eventAvailable(task.trigger.event))
     return "unavailable" as const;
-  if (!task.enabled) return "disabled" as const;
   if (!taskApproved(task, state)) return "needsOk" as const;
+  if (!task.enabled) return "disabled" as const;
   if (state.pausedBy) return state.pausedBy;
   if (context.allPaused) return "allPaused" as const;
   return undefined;
@@ -49,6 +49,17 @@ export function plannedRunAt(
   if (idleReason(task, state, context)) return undefined;
   if (state.nextRunAt !== undefined) return state.nextRunAt;
   return nextRunAt(task.trigger, scheduleFrom(task, state));
+}
+
+export function runnableAt(
+  task: ScheduledTask,
+  state: TaskState,
+  context: RunContext,
+  now = Date.now(),
+) {
+  if (idleReason(task, state, context)) return undefined;
+  if (task.trigger.kind !== "event") return plannedRunAt(task, state, context);
+  return eventWake(task, state, state.events, now);
 }
 
 export type RunEnd = {
@@ -110,9 +121,11 @@ export function outageKnown(
   );
 }
 
-function eventsAfterRun(task: ScheduledTask, state: TaskState, end: RunEnd) {
+function eventsAfterRun(state: TaskState, end: RunEnd) {
   const kept = end.skipped && !end.stale ? state.running?.events : undefined;
-  return mergeEvents(kept, state.events);
+  if (!kept) return state.events;
+  if (!state.events) return { ...kept, held: true as const };
+  return { ...mergeEvents(kept, state.events)!, since: state.events.since };
 }
 
 function eventWake(
@@ -121,7 +134,7 @@ function eventWake(
   events: TaskState["events"],
   now: number,
 ) {
-  if (task.trigger.kind !== "event" || !state.events) return undefined;
+  if (task.trigger.kind !== "event" || !events || events.held) return undefined;
   return eventRunAt(task.trigger, events, state.eventRuns, now);
 }
 
@@ -131,10 +144,14 @@ export function afterRun(
   end: RunEnd,
   now: number,
 ): { state: TaskState; notice: Notice | null } {
-  const events = eventsAfterRun(task, state, end);
+  const events = eventsAfterRun(state, end);
+  const sameOutage =
+    !!end.outage &&
+    !!state.modelOutage &&
+    outageSource(state.modelOutage.failure) === outageSource(end.outage);
   if (end.skipped)
     return {
-      notice: end.outage && !state.modelOutage ? "modelOutage" : null,
+      notice: end.outage && !sameOutage ? "modelOutage" : null,
       state: {
         ...state,
         running: undefined,
@@ -142,7 +159,7 @@ export function afterRun(
         modelOutage: end.outage
           ? {
               failure: end.outage,
-              at: state.modelOutage?.at ?? now,
+              at: sameOutage ? (state.modelOutage?.at ?? now) : now,
               chatId: end.result.chatId,
             }
           : state.modelOutage,
@@ -167,7 +184,7 @@ export function afterRun(
   const nextRunAtValue = pausedBy
     ? undefined
     : task.trigger.kind === "event"
-      ? eventRunAt(task.trigger, events, state.eventRuns, now)
+      ? eventWake(task, state, events, now)
       : end.failed && task.trigger.kind === "once"
         ? now + ONCE_RETRY_MS * failures
         : nextRunAt(task.trigger, ran);

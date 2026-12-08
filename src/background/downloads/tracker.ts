@@ -19,6 +19,7 @@ const DOWNLOADS_UNAVAILABLE =
 
 type Entry = {
   chat?: string;
+  fromTask?: true;
   seen?: string[];
   url?: string;
   filename?: string;
@@ -58,7 +59,7 @@ async function update(change: (entries: Record<string, Entry>) => void) {
 }
 
 export function claimDownload(
-  run: Run,
+  run: Run & Pick<RunContext, "unattended">,
   id: number,
   request: { url?: string; filename?: string } = {},
 ) {
@@ -68,6 +69,7 @@ export function claimDownload(
       ...entry,
       ...request,
       chat: ownerChat(run),
+      ...(run.unattended ? { fromTask: true as const } : {}),
       at: Date.now(),
     };
   });

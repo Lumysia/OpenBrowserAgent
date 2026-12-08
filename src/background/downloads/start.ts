@@ -6,7 +6,7 @@ import type { RunContext } from "../tools/types";
 import { nameFromUrl, safeDownloadPath } from "./filenames";
 import { claimDownload, downloadsApi } from "./tracker";
 
-type Run = Pick<RunContext, "chatId" | "parentChatId">;
+type Run = Pick<RunContext, "chatId" | "parentChatId" | "unattended">;
 
 const NAME_SUGGESTION_MS = 30_000;
 const BLOB_URL_MAX_MS = 30 * 60 * 1000;

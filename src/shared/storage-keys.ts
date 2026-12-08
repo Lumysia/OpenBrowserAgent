@@ -23,6 +23,7 @@ export const STORAGE_KEYS = {
   agentTabs: "agent-tabs",
   agentDownloads: "agent-downloads",
   runTabs: "run-tabs",
+  pageGenerations: "page-generations",
   pageRefFloor: "page-ref-floor",
   pageTranslateTabs: "page-translate-tabs",
   setupProgress: "setup-progress",

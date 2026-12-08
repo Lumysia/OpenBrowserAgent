@@ -1,7 +1,12 @@
 import { storage, removeById, updateById } from "../storage";
 import { localIsoTime } from "../local-time";
 import { sameJson } from "../sync/codec";
-import { approvalOf } from "./approval";
+import {
+  approvalOf,
+  restartsSchedule,
+  sameDefinition,
+  taskApproved,
+} from "./approval";
 import type { EventTrigger } from "./events";
 import { normalizeTask } from "./normalize";
 import { sameSchedule } from "./schedule-spec";
@@ -62,8 +67,7 @@ export function editedTask(
   });
   if (!next) return undefined;
   if (patch.trigger && !isKnownTrigger(next.trigger)) return undefined;
-  const restart =
-    next.prompt !== task.prompt || !sameJson(next.trigger, task.trigger);
+  const restart = restartsSchedule(task, next);
   const changed = !sameJson(next, task);
   return {
     task: changed ? { ...next, updatedAt: now } : task,
@@ -78,10 +82,14 @@ export async function updateTask(id: string, patch: TaskPatch) {
   const now = Date.now();
   const edit = editedTask(current, patch, now);
   if (!edit) return undefined;
+  const ownsDefinition = !sameDefinition(edit.task, current);
   await updateTaskState(id, (state) => ({
     ...state,
     ...(edit.restart ? RESTART : {}),
-    approved: approvalOf(edit.task, now),
+    approved:
+      ownsDefinition || taskApproved(current, state)
+        ? approvalOf(edit.task, now)
+        : state.approved,
   }));
   if (!edit.changed) return current;
   return updateById(
@@ -116,7 +124,7 @@ export async function approveTask(id: string) {
   if (!task) return false;
   await updateTaskState(id, (state) => ({
     ...state,
-    ...(sameJson(state.approved?.trigger, task.trigger) ? {} : RESTART),
+    ...(restartsSchedule(state.approved, task) ? RESTART : {}),
     approved: approvalOf(task, Date.now()),
     okNotified: undefined,
   }));

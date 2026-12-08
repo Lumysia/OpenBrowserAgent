@@ -12,6 +12,7 @@ import { loadRunContext } from "../../shared/tasks/run-context";
 import type { TaskStates } from "../../shared/tasks/types";
 import { agentTabIds } from "../agent-tabs";
 import { downloadOwner } from "../downloads/tracker";
+import { countPageCommits, pageGeneration } from "./page-guard";
 import { TASK_OWNER_PREFIX, taskTabOwner } from "./watch-page";
 
 export type EventOrigin = { downloadId?: number };
@@ -35,12 +36,8 @@ async function taskRunTabs(states: TaskStates) {
 }
 
 async function taskDownload(downloadId: number) {
-  const owner = (await downloadOwner(downloadId))?.chat;
-  if (!owner) return false;
-  if (owner.startsWith(TASK_OWNER_PREFIX)) return true;
-  return (await storage.chats.get()).some(
-    (chat) => chat.id === owner && !!chat.taskId,
-  );
+  const owner = await downloadOwner(downloadId);
+  return !!owner?.fromTask || !!owner?.chat?.startsWith(TASK_OWNER_PREFIX);
 }
 
 async function fromTaskRun(
@@ -100,6 +97,7 @@ export function listenTaskEvents(
   handle: (event: TaskEvent, origin?: EventOrigin) => void,
 ) {
   const api = getBrowserApi();
+  countPageCommits();
   api.webNavigation?.onCompleted.addListener((details) => {
     if (details.frameId !== 0 || details.tabId < 0) return;
     if (!/^https?:/i.test(details.url)) return;
@@ -110,10 +108,20 @@ export function listenTaskEvents(
       tabId: details.tabId,
       ...(details.documentId ? { documentId: details.documentId } : {}),
     };
-    void api.tabs
-      .get(details.tabId)
-      .then((tab) => handle(tab.title ? { ...event, title: tab.title } : event))
-      .catch(() => handle(event));
+    void Promise.all([
+      api.tabs.get(details.tabId).catch(() => undefined),
+      pageGeneration(details.tabId),
+    ])
+      .then(([tab, generation]) =>
+        handle({
+          ...event,
+          generation,
+          ...(tab?.title ? { title: tab.title } : {}),
+        }),
+      )
+      .catch((error: unknown) =>
+        console.warn("Failed to read a loaded page", error),
+      );
   });
   api.runtime.onStartup?.addListener(() =>
     handle({ kind: "browserStarted", at: Date.now() }),

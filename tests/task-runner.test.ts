@@ -198,6 +198,38 @@ test("a provider refusal after some text is still an outage, with no answer kept
   assert.equal(value.answer, undefined);
 });
 
+test("any error after some text fails the run; it is never an answer", async () => {
+  const { value } = await withModel(
+    (request, response, requests) =>
+      requests.length === 1
+        ? reply(response, request.protocol, {
+            text: "Checking.",
+            calls: [
+              {
+                id: "r",
+                name: TOOL_NAME.taskResult,
+                args: { outcome: "nothing", summary: "Nothing." },
+              },
+            ],
+          })
+        : response
+            .writeHead(400, {
+              "content-type": "application/json",
+              "x-should-retry": "false",
+            })
+            .end(
+              JSON.stringify({
+                error: { message: "Bad", type: "invalid_request_error" },
+              }),
+            ),
+    () => runTimeTask(HOURLY, {}, hooks),
+  );
+  sessions.abortSession(value.result.chatId!);
+  assert.equal(value.failed, true);
+  assert.equal(value.result.status, TASK_RESULT.failed);
+  assert.equal(value.answer, undefined);
+});
+
 test("a run that fails for its own reasons still fails", async () => {
   const { value } = await withModel(
     (_request, response) =>

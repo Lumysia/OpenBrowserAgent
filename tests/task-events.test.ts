@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import { claimDownload } from "../src/background/downloads/tracker";
 import { recordTaskEvent } from "../src/background/tasks/event-triggers";
-import { boundPage, pageStill } from "../src/background/tasks/page-guard";
+import {
+  boundPage,
+  countPageCommits,
+  pageStill,
+} from "../src/background/tasks/page-guard";
 import { eventInstruction } from "../src/background/tasks/run-prompt";
 import { runTask, startTaskRun } from "../src/background/tasks/scheduler";
 import { storage } from "../src/shared/storage";
@@ -44,6 +48,7 @@ const pageEvent = (
   at,
   tabId,
   documentId,
+  generation: 0,
   url: "https://shop.example/products/42",
 });
 
@@ -239,17 +244,11 @@ test("a matching page load runs the task; pages and downloads of task runs do no
     },
   });
   await storage.tasks.update((tasks) => [...tasks, downloads]);
-  await storage.chats.replace([
-    {
-      id: "run-chat",
-      title: "run",
-      taskId: "t2",
-      messageCount: 0,
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-  ]);
-  await claimDownload({ chatId: "run-chat" }, 77);
+  await claimDownload(
+    { chatId: "run-chat", unattended: { readOnly: false, needsUser() {} } },
+    77,
+  );
+  await claimDownload({ chatId: "user-chat" }, 78);
   const finished = { kind: "downloadFinished" as const, at: Date.now() };
   await storage.taskStates.update((states) => ({
     ...states,
@@ -285,6 +284,20 @@ test("a stale alarm does not start an event task with no events; run now needs t
   );
   assert.equal(await startTaskRun("t1"), false);
   assert.equal(env.runs.length, 0);
+});
+
+test("without a document id, a navigation in the tab ends the binding", async () => {
+  const env = await schedulerEnv({ tabs: [{ id: 6 }] });
+  countPageCommits();
+  const { documentId: _none, ...event } = pageEvent(6, NOW);
+  const guard = await boundPage([event]);
+  assert.equal(guard?.tabId, 6);
+  (
+    chrome.webNavigation.onCommitted as unknown as { emit(d: unknown): void }
+  ).emit({ tabId: 6, frameId: 0 });
+  await settle();
+  assert.equal(await pageStill(guard!), false);
+  assert.ok(env);
 });
 
 test("a run binds to the page that loaded and notices when the tab moved on", async () => {

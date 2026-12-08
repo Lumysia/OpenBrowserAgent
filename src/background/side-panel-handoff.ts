@@ -17,3 +17,19 @@ export function handOffToSidePanel(
     pageUrl: tab?.url,
   });
 }
+
+export function handOffToSidePanelWhenKnown(
+  tab: chrome.tabs.Tab | undefined,
+  request: () => Promise<SidePanelHandoffRequest>,
+) {
+  const windowId = tab?.windowId;
+  if (!openSidePanel(windowId)) return Promise.resolve();
+  return request().then((resolved) =>
+    leaveSidePanelHandoff(resolved, {
+      windowId,
+      tabId: tab?.id,
+      pageTitle: tab?.title,
+      pageUrl: tab?.url,
+    }),
+  );
+}

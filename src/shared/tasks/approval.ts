@@ -12,15 +12,35 @@ export function approvalOf(task: ScheduledTask, at: number): TaskApproval {
   };
 }
 
-function covered(
-  value: Pick<TaskApproval, "prompt" | "trigger" | "agentId" | "readOnly">,
-) {
+type Definition = Pick<
+  TaskApproval,
+  "prompt" | "trigger" | "agentId" | "readOnly"
+>;
+
+export function definitionOf(value: Definition) {
   return {
     prompt: value.prompt,
     trigger: value.trigger,
     agentId: value.agentId,
     ...(value.readOnly ? { readOnly: true } : {}),
   };
+}
+
+const covered = definitionOf;
+
+export function sameDefinition(a: Definition, b: Definition) {
+  return sameJson(definitionOf(a), definitionOf(b));
+}
+
+export function restartsSchedule(
+  before: Pick<Definition, "prompt" | "trigger"> | undefined,
+  after: Pick<Definition, "prompt" | "trigger">,
+) {
+  return (
+    !before ||
+    before.prompt !== after.prompt ||
+    !sameJson(before.trigger, after.trigger)
+  );
 }
 
 export function approvalKey(task: ScheduledTask) {

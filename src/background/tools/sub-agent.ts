@@ -67,6 +67,7 @@ export const subAgentTool: ToolDefinition = {
       },
       unattended: run.unattended && {
         readOnly: run.unattended.readOnly,
+        ...(run.unattended.page ? { page: run.unattended.page } : {}),
         needsUser: run.unattended.needsUser,
       },
       onStart: (chatId) => {

@@ -74,6 +74,29 @@ async function providerOf(modelId: string | undefined) {
   return chooseChatModel(providers, preferences, modelId)?.providerId;
 }
 
+async function failedRun(
+  run: { chatId: string; error?: string; failure?: ReplyFailure },
+  at: number,
+  tabId: number | undefined,
+): Promise<RunOutcome> {
+  if (run.failure)
+    return {
+      ...skippedRun(),
+      outage: run.failure,
+      result: { status: TASK_RESULT.unchanged, at, chatId: run.chatId },
+    };
+  if (await pageUnreachable(tabId)) return skippedRun();
+  return {
+    failed: true,
+    result: {
+      status: TASK_RESULT.failed,
+      at,
+      chatId: run.chatId,
+      summary: firstLine(run.error ?? ""),
+    },
+  };
+}
+
 async function runAgent(
   task: ScheduledTask,
   memory: RunMemory,
@@ -110,17 +133,11 @@ async function runAgent(
   });
   await closeAgentTabs({ chatId: run.chatId });
   const at = Date.now();
-  if (run.failure)
-    return {
-      ...skippedRun(),
-      outage: run.failure,
-      result: { status: TASK_RESULT.unchanged, at, chatId: run.chatId },
-    };
-  const answer = run.error ? undefined : run.answer;
+  if (run.error) return failedRun(run, at, tabId);
   if (question !== undefined)
     return {
       failed: false,
-      answer,
+      answer: run.answer,
       reached,
       result: {
         status: TASK_RESULT.needsUser,
@@ -129,28 +146,17 @@ async function runAgent(
         summary: firstLine(run.answer) || firstLine(question),
       },
     };
-  if (run.error && !run.answer && (await pageUnreachable(tabId)))
-    return skippedRun();
-  if (run.error && !run.answer)
-    return {
-      failed: true,
-      result: {
-        status: TASK_RESULT.failed,
-        at,
-        chatId: run.chatId,
-        summary: firstLine(run.error),
-      },
-    };
-  const verdict = reported && !run.error ? reported : undefined;
   return {
     failed: false,
-    answer,
+    answer: run.answer,
     reached,
     result: {
-      status: verdict ? OUTCOME_STATUS[verdict.outcome] : TASK_RESULT.answered,
+      status: reported
+        ? OUTCOME_STATUS[reported.outcome]
+        : TASK_RESULT.answered,
       at,
       chatId: run.chatId,
-      summary: verdict?.summary || firstLine(run.answer),
+      summary: reported?.summary || firstLine(run.answer),
     },
   };
 }
