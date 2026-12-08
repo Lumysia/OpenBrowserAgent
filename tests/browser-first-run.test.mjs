@@ -376,6 +376,11 @@ test(
       await clickElement(setup, "button", { text: t.setup.openPanel });
       await poll(
         async () => (await isOpen(panelUrl)) && !(await isOpen(setupUrl)),
+        15000,
+        async () =>
+          (await browser.targets())
+            .map((target) => `${target.type} ${target.url}`)
+            .join(", "),
       );
       const front = await worker.call(
         async () =>
