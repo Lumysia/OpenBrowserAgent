@@ -223,6 +223,20 @@ export async function poll(getValue, timeoutMs = 15000) {
   throw new Error("Browser check timed out");
 }
 
+export async function reload(page) {
+  await page.call(() => {
+    window.__obaStaleDocument = true;
+  });
+  await page.send("Page.reload");
+  await poll(() =>
+    page
+      .call(
+        () => !window.__obaStaleDocument && document.readyState === "complete",
+      )
+      .catch(() => false),
+  );
+}
+
 export async function settled(page, timeoutMs = 15000) {
   await poll(
     () =>

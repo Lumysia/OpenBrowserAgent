@@ -2,7 +2,7 @@ import { OPTIONS_HASH, OPTIONS_ROUTE } from "../src/shared/config.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { poll, settled } from "./chromium.mjs";
+import { poll, reload, settled } from "./chromium.mjs";
 import {
   barAfterSelection,
   barHas,
@@ -233,7 +233,7 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
     });
 
     await t.test("a blocked site's embeds get no bar", async () => {
-      await page.send("Page.reload");
+      await reload(page);
       await poll(() => page.call(() => window.frameReady));
       await barAfterSelection(session, page, "#frame", selectInFrame);
       await page.call(() => (window.frameReady = false));
@@ -254,7 +254,7 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await poll(() => listed.call(() => window.frameReady));
       await selectInFrame(listed, "#frame");
       await poll(() => listed.call(() => window.frameBar));
-      await page.send("Page.reload");
+      await reload(page);
       await poll(() => page.call(() => document.readyState === "complete"));
       assert.equal(await barAfterSelection(session, page, "#text"), "none");
     });

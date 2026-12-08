@@ -14,7 +14,7 @@ import { BROWSER_TEST_TIMEOUT, unchangedFor } from "./browser-harness.mjs";
 import { DEFAULT_THEME } from "../src/shared/theme/themes.ts";
 import { subtitleThemeColor } from "../src/shared/video-subtitles/theme-color.ts";
 import { clickElement, pressKey, typeText } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, reload } from "./chromium.mjs";
 import { fixtureTranslator } from "./page-translate-fixture.mjs";
 import { inShadowRoot } from "./shadow-roots.mjs";
 import {
@@ -223,7 +223,7 @@ test(
           );
           assert.equal((await previewLook(options)).original.color, yellow);
 
-          await options.send("Page.reload");
+          await reload(options);
           await poll(() =>
             options.call(
               (selector) => document.querySelector(selector)?.value,

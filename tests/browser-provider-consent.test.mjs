@@ -5,7 +5,7 @@ import { displayEnUS } from "../src/shared/locales/display/en-US.ts";
 import { sendComposer, typeComposer } from "./browser-composer.mjs";
 import { BROWSER_TEST_TIMEOUT, unchangedFor } from "./browser-harness.mjs";
 import { typeText } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, reload } from "./chromium.mjs";
 import {
   barState,
   clickInBar,
@@ -224,7 +224,7 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
 
     await t.test("side panel: asks before the first send", async () => {
       await setProviders({ remote: remote() });
-      await panel.send("Page.reload");
+      await reload(panel);
       await ready();
       const before = modelRequests();
       await typeComposer(panel, "Hello there");
@@ -278,7 +278,7 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await setProviders({
         remote: { ...(await storedProvider("remote")), consent: undefined },
       });
-      await panel.send("Page.reload");
+      await reload(panel);
       await ready();
       const before = modelRequests();
       await typeComposer(panel, "Third");
@@ -292,7 +292,7 @@ test("provider consent", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
       await setProviders({
         remote: remote({ baseUrl: `${fixture.baseUrl}/v1` }),
       });
-      await panel.send("Page.reload");
+      await reload(panel);
       await ready();
       const before = modelRequests();
       await typeComposer(panel, "Local");
