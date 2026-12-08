@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-08
+
 0.4.0 is the fourth public release of OpenBrowserAgent, after 13 test pre-releases. You can now sign in with a ChatGPT or OpenRouter plan instead of an API key, coding agents on your computer can use your browser, tasks can start on browser events, and the agent's steps fold into short lines. The notes of each pre-release are in this file, from 0.4.0-alpha.1 to 0.4.0-alpha.13.
 
 **Status:** the same as 0.3.0. Chrome and other Chromium-based browsers (Edge, Brave, Arc) are the supported target. The Firefox and Safari builds are experimental: they build and pass the shared tests, but they have not been tested on real browsers yet. Safari has no system notifications, so there task results show only on the toolbar button and in the task list.
