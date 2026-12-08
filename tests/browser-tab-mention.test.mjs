@@ -153,14 +153,12 @@ test(
       await typeText(panel, "@gam", COMPOSER);
       await poll(async () => (await titles(panel)).join() === "Gamma plans");
       await clickElement(panel, OPTIONS);
-      await poll(async () => {
-        const { value } = await state(panel);
-        return value.startsWith("x @Gamma plans ");
+      const picked = await poll(async () => {
+        const field = await state(panel);
+        return field.value.startsWith("x @Gamma plans ") && field;
       });
-      await poll(
-        async () => (await state(panel)).caret === "x @Gamma plans ".length,
-      );
-      assert.equal((await state(panel)).value.slice(15), "@Beta notes  tail");
+      assert.equal(picked.caret, "x @Gamma plans ".length);
+      assert.equal(picked.value.slice(15), "@Beta notes  tail");
       const attached = (await cards(panel)).join("\n");
       assert.match(attached, /Gamma plans/);
       assert.match(attached, new RegExp(second));
