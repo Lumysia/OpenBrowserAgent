@@ -100,16 +100,16 @@ export async function schedulerEnv({
       : states,
   );
   const runs: Array<{ task: ScheduledTask; hooks: RunHooks }> = [];
-  const runner = async (task: ScheduledTask, hooks: RunHooks) => {
+  const runner = async (
+    task: ScheduledTask,
+    _memory: unknown,
+    hooks: RunHooks,
+  ) => {
     runs.push({ task, hooks });
     return run(task, hooks);
   };
   mock.method(taskRunner, "runTimeTask", runner);
-  mock.method(
-    taskRunner,
-    "runWatch",
-    (task: ScheduledTask, _b: unknown, hooks: RunHooks) => runner(task, hooks),
-  );
+  mock.method(taskRunner, "runWatch", runner);
   return {
     ...env,
     alarms,

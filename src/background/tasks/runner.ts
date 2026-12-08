@@ -6,6 +6,7 @@ import {
   type ScheduledTask,
   type TaskResult,
   type TaskResultStatus,
+  type TaskState,
   type WatchBaseline,
 } from "../../shared/tasks/types";
 import {
@@ -16,7 +17,11 @@ import {
 import { closeAgentTabs } from "../agent-tabs";
 import { runBackgroundChat } from "../sub-agent-run";
 import type { TaskOutcome } from "../tools/types";
-import { timeTaskInstruction, watchInstruction } from "./run-prompt";
+import {
+  timeTaskInstruction,
+  watchInstruction,
+  type RunBrief,
+} from "./run-prompt";
 import {
   closeTaskTab,
   openTaskTab,
@@ -28,9 +33,12 @@ import {
 export type RunOutcome = {
   result: TaskResult;
   baseline?: WatchBaseline;
+  answer?: string;
   failed: boolean;
   skipped?: boolean;
 };
+
+export type RunMemory = Pick<TaskState, "baseline" | "earlierRuns">;
 
 export type RunHooks = {
   onChat(chatId: string): void;
@@ -53,7 +61,8 @@ function firstLine(text: string) {
 
 async function runAgent(
   task: ScheduledTask,
-  instruction: (readOnly: boolean) => string,
+  memory: RunMemory,
+  instruction: (brief: RunBrief) => string,
   hooks: RunHooks,
   tabId?: number,
 ): Promise<RunOutcome> {
@@ -64,7 +73,11 @@ async function runAgent(
   const run = await runBackgroundChat({
     agent,
     content: task.prompt,
-    instruction: instruction(readOnly),
+    instruction: instruction({
+      task,
+      readOnly,
+      earlierRuns: memory.earlierRuns,
+    }),
     title: task.title,
     link: { kind: "normal", taskId: task.id },
     tabId,
@@ -82,6 +95,7 @@ async function runAgent(
   if (question !== undefined)
     return {
       failed: false,
+      answer: run.answer,
       result: {
         status: TASK_RESULT.needsUser,
         at,
@@ -104,6 +118,7 @@ async function runAgent(
   const verdict = reported && !run.error ? reported : undefined;
   return {
     failed: false,
+    answer: run.answer,
     result: {
       status: verdict ? OUTCOME_STATUS[verdict.outcome] : TASK_RESULT.answered,
       at,
@@ -114,13 +129,10 @@ async function runAgent(
 }
 
 export const taskRunner = {
-  runTimeTask: (task: ScheduledTask, hooks: RunHooks) =>
-    runTimeTask(task, hooks),
-  runWatch: (
-    task: ScheduledTask,
-    baseline: WatchBaseline | undefined,
-    hooks: RunHooks,
-  ) => runWatch(task, baseline, hooks),
+  runTimeTask: (task: ScheduledTask, memory: RunMemory, hooks: RunHooks) =>
+    runTimeTask(task, memory, hooks),
+  runWatch: (task: ScheduledTask, memory: RunMemory, hooks: RunHooks) =>
+    runWatch(task, memory, hooks),
 };
 
 function skippedRun(): RunOutcome {
@@ -131,18 +143,18 @@ function skippedRun(): RunOutcome {
   };
 }
 
-export async function runTimeTask(task: ScheduledTask, hooks: RunHooks) {
+export async function runTimeTask(
+  task: ScheduledTask,
+  memory: RunMemory,
+  hooks: RunHooks,
+) {
   if (await pageUnreachable()) return skippedRun();
-  return runAgent(
-    task,
-    (readOnly) => timeTaskInstruction(task, readOnly),
-    hooks,
-  );
+  return runAgent(task, memory, timeTaskInstruction, hooks);
 }
 
 export async function runWatch(
   task: ScheduledTask,
-  baseline: WatchBaseline | undefined,
+  memory: RunMemory,
   hooks: RunHooks,
 ): Promise<RunOutcome> {
   const { trigger } = task;
@@ -159,7 +171,7 @@ export async function runWatch(
       },
     );
     if (text === undefined) return skippedRun();
-    return await judgeWatch(task, baseline, text, tabId, hooks);
+    return await judgeWatch(task, memory, text, tabId, hooks);
   } finally {
     await closeTaskTab(tabId);
     await closeAgentTabs(taskTabOwner(task.id));
@@ -169,13 +181,14 @@ export async function runWatch(
 
 export async function judgeWatch(
   task: ScheduledTask,
-  baseline: WatchBaseline | undefined,
+  memory: RunMemory,
   text: string,
   tabId: number,
   hooks: RunHooks,
 ): Promise<RunOutcome> {
   const { trigger } = task;
   if (trigger.kind !== "watch") throw new Error("Not a watch.");
+  const { baseline } = memory;
   const current = await observation(text, Date.now());
   const check = compareWithBaseline(
     baseline,
@@ -190,8 +203,8 @@ export async function judgeWatch(
     };
   const outcome = await runAgent(
     task,
-    (readOnly) =>
-      watchInstruction(task, readOnly, trigger.url, check, current.text),
+    memory,
+    (brief) => watchInstruction(brief, trigger.url, check, current.text),
     hooks,
     tabId,
   );

@@ -57,7 +57,11 @@ async function withModel<T>(replies: FixtureReply[], body: () => Promise<T>) {
   mock.method(storage.agents, "get", async () => [AGENT]);
   try {
     const value = await body();
-    return { value, requests: fixture.requests.length };
+    return {
+      value,
+      requests: fixture.requests.length,
+      sent: fixture.requests.map((request) => JSON.stringify(request.body)),
+    };
   } finally {
     await fixture.close();
   }
@@ -70,7 +74,7 @@ const report = (outcome: string, summary: string): FixtureReply => ({
 test("an unchanged page makes no model run", async () => {
   const baseline = await observation("Price: 60", 1);
   const { value, requests } = await withModel([{ text: "x" }], () =>
-    judgeWatch(WATCH, baseline, "Price:   60\n\n", 42, hooks),
+    judgeWatch(WATCH, { baseline }, "Price:   60\n\n", 42, hooks),
   );
   assert.equal(requests, 0);
   assert.equal(value.result.status, TASK_RESULT.unchanged);
@@ -81,7 +85,7 @@ test("a changed page runs the model once and gives its verdict", async () => {
   const baseline = await observation("Price: 60", 1);
   const { value, requests } = await withModel(
     [report("met", "The price is 40."), { text: "It is 40 now." }],
-    () => judgeWatch(WATCH, baseline, "Price: 40", 42, hooks),
+    () => judgeWatch(WATCH, { baseline }, "Price: 40", 42, hooks),
   );
   sessions.abortSession(value.result.chatId!);
   assert.equal(requests, 2);
@@ -91,7 +95,7 @@ test("a changed page runs the model once and gives its verdict", async () => {
 
 test("a time task that never reports its outcome is only answered", async () => {
   const { value } = await withModel([{ text: "Here is the news." }], () =>
-    runTimeTask(HOURLY, hooks),
+    runTimeTask(HOURLY, {}, hooks),
   );
   sessions.abortSession(value.result.chatId!);
   assert.equal(value.failed, false);
@@ -102,11 +106,29 @@ test("a time task that never reports its outcome is only answered", async () => 
 test("a time task that reports has a verdict", async () => {
   const { value } = await withModel(
     [report("report", "Two new posts."), { text: "Two posts." }],
-    () => runTimeTask(HOURLY, hooks),
+    () => runTimeTask(HOURLY, {}, hooks),
   );
   sessions.abortSession(value.result.chatId!);
   assert.equal(value.result.status, TASK_RESULT.reported);
   assert.equal(value.result.summary, "Two new posts.");
+});
+
+test("a run sees its earlier answers and hands back its own", async () => {
+  const earlierRuns = [
+    {
+      at: 1_700_000_000_000,
+      status: TASK_RESULT.reported,
+      answer: "Three posts: A, B and C.",
+    },
+  ];
+  const { value, sent } = await withModel(
+    [report("report", "One new post."), { text: "New since last time: D." }],
+    () => runTimeTask(HOURLY, { earlierRuns }, hooks),
+  );
+  sessions.abortSession(value.result.chatId!);
+  assert.match(sent[0], /earlier_runs/);
+  assert.match(sent[0], /Three posts: A, B and C\./);
+  assert.equal(value.answer, "New since last time: D.");
 });
 
 test("tabs a task run opened close when it ends; the user's tabs stay", async () => {
@@ -114,16 +136,20 @@ test("tabs a task run opened close when it ends; the user's tabs stay", async ()
   const { value } = await withModel(
     [report("nothing", "Nothing new."), { text: "Nothing." }],
     () =>
-      runTimeTask(HOURLY, {
-        ...hooks,
-        onChat: (chatId) =>
-          void chrome.tabs
-            .create({ url: "https://news.test/", active: false })
-            .then((tab) => {
-              opened = tab.id;
-              return adoptAgentTab({ chatId }, tab);
-            }),
-      }),
+      runTimeTask(
+        HOURLY,
+        {},
+        {
+          ...hooks,
+          onChat: (chatId) =>
+            void chrome.tabs
+              .create({ url: "https://news.test/", active: false })
+              .then((tab) => {
+                opened = tab.id;
+                return adoptAgentTab({ chatId }, tab);
+              }),
+        },
+      ),
   );
   sessions.abortSession(value.result.chatId!);
   const left = (await chrome.tabs.query({})).map((tab) => tab.id);
@@ -139,7 +165,7 @@ test("offline, a time task is skipped without a model run", async () => {
   });
   try {
     const { value, requests } = await withModel([{ text: "x" }], () =>
-      runTimeTask(HOURLY, hooks),
+      runTimeTask(HOURLY, {}, hooks),
     );
     assert.equal(requests, 0);
     assert.equal(value.skipped, true);
