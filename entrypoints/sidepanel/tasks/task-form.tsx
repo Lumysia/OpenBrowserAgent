@@ -114,7 +114,9 @@ export function TaskFormView({
         {f.kind}
         <Select
           value={form.kind}
-          onValueChange={(kind) => set({ kind: kind as TaskForm["kind"] })}
+          onValueChange={(kind) =>
+            set({ kind: kind as TaskForm["kind"], scheduleEdited: true })
+          }
         >
           <SelectTrigger aria-label={f.kind}>
             <SelectValue />

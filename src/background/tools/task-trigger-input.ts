@@ -1,4 +1,4 @@
-import { MINUTE_MS, endOfLocalDay } from "../../shared/tasks/clock";
+import { MINUTE_MS, calendarDateText } from "../../shared/tasks/clock";
 import { TASK_EVENT_KINDS } from "../../shared/tasks/events";
 import { normalizeTrigger } from "../../shared/tasks/normalize";
 import {
@@ -30,8 +30,6 @@ const SCHEDULE_FIELDS = [
   "count",
 ] as const;
 
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
-
 function currentKind(current?: TaskTrigger) {
   if (!current || !isKnownTrigger(current)) return current?.kind;
   return scheduleSpecOf(current)?.kind ?? current.kind;
@@ -39,14 +37,12 @@ function currentKind(current?: TaskTrigger) {
 
 function localTime(value: unknown, field: string) {
   const text = trimmedString(value);
-  const at = Date.parse(text);
+  const at = Date.parse(calendarDateText(text) ? `${text}T00:00` : text);
   if (!Number.isFinite(at))
     return {
       error: `${field} must be a local date or date and time such as 2026-05-01T09:00.`,
     };
-  return {
-    at: DATE_ONLY.test(text) ? endOfLocalDay(Date.parse(`${text}T00:00`)) : at,
-  };
+  return { at };
 }
 
 function onceAt(input: Input, kind: string): { at?: number; error?: string } {
@@ -67,10 +63,13 @@ function onceAt(input: Input, kind: string): { at?: number; error?: string } {
 function endsFrom(input: Input): Partial<ScheduleSpec> | { error: string } {
   const ends: Partial<ScheduleSpec> = {};
   if (input.until !== undefined) {
-    if (input.until === null || trimmedString(input.until) === "")
-      ends.until = undefined;
-    else {
-      const parsed = localTime(input.until, "until");
+    ends.until = undefined;
+    ends.untilDate = undefined;
+    const text = trimmedString(input.until);
+    const date = calendarDateText(text);
+    if (date) ends.untilDate = date;
+    else if (text) {
+      const parsed = localTime(text, "until");
       if ("error" in parsed) return { error: parsed.error ?? "" };
       ends.until = parsed.at;
     }

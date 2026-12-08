@@ -15,6 +15,7 @@ import {
 import { endOfLocalDay } from "../../../src/shared/tasks/clock";
 import type { EventTrigger } from "../../../src/shared/tasks/events";
 import { scheduleEnded } from "../../../src/shared/tasks/schedule";
+import { repeatEndsAt } from "../../../src/shared/tasks/repeat";
 import {
   LAST_DAY_OF_MONTH,
   TASK_PAUSE,
@@ -135,16 +136,17 @@ function repeatRule(t: Messages, trigger: RepeatTrigger) {
 
 function repeatEnd(t: Messages, trigger: RepeatTrigger) {
   const language = languageOf(t);
+  const endsAt = repeatEndsAt(trigger);
   const s = t.tasks.schedule;
   const ends = [
-    ...(trigger.until !== undefined
+    ...(endsAt !== undefined
       ? [
           s.until.replace(
             "{date}",
             formatDateTime(
               language,
-              trigger.until,
-              trigger.until === endOfLocalDay(trigger.until)
+              endsAt,
+              endsAt === endOfLocalDay(endsAt)
                 ? { dateStyle: "medium" }
                 : undefined,
             ),

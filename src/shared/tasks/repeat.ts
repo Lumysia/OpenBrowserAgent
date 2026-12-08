@@ -1,4 +1,10 @@
-import { MINUTE_MS, atClock, daysBetween, localDay } from "./clock";
+import {
+  MINUTE_MS,
+  atClock,
+  daysBetween,
+  endOfCalendarDate,
+  localDay,
+} from "./clock";
 import { LAST_DAY_OF_MONTH, type RepeatTrigger } from "./types";
 
 const STEP_MS = { minutes: MINUTE_MS, hours: 60 * MINUTE_MS } as const;
@@ -70,9 +76,18 @@ function daysInPeriod(trigger: RepeatTrigger, first: Date) {
 
 function occurrencesIn(trigger: RepeatTrigger, index: number) {
   const times = trigger.times ?? [];
-  return daysInPeriod(trigger, periodDay(trigger, index)).flatMap((day) =>
-    times.map((time) => atClock(day, time)),
+  const instants = daysInPeriod(trigger, periodDay(trigger, index)).flatMap(
+    (day) => times.map((time) => atClock(day, time)),
   );
+  return [...new Set(instants)].sort((a, b) => a - b);
+}
+
+export function repeatEndsAt(trigger: RepeatTrigger) {
+  const ends = [
+    trigger.until,
+    trigger.untilDate && endOfCalendarDate(trigger.untilDate),
+  ].filter((at): at is number => typeof at === "number");
+  return ends.length ? Math.min(...ends) : undefined;
 }
 
 function nextStepAt(trigger: RepeatTrigger, step: number, from: number) {
@@ -80,7 +95,8 @@ function nextStepAt(trigger: RepeatTrigger, step: number, from: number) {
     from < trigger.start ? 1 : Math.floor((from - trigger.start) / step) + 1;
   if (trigger.count !== undefined && index > trigger.count) return undefined;
   const at = trigger.start + index * step;
-  return trigger.until !== undefined && at > trigger.until ? undefined : at;
+  const endsAt = repeatEndsAt(trigger);
+  return endsAt !== undefined && at > endsAt ? undefined : at;
 }
 
 export function nextRepeatAt(trigger: RepeatTrigger, from: number) {
@@ -95,11 +111,12 @@ export function nextRepeatAt(trigger: RepeatTrigger, from: number) {
     limit !== undefined
       ? 0
       : Math.max(0, periodIndexAt(trigger, Math.max(from, trigger.start)) - 1);
+  const endsAt = repeatEndsAt(trigger);
   let counted = 0;
   for (let index = first; index < first + PERIODS_SCANNED; index++) {
     for (const at of occurrencesIn(trigger, index)) {
       if (at <= trigger.start) continue;
-      if (trigger.until !== undefined && at > trigger.until) return undefined;
+      if (endsAt !== undefined && at > endsAt) return undefined;
       counted++;
       if (limit !== undefined && counted > limit) return undefined;
       if (at > from) return at;

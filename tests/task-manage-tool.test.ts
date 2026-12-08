@@ -299,13 +299,14 @@ test("the tool makes several times a day, monthly, an end date and a run count",
   const trigger = made.trigger as RepeatTrigger;
   assert.equal(trigger.kind, "repeat");
   assert.deepEqual(trigger.times, ["09:00", "18:00"]);
-  assert.equal(trigger.until, new Date(2030, 1, 1).getTime() - 1);
+  assert.equal(trigger.untilDate, "2030-01-31");
+  assert.equal(trigger.until, undefined);
   assert.match(String(created.schedule), /^every week on days 1, 2, 3, 4, 5/);
   await call({ action: "update", id, title: "Queue" });
   assert.deepEqual((await stored(id)).task.trigger, trigger);
   await call({ action: "update", id, until: "", count: 10 });
   const counted = (await stored(id)).task.trigger as RepeatTrigger;
-  assert.equal(counted.until, undefined);
+  assert.equal(counted.untilDate, undefined);
   assert.equal(counted.count, 10);
   await call({ action: "update", id, count: 0, times: ["09:00"] });
   assert.deepEqual((await stored(id)).task.trigger, {

@@ -1,6 +1,6 @@
 import { taskApproved } from "./approval";
 import { eventRunAt, eventsAfter } from "./events";
-import { isRecurring, nextRunAt } from "./schedule";
+import { isRecurring, nextRunAt, scheduleFrom } from "./schedule";
 import {
   TASK_LIMITS,
   TASK_PAUSE,
@@ -46,10 +46,7 @@ export function plannedRunAt(
 ) {
   if (idleReason(task, state, context)) return undefined;
   if (state.nextRunAt !== undefined) return state.nextRunAt;
-  return nextRunAt(task.trigger, {
-    from: state.lastRunAt ?? task.updatedAt,
-    ran: state.lastRunAt !== undefined,
-  });
+  return nextRunAt(task.trigger, scheduleFrom(task, state));
 }
 
 export type RunEnd = {
@@ -117,6 +114,7 @@ export function afterRun(
               chatId: end.result.chatId,
             }
           : state.modelOutage,
+        ...(task.trigger.kind === "repeat" ? { scheduleCursor: now } : {}),
         nextRunAt:
           task.trigger.kind === "once"
             ? now + ONCE_RETRY_MS

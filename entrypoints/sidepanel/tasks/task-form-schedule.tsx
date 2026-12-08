@@ -233,7 +233,11 @@ function IntervalField({ form, set }: FieldsProps) {
   );
 }
 
-export function ScheduleFields({ form, set }: FieldsProps) {
+export function ScheduleFields({ form, set: setForm }: FieldsProps) {
+  const set = (patch: Partial<TaskForm>) =>
+    setForm({ ...patch, scheduleEdited: true });
+  const setEnds = (patch: Partial<TaskForm>) =>
+    setForm({ ...patch, endsEdited: true });
   const f = useMessages().tasks.form;
   if (!isScheduleKind(form.kind)) return null;
   if (form.kind === "once")
@@ -257,7 +261,7 @@ export function ScheduleFields({ form, set }: FieldsProps) {
       )}
       {form.kind === "weekly" && <WeekdaysField form={form} set={set} />}
       {form.kind === "monthly" && <MonthDaysField form={form} set={set} />}
-      <EndsField form={form} set={set} />
+      <EndsField form={form} set={setEnds} />
     </>
   );
 }
