@@ -43,7 +43,7 @@ export async function elementCenter(
         );
         if (!element) return { waiting: "no such element" };
         if (element.disabled) return { waiting: "disabled" };
-        const moving = document.getAnimations().some((animation) => {
+        const moving = document.getAnimations().find((animation) => {
           const target = animation.effect?.target;
           return (
             animation.playState === "running" &&
@@ -51,7 +51,10 @@ export async function elementCenter(
             target?.contains?.(element)
           );
         });
-        if (moving) return { waiting: "animating" };
+        if (moving)
+          return {
+            waiting: `animating ${moving.animationName || moving.transitionProperty} on ${String(moving.effect.target.className || moving.effect.target.tagName).slice(0, 60)} at ${Math.round(moving.currentTime)} of ${moving.effect.getComputedTiming().endTime} ms${document.hidden ? ", page hidden" : ""}`,
+          };
         element.scrollIntoView({ block: "nearest" });
         const rect = element.getBoundingClientRect();
         const point = {

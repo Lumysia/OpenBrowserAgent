@@ -81,10 +81,16 @@ const syncStored = (page) =>
 const bodyText = (page) => page.call(() => document.body.textContent);
 
 async function vendorTab(browser, prefix) {
-  const target = await poll(async () =>
-    (await browser.targets()).find(
-      (item) => item.type === "page" && item.url.startsWith(prefix),
-    ),
+  const target = await poll(
+    async () =>
+      (await browser.targets()).find(
+        (item) => item.type === "page" && item.url.startsWith(prefix),
+      ),
+    15000,
+    async () =>
+      (await browser.targets())
+        .map((item) => `${item.type} ${item.url.slice(0, 80)}`)
+        .join(", "),
   );
   return {
     url: new URL(target.url),

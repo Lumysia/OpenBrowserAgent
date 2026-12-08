@@ -213,14 +213,17 @@ function loaded(page, url) {
   );
 }
 
-export async function poll(getValue, timeoutMs = 15000) {
+export async function poll(getValue, timeoutMs = 15000, describe) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
     const value = await getValue();
     if (value) return value;
     await delay(50);
   }
-  throw new Error("Browser check timed out");
+  const state = describe && (await describe().catch(() => undefined));
+  throw new Error(
+    state ? `Browser check timed out: ${state}` : "Browser check timed out",
+  );
 }
 
 export async function reload(page) {
