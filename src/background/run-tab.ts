@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from "../shared/storage-keys";
 import type { AttachmentTab, ChatMessage } from "../shared/types";
 import { xmlTag } from "../shared/xml";
 import { refuseRecordingTab } from "./teach/guard";
+import { assertPage, type PageGuard } from "./tasks/page-guard";
 
 const REMEMBERED_CHATS = 100;
 
@@ -74,6 +75,7 @@ async function rememberedTab(chatId: string) {
 export function createRunTab(
   chatId: string,
   start?: Pick<chrome.tabs.Tab, "id" | "title">,
+  page?: PageGuard,
 ): RunTab {
   let current = start?.id === undefined ? undefined : { ...start };
   const runTab: RunTab = {
@@ -95,6 +97,7 @@ export function createRunTab(
             `Tab ${named} does not exist. Use tabs (action list) to see open tabs.`,
           );
         await refuseRecordingTab(named);
+        await assertPage(page, tab.id);
         runTab.use(tab);
         return tab;
       }
@@ -108,6 +111,7 @@ export function createRunTab(
           `The tab you were working on (tab ${current.id}${current.title ? `: ${current.title}` : ""}) was closed. Use tabs (action list) and pass a tabId, or open the page again with tabs.`,
         );
       await refuseRecordingTab(tab.id);
+      await assertPage(page, tab.id);
       current.title = tab.title;
       return tab;
     },
@@ -151,10 +155,14 @@ export async function startRunTab(
   return { tab, start, earlier };
 }
 
-export async function handedRunTab(chatId: string, handed?: number) {
+export async function handedRunTab(
+  chatId: string,
+  handed?: number,
+  page?: PageGuard,
+) {
   const id = tabIdArg(handed);
   const start = id === undefined ? undefined : await getTab(id);
-  const tab = createRunTab(chatId, start);
+  const tab = createRunTab(chatId, start, page);
   if (start) tab.use(start);
   return { tab, start, earlier: undefined };
 }

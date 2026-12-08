@@ -8,18 +8,14 @@ import {
   endOutage,
   nextAttempt,
   outageKnown,
-  plannedRunAt,
+  runnableAt,
   recoverInterrupted,
   type Notice,
   type RunContext,
   type RunEnd,
 } from "../../shared/tasks/lifecycle";
-import {
-  eventRunAt,
-  recentEventRuns,
-  type PendingEvents,
-} from "../../shared/tasks/events";
-import { taskApproved } from "../../shared/tasks/approval";
+import { recentEventRuns, type PendingEvents } from "../../shared/tasks/events";
+import { sameDefinition, taskApproved } from "../../shared/tasks/approval";
 import { taskState } from "../../shared/tasks/normalize";
 import { loadRunContext } from "../../shared/tasks/run-context";
 import {
@@ -70,7 +66,7 @@ export async function armTasks() {
   await noticeTasksAwaitingOk(tasks, states, context);
   const planned = new Map<string, number>();
   for (const task of tasks) {
-    const at = plannedRunAt(task, taskState(states, task.id), context);
+    const at = runnableAt(task, taskState(states, task.id), context);
     if (at !== undefined) planned.set(task.id, at);
   }
   const changed = [...planned].filter(
@@ -137,11 +133,8 @@ const DUE_SLACK_MS = 1_000;
 
 function dueNow(task: ScheduledTask, state: TaskState, context: RunContext) {
   const now = Date.now() + DUE_SLACK_MS;
-  const at = plannedRunAt(task, state, context);
-  if (at === undefined || at > now) return false;
-  if (task.trigger.kind !== "event") return true;
-  const wake = eventRunAt(task.trigger, state.events, state.eventRuns, now);
-  return wake !== undefined && wake <= now;
+  const at = runnableAt(task, state, context, now);
+  return at !== undefined && at <= now;
 }
 
 async function runnable(taskId: string, manual: boolean) {
@@ -217,10 +210,12 @@ async function recordRun(
   end: RunEnd,
   manual: boolean,
 ): Promise<() => Promise<void>> {
-  if (!(await findTask(task.id))) {
+  const now = await findTask(task.id);
+  if (!now) {
     await dropTaskStates([task.id]);
     return async () => {};
   }
+  if (!sameDefinition(now, task)) return recordOutdatedRun(task, end);
   let notice: Notice | null = null;
   let replacedChat: string | undefined;
   await storage.taskStates.update((states) => {
@@ -247,6 +242,23 @@ async function recordRun(
     if (notice) await notifyTask(task, notice, end.result, end.outage);
     await armTasks();
   };
+}
+
+async function recordOutdatedRun(task: ScheduledTask, end: RunEnd) {
+  await storage.taskStates.update((states) =>
+    endOutage(
+      {
+        ...states,
+        [task.id]: {
+          ...taskState(states, task.id),
+          running: undefined,
+          retrying: undefined,
+        },
+      },
+      end.reached,
+    ),
+  );
+  return armTasks;
 }
 
 async function recoverTasks() {

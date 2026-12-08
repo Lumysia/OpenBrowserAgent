@@ -69,6 +69,8 @@ export async function schedulerEnv({
     action: { setBadgeText: async () => undefined },
     webNavigation: {
       onCompleted: eventListeners(),
+      onCommitted: eventListeners(),
+      onHistoryStateUpdated: eventListeners(),
       getFrame: async ({ tabId }: { tabId: number }) =>
         frames.has(tabId) ? { documentId: frames.get(tabId) } : null,
     },

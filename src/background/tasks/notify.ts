@@ -6,7 +6,10 @@ import {
   replyFailureText,
 } from "../../shared/reply-failure-text";
 import { storage } from "../../shared/storage";
-import { SIDE_PANEL_TASK } from "../../shared/side-panel-handoff";
+import {
+  SIDE_PANEL_TASK,
+  type SidePanelHandoffRequest,
+} from "../../shared/side-panel-handoff";
 import type {
   ScheduledTask,
   TaskResult,
@@ -20,27 +23,39 @@ import {
 import { taskState } from "../../shared/tasks/normalize";
 import { loadRunContext } from "../../shared/tasks/run-context";
 import { notificationsApi } from "../../shared/tasks/notifications";
-import { handOffToSidePanel } from "../side-panel-handoff";
+import { handOffToSidePanelWhenKnown } from "../side-panel-handoff";
 
 const NOTIFICATION_PREFIX = "oba-task:";
 const ICON_PATH = "/icons/128.png";
 const BADGE_MAX = 99;
 
+const NOTICES: Notice[] = [
+  "result",
+  "met",
+  "needsUser",
+  "paused",
+  "needsOk",
+  "modelOutage",
+];
+
 export function notificationId(
+  notice: Notice,
   taskId: string,
   chatId?: string,
   windowId?: number,
 ) {
-  return `${NOTIFICATION_PREFIX}${taskId}:${chatId || ""}:${windowId ?? ""}`;
+  return `${NOTIFICATION_PREFIX}${notice}:${taskId}:${chatId || ""}:${windowId ?? ""}`;
 }
 
 export function parseNotificationId(id: string) {
   if (!id.startsWith(NOTIFICATION_PREFIX)) return undefined;
-  const [taskId, chatId, windowText] = id
+  const [notice, taskId, chatId, windowText] = id
     .slice(NOTIFICATION_PREFIX.length)
     .split(":");
+  if (!NOTICES.includes(notice as Notice) || !taskId) return undefined;
   const windowId = windowText ? Number(windowText) : undefined;
   return {
+    notice: notice as Notice,
     taskId,
     chatId: chatId || undefined,
     windowId: Number.isInteger(windowId) ? windowId : undefined,
@@ -94,6 +109,7 @@ export async function notifyTask(
   await api
     .create(
       notificationId(
+        notice,
         task.id,
         notice === "modelOutage" ? undefined : result.chatId,
         windowId,
@@ -127,10 +143,17 @@ function trackFocusedWindow() {
   });
 }
 
-async function noticeChat(taskId: string, chatId: string | undefined) {
-  if (chatId) return chatId;
-  const states = await storage.taskStates.get();
-  return taskState(states, taskId).modelOutage?.chatId;
+async function noticeTarget(
+  parsed: NonNullable<ReturnType<typeof parseNotificationId>>,
+): Promise<SidePanelHandoffRequest> {
+  const chatId =
+    parsed.notice === "modelOutage"
+      ? taskState(await storage.taskStates.get(), parsed.taskId).modelOutage
+          ?.chatId
+      : parsed.chatId;
+  return chatId
+    ? { task: SIDE_PANEL_TASK.openChat, chatId }
+    : { task: SIDE_PANEL_TASK.openTasks };
 }
 
 export function setupTaskNotificationClicks() {
@@ -141,16 +164,10 @@ export function setupTaskNotificationClicks() {
     const parsed = parseNotificationId(id);
     if (!parsed) return;
     void api.clear(id).catch(() => undefined);
-    void noticeChat(parsed.taskId, parsed.chatId)
-      .then((chatId) =>
-        handOffToSidePanel(
-          { windowId: parsed.windowId ?? focusedWindowId } as chrome.tabs.Tab,
-          chatId
-            ? { task: SIDE_PANEL_TASK.openChat, chatId }
-            : { task: SIDE_PANEL_TASK.openTasks },
-        ),
-      )
-      .catch(console.warn);
+    handOffToSidePanelWhenKnown(
+      { windowId: parsed.windowId ?? focusedWindowId } as chrome.tabs.Tab,
+      () => noticeTarget(parsed),
+    ).catch(console.warn);
   });
 }
 

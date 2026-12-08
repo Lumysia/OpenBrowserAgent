@@ -131,7 +131,7 @@ export async function runChat(
   },
 ) {
   const { tab, start, earlier } = request.unattended
-    ? await handedRunTab(session.chatId, request.tabId)
+    ? await handedRunTab(session.chatId, request.tabId, request.unattended.page)
     : await startRunTab(session.chatId, request.messages.at(-1), request.tabId);
   await refuseRecordingTab(start?.id);
   const tryRun = tryRunOf(request.messages.at(-1));

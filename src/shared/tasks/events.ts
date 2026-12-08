@@ -67,6 +67,7 @@ export type TaskEvent = {
   url?: string;
   tabId?: number;
   documentId?: string;
+  generation?: number;
   title?: string;
   file?: string;
   mime?: string;
@@ -77,6 +78,7 @@ export type PendingEvents = {
   since: number;
   count: number;
   recent: TaskEvent[];
+  held?: true;
 };
 
 export function normalizeEventTrigger(
@@ -120,7 +122,7 @@ export function withEvent(
   event: TaskEvent,
 ): PendingEvents {
   return {
-    since: pending?.since ?? event.at,
+    since: pending && !pending.held ? pending.since : event.at,
     count: (pending?.count ?? 0) + 1,
     recent: [...(pending?.recent ?? []), event].slice(-EVENT_LIMITS.keptEvents),
   };
@@ -161,6 +163,7 @@ function normalizeEvent(value: unknown): TaskEvent[] {
   const text = (field: unknown) =>
     trimmedString(field).slice(0, EVENT_LIMITS.textChars) || undefined;
   const tabId = finiteNumber(value.tabId);
+  const generation = finiteNumber(value.generation);
   const url =
     trimmedString(value.url).slice(0, EVENT_LIMITS.urlChars) || undefined;
   const bytes = finiteNumber(value.bytes);
@@ -171,6 +174,7 @@ function normalizeEvent(value: unknown): TaskEvent[] {
       ...(url ? { url } : {}),
       ...(tabId !== undefined ? { tabId } : {}),
       ...(text(value.documentId) ? { documentId: text(value.documentId) } : {}),
+      ...(generation !== undefined ? { generation } : {}),
       ...(text(value.title) ? { title: text(value.title) } : {}),
       ...(text(value.file) ? { file: text(value.file) } : {}),
       ...(text(value.mime) ? { mime: text(value.mime) } : {}),
@@ -191,6 +195,7 @@ export function normalizePendingEvents(
     since: finiteNumber(value.since, recent[0].at),
     count: clampInt(value.count, { fallback: recent.length, min: 1 }),
     recent,
+    ...(value.held === true ? { held: true as const } : {}),
   };
 }
 

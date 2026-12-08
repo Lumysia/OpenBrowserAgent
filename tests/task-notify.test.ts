@@ -11,17 +11,23 @@ import { schedulerEnv, settle } from "./task-scheduler-env";
 
 afterEach(() => mock.restoreAll());
 
-test("a notification id carries the task, the chat and the window", () => {
-  assert.deepEqual(parseNotificationId(notificationId("t", "c", 7)), {
+test("a notification id carries its purpose, the task, the chat and the window", () => {
+  assert.deepEqual(parseNotificationId(notificationId("result", "t", "c", 7)), {
+    notice: "result",
     taskId: "t",
     chatId: "c",
     windowId: 7,
   });
-  assert.deepEqual(parseNotificationId(notificationId("t")), {
+  assert.deepEqual(parseNotificationId(notificationId("needsOk", "t")), {
+    notice: "needsOk",
     taskId: "t",
     chatId: undefined,
     windowId: undefined,
   });
+  assert.notEqual(
+    notificationId("needsOk", "t", undefined, 1),
+    notificationId("modelOutage", "t", undefined, 1),
+  );
   assert.equal(parseNotificationId("other:1"), undefined);
 });
 
