@@ -232,7 +232,7 @@ export function createProviderStream(
             ? undefined
             : { [providerAuthHeader(configuration.provider)]: null },
           maxRetries: PROVIDER_RETRIES,
-          fetch: model.api === "google-generative-ai" ? undefined : drops.fetch,
+          fetch: drops.fetch,
           onResponse: (received: ProviderResponse) => {
             response = { status: received.status, headers: received.headers };
           },

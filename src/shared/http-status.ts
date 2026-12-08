@@ -1,4 +1,5 @@
 export const HTTP_STATUS = {
+  badRequest: 400,
   unauthorized: 401,
   paymentRequired: 402,
   forbidden: 403,

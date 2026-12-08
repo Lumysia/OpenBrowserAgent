@@ -11,11 +11,32 @@ export type QuotaScope = (typeof QUOTA_SCOPE)[keyof typeof QUOTA_SCOPE];
 
 export type Quota = { scope: QuotaScope; resetsAt?: number };
 
-export const QUOTA_STATUSES: number[] = [
+const CODED_STATUSES: number[] = [
   HTTP_STATUS.paymentRequired,
   HTTP_STATUS.forbidden,
   HTTP_STATUS.tooManyRequests,
 ];
+
+type MessageQuota = {
+  status: number;
+  type: string;
+  opening: string;
+  scope: QuotaScope;
+};
+
+const MESSAGE_QUOTAS: readonly MessageQuota[] = [
+  {
+    status: HTTP_STATUS.badRequest,
+    type: "invalid_request_error",
+    opening: "your credit balance is too low",
+    scope: QUOTA_SCOPE.credit,
+  },
+];
+
+const GOOGLE_EXHAUSTED_STATUS = "RESOURCE_EXHAUSTED";
+const GOOGLE_QUOTA_FAILURE = "type.googleapis.com/google.rpc.QuotaFailure";
+const DAILY_QUOTA_ID = /PerDay/;
+const NO_ALLOWANCE = "0";
 
 const QUOTA_CODES: Record<string, QuotaScope> = {
   usage_limit_reached: QUOTA_SCOPE.plan,
@@ -48,6 +69,34 @@ function scopeOf(body: unknown, fields: Record<string, unknown>) {
   return undefined;
 }
 
+function googleScope(fields: Record<string, unknown>) {
+  if (fields.status !== GOOGLE_EXHAUSTED_STATUS) return undefined;
+  const details = Array.isArray(fields.details) ? fields.details : [];
+  const spent = details
+    .map(recordOf)
+    .filter((detail) => detail["@type"] === GOOGLE_QUOTA_FAILURE)
+    .flatMap((detail) =>
+      Array.isArray(detail.violations) ? detail.violations.map(recordOf) : [],
+    )
+    .some(
+      ({ quotaId, quotaValue }) =>
+        (typeof quotaId === "string" && DAILY_QUOTA_ID.test(quotaId)) ||
+        String(quotaValue) === NO_ALLOWANCE,
+    );
+  return spent ? QUOTA_SCOPE.credit : undefined;
+}
+
+function messageScope(status: number, fields: Record<string, unknown>) {
+  const message =
+    typeof fields.message === "string" ? fields.message.toLowerCase() : "";
+  return MESSAGE_QUOTAS.find(
+    (quota) =>
+      quota.status === status &&
+      quota.type === fields.type &&
+      message.startsWith(quota.opening),
+  )?.scope;
+}
+
 function secondsOf(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) && value > 0
     ? value
@@ -67,11 +116,12 @@ export function quotaOf(
   body: unknown,
   now: number,
 ): Quota | undefined {
-  if (!QUOTA_STATUSES.includes(status)) return undefined;
   const fields = errorFields(body);
-  const scope =
-    scopeOf(body, fields) ??
-    (status === HTTP_STATUS.paymentRequired ? QUOTA_SCOPE.credit : undefined);
+  const scope = CODED_STATUSES.includes(status)
+    ? (scopeOf(body, fields) ??
+      googleScope(fields) ??
+      (status === HTTP_STATUS.paymentRequired ? QUOTA_SCOPE.credit : undefined))
+    : messageScope(status, fields);
   if (!scope) return undefined;
   const resetsAt =
     scope === QUOTA_SCOPE.plan ? resetOf(fields, now) : undefined;

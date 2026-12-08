@@ -1,5 +1,3 @@
-import { QUOTA_STATUSES } from "../shared/quota-error";
-
 const ERROR_BODY_LIMIT = 16384;
 const ERROR_BODY_WAIT_MS = 1500;
 
@@ -34,9 +32,7 @@ export function dropWatch(base: typeof fetch = (...args) => fetch(...args)) {
       throw error;
     });
     unreachable = false;
-    errorBody = QUOTA_STATUSES.includes(response.status)
-      ? readErrorBody(response.clone())
-      : undefined;
+    errorBody = response.ok ? undefined : readErrorBody(response.clone());
     if (!response.ok || !response.body) return response;
     return withBodyFailure(response, (error) => {
       if (error instanceof TypeError && !signal?.aborted) dropped = true;
