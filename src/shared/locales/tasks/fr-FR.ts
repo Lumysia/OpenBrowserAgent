@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksFrFR: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "Une page se charge",
+    browserStarted: "Le navigateur démarre",
+    downloadFinished: "Un téléchargement se termine",
+  },
   title: "Tâches",
   untitled: "Tâche sans titre",
   count: plural({ one: "{count} tâche", other: "{count} tâches" }),
@@ -12,6 +17,7 @@ export const tasksFrFR: TasksLocaleMessages = {
   emptyHint:
     "Faites faire quelque chose à l’agent plus tard, selon un planning ou quand une page change.",
   kinds: {
+    event: "Sur un événement du navigateur",
     once: "Une fois",
     interval: "Répéter",
     daily: "Chaque jour",
@@ -32,6 +38,18 @@ export const tasksFrFR: TasksLocaleMessages = {
     days: "jours",
   },
   form: {
+    event: "Événement",
+    urlPattern: "Adresse de la page",
+    downloadPattern: "Adresse du téléchargement (facultatif)",
+    patternHint:
+      "* remplace n’importe quel texte, comme dans shop.example/products/*. Sans http:// ni https://, tout protocole convient.",
+    pageTabHint:
+      "L’exécution se fait dans l’onglet où la page s’est chargée ; les pages qu’une tâche ouvre elle-même ne lancent jamais de tâche.",
+    coalesceSeconds: "Regrouper les événements pendant (secondes)",
+    maxRunsPerHour: "Exécutions par heure, au plus",
+    eventHint:
+      "Des événements rapprochés lancent une seule exécution. 0 exécution par heure signifie sans limite.",
+    invalidPattern: "Saisissez l’adresse de la page à laquelle réagir.",
     title: "Titre",
     prompt: "À faire",
     promptPlaceholder:
@@ -78,6 +96,10 @@ export const tasksFrFR: TasksLocaleMessages = {
     invalidUntil: "Choisissez une date de fin à venir.",
   },
   schedule: {
+    pageLoaded: "Quand {pattern} se charge",
+    browserStarted: "Au démarrage du navigateur",
+    downloadFinished: "Quand un téléchargement se termine",
+    downloadFinishedFrom: "Quand un téléchargement depuis {pattern} se termine",
     unknown: "Planification d’une version plus récente",
     once: "Une fois, {time}",
     every: "Tous les {amount}",

@@ -21,6 +21,7 @@ import { useMessages } from "../../../src/ui/messages";
 import { agentDisplayName } from "../../../src/ui/agent-display";
 import { useComposer } from "../sidepanel-providers";
 import { ScheduleFields } from "./task-form-schedule";
+import { EventFields } from "./task-form-event";
 import {
   FORM_KINDS,
   draftFromForm,
@@ -128,6 +129,7 @@ export function TaskFormView({
         </Select>
       </Label>
       <ScheduleFields form={form} set={set} />
+      <EventFields form={form} set={set} />
       {form.kind === "watch" && (
         <>
           <Label>

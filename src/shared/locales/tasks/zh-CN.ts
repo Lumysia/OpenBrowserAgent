@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksZhCN: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "网页加载完成",
+    browserStarted: "浏览器启动",
+    downloadFinished: "下载完成",
+  },
   title: "任务",
   untitled: "未命名任务",
   count: plural({ other: "{count} 个任务" }),
@@ -11,6 +16,7 @@ export const tasksZhCN: TasksLocaleMessages = {
   empty: "还没有任务",
   emptyHint: "让智能体稍后、按计划或在网页变化时去做一件事。",
   kinds: {
+    event: "浏览器事件触发",
     once: "一次",
     interval: "重复",
     daily: "每天",
@@ -31,6 +37,17 @@ export const tasksZhCN: TasksLocaleMessages = {
     days: "天",
   },
   form: {
+    event: "事件",
+    urlPattern: "网页地址",
+    downloadPattern: "下载地址（可选）",
+    patternHint:
+      "* 代表任意文字，例如 shop.example/products/*。不写 http:// 或 https:// 时，任何协议都匹配。",
+    pageTabHint:
+      "运行在加载该网页的标签页中进行；任务自己打开的网页不会触发任务。",
+    coalesceSeconds: "合并事件的时长（秒）",
+    maxRunsPerHour: "每小时最多运行次数",
+    eventHint: "相隔很近的事件只触发一次运行。每小时次数为 0 表示不限。",
+    invalidPattern: "请输入要响应的网页地址。",
     title: "标题",
     prompt: "要做什么",
     promptPlaceholder: "查看此页面的新闻并总结新内容",
@@ -73,6 +90,10 @@ export const tasksZhCN: TasksLocaleMessages = {
     invalidUntil: "请选择一个还没到的结束日期。",
   },
   schedule: {
+    pageLoaded: "{pattern} 加载完成时",
+    browserStarted: "浏览器启动时",
+    downloadFinished: "下载完成时",
+    downloadFinishedFrom: "来自 {pattern} 的下载完成时",
     unknown: "来自更新版本的计划",
     once: "一次，{time}",
     every: "每 {amount}",

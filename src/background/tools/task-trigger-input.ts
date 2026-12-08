@@ -1,4 +1,5 @@
 import { MINUTE_MS, endOfLocalDay } from "../../shared/tasks/clock";
+import { TASK_EVENT_KINDS } from "../../shared/tasks/events";
 import { normalizeTrigger } from "../../shared/tasks/normalize";
 import {
   compileSchedule,
@@ -155,7 +156,9 @@ export function triggerFromInput(
       error:
         kind === "watch"
           ? "url must be an http(s) page address."
-          : "Give a valid schedule: kind and its fields.",
+          : kind === "event"
+            ? `event must be one of ${TASK_EVENT_KINDS.join(", ")}; pageLoaded needs urlPattern.`
+            : "Give a valid schedule: kind and its fields.",
     };
   return { trigger };
 }

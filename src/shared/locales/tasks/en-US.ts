@@ -1,6 +1,11 @@
 import { plural } from "../../plural";
 
 export const tasksEnUS = {
+  events: {
+    pageLoaded: "A page loads",
+    browserStarted: "The browser starts",
+    downloadFinished: "A download finishes",
+  },
   title: "Tasks",
   untitled: "Untitled task",
   count: plural({ one: "{count} task", other: "{count} tasks" }),
@@ -11,6 +16,7 @@ export const tasksEnUS = {
   emptyHint:
     "Have the agent do something later, on a schedule, or when a page changes.",
   kinds: {
+    event: "On a browser event",
     once: "Once",
     interval: "Repeat",
     daily: "Daily",
@@ -31,6 +37,18 @@ export const tasksEnUS = {
     days: "days",
   },
   form: {
+    event: "Event",
+    urlPattern: "Page address",
+    downloadPattern: "Download address (optional)",
+    patternHint:
+      "* stands for any text, as in shop.example/products/*. Without http:// or https://, any scheme matches.",
+    pageTabHint:
+      "The run works in the tab where the page loaded; pages a task opens itself never start a task.",
+    coalesceSeconds: "Gather events for (seconds)",
+    maxRunsPerHour: "Runs per hour, at most",
+    eventHint:
+      "Events that arrive close together start one run. 0 runs per hour means no limit.",
+    invalidPattern: "Enter the page address to react to.",
     title: "Title",
     prompt: "What to do",
     promptPlaceholder: "Check the news on this page and summarize what is new",
@@ -76,6 +94,10 @@ export const tasksEnUS = {
     invalidUntil: "Pick an end date that is still ahead.",
   },
   schedule: {
+    pageLoaded: "When {pattern} loads",
+    browserStarted: "When the browser starts",
+    downloadFinished: "When a download finishes",
+    downloadFinishedFrom: "When a download from {pattern} finishes",
     unknown: "Schedule from a newer version",
     once: "Once, {time}",
     every: "Every {amount}",

@@ -1,4 +1,5 @@
 import { resolveAgent } from "../../shared/agents";
+import { getBrowserApi } from "../../shared/browser-api";
 import type { ReplyFailure } from "../../shared/reply-failure";
 import { storage } from "../../shared/storage";
 import {
@@ -19,6 +20,7 @@ import { closeAgentTabs } from "../agent-tabs";
 import { runBackgroundChat } from "../sub-agent-run";
 import type { TaskOutcome } from "../tools/types";
 import {
+  eventInstruction,
   timeTaskInstruction,
   watchInstruction,
   type RunBrief,
@@ -40,7 +42,7 @@ export type RunOutcome = {
   outage?: ReplyFailure;
 };
 
-export type RunMemory = Pick<TaskState, "baseline" | "earlierRuns">;
+export type RunMemory = Pick<TaskState, "baseline" | "earlierRuns" | "events">;
 
 export type RunHooks = {
   onChat(chatId: string): void;
@@ -141,6 +143,8 @@ export const taskRunner = {
     runTimeTask(task, memory, hooks),
   runWatch: (task: ScheduledTask, memory: RunMemory, hooks: RunHooks) =>
     runWatch(task, memory, hooks),
+  runEventTask: (task: ScheduledTask, memory: RunMemory, hooks: RunHooks) =>
+    runEventTask(task, memory, hooks),
 };
 
 function skippedRun(): RunOutcome {
@@ -158,6 +162,34 @@ export async function runTimeTask(
 ) {
   if (await pageUnreachable()) return skippedRun();
   return runAgent(task, memory, timeTaskInstruction, hooks);
+}
+
+async function openTab(tabId: number | undefined) {
+  if (tabId === undefined) return undefined;
+  const tab = await getBrowserApi()
+    .tabs.get(tabId)
+    .catch(() => undefined);
+  return tab?.id;
+}
+
+export async function runEventTask(
+  task: ScheduledTask,
+  memory: RunMemory,
+  hooks: RunHooks,
+) {
+  const events = memory.events?.recent ?? [];
+  const page = events.findLast(
+    (event) => event.kind === "pageLoaded" && event.tabId !== undefined,
+  );
+  const tabId = await openTab(page?.tabId);
+  if (await pageUnreachable(tabId)) return skippedRun();
+  return runAgent(
+    task,
+    memory,
+    (brief) => eventInstruction(brief, memory.events, tabId),
+    hooks,
+    tabId,
+  );
 }
 
 export async function runWatch(

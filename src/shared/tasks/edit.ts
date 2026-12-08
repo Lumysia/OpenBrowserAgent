@@ -2,6 +2,7 @@ import { storage, removeById, updateById } from "../storage";
 import { localIsoTime } from "../local-time";
 import { sameJson } from "../sync/codec";
 import { approvalOf } from "./approval";
+import type { EventTrigger } from "./events";
 import { normalizeTask } from "./normalize";
 import { sameSchedule } from "./schedule-spec";
 import {
@@ -106,6 +107,7 @@ const RESTART = {
   lastRunAt: undefined,
   baseline: undefined,
   conditionMet: undefined,
+  events: undefined,
 } satisfies Partial<TaskState>;
 
 export async function approveTask(id: string) {
@@ -180,6 +182,8 @@ export function describeTrigger(trigger: TaskTrigger) {
       return describeRepeat(trigger);
     case "unknown":
       return `a schedule of kind "${trigger.storedKind}" from a newer version of the extension; it does not run here`;
+    case "event":
+      return describeEvent(trigger);
     case "watch":
       return `watch ${trigger.url}${trigger.selector ? ` (part ${trigger.selector})` : ""} every ${trigger.everyMinutes} minutes`;
   }
@@ -203,4 +207,17 @@ function describeRepeat(trigger: RepeatTrigger) {
       ? `, ${trigger.count} runs in all counted from ${localIsoTime(trigger.start)}`
       : "";
   return `${every}${on}${at}${until}${count}`;
+}
+
+function describeEvent(trigger: EventTrigger) {
+  const pattern = trigger.urlPattern ? ` matching ${trigger.urlPattern}` : "";
+  const when = {
+    pageLoaded: `when a page${pattern} finishes loading in a tab`,
+    browserStarted: "when the browser starts",
+    downloadFinished: `when a download${pattern} finishes`,
+  }[trigger.event];
+  const cap = trigger.maxRunsPerHour
+    ? `at most ${trigger.maxRunsPerHour} runs an hour`
+    : "no hourly cap";
+  return `${when} (events within ${trigger.coalesceSeconds} s start one run; ${cap})`;
 }

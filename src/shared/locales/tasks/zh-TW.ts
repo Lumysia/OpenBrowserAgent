@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksZhTW: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "網頁載入完成",
+    browserStarted: "瀏覽器啟動",
+    downloadFinished: "下載完成",
+  },
   title: "任務",
   untitled: "未命名任務",
   count: plural({ other: "{count} 個任務" }),
@@ -11,6 +16,7 @@ export const tasksZhTW: TasksLocaleMessages = {
   empty: "還沒有任務",
   emptyHint: "讓智慧體稍後、依排程或在網頁變化時去做一件事。",
   kinds: {
+    event: "瀏覽器事件觸發",
     once: "一次",
     interval: "重複",
     daily: "每天",
@@ -31,6 +37,17 @@ export const tasksZhTW: TasksLocaleMessages = {
     days: "天",
   },
   form: {
+    event: "事件",
+    urlPattern: "網頁網址",
+    downloadPattern: "下載網址（選填）",
+    patternHint:
+      "* 代表任意文字，例如 shop.example/products/*。不寫 http:// 或 https:// 時，任何通訊協定都符合。",
+    pageTabHint:
+      "執行會在載入該網頁的分頁中進行；任務自己開啟的網頁不會觸發任務。",
+    coalesceSeconds: "合併事件的時間（秒）",
+    maxRunsPerHour: "每小時最多執行次數",
+    eventHint: "相隔很近的事件只會觸發一次執行。每小時次數為 0 表示不限。",
+    invalidPattern: "請輸入要回應的網頁網址。",
     title: "標題",
     prompt: "要做什麼",
     promptPlaceholder: "查看此頁面的新聞並摘要新內容",
@@ -73,6 +90,10 @@ export const tasksZhTW: TasksLocaleMessages = {
     invalidUntil: "請選擇一個尚未到來的結束日期。",
   },
   schedule: {
+    pageLoaded: "{pattern} 載入完成時",
+    browserStarted: "瀏覽器啟動時",
+    downloadFinished: "下載完成時",
+    downloadFinishedFrom: "來自 {pattern} 的下載完成時",
     unknown: "來自較新版本的排程",
     once: "一次，{time}",
     every: "每 {amount}",

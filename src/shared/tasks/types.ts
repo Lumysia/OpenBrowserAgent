@@ -1,4 +1,5 @@
 import type { ReplyFailure } from "../reply-failure";
+import type { EventTrigger, PendingEvents } from "./events";
 
 export const TASK_LIMITS = {
   minWatchMinutes: 1,
@@ -39,6 +40,7 @@ export const TRIGGER_KINDS = [
   "weekly",
   "repeat",
   "watch",
+  "event",
 ] as const;
 export type TriggerKind = (typeof TRIGGER_KINDS)[number];
 
@@ -60,6 +62,10 @@ export const TRIGGER_FIELDS = [
   "start",
   "until",
   "count",
+  "event",
+  "urlPattern",
+  "coalesceSeconds",
+  "maxRunsPerHour",
 ] as const;
 
 export const UNKNOWN_TRIGGER = "unknown";
@@ -74,7 +80,8 @@ export type KnownTrigger =
   | { kind: "daily"; time: string }
   | { kind: "weekly"; time: string; days: number[] }
   | RepeatTrigger
-  | { kind: "watch"; url: string; selector?: string; everyMinutes: number };
+  | { kind: "watch"; url: string; selector?: string; everyMinutes: number }
+  | EventTrigger;
 
 export type RepeatTrigger = {
   kind: "repeat";
@@ -176,6 +183,8 @@ export type TaskState = {
   earlierRuns?: EarlierRun[];
   conditionMet?: boolean;
   modelOutage?: ModelOutage;
+  events?: PendingEvents;
+  eventRuns?: number[];
   approved?: TaskApproval;
   okNotified?: string;
   tabId?: number;

@@ -2,6 +2,11 @@ import { plural } from "../../plural";
 import type { TasksLocaleMessages } from "./en-US";
 
 export const tasksJaJP: TasksLocaleMessages = {
+  events: {
+    pageLoaded: "ページの読み込み完了",
+    browserStarted: "ブラウザの起動",
+    downloadFinished: "ダウンロードの完了",
+  },
   title: "タスク",
   untitled: "無題のタスク",
   count: plural({ other: "{count}件のタスク" }),
@@ -12,6 +17,7 @@ export const tasksJaJP: TasksLocaleMessages = {
   emptyHint:
     "あとで、スケジュールに沿って、またはページが変わったときにエージェントに作業させます。",
   kinds: {
+    event: "ブラウザのイベントで",
     once: "1回",
     interval: "繰り返し",
     daily: "毎日",
@@ -32,6 +38,18 @@ export const tasksJaJP: TasksLocaleMessages = {
     days: "日",
   },
   form: {
+    event: "イベント",
+    urlPattern: "ページのアドレス",
+    downloadPattern: "ダウンロード元のアドレス（任意）",
+    patternHint:
+      "* は任意の文字列を表します（例: shop.example/products/*）。http:// や https:// を省くと、どのスキームにも一致します。",
+    pageTabHint:
+      "実行はページが読み込まれたタブで行われ、タスク自身が開いたページではタスクは始まりません。",
+    coalesceSeconds: "イベントをまとめる時間（秒）",
+    maxRunsPerHour: "1 時間あたりの最大実行回数",
+    eventHint:
+      "近い時刻に届いたイベントは 1 回の実行にまとめます。1 時間あたり 0 回は上限なしです。",
+    invalidPattern: "反応するページのアドレスを入力してください。",
     title: "タイトル",
     prompt: "やること",
     promptPlaceholder: "このページのニュースを確認して新しい内容を要約する",
@@ -77,6 +95,10 @@ export const tasksJaJP: TasksLocaleMessages = {
     invalidUntil: "これから先の終了日を選んでください。",
   },
   schedule: {
+    pageLoaded: "{pattern} の読み込み時",
+    browserStarted: "ブラウザの起動時",
+    downloadFinished: "ダウンロードの完了時",
+    downloadFinishedFrom: "{pattern} からのダウンロード完了時",
     unknown: "新しいバージョンのスケジュール",
     once: "1回、{time}",
     every: "{amount}ごと",

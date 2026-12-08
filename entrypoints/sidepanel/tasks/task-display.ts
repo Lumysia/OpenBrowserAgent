@@ -13,6 +13,7 @@ import {
   type RunContext,
 } from "../../../src/shared/tasks/lifecycle";
 import { endOfLocalDay } from "../../../src/shared/tasks/clock";
+import type { EventTrigger } from "../../../src/shared/tasks/events";
 import { scheduleEnded } from "../../../src/shared/tasks/schedule";
 import {
   LAST_DAY_OF_MONTH,
@@ -183,9 +184,22 @@ export function scheduleText(t: Messages, trigger: TaskTrigger) {
       return formatCount(s.watch, trigger.everyMinutes, {
         page: pageText(trigger.url),
       });
+    case "event":
+      return eventText(t, trigger);
     case "unknown":
       return s.unknown;
   }
+}
+
+function eventText(t: Messages, trigger: EventTrigger) {
+  const s = t.tasks.schedule;
+  if (trigger.event === "browserStarted") return s.browserStarted;
+  const pattern = trigger.urlPattern ?? "";
+  if (trigger.event === "pageLoaded")
+    return s.pageLoaded.replace("{pattern}", pattern);
+  return pattern
+    ? s.downloadFinishedFrom.replace("{pattern}", pattern)
+    : s.downloadFinished;
 }
 
 export type TaskStatus = {

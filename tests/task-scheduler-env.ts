@@ -110,6 +110,7 @@ export async function schedulerEnv({
   };
   mock.method(taskRunner, "runTimeTask", runner);
   mock.method(taskRunner, "runWatch", runner);
+  mock.method(taskRunner, "runEventTask", runner);
   return {
     ...env,
     alarms,

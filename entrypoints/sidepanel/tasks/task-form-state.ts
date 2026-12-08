@@ -13,13 +13,21 @@ import {
 } from "../../../src/shared/tasks/schedule-spec";
 import { endOfLocalDay } from "../../../src/shared/tasks/clock";
 import {
+  EVENT_LIMITS,
+  TASK_EVENTS,
+  TASK_EVENT_KINDS,
+  URL_FIELD,
+  type TaskEventKind,
+} from "../../../src/shared/tasks/events";
+import {
   TASK_LIMITS,
   isKnownTrigger,
   type IntervalUnit,
+  type KnownTrigger,
   type ScheduledTask,
 } from "../../../src/shared/tasks/types";
 
-export const FORM_KINDS = [...SCHEDULE_KINDS, "watch"] as const;
+export const FORM_KINDS = [...SCHEDULE_KINDS, "watch", "event"] as const;
 export type FormKind = (typeof FORM_KINDS)[number];
 
 export const SCHEDULE_ENDS = ["never", "until", "count"] as const;
@@ -42,6 +50,10 @@ export type TaskForm = {
   url: string;
   selector: string;
   everyMinutes: string;
+  event: TaskEventKind;
+  urlPattern: string;
+  coalesceSeconds: string;
+  maxRunsPerHour: string;
   agentId: string;
   deviceId: string;
   readOnly: boolean;
@@ -85,7 +97,11 @@ export function formFor(
   return {
     title: source?.title ?? "",
     prompt: source?.prompt ?? "",
-    kind: spec?.kind ?? (known?.kind === "watch" ? "watch" : "daily"),
+    kind:
+      spec?.kind ??
+      (known?.kind === "watch" || known?.kind === "event"
+        ? known.kind
+        : "daily"),
     at: localDateTime(spec?.at ?? nextHour(defaults.now)),
     every: String(spec?.every ?? 1),
     unit: spec?.unit ?? "hours",
@@ -105,6 +121,7 @@ export function formFor(
         ? trigger.everyMinutes
         : TASK_LIMITS.defaultWatchMinutes,
     ),
+    ...eventFields(known),
     agentId: source?.agentId || defaults.agentId,
     deviceId: source?.deviceId || defaults.deviceId,
     readOnly: source?.readOnly === true,
@@ -112,10 +129,28 @@ export function formFor(
 }
 
 export type FormError =
-  "invalidPrompt" | "invalidUrl" | "invalidAt" | "invalidUntil";
+  | "invalidPrompt"
+  | "invalidUrl"
+  | "invalidAt"
+  | "invalidUntil"
+  | "invalidPattern";
 
 export function isScheduleKind(kind: FormKind): kind is ScheduleKind {
-  return kind !== "watch";
+  return kind !== "watch" && kind !== "event";
+}
+
+function eventFields(trigger: KnownTrigger | undefined) {
+  const event = trigger?.kind === "event" ? trigger : undefined;
+  return {
+    event: event?.event ?? TASK_EVENT_KINDS[0],
+    urlPattern: event?.urlPattern ?? "",
+    coalesceSeconds: String(
+      event?.coalesceSeconds ?? EVENT_LIMITS.defaultCoalesceSeconds,
+    ),
+    maxRunsPerHour: String(
+      event?.maxRunsPerHour ?? EVENT_LIMITS.defaultMaxRunsPerHour,
+    ),
+  };
 }
 
 function scheduleOf(form: TaskForm, now: number): ScheduleSpec {
@@ -138,6 +173,14 @@ function scheduleOf(form: TaskForm, now: number): ScheduleSpec {
 }
 
 function formTrigger(form: TaskForm, now: number) {
+  if (form.kind === "event")
+    return normalizeTrigger({
+      kind: form.kind,
+      event: form.event,
+      urlPattern: form.urlPattern,
+      coalesceSeconds: form.coalesceSeconds,
+      maxRunsPerHour: form.maxRunsPerHour,
+    });
   if (!isScheduleKind(form.kind))
     return normalizeTrigger({
       kind: form.kind,
@@ -155,6 +198,12 @@ export function draftFromForm(
   if (!prompt) return { error: "invalidPrompt" };
   if (form.kind === "watch" && !watchableUrl(form.url))
     return { error: "invalidUrl" };
+  if (
+    form.kind === "event" &&
+    TASK_EVENTS[form.event].url === URL_FIELD.required &&
+    !form.urlPattern.trim()
+  )
+    return { error: "invalidPattern" };
   if (form.kind === "once" && !Number.isFinite(Date.parse(form.at)))
     return { error: "invalidAt" };
   const now = Date.now();
@@ -166,8 +215,15 @@ export function draftFromForm(
   )
     return { error: "invalidUntil" };
   const trigger = formTrigger(form, now);
-  if (!trigger)
-    return { error: form.kind === "watch" ? "invalidUrl" : "invalidAt" };
+  if (!trigger || !isKnownTrigger(trigger))
+    return {
+      error:
+        form.kind === "watch"
+          ? "invalidUrl"
+          : form.kind === "event"
+            ? "invalidPattern"
+            : "invalidAt",
+    };
   return {
     draft: {
       title:
