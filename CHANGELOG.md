@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Picking a tab with @ in the message box now puts the cursor after the mention straight away, instead of a moment after the text changes.
+
 ## 0.4.0-alpha.13 - 2026-12-08
 
 - Tasks can now start on a browser event instead of a time: when a page you open matches an address such as shop.example/products/*, when the browser starts, or when a download finishes. A page-load task works in the tab you opened, and only on the page that loaded: if you move on before it starts, it skips that page. Events close together start one run, and event runs are capped per hour so a busy site can't run a task in a loop.

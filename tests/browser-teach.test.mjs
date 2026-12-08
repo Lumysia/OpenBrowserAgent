@@ -196,8 +196,8 @@ test(
       await clickElement(panel, ".action-list-item", {
         text: t.teach.menu.title,
       });
-      await front(panel);
       await poll(() => panelHas(panel, ".teach-card", t.teach.start.title));
+      await front(panel);
       await clickElement(panel, ".teach-card button[type=submit]");
       await poll(() => panelHas(panel, ".teach-card", t.teach.recording.empty));
       await waitForRecorder(panel, await tabIdOf(panel, "/form"));

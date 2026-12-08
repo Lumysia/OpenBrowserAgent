@@ -1,5 +1,5 @@
 import { Plus, Send, Square } from "lucide-react";
-import { useState, type ClipboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type ClipboardEvent } from "react";
 import {
   Button,
   IconTooltip,
@@ -66,6 +66,13 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
   });
 
   const [caret, setCaret] = useState(0);
+  const pickedCaret = useRef<number>(undefined);
+  useLayoutEffect(() => {
+    const picked = pickedCaret.current;
+    if (picked === undefined) return;
+    pickedCaret.current = undefined;
+    composerRef.current?.setSelectionRange(picked, picked);
+  });
   const mention = useTabMentionPicker({
     input,
     caret,
@@ -73,14 +80,11 @@ export function ComposerBox({ onPickFiles }: { onPickFiles: () => void }) {
     loadTabs: loadAvailableTabs,
     onPick: (tab, trigger) => {
       const next = insertTabMention(input, trigger, tabTitle(tab, t));
+      pickedCaret.current = next.caret;
       setInput(next.text);
       attachTab(tab);
       setCaret(next.caret);
-      const field = composerRef.current;
-      field?.focus();
-      requestAnimationFrame(() =>
-        field?.setSelectionRange(next.caret, next.caret),
-      );
+      composerRef.current?.focus();
     },
   });
   const picker = slash.open ? slash : mention.open ? mention : undefined;
