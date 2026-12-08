@@ -198,6 +198,10 @@
   color: var(--muted-foreground);
   font-size: var(--text-xs);
 }
+.history-item small.history-item-wrap {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 .history-title-row .ui-badge {
   flex: 0 0 auto;
   font-size: var(--text-2xs);

@@ -18,7 +18,7 @@ import {
   ToggleGroupItem,
 } from "../../../src/ui/components";
 import { useLocale, useMessages } from "../../../src/ui/messages";
-import { weekdayName } from "./task-display";
+import { WEEK_ORDER, weekdayName } from "./task-display";
 import {
   SCHEDULE_ENDS,
   isScheduleKind,
@@ -26,7 +26,6 @@ import {
   type TaskForm,
 } from "./task-form-state";
 
-const WEEK = [1, 2, 3, 4, 5, 6, 0];
 const MONTH_DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 const NEXT_TIME = "18:00";
 
@@ -41,7 +40,7 @@ function TimesField({ form, set }: FieldsProps) {
     set({ times: form.times.map((item, at) => (at === index ? time : item)) });
   return (
     <div className="stack">
-      <span className="settings-field-heading">{f.time}</span>
+      <span className="settings-field-heading">{f.times}</span>
       <div className="task-form-row">
         {form.times.map((time, index) => (
           <div key={index} className="task-form-time">
@@ -105,7 +104,7 @@ function WeekdaysField({ form, set }: FieldsProps) {
         value={form.days}
         onValueChange={(days) => days.length && set({ days })}
       >
-        {WEEK.map((day) => (
+        {WEEK_ORDER.map((day) => (
           <ToggleGroupItem key={day} value={String(day)}>
             {weekdayName(locale, day)}
           </ToggleGroupItem>

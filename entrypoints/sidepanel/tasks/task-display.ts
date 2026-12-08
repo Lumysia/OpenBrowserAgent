@@ -60,10 +60,34 @@ function timesText(language: string, times: string[] = []) {
   );
 }
 
-function weekdaysText(language: string, days: number[] = []) {
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const SHORTEST_DAY_RANGE = 3;
+
+function weekdayRuns(days: number[]) {
+  const runs: number[][] = [];
+  let previous = -2;
+  WEEK_ORDER.forEach((day, position) => {
+    if (!days.includes(day)) return;
+    if (position === previous + 1) runs[runs.length - 1].push(day);
+    else runs.push([day]);
+    previous = position;
+  });
+  return runs;
+}
+
+function weekdaysText(t: Messages, days: number[] = []) {
+  const language = languageOf(t);
   return listText(
     language,
-    days.map((day) => weekdayName(language, day)),
+    weekdayRuns(days).flatMap((run) =>
+      run.length >= SHORTEST_DAY_RANGE
+        ? [
+            t.tasks.schedule.dayRange
+              .replace("{from}", weekdayName(language, run[0]))
+              .replace("{to}", weekdayName(language, run[run.length - 1])),
+          ]
+        : run.map((day) => weekdayName(language, day)),
+    ),
   );
 }
 
@@ -98,7 +122,7 @@ function repeatRule(t: Messages, trigger: RepeatTrigger) {
     case "weeks":
       return (trigger.interval === 1 ? s.weekly : s.everyOn)
         .replace("{amount}", amount)
-        .replace("{days}", weekdaysText(language, trigger.weekdays))
+        .replace("{days}", weekdaysText(t, trigger.weekdays))
         .replace("{time}", time);
     case "months":
       return (trigger.interval === 1 ? s.monthly : s.everyOn)
@@ -151,7 +175,7 @@ export function scheduleText(t: Messages, trigger: TaskTrigger) {
       return s.daily.replace("{time}", clockText(language, trigger.time));
     case "weekly":
       return s.weekly
-        .replace("{days}", weekdaysText(language, trigger.days))
+        .replace("{days}", weekdaysText(t, trigger.days))
         .replace("{time}", clockText(language, trigger.time));
     case "repeat":
       return repeatEnd(t, trigger);

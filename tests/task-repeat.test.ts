@@ -245,9 +245,9 @@ test("the list reads a repeat schedule with its end in each language", () => {
     until: endOfLocalDay(local(2026, 12, 31)),
   });
   const english = scheduleText(getMessages("en-US"), trigger);
-  assert.match(english, /Mon.*Fri at 9:00.AM.*6:00.PM, until Dec 31, 2026/);
+  assert.match(english, /^Mon–Fri at 9:00.AM, 6:00.PM, until Dec 31, 2026$/);
   const chinese = scheduleText(getMessages("zh-CN"), trigger);
-  assert.match(chinese, /周一.*周五 09:00.*18:00，截至 2026年12月31日/);
+  assert.match(chinese, /^周一至周五 09:00、18:00，截至 2026年12月31日$/);
   const counted = scheduleText(
     getMessages("zh-TW"),
     repeat({
@@ -259,4 +259,12 @@ test("the list reads a repeat schedule with its end in each language", () => {
     }),
   );
   assert.match(counted, /^每月 1 日、最後一天 上午8:00，共 6 次$/);
+});
+
+test("three or more weekdays in a row read as a range", () => {
+  const t = getMessages("en-US");
+  const text = (days: number[]) =>
+    scheduleText(t, { kind: "weekly", time: "09:00", days });
+  assert.match(text([0, 1, 2, 3, 6]), /^Mon–Wed, Sat, Sun at/);
+  assert.match(text([1, 3]), /^Mon, Wed at/);
 });
