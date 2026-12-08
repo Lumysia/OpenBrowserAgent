@@ -80,3 +80,7 @@
     var(--toggle-group-radius) - 1px - var(--toggle-group-inset)
   );
 }
+.ui-toggle-group-grid > .ui-toggle-group-item-wide {
+  grid-column: span 2;
+  white-space: nowrap;
+}

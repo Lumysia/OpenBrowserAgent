@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Scheduled tasks can now run several times a day, monthly on chosen days (including the last day of the month), and stop on an end date or after a number of runs. Set it in the task form, or just tell the agent, for example "check this every weekday at 9 and 18 until the end of the month".
+
 - When your AI provider is out of quota, rate-limited, signed out or down, scheduled tasks no longer pause after three tries. They skip their runs and wait, the task list says why with a button to sign in again or check usage, and you get one notification for the whole outage instead of one per task.
 
 - Scheduled tasks and watches now remember what they found before. Each run sees the answers of its last three runs, so a task such as "tell me what's new on this blog" reports only what is new since last time.

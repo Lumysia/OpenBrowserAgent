@@ -2,7 +2,8 @@ process.env.TZ = "America/New_York";
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nextRunAt, parseClockTime } from "../src/shared/tasks/schedule";
+import { parseClockTime } from "../src/shared/tasks/clock";
+import { nextRunAt } from "../src/shared/tasks/schedule";
 import { approvalOf } from "../src/shared/tasks/approval";
 import { plannedRunAt } from "../src/shared/tasks/lifecycle";
 import type { ScheduledTask, TaskTrigger } from "../src/shared/tasks/types";

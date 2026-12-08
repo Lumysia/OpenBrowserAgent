@@ -8,9 +8,11 @@ import {
   oneOf,
   trimmedString,
 } from "../values";
-import { parseClockTime } from "./schedule";
+import { DEFAULT_CLOCK_TIME, clockTimeText } from "./clock";
 import {
   INTERVAL_UNITS,
+  LAST_DAY_OF_MONTH,
+  REPEAT_FREQUENCIES,
   TASK_LIMITS,
   TASK_PAUSE,
   TASK_RESULT,
@@ -18,6 +20,7 @@ import {
   TRIGGER_KINDS,
   UNKNOWN_TRIGGER,
   type KnownTrigger,
+  type RepeatTrigger,
   type ScheduledTask,
   type TriggerKind,
   type EarlierRun,
@@ -29,14 +32,80 @@ import {
   type TaskTrigger,
 } from "./types";
 
-const DEFAULT_CLOCK_TIME = "09:00";
-
 function clockTime(value: unknown) {
-  const time = trimmedString(value);
-  const clock = parseClockTime(time);
-  return clock
-    ? `${String(clock.hours).padStart(2, "0")}:${String(clock.minutes).padStart(2, "0")}`
-    : DEFAULT_CLOCK_TIME;
+  return clockTimeText(trimmedString(value)) ?? DEFAULT_CLOCK_TIME;
+}
+
+function integerSet(value: unknown, accepts: (item: number) => boolean) {
+  if (!Array.isArray(value)) return [];
+  return [
+    ...new Set(
+      value
+        .map(Number)
+        .filter((item) => Number.isInteger(item) && accepts(item)),
+    ),
+  ].sort((a, b) => a - b);
+}
+
+const monthDayOrder = (day: number) =>
+  day === LAST_DAY_OF_MONTH ? Number.MAX_SAFE_INTEGER : day;
+
+function weekdaySet(value: unknown) {
+  return integerSet(value, (day) => day >= 0 && day < 7);
+}
+
+export function clockTimes(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return [
+    ...new Set(
+      value.flatMap((item) => clockTimeText(trimmedString(item)) ?? []),
+    ),
+  ]
+    .sort()
+    .slice(0, TASK_LIMITS.maxTimesPerDay);
+}
+
+function repeatTrigger(
+  value: Record<string, unknown>,
+): RepeatTrigger | undefined {
+  const start = finiteNumber(value.start);
+  if (start === undefined) return undefined;
+  const frequency = oneOf(REPEAT_FREQUENCIES, value.frequency, "days");
+  const until = finiteNumber(value.until);
+  const count =
+    value.count === undefined
+      ? undefined
+      : clampInt(value.count, {
+          fallback: 1,
+          min: 1,
+          max: TASK_LIMITS.maxRepeatCount,
+        });
+  const times = clockTimes(value.times);
+  const weekdays = weekdaySet(value.weekdays);
+  const monthDays = integerSet(
+    value.monthDays,
+    (day) => day === LAST_DAY_OF_MONTH || (day >= 1 && day <= 31),
+  ).sort((a, b) => monthDayOrder(a) - monthDayOrder(b));
+  const calendar = frequency !== "minutes" && frequency !== "hours";
+  return {
+    kind: "repeat",
+    frequency,
+    interval: clampInt(value.interval, {
+      fallback: 1,
+      min: 1,
+      max: TASK_LIMITS.maxIntervalCount,
+    }),
+    ...(calendar ? { times: times.length ? times : [DEFAULT_CLOCK_TIME] } : {}),
+    ...(frequency === "weeks"
+      ? { weekdays: weekdays.length ? weekdays : [1] }
+      : {}),
+    ...(frequency === "months"
+      ? { monthDays: monthDays.length ? monthDays : [1] }
+      : {}),
+    start,
+    ...(until !== undefined ? { until } : {}),
+    ...(count !== undefined ? { count } : {}),
+  };
 }
 
 export function watchableUrl(value: unknown) {
@@ -94,21 +163,15 @@ function knownTrigger(
     case "daily":
       return { kind, time: clockTime(value.time) };
     case "weekly": {
-      const days = Array.isArray(value.days)
-        ? [
-            ...new Set(
-              value.days
-                .map(Number)
-                .filter((day) => Number.isInteger(day) && day >= 0 && day < 7),
-            ),
-          ].sort()
-        : [];
+      const days = weekdaySet(value.days);
       return {
         kind,
         time: clockTime(value.time),
         days: days.length ? days : [1],
       };
     }
+    case "repeat":
+      return repeatTrigger(value);
     case "watch": {
       const url = watchableUrl(value.url);
       if (!url) return undefined;

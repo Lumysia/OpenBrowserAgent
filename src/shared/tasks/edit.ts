@@ -3,8 +3,10 @@ import { localIsoTime } from "../local-time";
 import { sameJson } from "../sync/codec";
 import { approvalOf } from "./approval";
 import { normalizeTask } from "./normalize";
+import { sameSchedule } from "./schedule-spec";
 import {
   isKnownTrigger,
+  type RepeatTrigger,
   type ScheduledTask,
   type TaskState,
   type TaskTrigger,
@@ -45,9 +47,14 @@ export function editedTask(
   patch: TaskPatch,
   now: number,
 ): { task: ScheduledTask; changed: boolean; restart: boolean } | undefined {
+  const trigger =
+    patch.trigger && sameSchedule(patch.trigger, task.trigger)
+      ? task.trigger
+      : patch.trigger;
   const next = normalizeTask({
     ...task,
     ...patch,
+    ...(trigger ? { trigger } : {}),
     id: task.id,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
@@ -169,9 +176,31 @@ export function describeTrigger(trigger: TaskTrigger) {
       return `every day at ${trigger.time} local time`;
     case "weekly":
       return `every week on days ${trigger.days.join(", ")} (0 = Sunday) at ${trigger.time} local time`;
+    case "repeat":
+      return describeRepeat(trigger);
     case "unknown":
       return `a schedule of kind "${trigger.storedKind}" from a newer version of the extension; it does not run here`;
     case "watch":
       return `watch ${trigger.url}${trigger.selector ? ` (part ${trigger.selector})` : ""} every ${trigger.everyMinutes} minutes`;
   }
+}
+
+function describeRepeat(trigger: RepeatTrigger) {
+  const every =
+    trigger.interval === 1
+      ? `every ${trigger.frequency.replace(/s$/, "")}`
+      : `every ${trigger.interval} ${trigger.frequency}`;
+  const on = trigger.weekdays
+    ? ` on days ${trigger.weekdays.join(", ")} (0 = Sunday)`
+    : trigger.monthDays
+      ? ` on days of the month ${trigger.monthDays.join(", ")} (-1 = last day)`
+      : "";
+  const at = trigger.times ? ` at ${trigger.times.join(", ")} local time` : "";
+  const until =
+    trigger.until !== undefined ? `, until ${localIsoTime(trigger.until)}` : "";
+  const count =
+    trigger.count !== undefined
+      ? `, ${trigger.count} runs in all counted from ${localIsoTime(trigger.start)}`
+      : "";
+  return `${every}${on}${at}${until}${count}`;
 }

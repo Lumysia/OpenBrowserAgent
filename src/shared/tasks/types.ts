@@ -14,16 +14,30 @@ export const TASK_LIMITS = {
   summaryChars: 280,
   earlierRuns: 3,
   earlierRunChars: 2_000,
+  maxTimesPerDay: 24,
+  maxRepeatCount: 1_000,
 } as const;
 
 export const INTERVAL_UNITS = ["minutes", "hours", "days"] as const;
 export type IntervalUnit = (typeof INTERVAL_UNITS)[number];
+
+export const REPEAT_FREQUENCIES = [
+  "minutes",
+  "hours",
+  "days",
+  "weeks",
+  "months",
+] as const;
+export type RepeatFrequency = (typeof REPEAT_FREQUENCIES)[number];
+
+export const LAST_DAY_OF_MONTH = -1;
 
 export const TRIGGER_KINDS = [
   "once",
   "interval",
   "daily",
   "weekly",
+  "repeat",
   "watch",
 ] as const;
 export type TriggerKind = (typeof TRIGGER_KINDS)[number];
@@ -38,6 +52,14 @@ export const TRIGGER_FIELDS = [
   "url",
   "selector",
   "everyMinutes",
+  "frequency",
+  "interval",
+  "times",
+  "weekdays",
+  "monthDays",
+  "start",
+  "until",
+  "count",
 ] as const;
 
 export const UNKNOWN_TRIGGER = "unknown";
@@ -51,7 +73,20 @@ export type KnownTrigger =
   | { kind: "interval"; every: number; unit: IntervalUnit }
   | { kind: "daily"; time: string }
   | { kind: "weekly"; time: string; days: number[] }
+  | RepeatTrigger
   | { kind: "watch"; url: string; selector?: string; everyMinutes: number };
+
+export type RepeatTrigger = {
+  kind: "repeat";
+  frequency: RepeatFrequency;
+  interval: number;
+  times?: string[];
+  weekdays?: number[];
+  monthDays?: number[];
+  start: number;
+  until?: number;
+  count?: number;
+};
 
 export type TaskTrigger = KnownTrigger | UnknownTrigger;
 

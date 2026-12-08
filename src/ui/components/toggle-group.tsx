@@ -28,12 +28,17 @@ const ToggleGroupItem = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> & {
     tooltip?: string;
+    wide?: boolean;
   }
->(({ className, tooltip, children, ...props }, ref) => {
+>(({ className, tooltip, wide, children, ...props }, ref) => {
   const item = (
     <ToggleGroupPrimitive.Item
       ref={ref}
-      className={cn("ui-toggle-group-item", className)}
+      className={cn(
+        "ui-toggle-group-item",
+        wide && "ui-toggle-group-item-wide",
+        className,
+      )}
       asChild={!!tooltip}
       {...props}
     >

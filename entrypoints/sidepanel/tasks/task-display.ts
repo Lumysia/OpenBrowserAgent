@@ -12,8 +12,12 @@ import {
   idleReason,
   type RunContext,
 } from "../../../src/shared/tasks/lifecycle";
+import { endOfLocalDay } from "../../../src/shared/tasks/clock";
+import { scheduleEnded } from "../../../src/shared/tasks/schedule";
 import {
+  LAST_DAY_OF_MONTH,
   TASK_PAUSE,
+  type RepeatTrigger,
   type ScheduledTask,
   type TaskDevice,
   type TaskState,
@@ -45,6 +49,93 @@ function pageText(url: string) {
   }
 }
 
+function listText(language: string, items: string[]) {
+  return new Intl.ListFormat(language, { style: "narrow" }).format(items);
+}
+
+function timesText(language: string, times: string[] = []) {
+  return listText(
+    language,
+    times.map((time) => clockText(language, time)),
+  );
+}
+
+function weekdaysText(language: string, days: number[] = []) {
+  return listText(
+    language,
+    days.map((day) => weekdayName(language, day)),
+  );
+}
+
+function monthDaysText(t: Messages, days: number[] = []) {
+  const s = t.tasks.schedule;
+  return listText(
+    languageOf(t),
+    days.map((day) =>
+      day === LAST_DAY_OF_MONTH
+        ? s.lastDay
+        : s.monthDay.replace("{day}", String(day)),
+    ),
+  );
+}
+
+function repeatRule(t: Messages, trigger: RepeatTrigger) {
+  const language = languageOf(t);
+  const s = t.tasks.schedule;
+  const time = timesText(language, trigger.times);
+  const amount = formatCount(
+    t.tasks.units[trigger.frequency],
+    trigger.interval,
+  );
+  switch (trigger.frequency) {
+    case "minutes":
+    case "hours":
+      return s.every.replace("{amount}", amount);
+    case "days":
+      return (trigger.interval === 1 ? s.daily : s.everyAt)
+        .replace("{amount}", amount)
+        .replace("{time}", time);
+    case "weeks":
+      return (trigger.interval === 1 ? s.weekly : s.everyOn)
+        .replace("{amount}", amount)
+        .replace("{days}", weekdaysText(language, trigger.weekdays))
+        .replace("{time}", time);
+    case "months":
+      return (trigger.interval === 1 ? s.monthly : s.everyOn)
+        .replace("{amount}", amount)
+        .replace("{days}", monthDaysText(t, trigger.monthDays))
+        .replace("{time}", time);
+  }
+}
+
+function repeatEnd(t: Messages, trigger: RepeatTrigger) {
+  const language = languageOf(t);
+  const s = t.tasks.schedule;
+  const ends = [
+    ...(trigger.until !== undefined
+      ? [
+          s.until.replace(
+            "{date}",
+            formatDateTime(
+              language,
+              trigger.until,
+              trigger.until === endOfLocalDay(trigger.until)
+                ? { dateStyle: "medium" }
+                : undefined,
+            ),
+          ),
+        ]
+      : []),
+    ...(trigger.count !== undefined
+      ? [formatCount(s.count, trigger.count)]
+      : []),
+  ];
+  return ends.reduce(
+    (text, end) => s.withEnd.replace("{schedule}", text).replace("{end}", end),
+    repeatRule(t, trigger),
+  );
+}
+
 export function scheduleText(t: Messages, trigger: TaskTrigger) {
   const language = languageOf(t);
   const s = t.tasks.schedule;
@@ -60,13 +151,10 @@ export function scheduleText(t: Messages, trigger: TaskTrigger) {
       return s.daily.replace("{time}", clockText(language, trigger.time));
     case "weekly":
       return s.weekly
-        .replace(
-          "{days}",
-          new Intl.ListFormat(language, { style: "narrow" }).format(
-            trigger.days.map((day) => weekdayName(language, day)),
-          ),
-        )
+        .replace("{days}", weekdaysText(language, trigger.days))
         .replace("{time}", clockText(language, trigger.time));
+    case "repeat":
+      return repeatEnd(t, trigger);
     case "watch":
       return formatCount(s.watch, trigger.everyMinutes, {
         page: pageText(trigger.url),
@@ -127,8 +215,7 @@ export function taskStatus(
       devicePlace(task.deviceId, devices, context.deviceId, now),
     );
   if (state.modelOutage) return { label: s.modelOutage, tone: "attention" };
-  if (task.trigger.kind === "once" && state.lastRunAt !== undefined)
-    return { label: s.done, tone: "idle" };
+  if (scheduleEnded(task, state)) return { label: s.done, tone: "idle" };
   return undefined;
 }
 

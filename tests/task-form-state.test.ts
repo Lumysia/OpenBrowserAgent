@@ -44,3 +44,32 @@ test("a task title made from a long instruction is cut between words", () => {
     "Check the price of the blue running shoes on this page every",
   );
 });
+
+test("the form saves several times, a month day and an end, and reads them back", () => {
+  const base = { ...formFor(task, undefined, defaults), readOnly: false };
+  assert.deepEqual(base.times, ["09:00"]);
+  assert.equal(base.ends, "never");
+  const monthly = draftFromForm({
+    ...base,
+    kind: "monthly",
+    times: ["09:00", "18:30"],
+    monthDays: ["15", "-1"],
+    ends: "count",
+    count: "4",
+  });
+  assert.ok("draft" in monthly);
+  const trigger = monthly.draft.trigger;
+  assert.equal(trigger.kind, "repeat");
+  const back = formFor({ ...task, trigger }, undefined, defaults);
+  assert.deepEqual(
+    [back.kind, back.times, back.monthDays, back.ends, back.count],
+    ["monthly", ["09:00", "18:30"], ["15", "-1"], "count", "4"],
+  );
+  assert.deepEqual(
+    draftFromForm({ ...base, ends: "until", until: "2001-01-01" }),
+    { error: "invalidUntil" },
+  );
+  const plain = draftFromForm({ ...base, ends: "never" });
+  assert.ok("draft" in plain);
+  assert.deepEqual(plain.draft.trigger, task.trigger);
+});
