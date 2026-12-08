@@ -10,8 +10,10 @@ type WatchTrigger = Extract<TaskTrigger, { kind: "watch" }>;
 const EMPTY_RETRIES = 3;
 const EMPTY_RETRY_MS = 1_000;
 
+export const TASK_OWNER_PREFIX = "task:";
+
 export function taskTabOwner(taskId: string) {
-  return { chatId: `task:${taskId}` };
+  return { chatId: `${TASK_OWNER_PREFIX}${taskId}` };
 }
 
 export async function openTaskTab(taskId: string, url: string) {

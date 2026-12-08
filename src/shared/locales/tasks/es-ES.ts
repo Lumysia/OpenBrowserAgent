@@ -120,6 +120,7 @@ export const tasksEsES: TasksLocaleMessages = {
     watch: plural({ other: "Vigila {page} cada {count} min" }),
   },
   status: {
+    unavailableHere: "No compatible con este navegador",
     modelOutage: "Esperando al proveedor de IA",
     needsOk: "Necesita tu aprobación",
     unsupported: "Necesita una versión más reciente",

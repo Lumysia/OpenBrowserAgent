@@ -41,6 +41,7 @@ export async function schedulerEnv({
   tabs = [] as Array<{ id: number; windowId?: number }>,
   allowed = true,
   showing = async () => {},
+  frames = new Map<number, string>(),
 } = {}) {
   const alarms = new Map<string, { name: string; scheduledTime: number }>();
   const onAlarm = eventListeners<(alarm: { name: string }) => void>();
@@ -66,7 +67,14 @@ export async function schedulerEnv({
       onClicked,
     },
     action: { setBadgeText: async () => undefined },
+    webNavigation: {
+      onCompleted: eventListeners(),
+      getFrame: async ({ tabId }: { tabId: number }) =>
+        frames.has(tabId) ? { documentId: frames.get(tabId) } : null,
+    },
+    downloads: { onChanged: eventListeners(), search: async () => [] },
     runtime: {
+      onStartup: eventListeners(),
       getURL: (path: string) => `chrome-extension://test${path}`,
       getPlatformInfo: async () => ({ os: "linux" }),
     },
@@ -118,6 +126,7 @@ export async function schedulerEnv({
     notifications,
     onClicked,
     removed,
+    frames,
     runs,
     tabs: fake,
   };

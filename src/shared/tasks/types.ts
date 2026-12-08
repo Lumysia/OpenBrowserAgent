@@ -176,7 +176,12 @@ export type TaskState = {
   nextRunAt?: number;
   lastRunAt?: number;
   scheduleCursor?: number;
-  running?: { chatId?: string; startedAt: number; attempt: number };
+  running?: {
+    chatId?: string;
+    startedAt: number;
+    attempt: number;
+    events?: PendingEvents;
+  };
   retrying?: boolean;
   lastResult?: TaskResult;
   unseen?: boolean;

@@ -118,6 +118,7 @@ export const tasksEnUS = {
     }),
   },
   status: {
+    unavailableHere: "Not supported in this browser",
     modelOutage: "Waiting for the AI provider",
     needsOk: "Needs your OK",
     unsupported: "Needs a newer version",

@@ -39,6 +39,8 @@ const STATUS: Record<string, string> = {
   needsUser: "paused: a run needs the user's answer",
   allPaused: "all tasks are paused in settings",
   unsupported: "made by a newer version; does not run here",
+  unavailable:
+    "its event is not supported in this browser; it does not run here",
 };
 
 function statusText(

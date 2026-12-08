@@ -1,5 +1,5 @@
 import { resolveAgent } from "../../shared/agents";
-import { getBrowserApi } from "../../shared/browser-api";
+import { chooseChatModel } from "../../shared/model-choice";
 import type { ReplyFailure } from "../../shared/reply-failure";
 import { storage } from "../../shared/storage";
 import {
@@ -25,6 +25,7 @@ import {
   watchInstruction,
   type RunBrief,
 } from "./run-prompt";
+import { boundPage, type PageGuard } from "./page-guard";
 import {
   closeTaskTab,
   openTaskTab,
@@ -39,7 +40,9 @@ export type RunOutcome = {
   answer?: string;
   failed: boolean;
   skipped?: boolean;
+  stale?: boolean;
   outage?: ReplyFailure;
+  reached?: string;
 };
 
 export type RunMemory = Pick<TaskState, "baseline" | "earlierRuns" | "events">;
@@ -63,14 +66,24 @@ function firstLine(text: string) {
     : line;
 }
 
+async function providerOf(modelId: string | undefined) {
+  const [providers, preferences] = await Promise.all([
+    storage.provider.get(),
+    storage.preferences.get(),
+  ]);
+  return chooseChatModel(providers, preferences, modelId)?.providerId;
+}
+
 async function runAgent(
   task: ScheduledTask,
   memory: RunMemory,
   instruction: (brief: RunBrief) => string,
   hooks: RunHooks,
-  tabId?: number,
+  page?: PageGuard | number,
 ): Promise<RunOutcome> {
+  const tabId = typeof page === "number" ? page : page?.tabId;
   const agent = resolveAgent(await storage.agents.get(), task.agentId);
+  const reached = await providerOf(agent.modelId);
   const readOnly = task.readOnly === true;
   let reported: TaskOutcome | undefined;
   let question: string | undefined;
@@ -88,6 +101,7 @@ async function runAgent(
     depth: 0,
     unattended: {
       readOnly,
+      ...(typeof page === "object" ? { page } : {}),
       needsUser: (text) => (question ??= text),
       report: (outcome) => (reported = outcome),
     },
@@ -96,22 +110,24 @@ async function runAgent(
   });
   await closeAgentTabs({ chatId: run.chatId });
   const at = Date.now();
+  if (run.failure)
+    return {
+      ...skippedRun(),
+      outage: run.failure,
+      result: { status: TASK_RESULT.unchanged, at, chatId: run.chatId },
+    };
+  const answer = run.error ? undefined : run.answer;
   if (question !== undefined)
     return {
       failed: false,
-      answer: run.answer,
+      answer,
+      reached,
       result: {
         status: TASK_RESULT.needsUser,
         at,
         chatId: run.chatId,
         summary: firstLine(run.answer) || firstLine(question),
       },
-    };
-  if (run.error && !run.answer && run.failure)
-    return {
-      ...skippedRun(),
-      outage: run.failure,
-      result: { status: TASK_RESULT.unchanged, at, chatId: run.chatId },
     };
   if (run.error && !run.answer && (await pageUnreachable(tabId)))
     return skippedRun();
@@ -128,7 +144,8 @@ async function runAgent(
   const verdict = reported && !run.error ? reported : undefined;
   return {
     failed: false,
-    answer: run.answer,
+    answer,
+    reached,
     result: {
       status: verdict ? OUTCOME_STATUS[verdict.outcome] : TASK_RESULT.answered,
       at,
@@ -164,31 +181,22 @@ export async function runTimeTask(
   return runAgent(task, memory, timeTaskInstruction, hooks);
 }
 
-async function openTab(tabId: number | undefined) {
-  if (tabId === undefined) return undefined;
-  const tab = await getBrowserApi()
-    .tabs.get(tabId)
-    .catch(() => undefined);
-  return tab?.id;
-}
-
 export async function runEventTask(
   task: ScheduledTask,
   memory: RunMemory,
   hooks: RunHooks,
 ) {
   const events = memory.events?.recent ?? [];
-  const page = events.findLast(
-    (event) => event.kind === "pageLoaded" && event.tabId !== undefined,
-  );
-  const tabId = await openTab(page?.tabId);
-  if (await pageUnreachable(tabId)) return skippedRun();
+  const page = await boundPage(events);
+  if (!page && events.some((event) => event.kind === "pageLoaded"))
+    return { ...skippedRun(), stale: true };
+  if (await pageUnreachable(page?.tabId)) return skippedRun();
   return runAgent(
     task,
     memory,
-    (brief) => eventInstruction(brief, memory.events, tabId),
+    (brief) => eventInstruction(brief, memory.events, page?.tabId),
     hooks,
-    tabId,
+    page,
   );
 }
 

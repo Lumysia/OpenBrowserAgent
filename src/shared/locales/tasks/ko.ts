@@ -116,6 +116,7 @@ export const tasksKo: TasksLocaleMessages = {
     watch: plural({ other: "{count}분마다 {page} 감시" }),
   },
   status: {
+    unavailableHere: "이 브라우저에서는 지원되지 않음",
     modelOutage: "AI 제공업체 대기 중",
     needsOk: "허용 필요",
     unsupported: "최신 버전 필요",

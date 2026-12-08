@@ -111,6 +111,7 @@ export const tasksZhCN: TasksLocaleMessages = {
     watch: plural({ other: "每 {count} 分钟监视 {page}" }),
   },
   status: {
+    unavailableHere: "此浏览器不支持",
     modelOutage: "等待 AI 提供商",
     needsOk: "需要你允许",
     unsupported: "需要更新版本",

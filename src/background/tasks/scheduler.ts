@@ -5,6 +5,7 @@ import { dropTaskStates, updateTaskState } from "../../shared/tasks/edit";
 import {
   afterRun,
   idleReason,
+  endOutage,
   nextAttempt,
   outageKnown,
   plannedRunAt,
@@ -13,10 +14,20 @@ import {
   type RunContext,
   type RunEnd,
 } from "../../shared/tasks/lifecycle";
-import { recentEventRuns } from "../../shared/tasks/events";
+import {
+  eventRunAt,
+  recentEventRuns,
+  type PendingEvents,
+} from "../../shared/tasks/events";
+import { taskApproved } from "../../shared/tasks/approval";
 import { taskState } from "../../shared/tasks/normalize";
 import { loadRunContext } from "../../shared/tasks/run-context";
-import { TASK_RESULT, type ScheduledTask } from "../../shared/tasks/types";
+import {
+  TASK_PAUSE,
+  TASK_RESULT,
+  type ScheduledTask,
+  type TaskState,
+} from "../../shared/tasks/types";
 import { errorMessage } from "../../shared/error-message";
 import { respondWith } from "../../shared/runtime-messages";
 import {
@@ -116,19 +127,33 @@ export function runTask(taskId: string, { manual = false } = {}) {
   });
 }
 
+const MANUAL_OVERRIDES: Array<string | undefined> = [
+  undefined,
+  "disabled",
+  "allPaused",
+  ...Object.values(TASK_PAUSE),
+];
+const DUE_SLACK_MS = 1_000;
+
+function dueNow(task: ScheduledTask, state: TaskState, context: RunContext) {
+  const now = Date.now() + DUE_SLACK_MS;
+  const at = plannedRunAt(task, state, context);
+  if (at === undefined || at > now) return false;
+  if (task.trigger.kind !== "event") return true;
+  const wake = eventRunAt(task.trigger, state.events, state.eventRuns, now);
+  return wake !== undefined && wake <= now;
+}
+
 async function runnable(taskId: string, manual: boolean) {
   const task = await findTask(taskId);
   if (!task) return undefined;
   const state = taskState(await storage.taskStates.get(), taskId);
-  const reason = idleReason(task, state, await loadRunContext());
-  if (
-    reason === "otherDevice" ||
-    reason === "unsupported" ||
-    reason === "needsOk" ||
-    (reason && !manual)
-  )
-    return undefined;
-  return { task, state };
+  const context = await loadRunContext();
+  if (!taskApproved(task, state)) return undefined;
+  const reason = idleReason(task, state, context);
+  if (manual)
+    return MANUAL_OVERRIDES.includes(reason) ? { task, state } : undefined;
+  return !reason && dueNow(task, state, context) ? { task, state } : undefined;
 }
 
 async function runQueued(taskId: string, manual: boolean) {
@@ -137,19 +162,26 @@ async function runQueued(taskId: string, manual: boolean) {
   const { task, state } = found;
   const attempt = nextAttempt(state);
   const startedAt = Date.now();
-  await updateTaskState(taskId, (current) => ({
-    ...current,
-    retrying: undefined,
-    running: { startedAt, attempt },
-    ...(task.trigger.kind === "event" && !manual
-      ? {
-          eventRuns: [
-            ...recentEventRuns(current.eventRuns, startedAt),
-            startedAt,
-          ],
-        }
-      : {}),
-  }));
+  const eventTask = task.trigger.kind === "event";
+  let batch: PendingEvents | undefined;
+  await updateTaskState(taskId, (current) => {
+    batch = eventTask ? current.events : undefined;
+    return {
+      ...current,
+      retrying: undefined,
+      running: { startedAt, attempt, ...(batch ? { events: batch } : {}) },
+      ...(eventTask ? { events: undefined } : {}),
+      ...(eventTask && !manual
+        ? {
+            eventRuns: [
+              ...recentEventRuns(current.eventRuns, startedAt),
+              startedAt,
+            ],
+          }
+        : {}),
+    };
+  });
+  const memory = { ...state, events: batch };
   const hooks = {
     onChat: (chatId: string) =>
       void updateTaskState(taskId, (current) => ({
@@ -163,10 +195,10 @@ async function runQueued(taskId: string, manual: boolean) {
   try {
     end =
       task.trigger.kind === "watch"
-        ? await taskRunner.runWatch(task, state, hooks)
+        ? await taskRunner.runWatch(task, memory, hooks)
         : task.trigger.kind === "event"
-          ? await taskRunner.runEventTask(task, state, hooks)
-          : await taskRunner.runTimeTask(task, state, hooks);
+          ? await taskRunner.runEventTask(task, memory, hooks)
+          : await taskRunner.runTimeTask(task, memory, hooks);
   } catch (error) {
     end = {
       failed: true,
@@ -208,7 +240,7 @@ async function recordRun(
       manual && !task.enabled
         ? { ...next.state, nextRunAt: undefined }
         : next.state;
-    return { ...states, [task.id]: state };
+    return endOutage({ ...states, [task.id]: state }, end.reached);
   });
   return async () => {
     if (replacedChat) await deleteChats([replacedChat]);

@@ -116,6 +116,7 @@ export async function approveTask(id: string) {
   if (!task) return false;
   await updateTaskState(id, (state) => ({
     ...state,
+    ...(sameJson(state.approved?.trigger, task.trigger) ? {} : RESTART),
     approved: approvalOf(task, Date.now()),
     okNotified: undefined,
   }));
@@ -126,16 +127,18 @@ export async function discardTask(id: string) {
   const task = (await storage.tasks.get()).find((item) => item.id === id);
   if (!task) return false;
   const { approved } = (await storage.taskStates.get())[id] ?? {};
-  if (!approved) return deleteTask(id);
+  if (!approved || !isKnownTrigger(approved.trigger)) return deleteTask(id);
   const definition = {
     prompt: approved.prompt,
     trigger: approved.trigger,
     agentId: approved.agentId,
+    readOnly: approved.readOnly === true,
   };
   const same = sameJson(definition, {
     prompt: task.prompt,
     trigger: task.trigger,
     agentId: task.agentId,
+    readOnly: task.readOnly === true,
   });
   return !!(await updateTask(
     id,

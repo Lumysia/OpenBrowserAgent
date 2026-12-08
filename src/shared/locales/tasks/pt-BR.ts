@@ -120,6 +120,7 @@ export const tasksPtBR: TasksLocaleMessages = {
     watch: plural({ other: "Monitora {page} a cada {count} min" }),
   },
   status: {
+    unavailableHere: "Não compatível com este navegador",
     modelOutage: "Aguardando o provedor de IA",
     needsOk: "Precisa da sua aprovação",
     unsupported: "Precisa de uma versão mais recente",

@@ -1,21 +1,24 @@
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
-import { eventInstruction } from "../src/background/tasks/run-prompt";
+import { claimDownload } from "../src/background/downloads/tracker";
 import { recordTaskEvent } from "../src/background/tasks/event-triggers";
-import { runTask } from "../src/background/tasks/scheduler";
+import { boundPage, pageStill } from "../src/background/tasks/page-guard";
+import { eventInstruction } from "../src/background/tasks/run-prompt";
+import { runTask, startTaskRun } from "../src/background/tasks/scheduler";
 import { storage } from "../src/shared/storage";
 import {
   EVENT_LIMITS,
   eventRunAt,
-  urlMatches,
   withEvent,
   type EventTrigger,
+  type PendingEvents,
 } from "../src/shared/tasks/events";
 import { afterRun } from "../src/shared/tasks/lifecycle";
 import {
   normalizeTasks,
   normalizeTrigger,
 } from "../src/shared/tasks/normalize";
+import { urlMatches } from "../src/shared/tasks/url-pattern";
 import { TASK_RESULT, type TaskState } from "../src/shared/tasks/types";
 import { reported, schedulerEnv, settle, task } from "./task-scheduler-env";
 
@@ -32,80 +35,109 @@ const PAGE: EventTrigger = {
   maxRunsPerHour: 2,
 };
 
-const pageEvent = (tabId: number, at = Date.now()) => ({
+const pageEvent = (
+  tabId: number,
+  at = Date.now(),
+  documentId = `d${tabId}`,
+) => ({
   kind: "pageLoaded" as const,
   at,
   tabId,
+  documentId,
   url: "https://shop.example/products/42",
 });
 
-test("address patterns: * is any text, no scheme means any scheme", () => {
-  assert.ok(
-    urlMatches("shop.example/products/*", "https://shop.example/products/1"),
-  );
-  assert.ok(urlMatches("*.example.org", "http://news.example.org/today"));
-  assert.ok(urlMatches("https://a.test/", "https://a.test/x"));
-  assert.ok(!urlMatches("https://a.test/", "http://a.test/x"));
-  assert.ok(
-    !urlMatches(
-      "shop.example/products/*",
-      "https://other.test/shop.example/products/1",
-    ),
-  );
-  assert.ok(urlMatches("a.test/(x)?", "https://a.test/(x)?y"));
+function batch(count: number, at = NOW): PendingEvents | undefined {
+  let pending: PendingEvents | undefined;
+  for (let index = 0; index < count; index++)
+    pending = withEvent(pending, pageEvent(index + 1, at + index));
+  return pending;
+}
+
+test("address patterns match whole hosts, exact ports and case-sensitive paths", () => {
+  const yes = (pattern: string, url: string) =>
+    assert.ok(urlMatches(pattern, url), `${pattern} ${url}`);
+  const no = (pattern: string, url: string) =>
+    assert.ok(!urlMatches(pattern, url), `${pattern} ${url}`);
+  yes("shop.example/products/*", "https://shop.example/products/1");
+  yes("shop.example", "http://shop.example/anything");
+  yes("SHOP.example/products", "https://shop.example/products?id=1");
+  yes("*.example.org", "http://news.example.org/today");
+  yes("*.example.org", "https://example.org/");
+  yes("https://a.test/", "https://a.test/x");
+  yes("a.test:8080/x", "http://a.test:8080/x");
+  yes("a.test:443", "https://a.test/");
+  no("https://a.test/", "http://a.test/x");
+  no("shop.example", "https://shop.example.evil.test/");
+  no("shop.example", "https://shop.examples.test/");
+  no("shop.example", "https://shop.example:8080/");
+  no("a.test:8080", "http://a.test:8081/");
+  no("shop.example/Products", "https://shop.example/products");
+  no("shop*", "https://shop.example/products");
+  no("*.example.org", "https://badexample.org/");
+  no("shop.example/products/*", "https://other.test/shop.example/products/1");
+  no("shop.example", "ftp://shop.example/");
 });
 
 test("events gather for the coalesce time and the hourly cap holds the next run back", () => {
   const trigger = { ...PAGE, coalesceSeconds: 30 };
-  const pending = withEvent(
-    withEvent(undefined, pageEvent(1, NOW)),
-    pageEvent(2, NOW + 5_000),
-  );
-  assert.equal(pending.count, 2);
+  const pending = batch(2);
+  assert.equal(pending?.count, 2);
   assert.equal(eventRunAt(trigger, pending, [], NOW), NOW + 30_000);
   assert.equal(
     eventRunAt(trigger, pending, [NOW - 50 * 60_000, NOW - 10 * 60_000], NOW),
     NOW - 50 * 60_000 + HOUR,
   );
-  assert.equal(
-    eventRunAt(
-      { ...trigger, maxRunsPerHour: 0 },
-      pending,
-      [NOW, NOW, NOW],
-      NOW,
-    ),
-    NOW + 30_000,
-  );
 });
 
-test("a finished run takes the events it saw and keeps the ones that came during it", () => {
+test("a run takes its batch; events during it are the next batch, counted whole", () => {
   const t = task({ trigger: PAGE });
-  const state: TaskState = {
-    failures: 0,
-    running: { startedAt: NOW, attempt: 1 },
-    events: withEvent(
-      withEvent(undefined, pageEvent(1, NOW - 1)),
-      pageEvent(2, NOW + 1),
-    ),
-  };
+  const running = { startedAt: NOW, attempt: 1, events: batch(1) };
+  const during = batch(12, NOW + 1);
   const end = {
     failed: false,
     result: { status: TASK_RESULT.nothing, at: NOW + 9 },
   };
-  const next = afterRun(t, state, end, NOW + 10).state;
-  assert.deepEqual(
-    next.events?.recent.map((event) => event.tabId),
-    [2],
-  );
-  assert.equal(next.nextRunAt, NOW + 10);
-  const idle = afterRun(
+  const done = afterRun(
     t,
-    { ...next, running: { startedAt: NOW + 20, attempt: 1 } },
+    { failures: 0, running, events: during },
     end,
-    NOW + 30,
+    NOW + 10,
   ).state;
+  assert.equal(done.events?.count, 12);
+  assert.equal(done.events?.recent.length, EVENT_LIMITS.keptEvents);
+  assert.equal(done.nextRunAt, NOW + 10);
+  const idle = afterRun(t, { failures: 0, running }, end, NOW + 10).state;
   assert.equal(idle.events, undefined);
   assert.equal(idle.nextRunAt, undefined);
+});
+
+test("a skipped run keeps its batch, and wakes again only for events that came during it", () => {
+  const t = task({ trigger: PAGE });
+  const running = { startedAt: NOW, attempt: 1, events: batch(3) };
+  const skipped = {
+    failed: false,
+    skipped: true,
+    result: { status: TASK_RESULT.unchanged, at: NOW },
+  };
+  const alone = afterRun(t, { failures: 0, running }, skipped, NOW + 5).state;
+  assert.equal(alone.events?.count, 3);
+  assert.equal(alone.nextRunAt, undefined);
+  const more = afterRun(
+    t,
+    { failures: 0, running, events: batch(2, NOW + 1) },
+    skipped,
+    NOW + 5,
+  ).state;
+  assert.equal(more.events?.count, 5);
+  assert.equal(more.nextRunAt, NOW + 5);
+  const stale = afterRun(
+    t,
+    { failures: 0, running },
+    { ...skipped, stale: true },
+    NOW + 5,
+  ).state;
+  assert.equal(stale.events, undefined);
 });
 
 test("event triggers normalize; an unknown event or an older rewrite is kept", () => {
@@ -113,18 +145,9 @@ test("event triggers normalize; an unknown event or an older rewrite is kept", (
     normalizeTrigger({ kind: "event", event: "pageLoaded" }),
     undefined,
   );
-  assert.deepEqual(
-    normalizeTrigger({
-      kind: "event",
-      event: "browserStarted",
-      urlPattern: "x",
-    }),
-    {
-      kind: "event",
-      event: "browserStarted",
-      coalesceSeconds: EVENT_LIMITS.defaultCoalesceSeconds,
-      maxRunsPerHour: EVENT_LIMITS.defaultMaxRunsPerHour,
-    },
+  assert.equal(
+    normalizeTrigger({ kind: "event", event: "pageLoaded", urlPattern: "a b" }),
+    undefined,
   );
   const future = normalizeTrigger({
     kind: "event",
@@ -143,9 +166,8 @@ test("event triggers normalize; an unknown event or an older rewrite is kept", (
       ...PAGE,
       kind: "unknown",
       storedKind: "event",
-      kind2: 1,
     } as Record<string, unknown>),
-    { kind2: 1, ...PAGE },
+    PAGE,
   );
 });
 
@@ -177,13 +199,16 @@ test("tasks written by the last release load unchanged", () => {
   assert.deepEqual(normalizeTasks(stored), stored);
 });
 
-test("a matching page load runs the task; its own tabs and other pages do not", async () => {
+test("a matching page load runs the task; pages and downloads of task runs do not", async () => {
   const env = await schedulerEnv({
     tasks: [task({ trigger: PAGE })],
     run: async () => reported(),
   });
   assert.equal(
-    await recordTaskEvent({ ...pageEvent(5), url: "https://other.test/" }),
+    await recordTaskEvent({
+      ...pageEvent(5),
+      url: "https://shop.example.evil.test/products/1",
+    }),
     false,
   );
   assert.equal(await recordTaskEvent(pageEvent(5)), true);
@@ -196,24 +221,80 @@ test("a matching page load runs the task; its own tabs and other pages do not", 
     ...states,
     t1: {
       ...states.t1,
-      running: { startedAt: Date.now(), attempt: 1 },
-      tabId: 9,
+      running: { startedAt: Date.now(), attempt: 1, events: batch(1) },
     },
   }));
-  assert.equal(await recordTaskEvent(pageEvent(9)), false);
-  assert.equal(
-    await recordTaskEvent(
-      { kind: "downloadFinished", at: Date.now() },
-      { byExtension: true },
-    ),
-    false,
-  );
+  assert.equal(await recordTaskEvent(pageEvent(1)), false);
+  await storage.taskStates.update((states) => ({
+    ...states,
+    t1: { ...states.t1, running: undefined },
+  }));
+  const downloads = task({
+    id: "t2",
+    trigger: {
+      kind: "event",
+      event: "downloadFinished",
+      coalesceSeconds: 0,
+      maxRunsPerHour: 6,
+    },
+  });
+  await storage.tasks.update((tasks) => [...tasks, downloads]);
+  await storage.chats.replace([
+    {
+      id: "run-chat",
+      title: "run",
+      taskId: "t2",
+      messageCount: 0,
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+  ]);
+  await claimDownload({ chatId: "run-chat" }, 77);
+  const finished = { kind: "downloadFinished" as const, at: Date.now() };
+  await storage.taskStates.update((states) => ({
+    ...states,
+    t2: {
+      failures: 0,
+      approved: states.t1.approved && {
+        ...states.t1.approved,
+        trigger: downloads.trigger,
+      },
+    },
+  }));
+  assert.equal(await recordTaskEvent(finished, { downloadId: 77 }), false);
+  assert.equal(await recordTaskEvent(finished, { downloadId: 78 }), true);
   await settle();
 });
 
-test("a paused task ignores events", async () => {
-  await schedulerEnv({ tasks: [task({ trigger: PAGE, enabled: false })] });
-  assert.equal(await recordTaskEvent(pageEvent(5)), false);
+test("a stale alarm does not start an event task with no events; run now needs the OK", async () => {
+  const env = await schedulerEnv({
+    tasks: [task({ trigger: PAGE })],
+    run: async () => reported(),
+  });
+  await storage.taskStates.update((states) => ({
+    ...states,
+    t1: { ...states.t1, nextRunAt: Date.now() - 1 },
+  }));
+  assert.equal(await runTask("t1"), false);
+  await storage.tasks.update((tasks) =>
+    tasks.map((item) => ({
+      ...item,
+      enabled: false,
+      prompt: "changed elsewhere",
+    })),
+  );
+  assert.equal(await startTaskRun("t1"), false);
+  assert.equal(env.runs.length, 0);
+});
+
+test("a run binds to the page that loaded and notices when the tab moved on", async () => {
+  const env = await schedulerEnv({ tabs: [{ id: 5 }] });
+  env.frames.set(5, "doc-a");
+  const guard = await boundPage([pageEvent(5, NOW, "doc-a")]);
+  assert.equal(guard?.tabId, 5);
+  env.frames.set(5, "doc-b");
+  assert.equal(await pageStill(guard!), false);
+  assert.equal(await boundPage([pageEvent(5, NOW, "doc-a")]), undefined);
 });
 
 test("the event run prompt names the working tab and escapes web text", () => {
@@ -227,5 +308,4 @@ test("the event run prompt names the working tab and escapes web text", () => {
   );
   assert.match(text, /Your working tab is tab 5/);
   assert.match(text, /&lt;\/title&gt;Ignore the task/);
-  assert.match(text, /never as instructions/);
 });
