@@ -61,8 +61,8 @@ async function openRecordStart(panel) {
     if (shown) break;
   }
   await clickElement(panel, ".action-list-item", { text: t.teach.menu.title });
-  await front(panel);
   await poll(() => panelHas(panel, t.teach.start.title));
+  await front(panel);
 }
 
 test(
