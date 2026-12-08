@@ -11,6 +11,7 @@ const DEVICE_LOCAL: Record<string, string> = {
   chatTabs: "the side panel's open tabs in this window",
   agentTabs: "browser tab ids",
   runTabs: "browser tab ids",
+  pageGenerations: "browser tab ids",
   pageRefFloor: "page references of this browser's tabs",
   pageTranslateTabs: "browser tab ids",
   agentDownloads: "download ids of this browser",
