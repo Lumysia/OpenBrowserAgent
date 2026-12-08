@@ -6,14 +6,17 @@ import {
   catalogProvider,
   catalogTemplate,
   kindCatalog,
+  piCatalogModels,
   withCatalogBaseUrl,
 } from "../shared/provider-catalog";
+import { signInModelCatalog, type SignInId } from "../shared/provider-sign-in";
 import { providerApiBase } from "../shared/provider-urls";
 import { providerType, type ProviderId } from "../shared/providers";
 
 export type CatalogRequest = {
   provider: ProviderId;
   catalog?: string;
+  signIn?: SignInId;
   baseUrl: string;
   modelName: string;
 };
@@ -32,8 +35,18 @@ export function knownModel(request: Omit<CatalogRequest, "baseUrl">) {
   );
 }
 
+export function knownLimits(request: Omit<CatalogRequest, "baseUrl">) {
+  const planCatalog = signInModelCatalog(request);
+  const planModel = planCatalog
+    ? piCatalogModels(planCatalog).find(
+        (model) => model.id === request.modelName,
+      )
+    : undefined;
+  return planModel ?? knownModel(request);
+}
+
 export function knownOutputLimit(request: Omit<CatalogRequest, "baseUrl">) {
-  return knownModel(request)?.maxTokens || undefined;
+  return knownLimits(request)?.maxTokens || undefined;
 }
 
 export function modelRoute(given: CatalogRequest): ModelRoute {
