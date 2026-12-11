@@ -158,7 +158,7 @@ test("at its own address a preset sends each model the way Pi lists it", () => {
     ["openai-completions", "https://openrouter.ai/api/v1"],
   );
   const direct = piModel({
-    ...request("anthropic", "", "claude-sonnet-4-5"),
+    ...request("anthropic", "", "claude-haiku-4-5"),
     apiKey: "",
   });
   assert.deepEqual(

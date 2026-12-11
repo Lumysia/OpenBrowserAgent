@@ -127,7 +127,7 @@ test("catalog models get the lowest thinking level the catalog lists", async () 
   );
 
   assert.deepEqual(
-    (await quickBody("anthropic", "claude-sonnet-4-5")).thinking,
+    (await quickBody("anthropic", "claude-haiku-4-5")).thinking,
     { type: "disabled" },
   );
 
