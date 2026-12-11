@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    groups:
+      earendil-works:
+        patterns:
+          - "@earendil-works/*"
 
   - package-ecosystem: github-actions
     directory: /
