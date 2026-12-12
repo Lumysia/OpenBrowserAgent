@@ -8,7 +8,7 @@ import { TOOLBAR_MENU_PAGE } from "../src/shared/side-panel.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { BROWSER_TEST_TIMEOUT, startExtension } from "./browser-harness.mjs";
 import { clickElement } from "./cdp-input.mjs";
-import { poll } from "./chromium.mjs";
+import { poll, settled } from "./chromium.mjs";
 import {
   articlePage,
   fixtureTranslator,
@@ -94,6 +94,14 @@ test(
       (await browser.targets()).some((item) => item.url === target);
     try {
       const menu = await browser.open(extensionUrl(TOOLBAR_MENU_PAGE.slice(1)));
+      await poll(() =>
+        menu.call(
+          () =>
+            document.querySelector(".toolbar-menu-open-panel")?.disabled ===
+            false,
+        ),
+      );
+      await settled(menu);
       const page = await browser.open(url("/article"));
       await page.send("Page.bringToFront");
       const menuIs = (check) =>
