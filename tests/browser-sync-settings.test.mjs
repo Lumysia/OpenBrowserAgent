@@ -76,13 +76,19 @@ test(
         },
       );
       await poll(async () => (await rows(page)).length >= 4, 20000);
-      const choice = await page.call(() =>
-        [...document.querySelectorAll('[role="radio"]')].map((item) => ({
-          label: item.textContent.trim(),
-          on: item.dataset.state === "on",
-        })),
+      const choice = () =>
+        page.call(() =>
+          [...document.querySelectorAll('[role="radio"]')].map((item) => ({
+            label: item.textContent.trim(),
+            on: item.dataset.state === "on",
+          })),
+        );
+      await poll(async () =>
+        (await choice()).some(
+          (item) => item.on && item.label === t.sync.choiceBrowser,
+        ),
       );
-      assert.deepEqual(choice, [
+      assert.deepEqual(await choice(), [
         { label: t.sync.choiceOff, on: false },
         { label: t.sync.choiceBrowser, on: true },
         { label: t.sync.choiceWebDav, on: false },
