@@ -74,7 +74,7 @@ OpenBrowserAgent is a WXT/Vite/React/TypeScript browser extension for AI-assiste
 - The release title is the tag alone, for example `v0.1.0`.
 - Release notes come from `CHANGELOG.md`: user-visible changes go under `## Unreleased` in the PR that makes them, written for users (what changed for them, not how). The version bump PR renames that heading to `## <version> - <date>` and adds a fresh `## Unreleased` above it. The release workflow publishes that section followed by GitHub's list of merged PRs, and fails if the section is missing; a unit test checks the current `package.json` version has one.
 - The same workflow submits the Chrome package to the Chrome Web Store for review (API v2, `wxt submit`), except for pre-releases. It needs repository variables `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`, `CHROME_SERVICE_ACCOUNT_EMAIL` and the secret `CHROME_SERVICE_ACCOUNT_KEY`, and is skipped until `CHROME_EXTENSION_ID` is set. The store only accepts a version higher than the one it has.
-- Store listing assets live in `store/` (see `store/README.md`). When a release changes permissions, UI text or visible features, update `store/privacy-practices.txt` and `store/listing/`, and regenerate the screenshots with `npm run store:screenshots`.
+- Store listing assets live in `store/`. When a release changes permissions, kinds of data or data recipients, update `store/privacy-practices.txt`. Change `store/listing/` and the screenshots only as `store/README.md` allows: every listing change is a hand paste in every language.
 
 ## Verification
 
