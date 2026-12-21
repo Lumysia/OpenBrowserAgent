@@ -55,7 +55,7 @@
     "katex": "0.18.10",
     "lucide-react": "^1.91.0",
     "marked": "18.1.1",
-    "marked-cjk-friendly": "0.1.2",
+    "marked-cjk-friendly": "0.1.4",
     "marked-footnote": "1.4.0",
     "marked-katex-extension": "5.1.13",
     "mermaid": "12.4.1",
