@@ -52,6 +52,7 @@ test(
       );
     try {
       const worker = await session.worker();
+      const listsSent = () => worker.call(() => self.modelLists);
       await worker.call((type) => {
         self.modelLists = 0;
         chrome.runtime.onMessage.addListener((message) => {
@@ -88,18 +89,21 @@ test(
         ),
       );
 
+      await poll(async () => (await listsSent()) === 2);
+
       await fetchIn("Local fixture");
+      await poll(() => listRequests().length === 2);
       await poll(async () => (await shownText()).includes(MODELS[0]));
-      assert.equal(await worker.call(() => self.modelLists), 1);
-      const [listed] = listRequests();
-      assert.equal(listed.headers.authorization, "Bearer local-key");
+      assert.equal(await listsSent(), 3);
+      for (const listed of listRequests())
+        assert.equal(listed.headers.authorization, "Bearer local-key");
 
       await fetchIn("Remote fixture");
       await poll(async () =>
         (await shownText()).includes(t.options.fetchModelsError),
       );
-      assert.equal(await worker.call(() => self.modelLists), 2);
-      assert.equal(listRequests().length, 1);
+      assert.equal(await listsSent(), 4);
+      assert.equal(listRequests().length, 2);
     } finally {
       await session.close();
     }

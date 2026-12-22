@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { setTimeout as delay } from "node:timers/promises";
 import { clickElement, pressKey } from "./cdp-input.mjs";
 import { BROWSER_TEST_TIMEOUT, startExtension } from "./browser-harness.mjs";
 import { poll, settled } from "./chromium.mjs";
@@ -274,9 +273,11 @@ test(
       id: "vendor/reported",
       reasoning_levels: ["low", "high"],
     };
+    let answer;
+    const held = new Promise((resolve) => (answer = resolve));
     const session = await startExtension({
       list: async (_request, response) => {
-        await delay(2_000);
+        await held;
         response
           .writeHead(200, { "content-type": "application/json" })
           .end(JSON.stringify({ data: [reported] }));
@@ -305,6 +306,7 @@ test(
         panel.call((selector) => !!document.querySelector(selector), TRIGGER),
       );
       assert.equal((await menu(panel)).note, t.reasoningEffortUnknown);
+      answer();
 
       const arrived = await poll(async () => {
         const found = await menu(panel);
@@ -317,6 +319,7 @@ test(
       ]);
       assert.equal(arrived.checked, t.reasoningEffortHigh);
     } finally {
+      answer();
       await session.close();
     }
   },
