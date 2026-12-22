@@ -163,6 +163,8 @@ export function PageTranslatePage() {
         items={TRANSLATE_MENU_ITEMS}
         title={t.settings.translateMenuItems}
         description={t.settings.translateMenuItemsDescription}
+        preferences={preferences}
+        setPreferences={setPreferences}
       />
       <SettingSwitchCard
         icon={<Captions size={18} />}

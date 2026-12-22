@@ -7,7 +7,10 @@ import {
   resolvePinnedSkills,
   unpinSkill,
 } from "../../src/shared/pinned-skills";
-import { availableSkills } from "../../src/shared/skill-catalog";
+import {
+  availableSkills,
+  type SkillEntry,
+} from "../../src/shared/skill-catalog";
 import { normalizeSkillName } from "../../src/shared/skills";
 import { formatMessage } from "../../src/shared/text";
 import {
@@ -24,13 +27,14 @@ import {
   SelectValue,
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
-import { useSkillCatalog } from "../../src/ui/useSkillCatalog";
 
 export function PinnedSkillsEditor({
+  entries,
   hideLabel = false,
   names,
   onChange,
 }: {
+  entries: SkillEntry[];
   hideLabel?: boolean;
   names: string[];
   onChange: (names: string[]) => void;
@@ -38,8 +42,6 @@ export function PinnedSkillsEditor({
   const t = useMessages();
   const s = t.settings.pinned;
   const id = useId();
-  const { entries } = useSkillCatalog();
-  if (!entries) return null;
   const pinned = resolvePinnedSkills(names, entries, t);
   const pinnedNames = new Set(pinned.map((item) => item.name));
   const choices = availableSkills(entries).filter(

@@ -132,6 +132,8 @@ export function AgentsPage() {
       .catch(console.warn);
   }
 
+  if (!agents || !preferences || !workspaces) return null;
+
   function workspaceForAgent(agentId: string) {
     return (
       workspaces?.find((workspace) => workspace.agentId === agentId) ||

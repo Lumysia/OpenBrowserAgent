@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { getBrowserApi } from "../../src/shared/browser-api";
 import { BROWSER_SHORTCUTS_URL } from "../../src/shared/config";
 import { openOrFocusUrl } from "../../src/shared/tab-navigation";
 import { Button, CardDescription } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
+import type { BrowserCommand } from "../../src/ui/use-commands";
 
 const SHORTCUTS_PAGE = getBrowserApi()
   .runtime.getURL("")
@@ -12,10 +12,16 @@ const SHORTCUTS_PAGE = getBrowserApi()
   ? undefined
   : BROWSER_SHORTCUTS_URL;
 
-export function CommandShortcut({ command }: { command: string }) {
+export function CommandShortcut({
+  command,
+  commands,
+}: {
+  command: string;
+  commands: BrowserCommand[];
+}) {
   const t = useMessages();
   const s = t.settings;
-  const shortcut = useCommandShortcut(command);
+  const shortcut = commands.find((item) => item.name === command)?.shortcut;
   if (shortcut === undefined) return null;
   return (
     <>
@@ -41,30 +47,4 @@ export function CommandShortcut({ command }: { command: string }) {
       )}
     </>
   );
-}
-
-function useCommandShortcut(name: string) {
-  const [shortcut, setShortcut] = useState<string>();
-  useEffect(() => {
-    const commands = getBrowserApi().commands;
-    if (!commands?.getAll) return;
-    let active = true;
-    const read = () =>
-      void commands.getAll().then((all) => {
-        const command = all.find((item) => item.name === name);
-        if (active) setShortcut(command && (command.shortcut ?? ""));
-      });
-    read();
-    const onVisible = () => {
-      if (document.visibilityState === "visible") read();
-    };
-    addEventListener("focus", read);
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      active = false;
-      removeEventListener("focus", read);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [name]);
-  return shortcut;
 }
