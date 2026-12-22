@@ -9,6 +9,8 @@ import { dieWithParent, leaseProfile } from "./chromium-cleanup.mjs";
 
 export const HEADED = process.env.OBA_HEADLESS !== "1";
 
+const LAUNCH_TIMEOUT_MS = 60000;
+
 const CHROMIUM_NAMES = [
   "chromium",
   "chromium-browser",
@@ -114,38 +116,46 @@ export async function launchExtension({
                 : `Process exit code: ${child.exitCode}; spawn error: ${launchError?.code || "none"}.`),
         );
       return stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];
-    });
+    }, LAUNCH_TIMEOUT_MS);
     const targetsUrl = `http://${new URL(ws).host}/json/list`;
     const targets = async () => (await fetch(targetsUrl)).json();
     const id = await unpackedExtensionId(extension);
-    await poll(async () =>
-      (await targets()).some(
-        (target) =>
-          target.type === "service_worker" &&
-          target.url.startsWith(`chrome-extension://${id}/`),
-      ),
+    await poll(
+      async () =>
+        (await targets()).some(
+          (target) =>
+            target.type === "service_worker" &&
+            target.url.startsWith(`chrome-extension://${id}/`),
+        ),
+      LAUNCH_TIMEOUT_MS,
+      async () =>
+        `no extension service worker among ${(await targets()).map((target) => `${target.type} ${target.url}`).join(", ")}`,
     );
     const connectTo = (url) => connect(url, cdpTimeoutMs);
     const browser = await connectTo(ws);
     connections.push(browser);
     if (!keepWelcome) {
-      const welcome = await poll(async () =>
-        (await targets()).find(
-          (target) =>
-            target.type === "page" &&
-            target.url ===
-              `chrome-extension://${id}/options.html${OPTIONS_HASH.welcome}`,
-        ),
+      const welcome = await poll(
+        async () =>
+          (await targets()).find(
+            (target) =>
+              target.type === "page" &&
+              target.url ===
+                `chrome-extension://${id}/options.html${OPTIONS_HASH.welcome}`,
+          ),
+        LAUNCH_TIMEOUT_MS,
       );
       const setup = await connectTo(welcome.webSocketDebuggerUrl);
-      await poll(() =>
-        setup
-          .call(
-            (key) =>
-              chrome.storage?.local?.set({ [key]: true }).then(() => true),
-            STORAGE_KEYS.setupDone,
-          )
-          .catch(() => false),
+      await poll(
+        () =>
+          setup
+            .call(
+              (key) =>
+                chrome.storage?.local?.set({ [key]: true }).then(() => true),
+              STORAGE_KEYS.setupDone,
+            )
+            .catch(() => false),
+        LAUNCH_TIMEOUT_MS,
       );
       setup.close();
       await browser.send("Target.closeTarget", { targetId: welcome.id });
@@ -298,8 +308,21 @@ async function connect(url, timeoutMs) {
       );
     else waiter.resolve(message.result);
   });
+  const disconnect = () => {
+    for (const waiter of pending.values()) {
+      clearTimeout(waiter.timer);
+      if (waiter.method === "Page.close") waiter.resolve({});
+      else waiter.reject(new Error(`CDP ${waiter.method} failed: closed`));
+    }
+    pending.clear();
+  };
+  socket.addEventListener("close", disconnect);
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
+      if (socket.readyState !== WebSocket.OPEN) {
+        reject(new Error(`CDP ${method} failed: closed`));
+        return;
+      }
       const current = ++id;
       const timer = setTimeout(() => {
         pending.delete(current);
@@ -337,11 +360,7 @@ async function connect(url, timeoutMs) {
       return result.result?.value;
     },
     close() {
-      for (const waiter of pending.values()) {
-        clearTimeout(waiter.timer);
-        waiter.reject(new Error("CDP closed"));
-      }
-      pending.clear();
+      disconnect();
       socket.close();
     },
   };

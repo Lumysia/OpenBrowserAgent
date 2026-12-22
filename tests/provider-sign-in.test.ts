@@ -134,8 +134,11 @@ afterEach(() => {
 });
 
 async function pageOpened() {
-  for (let i = 0; i < 50 && !browser.opened().length; i++)
-    await new Promise((resolve) => setTimeout(resolve, 0));
+  const deadline = performance.now() + 10_000;
+  while (!browser.onBeforeNavigate.listeners.size) {
+    assert.ok(performance.now() < deadline, "no sign-in page was opened");
+    await new Promise((resolve) => setTimeout(resolve, 1));
+  }
   return new URL(browser.opened()[0].url!);
 }
 

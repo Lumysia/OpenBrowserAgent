@@ -42,10 +42,11 @@ export function TranslateIntoSelect({
   const p = useMessages().pageTranslate;
   const names = displayNames(language);
   const interfaceLanguage = matchTargetLanguage(language) || "en";
-  if (value === undefined) return null;
+  const loading = value === undefined;
   return (
     <Select
-      value={value || FOLLOW_INTERFACE}
+      value={loading ? "" : value || FOLLOW_INTERFACE}
+      disabled={loading}
       onValueChange={(next) => onChange(next === FOLLOW_INTERFACE ? "" : next)}
     >
       <SelectTrigger variant={variant} aria-label={p.targetLanguage}>

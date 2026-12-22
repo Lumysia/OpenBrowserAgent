@@ -66,7 +66,8 @@ test(
       const fit = await poll(() =>
         panel.call(() => {
           const popover = document.querySelector(".model-popover-content");
-          if (!popover) return undefined;
+          if (!popover?.querySelector(".reasoning-effort-trigger"))
+            return undefined;
           const box = popover.getBoundingClientRect();
           return {
             top: box.top,

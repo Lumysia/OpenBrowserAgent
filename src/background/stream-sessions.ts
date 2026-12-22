@@ -1,8 +1,13 @@
-import { Agent, type AgentMessage } from "@earendil-works/pi-agent-core";
+import {
+  Agent,
+  type AgentEvent,
+  type AgentMessage,
+} from "@earendil-works/pi-agent-core";
 import type { UserMessage } from "@earendil-works/pi-ai";
 import type { AiStreamResponse } from "../shared/types";
 import { ABORT_CHAT_STREAMS } from "../shared/chat-stream-control";
 import { failureReply, type RuntimeReply } from "../shared/runtime-messages";
+import { TOOL_NAME } from "../shared/tool-names";
 
 const STREAM_SESSION_RETENTION_MS = 5 * 60_000;
 const QUESTION_TIMEOUT_MS = 10 * 60_000;
@@ -11,6 +16,7 @@ const KEEPALIVE_INTERVAL_MS = 20_000;
 export type QueuedUserMessage = UserMessage & { queueId: string };
 
 type QuestionWaiter = {
+  held?: Array<(waiter: QuestionWaiter) => void>;
   answer(answers: unknown): void;
   skip(): void;
 };
@@ -127,6 +133,25 @@ export function handleChatStreamControlMessage(
   return true;
 }
 
+export function trackQuestions(session: StreamSession, event: AgentEvent) {
+  if (event.type === "tool_execution_end")
+    session.questions.delete(event.toolCallId);
+  if (event.type !== "message_end" || event.message.role !== "assistant")
+    return;
+  for (const block of event.message.content)
+    if (block.type === "toolCall" && block.name === TOOL_NAME.ask)
+      openQuestion(session, block.id);
+}
+
+export function openQuestion(session: StreamSession, toolCallId: string) {
+  const held: NonNullable<QuestionWaiter["held"]> = [];
+  session.questions.set(toolCallId, {
+    held,
+    answer: (answers) => held.push((waiter) => waiter.answer(answers)),
+    skip: () => held.push((waiter) => waiter.skip()),
+  });
+}
+
 export function waitForAnswer<T>(
   session: StreamSession,
   toolCallId: string,
@@ -134,6 +159,7 @@ export function waitForAnswer<T>(
   signal?: AbortSignal,
 ) {
   return new Promise<T | undefined>((resolve, reject) => {
+    const held = session.questions.get(toolCallId)?.held;
     const finish = (error?: Error, answers?: T) => {
       clearTimeout(timeout);
       signal?.removeEventListener("abort", onAbort);
@@ -149,15 +175,17 @@ export function waitForAnswer<T>(
       () => finish(new Error("Timed out waiting for the user's answer.")),
       QUESTION_TIMEOUT_MS,
     );
-    session.questions.set(toolCallId, {
+    const waiter: QuestionWaiter = {
       answer(raw) {
         const answers = parse(raw);
         if (answers !== undefined) finish(undefined, answers);
       },
       skip: () => finish(),
-    });
+    };
+    session.questions.set(toolCallId, waiter);
     signal?.addEventListener("abort", onAbort, { once: true });
     if (signal?.aborted) onAbort();
+    held?.forEach((reply) => reply(waiter));
   });
 }
 

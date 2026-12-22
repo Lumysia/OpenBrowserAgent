@@ -18,7 +18,7 @@ export function useModelReasoning(
   modelIds: Array<string | undefined>,
   models: ModelConfig[],
 ) {
-  const [reasoning, setReasoning] = useState(NONE);
+  const [reasoning, setReasoning] = useState<ModelReasoning>();
   const [reports] = useStoredState(storage.reportedLevels);
   const key = modelIds.join("\n");
   useEffect(() => {

@@ -30,22 +30,24 @@ export function ReasoningEffortMenu({
   effort,
   onPick,
 }: {
-  options: ReasoningEffort[];
+  options: ReasoningEffort[] | undefined;
   effort: ReasoningEffort;
   onPick: (effort: ReasoningEffort) => void;
 }) {
   const t = useMessages();
   const [open, setOpen] = useState(false);
-  if (options.length < 2)
+  if (!options || options.length < 2)
     return (
       <div className="reasoning-effort-menu">
         <div className="reasoning-effort-heading">
           <Brain size={15} aria-hidden />
           <strong>{t.sidepanel.reasoningEffort}</strong>
         </div>
-        <small className="reasoning-effort-note">
-          {t.sidepanel.reasoningEffortUnknown}
-        </small>
+        {options && (
+          <small className="reasoning-effort-note">
+            {t.sidepanel.reasoningEffortUnknown}
+          </small>
+        )}
       </div>
     );
   return (
