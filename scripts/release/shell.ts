@@ -27,6 +27,7 @@ export function run(command: string, args: string[], cwd = ROOT): string {
   });
 }
 export const git = (...args: string[]) => run("git", args).trim();
+process.env.GH_REPO ??= git("remote", "get-url", "origin");
 export const inTree = (...args: string[]) => run("git", args, tree).trim();
 export const gh = (...args: string[]) => run("gh", args).trim();
 export const ghJson = <T>(...args: string[]) => JSON.parse(gh(...args)) as T;
