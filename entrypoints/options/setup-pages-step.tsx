@@ -8,11 +8,9 @@ import {
   smartBarOnSelection,
   withSmartBarOnSelection,
 } from "../../src/shared/smart-bar";
-import { storage } from "../../src/shared/storage";
 import type { Preferences } from "../../src/shared/types";
 import { Card, CardContent, SettingSwitch } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
-import { useStoredState } from "../../src/ui/useStoredState";
 import {
   SmartBarArt,
   SubtitlesArt,
@@ -38,11 +36,15 @@ const withPageTranslate = (
   },
 });
 
-export function SetupPagesStep() {
+export function SetupPagesStep({
+  preferences,
+  setPreferences,
+}: {
+  preferences: Preferences;
+  setPreferences: (update: (previous: Preferences) => Preferences) => void;
+}) {
   const t = useMessages();
   const s = t.setup;
-  const [preferences, setPreferences] = useStoredState(storage.preferences);
-  if (!preferences) return null;
   const features: Feature[] = [
     {
       art: <TranslateButtonArt />,

@@ -17,6 +17,7 @@ import { useMessages } from "../../src/ui/messages";
 import { useStoredState } from "../../src/ui/useStoredState";
 import { ModelSelect, useRoleModels } from "./model-select";
 import { ProviderList } from "./provider-list";
+import { useProviders } from "./use-providers";
 
 const ROLE_TEXT: Record<
   ModelRole["id"],
@@ -66,8 +67,9 @@ export function ProvidersPage() {
   const t = useMessages();
   const [preferences, setPreferences] = useStoredState(storage.preferences);
   const modelsOf = useRoleModels();
+  const { providers, ...providerActions } = useProviders();
 
-  if (!preferences) return null;
+  if (!preferences || !providers) return null;
 
   return (
     <div className="stack">
@@ -77,7 +79,7 @@ export function ProvidersPage() {
         description={t.options.providerDescription}
       />
       <SettingsSection icon={<Plus />} title={t.sidepanel.addProvider}>
-        <ProviderList />
+        <ProviderList {...providerActions} providers={providers} />
       </SettingsSection>
       <SettingsSection
         icon={<Cpu />}

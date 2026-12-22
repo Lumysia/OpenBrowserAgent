@@ -8,15 +8,18 @@ import {
   Feedback,
 } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
+import type { BrowserCommand } from "../../src/ui/use-commands";
 import { ShortcutsSection } from "./shortcuts-section";
 
 export function SetupDoneStep({
   hasChatModel,
   canOpenPanel,
+  commands,
   onAddProvider,
 }: {
   hasChatModel: boolean;
   canOpenPanel: boolean;
+  commands: BrowserCommand[] | undefined;
   onAddProvider: () => void;
 }) {
   const t = useMessages();
@@ -40,7 +43,7 @@ export function SetupDoneStep({
           </CardContent>
         </Card>
       )}
-      <ShortcutsSection />
+      <ShortcutsSection commands={commands} />
     </div>
   );
 }

@@ -37,6 +37,7 @@ import {
   SettingsPageHeader,
   SettingsSection,
 } from "../../src/ui/components";
+import { useCommands } from "../../src/ui/use-commands";
 import { useStoredState } from "../../src/ui/useStoredState";
 import { ShortcutsSection } from "./shortcuts-section";
 import { ThemePicker } from "./theme-picker";
@@ -48,6 +49,7 @@ export function GeneralPage() {
   const [preferences, setPreferences] = useStoredState(storage.preferences);
   const [workingBudgetDraft, setWorkingBudgetDraft] = useState<string>();
   const t = getMessages(language);
+  const commands = useCommands();
 
   if (!preferences) return null;
 
@@ -109,7 +111,7 @@ export function GeneralPage() {
           }
         />
       </SettingsSection>
-      <ShortcutsSection />
+      <ShortcutsSection commands={commands} />
       <SettingsSection
         icon={<CalendarClock />}
         title={t.tasks.settings.title}

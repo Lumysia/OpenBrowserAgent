@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { Loader2, PlugZap } from "lucide-react";
-import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
+import type {
+  ModelConfig,
+  ProviderConfig,
+  ProviderState,
+} from "../../src/shared/types";
 import {
   Button,
   Card,
@@ -31,20 +35,23 @@ import { ProviderPicker } from "./provider-picker";
 import { useConnectionTest } from "./use-connection-test";
 import { useProviderDraft } from "./use-provider-draft";
 import { useProviderModelChoices } from "./use-provider-model-choices";
-import { useProviders } from "./use-providers";
+import type { useProviders } from "./use-providers";
 
 export function SetupProviderStep({
+  providers,
+  addProvider,
+  updateProvider,
+  deleteProvider,
+  modelAdded,
   providerId,
   onProviderId,
-}: {
+}: ReturnType<typeof useProviders> & {
+  providers: ProviderState;
   providerId: string | undefined;
   onProviderId: (providerId: string | undefined) => void;
 }) {
   const t = useMessages();
   const s = t.setup;
-  const { providers, addProvider, updateProvider, deleteProvider, modelAdded } =
-    useProviders();
-  if (!providers) return null;
   const own = providerId ? providers[providerId] : undefined;
   const ready = Object.values(providers).find(
     (provider) => provider.models?.length,

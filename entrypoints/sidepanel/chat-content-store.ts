@@ -35,6 +35,7 @@ export function createChatContentStore(
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const ownWrites = new Map<string, string[]>();
   const bases = new Map<string, ChatContent>();
+  const writes = new Map<string, Promise<unknown>>();
 
   function notify(chatId: string) {
     listeners.get(chatId)?.forEach((listener) => listener());
@@ -60,7 +61,9 @@ export function createChatContentStore(
       chatContentSnapshot(current),
     ];
     ownWrites.set(chatId, snapshots.slice(-OWN_WRITE_LIMIT));
-    const saved = await saveChatContent(chatId, current, bases.get(chatId));
+    const write = saveChatContent(chatId, current, bases.get(chatId));
+    writes.set(chatId, write);
+    const saved = await write;
     bases.set(chatId, saved.content);
     onFacts(chatId, saved.facts);
   }
@@ -156,14 +159,16 @@ export function createChatContentStore(
     retain(chatIds: ReadonlySet<string>) {
       for (const chatId of [...entries.keys()]) {
         if (chatIds.has(chatId) || listeners.has(chatId)) continue;
-        const pending = timers.has(chatId);
-        (pending ? persist(chatId) : Promise.resolve())
+        const entry = entries.get(chatId);
+        Promise.resolve(
+          timers.has(chatId) ? persist(chatId) : writes.get(chatId),
+        )
           .catch((error) => console.warn("Failed to persist chat", error))
           .finally(() => {
-            if (!chatIds.has(chatId) && !timers.has(chatId)) {
-              entries.delete(chatId);
-              bases.delete(chatId);
-            }
+            if (entries.get(chatId) !== entry || listeners.has(chatId)) return;
+            entries.delete(chatId);
+            bases.delete(chatId);
+            writes.delete(chatId);
           });
       }
     },
@@ -173,6 +178,7 @@ export function createChatContentStore(
         timers.delete(chatId);
         entries.delete(chatId);
         bases.delete(chatId);
+        writes.delete(chatId);
         notify(chatId);
       }
     },

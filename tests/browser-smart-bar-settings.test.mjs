@@ -363,13 +363,13 @@ test("smart bar settings", { timeout: BROWSER_TEST_TIMEOUT }, async (t) => {
               poll(() =>
                 options.call(
                   (hash) =>
-                    location.hash === hash &&
-                    !!document.querySelector("#root .nav-link"),
+                    !!document.querySelector(
+                      `.nav-link[aria-current="page"][href="${hash}"]`,
+                    ) && !!document.querySelector(".settings-content > *"),
                   `#${route}`,
                 ),
               ),
             )
-            .then(() => settled(options))
             .then(() =>
               options.call(() =>
                 [
