@@ -297,3 +297,73 @@ test("a message written while a question waits ends the wait and follows the una
     await fixture.close();
   }
 });
+
+test("a reply given as soon as the question card shows reaches the waiting tool", async () => {
+  const fixture = await providerFixture((request, response) =>
+    reply(
+      response,
+      request.protocol,
+      toolResults(request).length
+        ? { text: "Understood" }
+        : {
+            calls: [
+              {
+                id: "ask",
+                name: "ask",
+                args: {
+                  questions: [{ question: "Pick", options: [{ label: "A" }] }],
+                },
+              },
+            ],
+          },
+    ),
+  );
+  try {
+    for (const [send, expected] of [
+      [
+        (session: sessions.StreamSession) =>
+          sessions.answerQuestion(session, "ask", [
+            { question: "Pick", answers: ["A"] },
+          ]),
+        /Pick: A/,
+      ],
+      [
+        (session: sessions.StreamSession) =>
+          sessions.queueMessage(session, { id: "typed", content: "Only B" }),
+        /did not answer/,
+      ],
+    ] as const) {
+      const run = setup(fixture.baseUrl);
+      const giveUp = setTimeout(
+        () => run.session.abortController.abort(),
+        10_000,
+      );
+      let sent = false;
+      sessions.attachPortToSession(
+        {
+          postMessage(event: AiStreamResponse) {
+            if (sent || event.type !== "chunk") return;
+            if (!streamPartFromChunk(event.chunk).part?.input) return;
+            sent = true;
+            send(run.session);
+          },
+        } as chrome.runtime.Port,
+        run.session,
+        0,
+      );
+      try {
+        await runPiAgent(run.options);
+        assert.match(
+          JSON.stringify(toolResults(fixture.requests.at(-1)!)),
+          expected,
+        );
+        assert.equal(run.session.questions.size, 0);
+      } finally {
+        clearTimeout(giveUp);
+        run.close();
+      }
+    }
+  } finally {
+    await fixture.close();
+  }
+});

@@ -4,6 +4,9 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- An answer to the assistant's question, or a message sent instead, is no longer lost when it arrives while the assistant is still busy with the steps before the question. The run used to stand still for ten minutes.
+- The reasoning menu no longer says for a moment that a model's levels are unknown while they are still loading.
+
 ## 0.4.1 - 2026-12-22
 
 - The built-in model list is up to date, so newer models such as GPT-6.3 Astra, Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium offer their reasoning levels. Models a provider has retired, such as GPT-5 and o3 at OpenAI, are gone from its list. If your server still serves one, declare its levels under the model's Advanced settings.

@@ -22,31 +22,35 @@ const MODELS = [
 const TRIGGER = ".composer-model-trigger";
 const ITEMS = ".reasoning-effort-popover .reasoning-effort-item";
 const MENU = ".reasoning-effort-menu";
+const NOTE = `${MENU} .reasoning-effort-note`;
+const EFFORT = ".reasoning-effort-trigger";
 
 async function menu(panel) {
   await clickElement(panel, TRIGGER);
-  await poll(() => panel.call((menu) => !!document.querySelector(menu), MENU));
-  if (
-    await panel.call(
-      () => !!document.querySelector(".reasoning-effort-trigger"),
-    )
-  )
-    await clickElement(panel, ".reasoning-effort-trigger");
-  const found = await poll(() =>
+  const answered = await poll(() =>
     panel.call(
-      ({ items, menu }) =>
-        document.querySelector(menu)
-          ? {
-              items: [...document.querySelectorAll(items)].map((item) => ({
-                title: item.querySelector("strong").textContent,
-                checked: item.classList.contains("active"),
-              })),
-              note: document.querySelector(`${menu} .reasoning-effort-note`)
-                ?.textContent,
-            }
-          : undefined,
-      { items: ITEMS, menu: MENU },
+      ({ effort, note }) =>
+        document.querySelector(effort)
+          ? "levels"
+          : document.querySelector(note) && "note",
+      { effort: EFFORT, note: NOTE },
     ),
+  );
+  if (answered === "levels") {
+    await clickElement(panel, EFFORT);
+    await poll(() =>
+      panel.call((items) => !!document.querySelector(items), ITEMS),
+    );
+  }
+  const found = await panel.call(
+    ({ items, note }) => ({
+      items: [...document.querySelectorAll(items)].map((item) => ({
+        title: item.querySelector("strong").textContent,
+        checked: item.classList.contains("active"),
+      })),
+      note: document.querySelector(note)?.textContent,
+    }),
+    { items: ITEMS, note: NOTE },
   );
   await clickElement(panel, TRIGGER);
   await poll(() =>
@@ -127,8 +131,6 @@ test(
     }
   },
 );
-
-const EFFORT = ".reasoning-effort-trigger";
 
 async function pressEnter(panel) {
   const key = {

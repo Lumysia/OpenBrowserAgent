@@ -110,3 +110,22 @@ test("a queued turn's assistant message stores its replay position", () => {
   const metrics = chat.messages.at(-1)?.metadata?.runMetrics as RunMetrics;
   assert.equal(metrics.streamEventIndex, 42);
 });
+
+test("replies that arrive before a question's tool waits are kept for it", async () => {
+  const session = sessions.createStreamSession("early");
+  const wait = (id: string) =>
+    sessions.waitForAnswer(session, id, (raw) => String(raw) || undefined);
+  try {
+    sessions.openQuestion(session, "answered");
+    sessions.answerQuestion(session, "answered", "");
+    sessions.answerQuestion(session, "answered", "A");
+    assert.equal(await wait("answered"), "A");
+
+    sessions.openQuestion(session, "skipped");
+    sessions.queueMessage(session, { id: "typed", content: "Only B" });
+    assert.equal(await wait("skipped"), undefined);
+    assert.equal(session.questions.size, 0);
+  } finally {
+    sessions.abortSession("early");
+  }
+});

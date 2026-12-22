@@ -48,12 +48,16 @@ export function ComposerSelectors() {
   const listedAgents = agents.some((agent) => agent.id === selectedAgent.id)
     ? agents
     : [...agents, selectedAgent];
-  const { levels, effort } = useModelReasoning(
+  const reasoning = useModelReasoning(
     preferences?.reasoningEffort,
     [selectedAgent?.modelId, preferences?.selectedModelId],
     configuredModels,
   );
-  const options: ReasoningEffort[] = [REASONING_DEFAULT, ...levels];
+  const effort = reasoning?.effort ?? REASONING_DEFAULT;
+  const options: ReasoningEffort[] | undefined = reasoning && [
+    REASONING_DEFAULT,
+    ...reasoning.levels,
+  ];
   const modelName = selectedModelLabel(
     preferences?.selectedModelId,
     configuredModels,

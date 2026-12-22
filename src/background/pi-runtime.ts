@@ -35,7 +35,11 @@ import { clampWorkingBudget } from "../shared/config";
 import { createToolSet } from "./tools/registry";
 import { runTool } from "./tools/run-tool";
 import type { RunContext } from "./tools/types";
-import { postToSession, type StreamSession } from "./stream-sessions";
+import {
+  postToSession,
+  trackQuestions,
+  type StreamSession,
+} from "./stream-sessions";
 import { toolPartEvent, type ToolPartState } from "./tool-part-event";
 
 export type RunSetup = Omit<
@@ -276,7 +280,10 @@ export async function runPiAgent(options: {
     agent.state.tools = nextTools;
     return { context: { ...next, tools: nextTools } };
   };
-  const unsubscribe = agent.subscribe((event) => events.handle(event));
+  const unsubscribe = agent.subscribe((event) => {
+    trackQuestions(session, event);
+    events.handle(event);
+  });
   const abort = () => agent.abort();
   signal.addEventListener("abort", abort, { once: true });
   try {
