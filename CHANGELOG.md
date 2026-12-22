@@ -6,6 +6,7 @@ What changed in each release. The release workflow publishes the section for the
 
 - An answer to the assistant's question, or a message sent instead, is no longer lost when it arrives while the assistant is still busy with the steps before the question. The run used to stand still for ten minutes.
 - The reasoning menu no longer says for a moment that a model's levels are unknown while they are still loading.
+- The General settings page no longer jumps as it opens: the Translate into menu holds its place while it loads.
 
 ## 0.4.1 - 2026-12-22
 
