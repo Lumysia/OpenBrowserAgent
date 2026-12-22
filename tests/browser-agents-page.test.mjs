@@ -50,10 +50,23 @@ test(
       );
 
       await clickElement(page, `#${created} button`, { text: t.agentTools });
-      await poll(() =>
-        page.call(
-          () => document.querySelectorAll(".agent-capability-row").length > 0,
-        ),
+      await poll(
+        () =>
+          page.call(
+            () => document.querySelectorAll(".agent-capability-row").length > 0,
+          ),
+        15000,
+        () =>
+          page.call((id) => {
+            const card = document.getElementById(id);
+            const tools = card?.querySelector(".agent-tools-accordion button");
+            return JSON.stringify({
+              card: card?.dataset.state,
+              tools: tools?.getAttribute("aria-expanded"),
+              toolsTop: tools?.getBoundingClientRect().top,
+              viewport: innerHeight,
+            });
+          }, created),
       );
       const rows = await page.call(() =>
         [...document.querySelectorAll(".agent-capability-row")].map((row) => ({

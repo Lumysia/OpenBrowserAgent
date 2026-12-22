@@ -27,6 +27,8 @@ import {
   SettingsSection,
 } from "../../src/ui/components";
 import { useStoredState } from "../../src/ui/useStoredState";
+import { useCommands } from "../../src/ui/use-commands";
+import { useSkillCatalog } from "../../src/ui/useSkillCatalog";
 import { SMART_BAR_COMMAND } from "../../src/shared/smart-bar-protocol";
 import { CommandShortcut } from "./command-shortcut";
 import { HostListEditor } from "./host-list-editor";
@@ -35,9 +37,11 @@ import { useMessages } from "../../src/ui/messages";
 
 export function SmartBarPage() {
   const [preferences, setPreferences] = useStoredState(storage.preferences);
+  const { entries } = useSkillCatalog();
+  const commands = useCommands();
   const t = useMessages();
   const s = t.smartBar;
-  if (!preferences) return null;
+  if (!preferences || !entries || !commands) return null;
   const settings = normalizeSmartBarSettings(preferences.smartBar);
   const update = (change: Partial<SmartBarSettings>) =>
     setPreferences((previous) => ({
@@ -78,6 +82,7 @@ export function SmartBarPage() {
         ))}
       </div>
       <PinnedSkillsEditor
+        entries={entries}
         names={pins[surface]}
         onChange={(names) => setPins(surface, names)}
       />
@@ -121,7 +126,7 @@ export function SmartBarPage() {
           </ToggleGroupItem>
         </ToggleGroup>
         {settings.trigger === SMART_BAR_TRIGGER.shortcut && (
-          <CommandShortcut command={SMART_BAR_COMMAND} />
+          <CommandShortcut command={SMART_BAR_COMMAND} commands={commands} />
         )}
       </SettingsSection>
       <SettingsSection

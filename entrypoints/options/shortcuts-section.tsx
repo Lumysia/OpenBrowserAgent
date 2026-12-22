@@ -14,7 +14,7 @@ import {
   SettingToggleRow,
   SettingsSection,
 } from "../../src/ui/components";
-import { useCommands } from "../../src/ui/use-commands";
+import type { BrowserCommand } from "../../src/ui/use-commands";
 import { useMessages } from "../../src/ui/messages";
 
 const SHORTCUTS_PAGE = getBrowserApi()
@@ -23,9 +23,12 @@ const SHORTCUTS_PAGE = getBrowserApi()
   ? undefined
   : BROWSER_SHORTCUTS_URL;
 
-export function ShortcutsSection() {
+export function ShortcutsSection({
+  commands,
+}: {
+  commands: BrowserCommand[] | undefined;
+}) {
   const t = useMessages();
-  const commands = useCommands();
   if (!commands?.length) return null;
   return (
     <SettingsSection

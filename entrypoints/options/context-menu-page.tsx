@@ -19,6 +19,9 @@ import {
   SettingsSection,
 } from "../../src/ui/components";
 import { useStoredState } from "../../src/ui/useStoredState";
+import { useSkillCatalog } from "../../src/ui/useSkillCatalog";
+import type { SkillEntry } from "../../src/shared/skill-catalog";
+import type { Preferences } from "../../src/shared/types";
 import { useMessages } from "../../src/ui/messages";
 import { PinnedSkillsEditor } from "./pinned-skills-editor";
 
@@ -30,10 +33,16 @@ const OTHER_MENU_ITEMS: ContextMenuToggleItem[] = [
   ...CONTEXT_MENU_TOGGLE_ITEMS,
 ];
 
-function useContextMenuSettings() {
-  const [preferences, setPreferences] = useStoredState(storage.preferences);
-  const settings =
-    preferences && normalizeContextMenuSettings(preferences.contextMenu);
+type PreferencesState = {
+  preferences: Preferences;
+  setPreferences: (update: (previous: Preferences) => Preferences) => void;
+};
+
+function contextMenuSettings({
+  preferences,
+  setPreferences,
+}: PreferencesState) {
+  const settings = normalizeContextMenuSettings(preferences.contextMenu);
   const update = (change: Partial<ContextMenuSettings>) =>
     setPreferences((previous) => ({
       ...previous,
@@ -48,8 +57,11 @@ function useContextMenuSettings() {
 export function ContextMenuPage() {
   const t = useMessages();
   const s = t.contextMenu;
-  const { settings, update } = useContextMenuSettings();
-  if (!settings) return null;
+  const [preferences, setPreferences] = useStoredState(storage.preferences);
+  const { entries } = useSkillCatalog();
+  if (!preferences || !entries) return null;
+  const state = { preferences, setPreferences };
+  const { settings, update } = contextMenuSettings(state);
 
   return (
     <div className="stack">
@@ -69,16 +81,19 @@ export function ContextMenuPage() {
         items={OTHER_MENU_ITEMS}
         title={s.itemsTitle}
         description={s.itemsDescription}
+        {...state}
       />
-      <ContextMenuSkillsSection />
+      <ContextMenuSkillsSection entries={entries} {...state} />
     </div>
   );
 }
 
-function ContextMenuSkillsSection() {
+function ContextMenuSkillsSection({
+  entries,
+  preferences,
+  setPreferences,
+}: PreferencesState & { entries: SkillEntry[] }) {
   const t = useMessages();
-  const [preferences, setPreferences] = useStoredState(storage.preferences);
-  if (!preferences) return null;
   return (
     <SettingsSection
       icon={<Pin />}
@@ -86,6 +101,7 @@ function ContextMenuSkillsSection() {
       description={t.contextMenu.pinnedDescription}
     >
       <PinnedSkillsEditor
+        entries={entries}
         hideLabel
         names={effectivePins(preferences)[PIN_SURFACE.contextMenu]}
         onChange={(names) =>
@@ -102,14 +118,14 @@ export function ContextMenuItemsSection({
   items,
   title,
   description,
-}: {
+  ...state
+}: PreferencesState & {
   items: ContextMenuToggleItem[];
   title: string;
   description: string;
 }) {
   const t = useMessages();
-  const { settings, update } = useContextMenuSettings();
-  if (!settings) return null;
+  const { settings, update } = contextMenuSettings(state);
   const itemLabels = {
     ...t.contextMenu.itemLabels,
     translatePage: t.pageTranslate.menuItemLabel,

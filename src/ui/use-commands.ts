@@ -11,7 +11,7 @@ export function useCommands() {
   const [commands, setCommands] = useState<BrowserCommand[]>();
   useEffect(() => {
     const api = getBrowserApi().commands;
-    if (!api?.getAll) return;
+    if (!api?.getAll) return setCommands([]);
     let active = true;
     const read = () =>
       void api.getAll().then((all) => {

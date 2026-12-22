@@ -1,17 +1,22 @@
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { openedProviderOf } from "../../src/shared/config";
+import type { ProviderState } from "../../src/shared/types";
 import { Accordion, Button } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
 import { ProviderAccordion } from "./provider-accordion";
 import type { ProviderChoice } from "./provider-choices";
 import { ProviderPicker } from "./provider-picker";
-import { useProviders } from "./use-providers";
+import type { useProviders } from "./use-providers";
 
-export function ProviderList() {
+export function ProviderList({
+  providers,
+  addProvider,
+  updateProvider,
+  deleteProvider,
+  modelAdded,
+}: ReturnType<typeof useProviders> & { providers: ProviderState }) {
   const t = useMessages();
-  const { providers, addProvider, updateProvider, deleteProvider, modelAdded } =
-    useProviders();
   const [openProviders, setOpenProviders] = useState<string[]>(() => {
     const opened = openedProviderOf(location.hash);
     return opened ? [opened] : [];
@@ -28,8 +33,6 @@ export function ProviderList() {
     addEventListener("hashchange", open);
     return () => removeEventListener("hashchange", open);
   }, []);
-
-  if (!providers) return null;
 
   function add(choice: ProviderChoice) {
     const providerId = addProvider(choice);

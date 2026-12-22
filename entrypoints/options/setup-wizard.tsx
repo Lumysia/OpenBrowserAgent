@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Loader2, PanelRight } from "lucide-react";
+import { configuredModels } from "../../src/shared/model-choice";
 import { leaveSetup } from "../../src/shared/setup-progress";
 import {
   chooseSetupPath,
@@ -15,9 +16,9 @@ import { storage } from "../../src/shared/storage";
 import { NO_SYNC_BACKEND_ID } from "../../src/shared/sync-backends";
 import { Button, ScrollArea, StepDots } from "../../src/ui/components";
 import { useMessages } from "../../src/ui/messages";
+import { useCommands } from "../../src/ui/use-commands";
 import { useLatest } from "../../src/ui/use-latest";
 import { useStoredState } from "../../src/ui/useStoredState";
-import { useConfiguredModels } from "./model-select";
 import { SetupDoneStep } from "./setup-done-step";
 import { SetupDownloadStep } from "./setup-download-step";
 import { SetupPagesStep } from "./setup-pages-step";
@@ -27,6 +28,7 @@ import { SetupProviderStep } from "./setup-provider-step";
 import { SETUP_STEP_HEADINGS } from "./setup-step-headings";
 import { SetupSyncStep } from "./setup-sync-step";
 import { useOpenSidePanel } from "./use-open-side-panel";
+import { useProviders } from "./use-providers";
 import type { SetupBusyReport } from "./use-setup-busy";
 import { useSetupProgress } from "./use-setup-progress";
 
@@ -37,7 +39,10 @@ export function SetupWizard() {
   const t = useMessages();
   const s = t.setup;
   const { progress, goTo, goToPath, setProviderId } = useSetupProgress();
-  const hasChatModel = useConfiguredModels().length > 0;
+  const { providers, ...providerActions } = useProviders();
+  const hasChatModel = configuredModels(providers).length > 0;
+  const [preferences, setPreferences] = useStoredState(storage.preferences);
+  const commands = useCommands();
   const [syncStatus] = useStoredState(storage.syncStatus);
   const [activeSyncBackendId] = useStoredState(storage.activeSyncBackendId);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -91,7 +96,15 @@ export function SetupWizard() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [latestForward]);
 
-  if (!step || !progress || !syncStatus || !activeSyncBackendId) return null;
+  if (
+    !step ||
+    !progress ||
+    !syncStatus ||
+    !activeSyncBackendId ||
+    !providers ||
+    !preferences
+  )
+    return null;
   const { icon: Icon, ...heads } = SETUP_STEP_HEADINGS[step];
   const steps = setupSteps(progress, facts);
   const back = previousSetupStep(progress, facts);
@@ -110,11 +123,18 @@ export function SetupWizard() {
     ),
     provider: (
       <SetupProviderStep
+        {...providerActions}
+        providers={providers}
         providerId={progress.providerId}
         onProviderId={setProviderId}
       />
     ),
-    pages: <SetupPagesStep />,
+    pages: (
+      <SetupPagesStep
+        preferences={preferences}
+        setPreferences={setPreferences}
+      />
+    ),
     sync: (
       <SetupSyncStep
         connected={facts.syncOn}
@@ -135,6 +155,7 @@ export function SetupWizard() {
       <SetupDoneStep
         hasChatModel={hasChatModel}
         canOpenPanel={!!openSidePanel}
+        commands={commands}
         onAddProvider={asNewUser}
       />
     ),

@@ -7,6 +7,12 @@ What changed in each release. The release workflow publishes the section for the
 - An answer to the assistant's question, or a message sent instead, is no longer lost when it arrives while the assistant is still busy with the steps before the question. The run used to stand still for ten minutes.
 - The reasoning menu no longer says for a moment that a model's levels are unknown while they are still loading.
 - The General settings page no longer jumps as it opens: the Translate into menu holds its place while it loads.
+- The setup guide no longer jumps after a step opens, so a click on Back or another button is no longer lost while the step is still loading.
+- The AI providers & models page no longer pushes its model settings down a moment after it opens.
+- The Agents, Skills, Translate and Smart bar settings pages no longer jump a moment after they open, so a click made right away lands where you aimed it.
+- A message sent right after switching back to a chat is no longer lost when that chat was still being saved.
+- A change you just made, such as adding an AI provider or signing in to one, is no longer undone on screen, or lost, when an earlier save finishes late.
+- In the setup guide, choosing an AI provider again right after skipping that step now keeps your choice.
 
 ## 0.4.1 - 2026-12-22
 

@@ -70,7 +70,7 @@ export function SkillsPage() {
   const [importError, setImportError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (!entries) return null;
+  if (!entries || !preferences) return null;
   const t = useMessages();
 
   function addSkill(skill: Skill) {
@@ -183,23 +183,22 @@ export function SkillsPage() {
           description={importError}
         />
       )}
-      {preferences && (
-        <SettingsSection
-          icon={<Pin />}
-          title={t.settings.newChatSuggestions}
-          description={t.settings.newChatSuggestionsDescription}
-        >
-          <PinnedSkillsEditor
-            hideLabel
-            names={effectivePins(preferences)[PIN_SURFACE.suggestions]}
-            onChange={(names) =>
-              setPreferences((previous) =>
-                withPins(previous, PIN_SURFACE.suggestions, names),
-              )
-            }
-          />
-        </SettingsSection>
-      )}
+      <SettingsSection
+        icon={<Pin />}
+        title={t.settings.newChatSuggestions}
+        description={t.settings.newChatSuggestionsDescription}
+      >
+        <PinnedSkillsEditor
+          entries={entries}
+          hideLabel
+          names={effectivePins(preferences)[PIN_SURFACE.suggestions]}
+          onChange={(names) =>
+            setPreferences((previous) =>
+              withPins(previous, PIN_SURFACE.suggestions, names),
+            )
+          }
+        />
+      </SettingsSection>
       <Accordion
         type="single"
         collapsible

@@ -42,14 +42,18 @@ export function useSetupProgress() {
   const providerId = progress?.providerId;
   useEffect(() => {
     if (!step || !providerId || step === "provider") return;
+    let current = true;
     void releaseSetupProvider(providerId)
       .then((gone) => {
         const now = latest.current;
-        if (now?.providerId !== providerId) return;
-        if (gone || (now.step !== "provider" && !setupHoldsProvider(now)))
-          save({ providerId: undefined });
+        if (!current || now?.providerId !== providerId) return;
+        if (now.step === "provider") return;
+        if (gone || !setupHoldsProvider(now)) save({ providerId: undefined });
       })
       .catch(console.warn);
+    return () => {
+      current = false;
+    };
   }, [step, path, providerId]);
 
   return {
