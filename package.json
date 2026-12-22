@@ -29,6 +29,7 @@
     "test:page-translate:live": "node --import tsx scripts/page-translate-live-check.ts",
     "test:browser:all": "node --import tsx --test tests/browser-*.test.mjs",
     "eval": "node --import tsx eval/run.mjs",
+    "release": "node scripts/release.ts",
     "store:screenshots": "node --import tsx scripts/store-screenshots.mjs"
   },
   "dependencies": {
