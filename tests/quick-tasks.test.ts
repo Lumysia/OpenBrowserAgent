@@ -95,9 +95,9 @@ async function quickBody(
 
 test("catalog models get the lowest thinking level the catalog lists", async () => {
   for (const [modelName, effort] of [
-    ["gpt-5-mini", "minimal"],
+    ["gpt-6-astra", "low"],
     ["gpt-5.1", "none"],
-    ["gpt-5-pro", "high"],
+    ["gpt-5.2-pro", "medium"],
     ["gpt-4o", undefined],
   ])
     assert.equal(
@@ -121,8 +121,12 @@ test("catalog models get the lowest thinking level the catalog lists", async () 
     ).reasoning,
     { effort: "minimal" },
   );
+  const zai = await quickBody("openai", "glm-5.3", { catalog: "zai" });
+  assert.equal(zai.thinking.type, "enabled");
+  assert.equal(zai.reasoning_effort, "low");
   assert.deepEqual(
-    (await quickBody("openai", "glm-5.2", { catalog: "zai" })).thinking,
+    (await quickBody("openai", "deepseek-v4-pro", { catalog: "deepseek" }))
+      .thinking,
     { type: "disabled" },
   );
 
@@ -140,6 +144,7 @@ test("catalog models get the lowest thinking level the catalog lists", async () 
     (await gemini("gemini-3-flash-preview")).thinkingLevel,
     "MINIMAL",
   );
+  assert.equal((await gemini("gemini-helium")).thinkingLevel, "MINIMAL");
 });
 
 test("models the catalog does not know get only what their endpoint defines", async () => {
@@ -179,11 +184,11 @@ test("the provider's thinking switch overrides the automatic choice", async () =
   assert.equal(effort.chat_template_kwargs, undefined);
   assert.equal(
     (
-      await quickBody("openai", "gpt-5-mini", {
+      await quickBody("openai", "gpt-6-astra", {
         thinkingSwitch: "reasoningEffort",
       })
     ).reasoning_effort,
-    "minimal",
+    "low",
   );
   const none = await quickBody("openai", "fixture", {
     local: true,
