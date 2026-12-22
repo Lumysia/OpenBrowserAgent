@@ -45,6 +45,7 @@ const THINKING_COMPAT_KEYS = [
   "chatTemplateKwargs",
   "forceAdaptiveThinking",
   "supportsMidConvoEffort",
+  "thinkingConfig",
 ] as const;
 
 export function withoutThinkingCompat(compat: unknown) {

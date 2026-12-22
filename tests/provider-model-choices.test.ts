@@ -62,14 +62,13 @@ test("a ChatGPT plan sign-in falls back to the models its plan serves, an API ke
     signIn: "chatgpt",
   }).map((model) => model.name);
   const codex = piCatalogModels("openai-codex").map((model) => model.id);
-  assert.equal(codex.length, 10);
+  assert.ok(codex.length);
   assert.deepEqual(plan, codex);
   const key = catalogModelChoices("openai-1", {
     type: "openai",
     catalog: "openai",
     apiKey: "sk-1",
   }).map((model) => model.name);
-  assert.ok(key.includes("o3"));
-  assert.ok(plan.every((name) => !["o3", "o3-pro"].includes(name)));
+  assert.ok(key.some((name) => !plan.includes(name)));
   assert.ok(key.length > plan.length);
 });

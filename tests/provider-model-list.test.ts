@@ -6,6 +6,7 @@ import {
   modelListRequest,
   parseModelList,
 } from "../src/shared/provider-model-list";
+import { piCatalogModels } from "../src/shared/provider-catalog";
 import {
   PROVIDER_TYPES,
   providerBaseUrlOptions,
@@ -184,7 +185,7 @@ test("listing models names them after the provider and needs its permission", as
 
 test("a ChatGPT plan sign-in has no models endpoint, so it lists its plan's catalog without asking the API", async () => {
   const fetch = mock.method(globalThis, "fetch", async () =>
-    Response.json({ data: [{ id: "o3" }] }),
+    Response.json({ data: [{ id: "served-only-model" }] }),
   );
   const models = await listModels({
     providerId: "chatgpt-1",
@@ -196,9 +197,11 @@ test("a ChatGPT plan sign-in has no models endpoint, so it lists its plan's cata
     },
   });
   assert.equal(fetch.mock.callCount(), 0);
-  assert.equal(models.length, 10);
+  assert.deepEqual(
+    models.map((model) => model.name),
+    piCatalogModels("openai-codex").map((model) => model.id),
+  );
   assert.ok(models.every((model) => model.id === `chatgpt-1:${model.name}`));
-  assert.ok(!models.some((model) => model.name === "o3"));
 });
 
 test("a listed model takes its display name from the catalog when the server gives none", async () => {

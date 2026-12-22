@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- The built-in model list is up to date, so newer models such as GPT-6.3 Astra, Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium offer their reasoning levels. Models a provider has retired, such as GPT-5 and o3 at OpenAI, are gone from its list. If your server still serves one, declare its levels under the model's Advanced settings.
+
 ## 0.4.0 - 2026-12-08
 
 0.4.0 is the fourth public release of OpenBrowserAgent, after 13 test pre-releases. You can now sign in with a ChatGPT or OpenRouter plan instead of an API key, coding agents on your computer can use your browser, tasks can start on browser events, and the agent's steps fold into short lines. The notes of each pre-release are in this file, from 0.4.0-alpha.1 to 0.4.0-alpha.13.

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { ThinkingLevel } from "@earendil-works/pi-ai";
 import { THINKING_LEVELS } from "@earendil-works/pi-ai/providers/model-schema";
 import { piModel } from "../src/background/pi-provider";
+import { handleProviderRequestMessage } from "../src/background/provider-requests";
 import {
   chatReasoning,
   effectiveReasoning,
@@ -11,11 +12,14 @@ import {
   type LeveledModel,
 } from "../src/background/thinking-levels";
 import { mergePreferences } from "../src/shared/default-preferences";
+import { requestModelReasoning } from "../src/shared/provider-requests";
 import {
   QUICK_TASK_REASONING,
   REASONING_DEFAULT,
   readThinkingLevels,
 } from "../src/shared/reasoning";
+import { storage } from "../src/shared/storage";
+import { installChrome } from "./fake-chrome";
 
 function levels(config: LeveledModel) {
   return levelsModel(
@@ -62,6 +66,38 @@ test("a model's levels come from what was declared for it, else Pi's catalog, el
   assert.deepEqual(
     supportedLevels(levels({ provider: "openai", modelName: "gpt-4o" })),
     [],
+  );
+});
+
+test("the side panel gets a catalog model's levels on a custom OpenAI-compatible provider", async () => {
+  const extension = { id: "oba", url: "chrome-extension://oba/sidepanel.html" };
+  installChrome({
+    runtime: {
+      id: extension.id,
+      getURL: (path: string) => `chrome-extension://oba/${path}`,
+      sendMessage: (message: unknown) =>
+        new Promise((reply) =>
+          handleProviderRequestMessage(message, extension, reply),
+        ),
+    },
+  });
+  await storage.provider.replace({
+    proxy: {
+      type: "openai",
+      label: "Proxy",
+      baseUrl: "https://proxy.example/v1",
+      models: [
+        {
+          id: "proxy:gpt-6.3-astra",
+          name: "gpt-6.3-astra",
+          displayName: "Proxy · GPT-6.3 Astra",
+        },
+      ],
+    },
+  });
+  assert.deepEqual(
+    await requestModelReasoning("minimal", "proxy:gpt-6.3-astra"),
+    { levels: ["low", "medium", "high", "xhigh", "max"], effort: "low" },
   );
 });
 
