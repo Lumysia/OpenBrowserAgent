@@ -50,13 +50,13 @@ test(
   { timeout: BROWSER_TEST_TIMEOUT },
   async () => {
     const MODEL = "fixture-model";
-    const fixture = await providerFixture((request, response) => {
-      if (request.url === "/v1/models")
-        return response
+    const fixture = await providerFixture(
+      (_request, response) => response.writeHead(404).end(),
+      (_request, response) =>
+        response
           .writeHead(200, { "Content-Type": "application/json" })
-          .end(JSON.stringify({ data: [{ id: MODEL }] }));
-      response.writeHead(404).end();
-    });
+          .end(JSON.stringify({ data: [{ id: MODEL }] })),
+    );
     const browser = await launchExtension({ keepWelcome: true });
     try {
       const url = `chrome-extension://${browser.id}/options.html${OPTIONS_HASH.welcome}`;

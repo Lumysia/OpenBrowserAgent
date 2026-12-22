@@ -533,7 +533,7 @@ export const esES: LocaleMessages = {
       "Tokens disponibles para este modelo. Déjalo en blanco para usar el valor que indique el proveedor, si está disponible.",
     modelReasoningLevels: "Niveles de razonamiento",
     modelReasoningLevelsDescription:
-      "Niveles que acepta este modelo. Déjalos todos desactivados para usar el catálogo de modelos; los modelos que no figuran en él solo ofrecen «Predeterminado».",
+      "Niveles que acepta este modelo. Déjalos todos desactivados para usar lo que indiquen el proveedor de IA o el catálogo de modelos; los modelos que ninguno describe solo ofrecen «Predeterminado».",
     noModelsAddedYet: "Aún no hay modelos añadidos.",
     skillsDescription:
       "Crea habilidades reutilizables para el navegador que puedes elegir tú o el agente para un mensaje.",

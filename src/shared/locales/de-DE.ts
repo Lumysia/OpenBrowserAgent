@@ -526,7 +526,7 @@ export const deDE: LocaleMessages = {
       "Für dieses Modell verfügbare Tokens. Leer lassen, um den vom Anbieter gemeldeten Wert zu verwenden, falls vorhanden.",
     modelReasoningLevels: "Reasoning-Stufen",
     modelReasoningLevelsDescription:
-      "Stufen, die dieses Modell akzeptiert. Ohne Auswahl gilt der Modellkatalog; Modelle, die er nicht kennt, bieten nur „Standard“.",
+      "Stufen, die dieses Modell akzeptiert. Ohne Auswahl gilt, was der KI-Anbieter oder der Modellkatalog angibt; Modelle, die keiner von beiden beschreibt, bieten nur „Standard“.",
     noModelsAddedYet: "Noch keine Modelle hinzugefügt.",
     skillsDescription:
       "Erstellen Sie wiederverwendbare Browser-Skills, die Sie oder der Agent für eine Nachricht auswählen können.",

@@ -443,7 +443,7 @@ export const zhCN: LocaleMessages = {
       "该模型可用的 token 数。留空时使用提供商接口返回的值（如有）。",
     modelReasoningLevels: "推理强度档位",
     modelReasoningLevelsDescription:
-      "此模型接受的档位。全部不选则使用模型目录；目录里没有的模型只提供“默认”。",
+      "此模型接受的档位。全部不选则以 AI 提供商或模型目录给出的为准；两者都没有说明的模型只提供“默认”。",
     noModelsAddedYet: "尚未添加模型。",
     skillsDescription:
       "创建可复用的浏览器技能，你或智能体都可以为某条消息选用。",

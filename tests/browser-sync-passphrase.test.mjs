@@ -202,6 +202,7 @@ test(
         await submitComposer(panel, "Hello?");
         await poll(() => hasText(panel, t.display.errors.syncKeysLocked));
         assert.equal(model.requests.length, 0);
+        assert.equal(model.listings.length, 0);
         assert.equal(await hasText(panel, "401"), false);
 
         await typeText(panel, PASSPHRASE, ".sync-keys-banner input");

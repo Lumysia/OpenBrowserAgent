@@ -7,7 +7,9 @@ import {
   REASONING_DEFAULT,
   type ReasoningEffort,
 } from "../../src/shared/reasoning";
+import { storage } from "../../src/shared/storage";
 import type { ModelConfig } from "../../src/shared/types";
+import { useStoredState } from "../../src/ui/useStoredState";
 
 const NONE: ModelReasoning = { levels: [], effort: REASONING_DEFAULT };
 
@@ -17,6 +19,7 @@ export function useModelReasoning(
   models: ModelConfig[],
 ) {
   const [reasoning, setReasoning] = useState(NONE);
+  const [reports] = useStoredState(storage.reportedLevels);
   const key = modelIds.join("\n");
   useEffect(() => {
     let current = true;
@@ -29,6 +32,6 @@ export function useModelReasoning(
     return () => {
       current = false;
     };
-  }, [stored, key, models]);
+  }, [stored, key, models, reports]);
   return reasoning;
 }

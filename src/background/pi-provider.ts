@@ -6,6 +6,7 @@ import type {
   AssistantMessage,
   AssistantMessageEvent,
   ProviderResponse,
+  ModelThinkingLevel,
   ThinkingLevel,
 } from "@earendil-works/pi-ai";
 import * as chatApi from "@earendil-works/pi-ai/api/openai-completions";
@@ -81,6 +82,7 @@ export type ProviderModel = {
   contextLength?: number;
   thinkingSwitch?: ThinkingSwitch;
   thinkingLevels?: readonly ThinkingLevel[];
+  reportedLevels?: readonly ModelThinkingLevel[];
   ref?: ModelRef;
 };
 

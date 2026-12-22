@@ -526,7 +526,7 @@ export const ptBR: LocaleMessages = {
       "Tokens disponíveis para este modelo. Deixe em branco para usar o valor informado pelo provedor, se existir.",
     modelReasoningLevels: "Níveis de raciocínio",
     modelReasoningLevelsDescription:
-      "Níveis que este modelo aceita. Deixe tudo desativado para usar o catálogo de modelos; modelos que ele não lista oferecem apenas “Padrão”.",
+      "Níveis que este modelo aceita. Deixe tudo desativado para usar o que o provedor de IA ou o catálogo de modelos informam; modelos que nenhum dos dois descreve oferecem apenas “Padrão”.",
     noModelsAddedYet: "Nenhum modelo adicionado ainda.",
     skillsDescription:
       "Crie habilidades reutilizáveis para o navegador que você ou o agente podem escolher para uma mensagem.",

@@ -41,6 +41,7 @@ const DEVICE_LOCAL: Record<string, string> = {
   storageMigrations: "this device's data version",
   learnedModelLimits: "what this device learned from a provider's refusals",
   providerModelLists: "the model lists this device fetched from providers",
+  reportedLevels: "the reasoning levels this device's model lists report",
   rejectedSignIns: "this device's verdict on a refresh token",
   oauthHostId: "this install's id at the vendor",
 };

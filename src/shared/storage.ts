@@ -51,6 +51,7 @@ import type {
   ChatTab,
   Preferences,
   ProviderModelList,
+  ReportedLevels,
   ProviderState,
   Skill,
   SkillSettings,
@@ -300,6 +301,10 @@ export const storage = {
   ),
   providerModelLists: createItem<Record<string, ProviderModelList>>(
     STORAGE_KEYS.providerModelLists,
+    () => ({}),
+  ),
+  reportedLevels: createItem<Record<string, ReportedLevels>>(
+    STORAGE_KEYS.reportedLevels,
     () => ({}),
   ),
   rejectedSignIns: createItem<Record<string, string>>(

@@ -444,7 +444,7 @@ export const zhTW: LocaleMessages = {
       "此模型可用的 token 數。留空時使用提供者 API 回傳的值（如有）。",
     modelReasoningLevels: "推理強度檔位",
     modelReasoningLevelsDescription:
-      "此模型接受的檔位。全部不選則使用模型目錄；目錄中沒有的模型只提供「預設」。",
+      "此模型接受的檔位。全部不選則以 AI 提供者或模型目錄提供的為準；兩者都沒有說明的模型只提供「預設」。",
     noModelsAddedYet: "尚未新增模型。",
     skillsDescription:
       "建立可重複使用的瀏覽器技能，你或智慧體都能為某則訊息選用。",

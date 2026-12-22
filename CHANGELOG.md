@@ -5,6 +5,7 @@ What changed in each release. The release workflow publishes the section for the
 ## Unreleased
 
 - The built-in model list is up to date, so newer models such as GPT-6.3 Astra, Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium offer their reasoning levels. Models a provider has retired, such as GPT-5 and o3 at OpenAI, are gone from its list. If your server still serves one, declare its levels under the model's Advanced settings.
+- Reasoning levels your AI provider's model list reports are now offered, so a model the built-in list doesn't know, such as one served under another name, gets them too. This also applies to models you added before. Levels you declare yourself still come first.
 
 ## 0.4.0 - 2026-12-08
 
