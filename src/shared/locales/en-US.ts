@@ -492,7 +492,7 @@ export const enUS = {
       "Tokens available to this model. Leave blank to use the provider-reported value, when available.",
     modelReasoningLevels: "Reasoning levels",
     modelReasoningLevelsDescription:
-      "Levels this model accepts. Leave all off to use the model catalog; models it does not list offer Default only.",
+      "Levels this model accepts. Leave all off to use what the AI provider or the model catalog says; models neither describes offer Default only.",
     noModelsAddedYet: "No models added yet.",
     skillsDescription:
       "Create reusable browser skills that you or the agent can choose for a message.",

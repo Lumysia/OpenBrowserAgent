@@ -1,6 +1,7 @@
 import type {
   Api,
   Model,
+  ModelThinkingLevel,
   OpenAICompletionsCompat,
   ThinkingLevel,
 } from "@earendil-works/pi-ai";
@@ -9,7 +10,6 @@ import { isLocalEndpoint } from "../shared/provider-consent";
 import {
   QUICK_TASK_REASONING,
   REASONING_DEFAULT,
-  readThinkingLevels,
   type RequestReasoning,
 } from "../shared/reasoning";
 import {
@@ -19,7 +19,7 @@ import {
 import { providerType, type ProviderId } from "../shared/providers";
 import { recordOf } from "../shared/values";
 import { knownModel } from "./model-catalog";
-import { withDeclaredLevels } from "./thinking-levels";
+import { statedLevels, withStatedLevels } from "./thinking-levels";
 
 type RequestModel = {
   provider: ProviderId;
@@ -28,6 +28,7 @@ type RequestModel = {
   modelName: string;
   thinkingSwitch?: ThinkingSwitch;
   thinkingLevels?: readonly ThinkingLevel[];
+  reportedLevels?: readonly ModelThinkingLevel[];
 };
 
 export type RequestThinking =
@@ -129,25 +130,41 @@ function effortNone(model: Model<Api>): RequestThinking {
   };
 }
 
+function acceptingEffort(config: RequestModel, model: Model<Api>): Model<Api> {
+  return model.api === "openai-completions" && !config.catalog
+    ? withCompat(model, CHOSEN_EFFORT_COMPAT)
+    : model;
+}
+
+function describedModel(
+  config: RequestModel,
+  model: Model<Api>,
+): Model<Api> | undefined {
+  const known = knownModel(config);
+  const base = known ? fromCatalog(model, known, true) : undefined;
+  const reported = config.reportedLevels;
+  return reported?.length
+    ? withStatedLevels(base ?? acceptingEffort(config, model), reported)
+    : base;
+}
+
 function quickThinking(
   config: RequestModel,
   model: Model<Api>,
 ): RequestThinking | undefined {
-  const known = knownModel(config);
+  const described = describedModel(config, model);
   const type = providerType(config.provider);
   if (model.api !== "openai-completions")
-    return known ? lowest(fromCatalog(model, known, true)) : undefined;
+    return described ? lowest(described) : undefined;
   switch (config.thinkingSwitch || THINKING_SWITCH.auto) {
     case THINKING_SWITCH.none:
       return undefined;
     case THINKING_SWITCH.chatTemplate:
       return chatTemplate(model);
     case THINKING_SWITCH.reasoningEffort:
-      return known
-        ? lowest(fromCatalog(model, known, true))
-        : effortNone(model);
+      return described ? lowest(described) : effortNone(model);
     default:
-      if (known) return lowest(fromCatalog(model, known, true));
+      if (described) return lowest(described);
       if (type.quickReasoningEffort) return effortNone(model);
       if (isLocalEndpoint(config.baseUrl)) return chatTemplate(model);
       return undefined;
@@ -177,15 +194,12 @@ export function requestThinking(
   if (model.api === "openai-completions" && !effort) return undefined;
   const base = known
     ? fromCatalog(model, known, !!effort)
-    : effort && model.api === "openai-completions" && !config.catalog
-      ? withCompat(model, CHOSEN_EFFORT_COMPAT)
+    : effort
+      ? acceptingEffort(config, model)
       : model;
   if (effort)
     return {
-      model: withDeclaredLevels(
-        base,
-        readThinkingLevels(config.thinkingLevels),
-      ),
+      model: withStatedLevels(base, statedLevels(config)),
       level: effort,
     };
   return { model: base, visible: visibleThinking(base) };

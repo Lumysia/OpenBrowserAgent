@@ -523,7 +523,7 @@ export const frFR: LocaleMessages = {
       "Tokens disponibles pour ce modèle. Laissez vide pour utiliser la valeur signalée par le fournisseur, si disponible.",
     modelReasoningLevels: "Niveaux de raisonnement",
     modelReasoningLevelsDescription:
-      "Niveaux que ce modèle accepte. Laissez tout désactivé pour suivre le catalogue de modèles ; un modèle absent du catalogue ne propose que « Par défaut ».",
+      "Niveaux que ce modèle accepte. Laissez tout désactivé pour suivre ce qu’indiquent le fournisseur d’IA ou le catalogue de modèles ; un modèle que ni l’un ni l’autre ne décrit ne propose que « Par défaut ».",
     noModelsAddedYet: "Aucun modèle ajouté.",
     skillsDescription:
       "Créez des compétences de navigation réutilisables, que vous ou l’agent pouvez choisir pour un message.",

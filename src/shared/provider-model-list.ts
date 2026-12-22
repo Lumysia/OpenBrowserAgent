@@ -1,4 +1,6 @@
+import type { ModelThinkingLevel } from "@earendil-works/pi-ai";
 import { readContextLength } from "./model-context";
+import { readReasoningLevels } from "./model-reasoning";
 import {
   providerAuthHeaders,
   providerModelList,
@@ -20,6 +22,7 @@ export type ListedModel = {
   name: string;
   label?: string;
   contextLength?: number;
+  reasoningLevels?: ModelThinkingLevel[];
 };
 
 type ModelRecord = Record<string, unknown>;
@@ -56,6 +59,7 @@ const MODEL_LISTS: Record<ProviderModelList, ModelListProtocol> = {
                 name,
                 ...(label ? { label } : {}),
                 contextLength: readContextLength(model),
+                ...readReasoningLevels(model),
               },
             ]
           : [];
@@ -80,6 +84,7 @@ const MODEL_LISTS: Record<ProviderModelList, ModelListProtocol> = {
                 name,
                 label: text(model, "display_name") || name,
                 contextLength: readContextLength(model),
+                ...readReasoningLevels(model),
               },
             ]
           : [];

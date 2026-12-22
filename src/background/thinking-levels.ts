@@ -1,4 +1,9 @@
-import type { Api, Model, ThinkingLevel } from "@earendil-works/pi-ai";
+import type {
+  Api,
+  Model,
+  ModelThinkingLevel,
+  ThinkingLevel,
+} from "@earendil-works/pi-ai";
 import {
   clampThinkingLevel,
   getSupportedThinkingLevels,
@@ -20,22 +25,30 @@ export type LeveledModel = {
   catalog?: string;
   modelName: string;
   thinkingLevels?: readonly ThinkingLevel[];
+  reportedLevels?: readonly ModelThinkingLevel[];
 };
 
-export function withDeclaredLevels(
+export function statedLevels(
+  config: Pick<LeveledModel, "thinkingLevels" | "reportedLevels">,
+): readonly ModelThinkingLevel[] {
+  const declared = readThinkingLevels(config.thinkingLevels);
+  return declared.length ? declared : (config.reportedLevels ?? []);
+}
+
+export function withStatedLevels(
   model: Model<Api>,
-  declared: readonly ThinkingLevel[],
+  stated: readonly ModelThinkingLevel[],
 ): Model<Api> {
-  if (!declared.length) return model;
+  if (!stated.length) return model;
   return {
     ...model,
     reasoning: true,
     thinkingLevelMap: {
-      off: null,
+      off: stated.includes("off") ? "none" : null,
       ...Object.fromEntries(
         THINKING_LEVELS.map((level) => [
           level,
-          declared.includes(level) ? level : null,
+          stated.includes(level) ? level : null,
         ]),
       ),
     },
@@ -46,9 +59,9 @@ export function levelsModel(
   config: LeveledModel,
   model: Model<Api>,
 ): Model<Api> | undefined {
-  const declared = readThinkingLevels(config.thinkingLevels);
+  const stated = statedLevels(config);
   const known = knownModel(config);
-  if (declared.length) return withDeclaredLevels(known ?? model, declared);
+  if (stated.length) return withStatedLevels(known ?? model, stated);
   return known?.reasoning ? known : undefined;
 }
 

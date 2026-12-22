@@ -1,4 +1,5 @@
 import type { ProviderModel } from "./pi-provider";
+import { readReportedLevels } from "./reported-levels";
 import {
   chooseChatModel,
   chooseHelperModel,
@@ -6,6 +7,7 @@ import {
   type ModelChoice,
 } from "../shared/model-choice";
 import { modelRef } from "../shared/model-limits";
+import { readThinkingLevels } from "../shared/reasoning";
 import { assertProviderConsent } from "../shared/provider-consent";
 import { providerThinkingSwitch } from "../shared/thinking-switch";
 import { providerBaseUrl } from "../shared/provider-urls";
@@ -62,13 +64,24 @@ async function unlockedModel(choice: ModelChoice) {
   return providerModel(choice);
 }
 
+async function chatModelFor(choice: ModelChoice): Promise<ProviderModel> {
+  const model = await unlockedModel(choice);
+  if (readThinkingLevels(model.thinkingLevels).length) return model;
+  const { levels } = await readReportedLevels(
+    choice.providerId,
+    choice.provider,
+    model.modelName,
+  );
+  return { ...model, reportedLevels: levels };
+}
+
 export async function resolveModel(...modelIds: Array<string | undefined>) {
   const [providers, preferences] = await Promise.all([
     storage.provider.get(),
     storage.preferences.get(),
   ]);
   const choice = chooseChatModel(providers, preferences, ...modelIds);
-  if (choice) return unlockedModel(choice);
+  if (choice) return chatModelFor(choice);
   throw new UserError(
     USER_ERROR_CODE.noModel,
     "No model configured. Add an AI provider in Settings.",
@@ -81,7 +94,7 @@ export async function resolveHelperModel(
 ): Promise<ProviderModel> {
   if (!helperModelId) return chatModel;
   const choice = chooseHelperModel(await storage.provider.get(), helperModelId);
-  return choice ? unlockedModel(choice) : chatModel;
+  return choice ? chatModelFor(choice) : chatModel;
 }
 
 export async function resolveImageModel(modelId?: string) {

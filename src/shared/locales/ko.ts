@@ -465,7 +465,7 @@ export const ko: LocaleMessages = {
       "이 모델에서 사용할 수 있는 토큰 수입니다. 비워 두면 제공업체가 알려 주는 값을 사용합니다(있는 경우).",
     modelReasoningLevels: "추론 단계",
     modelReasoningLevelsDescription:
-      "이 모델이 받는 단계입니다. 모두 끄면 모델 카탈로그를 따르며, 카탈로그에 없는 모델은 '기본값'만 제공됩니다.",
+      "이 모델이 받는 단계입니다. 모두 끄면 AI 제공업체나 모델 카탈로그의 정보를 따르며, 어느 쪽에도 없는 모델은 '기본값'만 제공됩니다.",
     noModelsAddedYet: "아직 추가된 모델이 없습니다.",
     skillsDescription:
       "사용자나 에이전트가 메시지에 골라 쓸 수 있는 재사용 가능한 브라우저 스킬을 만듭니다.",

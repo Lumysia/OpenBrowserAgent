@@ -40,6 +40,7 @@ export const STORAGE_KEYS = {
   learnedModelLimits: "learned-model-limits",
   providerCredentials: "provider-credentials",
   providerModelLists: "provider-model-lists",
+  reportedLevels: "reported-reasoning-levels",
   rejectedSignIns: "rejected-sign-ins",
   oauthHostId: "oauth-host-id",
   setupDone: "setup-done",

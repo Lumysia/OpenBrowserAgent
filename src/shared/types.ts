@@ -5,7 +5,7 @@ import type { ToolGroup } from "./agents";
 import type { ContextMenuSettings } from "./context-menu";
 import type { PinnedSkills } from "./pinned-skills";
 import type { PageTranslateSettings } from "./page-translate/settings";
-import type { ThinkingLevel } from "@earendil-works/pi-ai";
+import type { ModelThinkingLevel, ThinkingLevel } from "@earendil-works/pi-ai";
 import type { ReasoningEffort } from "./reasoning";
 import type { ChatNoticeKind, RunStopReason } from "./run-stop";
 import type { SmartBarSettings } from "./smart-bar";
@@ -27,6 +27,12 @@ export type ModelConfig = {
 export type ProviderModelList = {
   signature: string;
   models: ModelConfig[];
+};
+
+export type ReportedLevels = {
+  url: string;
+  fetchedAt: number;
+  models: Record<string, ModelThinkingLevel[]>;
 };
 
 export type ProviderConfig = {

@@ -9,8 +9,9 @@ import {
   type ProviderRequest,
   type TestProviderModelRequest,
 } from "../shared/provider-requests";
-import { chooseChatModel } from "../shared/model-choice";
-import { REASONING_DEFAULT } from "../shared/reasoning";
+import { chooseChatModel, type ModelChoice } from "../shared/model-choice";
+import { readReportedLevels, recordReportedLevels } from "./reported-levels";
+import { REASONING_DEFAULT, readThinkingLevels } from "../shared/reasoning";
 import { storage } from "../shared/storage";
 import { modelDisplayName, providerDisplayName } from "../shared/model-display";
 import { assertProviderConsent } from "../shared/provider-consent";
@@ -30,7 +31,7 @@ import {
 } from "../shared/provider-catalog";
 import { catalogModelChoices } from "../shared/provider-model-choices";
 import { signInModelCatalog } from "../shared/provider-sign-in";
-import type { ModelConfig } from "../shared/types";
+import type { ModelConfig, ProviderConfig } from "../shared/types";
 import { providerModel } from "./model-resolver";
 import { MODEL_CHECK } from "../shared/model-notes";
 import { piModel, requestText } from "./pi-provider";
@@ -53,12 +54,17 @@ async function testModel({
   await requestText(model, MODEL_CHECK);
 }
 
-export async function listModels({
-  providerId,
-  config,
-}: Pick<ListProviderModelsRequest, "providerId" | "config">): Promise<
-  ModelConfig[]
-> {
+const REPORT_TIMEOUT_MS = 15_000;
+
+const reports = new Map<string, Promise<unknown>>();
+
+export async function listModels(
+  {
+    providerId,
+    config,
+  }: Pick<ListProviderModelsRequest, "providerId" | "config">,
+  signal?: AbortSignal,
+): Promise<ModelConfig[]> {
   assertProviderConsent(providerId, config);
   if (signInModelCatalog(config))
     return catalogModelChoices(providerId, config);
@@ -72,7 +78,7 @@ export async function listModels({
       { ...withCatalogBaseUrl(config), apiKey },
       cursor,
     );
-    const response = await fetch(url, { headers });
+    const response = await fetch(url, { headers, signal });
     if (!response.ok)
       throw new Error(
         (await response.text()).trim() || `HTTP ${response.status}`,
@@ -83,6 +89,7 @@ export async function listModels({
     cursor = nextModelListPage(type, data);
     if (!cursor) break;
   }
+  await recordReportedLevels(providerId, config, [...listed.values()]);
   const provider = providerDisplayName({ ...config, type });
   const catalog = config.catalog ?? kindCatalog(type);
   return [...listed.values()].map(({ name, label, contextLength }) => ({
@@ -94,6 +101,33 @@ export async function listModels({
     ),
     ...(contextLength ? { contextLength } : {}),
   }));
+}
+
+function refreshReport(providerId: string, config: ProviderConfig) {
+  let report = reports.get(providerId);
+  if (!report) {
+    report = listModels(
+      { providerId, config },
+      AbortSignal.timeout(REPORT_TIMEOUT_MS),
+    )
+      .catch(() => undefined)
+      .finally(() => reports.delete(providerId));
+    reports.set(providerId, report);
+  }
+  return report;
+}
+
+async function currentReportedLevels({
+  providerId,
+  provider,
+  model,
+}: ModelChoice) {
+  if (readThinkingLevels(model.thinkingLevels).length) return undefined;
+  const name = model.name || model.id;
+  const report = await readReportedLevels(providerId, provider, name);
+  if (!report.outdated) return report.levels;
+  await refreshReport(providerId, provider);
+  return (await readReportedLevels(providerId, provider, name)).levels;
 }
 
 async function modelReasoning({
@@ -111,6 +145,7 @@ async function modelReasoning({
     catalog: choice.provider.catalog,
     modelName: choice.model.name || choice.model.id,
     thinkingLevels: choice.model.thinkingLevels,
+    reportedLevels: await currentReportedLevels(choice),
   };
   const levelled = levelsModel(
     config,

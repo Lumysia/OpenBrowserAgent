@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, beforeEach, mock, test } from "node:test";
 import { listModels } from "../src/background/provider-requests";
 import {
   MODEL_LIST_MAX_PAGES,
@@ -14,7 +14,11 @@ import {
   providerType,
 } from "../src/shared/providers";
 import { ProviderConsentError } from "../src/shared/user-errors";
+import { installChrome } from "./fake-chrome";
 
+beforeEach(() => {
+  installChrome();
+});
 afterEach(() => mock.restoreAll());
 
 test("OpenAI-compatible endpoints list models at /models with a bearer key", () => {
@@ -311,3 +315,58 @@ function gemini(name: string) {
     supportedGenerationMethods: ["generateContent"],
   };
 }
+
+test("the reasoning levels a list reports are read from the fields servers use", () => {
+  const supported = { supported: true };
+  const data = [
+    { id: "a", reasoning_levels: ["high", "low", "ultra"] },
+    { id: "b", supported_reasoning_levels: [{ effort: "max" }, "none"] },
+    { id: "c", reasoning_effort_levels: ["medium"] },
+    { id: "d", reasoning: { supported_efforts: ["xhigh", "minimal"] } },
+    { id: "e", capabilities: { supports: { reasoning_effort: ["low"] } } },
+    { id: "f", reasoning: true },
+    { id: "g", reasoning: { supported_efforts: null } },
+    { id: "h", supported_reasoning_levels: [] },
+  ];
+  assert.deepEqual(
+    parseModelList("openai", { data }).map(
+      (model) => "reasoningLevels" in model && model.reasoningLevels,
+    ),
+    [
+      ["low", "high"],
+      ["off", "max"],
+      ["medium"],
+      ["minimal", "xhigh"],
+      ["low"],
+      false,
+      false,
+      false,
+    ],
+  );
+  const [claude, older] = parseModelList("anthropic", {
+    data: [
+      {
+        id: "claude",
+        capabilities: {
+          effort: {
+            supported: true,
+            low: supported,
+            max: supported,
+            xhigh: null,
+          },
+        },
+      },
+      {
+        id: "older",
+        capabilities: {
+          effort: { supported: false, low: { supported: false } },
+        },
+      },
+    ],
+  });
+  assert.deepEqual("reasoningLevels" in claude && claude.reasoningLevels, [
+    "low",
+    "max",
+  ]);
+  assert.equal("reasoningLevels" in older, false);
+});
