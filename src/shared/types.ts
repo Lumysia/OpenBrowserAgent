@@ -32,6 +32,7 @@ export type ProviderModelList = {
 export type ReportedLevels = {
   url: string;
   fetchedAt: number;
+  failed?: boolean;
   models: Record<string, ModelThinkingLevel[]>;
 };
 

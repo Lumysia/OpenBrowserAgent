@@ -12,6 +12,8 @@ const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 
 const UNLISTED_REFRESH_AFTER_MS = 60 * 1000;
 
+const RETRY_AFTER_MS = 5 * 60 * 1000;
+
 export async function recordReportedLevels(
   providerId: string,
   config: ProviderConfig,
@@ -28,6 +30,23 @@ export async function recordReportedLevels(
   }));
 }
 
+export async function recordFailedReport(
+  providerId: string,
+  config: ProviderConfig,
+) {
+  const url = listUrl(providerId, config);
+  if (!url) return;
+  await storage.reportedLevels.update((all) => ({
+    ...all,
+    [providerId]: {
+      url,
+      fetchedAt: Date.now(),
+      failed: true,
+      models: all[providerId]?.url === url ? all[providerId].models : {},
+    },
+  }));
+}
+
 export async function readReportedLevels(
   providerId: string,
   config: ProviderConfig,
@@ -38,11 +57,14 @@ export async function readReportedLevels(
   const report = (await storage.reportedLevels.get())[providerId];
   if (report?.url !== url) return { levels: undefined, outdated: true };
   const listed = Object.hasOwn(report.models, modelName);
+  const keptFor = report.failed
+    ? RETRY_AFTER_MS
+    : listed
+      ? REFRESH_AFTER_MS
+      : UNLISTED_REFRESH_AFTER_MS;
   return {
     levels: listed ? report.models[modelName] : undefined,
-    outdated:
-      Date.now() - report.fetchedAt >
-      (listed ? REFRESH_AFTER_MS : UNLISTED_REFRESH_AFTER_MS),
+    outdated: Date.now() - report.fetchedAt > keptFor,
   };
 }
 

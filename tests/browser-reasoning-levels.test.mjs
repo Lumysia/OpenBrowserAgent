@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { clickElement, pressKey } from "./cdp-input.mjs";
 import { BROWSER_TEST_TIMEOUT, startExtension } from "./browser-harness.mjs";
 import { poll, settled } from "./chromium.mjs";
@@ -257,6 +258,63 @@ test(
       await clickElement(panel, TRIGGER);
       await poll(() => effortRow(panel));
       assert.equal((await effortRow(panel)).items, 0);
+    } finally {
+      await session.close();
+    }
+  },
+);
+
+test(
+  "the menu picks up the levels the server lists once they arrive",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const reported = {
+      id: "vendor/reported",
+      reasoning_levels: ["low", "high"],
+    };
+    const session = await startExtension({
+      handle: async (request, response) => {
+        if (request.method !== "GET") return response.writeHead(404).end();
+        await delay(2_000);
+        response
+          .writeHead(200, { "content-type": "application/json" })
+          .end(JSON.stringify({ data: [reported] }));
+      },
+      storage: (baseUrl) => ({
+        provider: {
+          fixture: {
+            id: "fixture",
+            type: "openai",
+            baseUrl: `${baseUrl}/v1`,
+            models: [{ id: "reported", name: reported.id }],
+          },
+        },
+        language: "en-US",
+        preferences: {
+          selectedModelId: "reported",
+          reasoningEffort: "medium",
+        },
+      }),
+    });
+    try {
+      const panel = await session.browser.open(
+        session.extensionUrl("sidepanel.html"),
+      );
+      await poll(() =>
+        panel.call((selector) => !!document.querySelector(selector), TRIGGER),
+      );
+      assert.equal((await menu(panel)).note, t.reasoningEffortUnknown);
+
+      const arrived = await poll(async () => {
+        const found = await menu(panel);
+        return found.titles.length === 3 ? found : undefined;
+      });
+      assert.deepEqual(arrived.titles, [
+        t.reasoningEffortDefault,
+        t.reasoningEffortLow,
+        t.reasoningEffortHigh,
+      ]);
+      assert.equal(arrived.checked, t.reasoningEffortHigh);
     } finally {
       await session.close();
     }

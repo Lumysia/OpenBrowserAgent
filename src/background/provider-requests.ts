@@ -10,11 +10,16 @@ import {
   type TestProviderModelRequest,
 } from "../shared/provider-requests";
 import { chooseChatModel, type ModelChoice } from "../shared/model-choice";
-import { readReportedLevels, recordReportedLevels } from "./reported-levels";
+import {
+  readReportedLevels,
+  recordFailedReport,
+  recordReportedLevels,
+} from "./reported-levels";
 import { REASONING_DEFAULT, readThinkingLevels } from "../shared/reasoning";
 import { storage } from "../shared/storage";
 import { modelDisplayName, providerDisplayName } from "../shared/model-display";
 import { assertProviderConsent } from "../shared/provider-consent";
+import { ProviderConsentError } from "../shared/user-errors";
 import {
   MODEL_LIST_MAX_PAGES,
   modelListRequest,
@@ -56,7 +61,7 @@ async function testModel({
 
 const REPORT_TIMEOUT_MS = 15_000;
 
-const reports = new Map<string, Promise<unknown>>();
+const refreshing = new Set<string>();
 
 export async function listModels(
   {
@@ -103,18 +108,20 @@ export async function listModels(
   }));
 }
 
-function refreshReport(providerId: string, config: ProviderConfig) {
-  let report = reports.get(providerId);
-  if (!report) {
-    report = listModels(
+async function refreshReport(providerId: string, config: ProviderConfig) {
+  if (refreshing.has(providerId)) return;
+  refreshing.add(providerId);
+  try {
+    await listModels(
       { providerId, config },
       AbortSignal.timeout(REPORT_TIMEOUT_MS),
-    )
-      .catch(() => undefined)
-      .finally(() => reports.delete(providerId));
-    reports.set(providerId, report);
+    );
+  } catch (error) {
+    if (!(error instanceof ProviderConsentError))
+      await recordFailedReport(providerId, config);
+  } finally {
+    refreshing.delete(providerId);
   }
-  return report;
 }
 
 async function currentReportedLevels({
@@ -125,9 +132,8 @@ async function currentReportedLevels({
   if (readThinkingLevels(model.thinkingLevels).length) return undefined;
   const name = model.name || model.id;
   const report = await readReportedLevels(providerId, provider, name);
-  if (!report.outdated) return report.levels;
-  await refreshReport(providerId, provider);
-  return (await readReportedLevels(providerId, provider, name)).levels;
+  if (report.outdated) void refreshReport(providerId, provider);
+  return report.levels;
 }
 
 async function modelReasoning({
