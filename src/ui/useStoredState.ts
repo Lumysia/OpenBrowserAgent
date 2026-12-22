@@ -88,14 +88,24 @@ export function useStoredState<T>(
     await persistOwnWrite(write, resolved, ownWriteSnapshotsRef).catch(
       (error) => console.warn("Failed to persist stored state", error),
     );
-    if (--writesInFlightRef.current === 0 && missedUpdateRef.current) {
+    writesInFlightRef.current--;
+    await showMissedUpdate();
+    return resolved;
+  }
+
+  async function showMissedUpdate() {
+    while (!writesInFlightRef.current && missedUpdateRef.current) {
       missedUpdateRef.current = false;
+      const shown = valueRef.current;
       const stored = await item.get().catch(() => undefined);
+      if (writesInFlightRef.current || valueRef.current !== shown) {
+        missedUpdateRef.current = true;
+        continue;
+      }
       const storedSnapshot = snapshot(stored);
       if (stored !== undefined && storedSnapshot !== snapshotRef.current)
         show(stored, storedSnapshot);
     }
-    return resolved;
   }
 
   return [value, update, loading] as const;

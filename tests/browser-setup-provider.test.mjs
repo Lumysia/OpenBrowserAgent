@@ -5,7 +5,7 @@ import { getMessages } from "../src/shared/i18n.ts";
 import { STORAGE_KEYS } from "../src/shared/storage-keys.ts";
 import { BROWSER_TEST_TIMEOUT } from "./browser-harness.mjs";
 import { clickElement, typeText } from "./cdp-input.mjs";
-import { launchExtension, poll } from "./chromium.mjs";
+import { launchExtension, poll, settled } from "./chromium.mjs";
 
 const t = getMessages("en-US");
 const TYPE = "openai";
@@ -38,7 +38,7 @@ async function newUserProviderStep(page) {
   await atStep(page, t.setup.providerTitle);
 }
 
-async function pickType(page) {
+async function chooseType(page) {
   await clickElement(
     page,
     `[role="combobox"][aria-label="${t.options.providers}"]`,
@@ -46,8 +46,23 @@ async function pickType(page) {
   await clickElement(page, '[role="option"]', {
     text: t.display.providerTypes[TYPE],
   });
+}
+
+async function pickType(page) {
+  await chooseType(page);
   await poll(async () => !!(await storedProviders(page))[TYPE]);
 }
+
+const holdProviderWrites = (page) =>
+  page.call(() => {
+    const area = chrome.storage.local;
+    const set = area.set.bind(area);
+    const held = new Promise((release) => (window.releaseWrites = release));
+    area.set = async (items) => {
+      await set(items);
+      if (items.provider) await held;
+    };
+  });
 
 const back = (page) => clickElement(page, "button", { text: t.setup.back });
 
@@ -111,6 +126,50 @@ test(
       });
       await atStep(setup, t.setup.syncTitle);
       assert.equal((await storedProviders(setup))[TYPE]?.apiKey, "sk-setup");
+    } finally {
+      await browser.close();
+    }
+  },
+);
+
+test(
+  "setup: picking a provider again before the empty one is fully removed keeps the pick",
+  { timeout: BROWSER_TEST_TIMEOUT },
+  async () => {
+    const browser = await launchExtension({ keepWelcome: true });
+    try {
+      const url = `chrome-extension://${browser.id}/options.html${OPTIONS_HASH.welcome}`;
+      await poll(async () =>
+        (await browser.targets()).some((target) => target.url === url),
+      );
+      const setup = await browser.attach((target) => target === url);
+      await setup.send("Page.bringToFront");
+      await setup.call(
+        (key) => chrome.storage.local.set({ [key]: "en-US" }),
+        STORAGE_KEYS.language,
+      );
+      await atStep(setup, t.setup.pathTitle);
+      await newUserProviderStep(setup);
+      await pickType(setup);
+
+      await holdProviderWrites(setup);
+      await clickElement(setup, ".setup-forward", { text: t.setup.skipStep });
+      await atStep(setup, t.setup.pagesTitle);
+      await poll(async () => !(await storedProviders(setup))[TYPE]);
+      await back(setup);
+      await atStep(setup, t.setup.providerTitle);
+      await chooseType(setup);
+      await poll(async () => (await progressProviderId(setup)) === TYPE);
+      await setup.call(() => window.releaseWrites());
+      await poll(async () => !!(await storedProviders(setup))[TYPE]);
+      await settled(setup);
+      assert.equal(await progressProviderId(setup), TYPE);
+      assert.equal(
+        await setup.call(
+          () => !!document.querySelector('input[type="password"]'),
+        ),
+        true,
+      );
     } finally {
       await browser.close();
     }
