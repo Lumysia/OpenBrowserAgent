@@ -26,6 +26,7 @@ export type FixtureHandler = (
 
 export interface ProviderFixture {
   requests: FixtureRequest[];
+  listings: FixtureRequest[];
   baseUrl: string;
   close(): Promise<void>;
 }
@@ -52,10 +53,15 @@ function parseBody(text: string): ReturnType<typeof JSON.parse> {
   }
 }
 
+const notListed: FixtureHandler = (_request, response) =>
+  response.writeHead(404).end();
+
 export async function providerFixture(
   handle: FixtureHandler,
+  list: FixtureHandler = notListed,
 ): Promise<ProviderFixture> {
   const requests: FixtureRequest[] = [];
+  const listings: FixtureRequest[] = [];
   const server = createServer(async (request, response) => {
     try {
       const chunks: Buffer[] = [];
@@ -79,8 +85,11 @@ export async function providerFixture(
         protocol,
         headers: request.headers,
       };
-      requests.push(item);
-      await handle(item, response, requests);
+      const listing =
+        item.method === "GET" && /\/(models|api\/tags)$/.test(pathname);
+      const seen = listing ? listings : requests;
+      seen.push(item);
+      await (listing ? list : handle)(item, response, seen);
     } catch (error) {
       response.writeHead(500).end(JSON.stringify({ error: String(error) }));
     }
@@ -89,6 +98,7 @@ export async function providerFixture(
   await once(server, "listening");
   return {
     requests,
+    listings,
     baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     async close() {
       server.closeAllConnections();

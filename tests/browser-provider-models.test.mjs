@@ -15,18 +15,15 @@ test(
   { timeout: BROWSER_TEST_TIMEOUT },
   async () => {
     const session = await startExtension({
-      handle: (request, response) => {
-        if (request.url === "/v1/models")
-          return response
-            .writeHead(200, { "Content-Type": "application/json" })
-            .end(JSON.stringify({ data: MODELS.map((id) => ({ id })) }));
-        response.writeHead(404).end();
-      },
+      list: (_request, response) =>
+        response
+          .writeHead(200, { "Content-Type": "application/json" })
+          .end(JSON.stringify({ data: MODELS.map((id) => ({ id })) })),
       args: [`--host-resolver-rules=MAP ${REMOTE} 127.0.0.1`],
     });
     const { fixture, options, extensionUrl } = session;
     const listRequests = () =>
-      fixture.requests.filter((request) => request.url === "/v1/models");
+      fixture.listings.filter((request) => request.url === "/v1/models");
     const port = new URL(fixture.baseUrl).port;
     const shownText = () => options.call(() => document.body.textContent);
     const fetchIn = (name) =>

@@ -39,7 +39,10 @@ export function providerModel(choice: ModelChoice): ProviderModel {
   };
 }
 
-async function assertProviderKey(providerId: string, provider: ProviderConfig) {
+export async function assertProviderKey(
+  providerId: string,
+  provider: ProviderConfig,
+) {
   if (!providerKeyLocked(provider, true)) return;
   const [status, activeBackendId, credential] = await Promise.all([
     storage.syncStatus.get(),

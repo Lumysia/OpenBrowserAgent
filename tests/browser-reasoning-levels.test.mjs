@@ -273,8 +273,7 @@ test(
       reasoning_levels: ["low", "high"],
     };
     const session = await startExtension({
-      handle: async (request, response) => {
-        if (request.method !== "GET") return response.writeHead(404).end();
+      list: async (_request, response) => {
         await delay(2_000);
         response
           .writeHead(200, { "content-type": "application/json" })

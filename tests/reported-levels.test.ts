@@ -37,13 +37,13 @@ const LISTED = [
 ];
 
 function modelServer() {
-  return providerFixture((request, response) => {
-    if (request.method === "GET")
-      return response
+  return providerFixture(
+    (request, response) => reply(response, request.protocol, { text: "OK" }),
+    (_request, response) =>
+      response
         .writeHead(200, { "content-type": "application/json" })
-        .end(JSON.stringify({ data: LISTED }));
-    return reply(response, request.protocol, { text: "OK" });
-  });
+        .end(JSON.stringify({ data: LISTED })),
+  );
 }
 
 function install() {
@@ -107,10 +107,6 @@ async function menuAfterListing(stored: ReasoningEffort, modelId: string) {
   return requestModelReasoning(stored, modelId);
 }
 
-function listings(server: ProviderFixture) {
-  return server.requests.filter(({ method }) => method === "GET").length;
-}
-
 test("a model added earlier gets the levels its server lists, in the menu and in the request", async () => {
   install();
   const server = await modelServer();
@@ -131,12 +127,12 @@ test("a model added earlier gets the levels its server lists, in the menu and in
       await requestModelReasoning("high", "proxy:vendor/plain"),
       { levels: [], effort: "default" },
     );
-    assert.equal(listings(server), 1);
+    assert.equal(server.listings.length, 1);
     await addProvider(`${server.baseUrl}/moved/v1`, [
       addedModel("vendor/gpt-6.3-astra"),
     ]);
     await menuAfterListing("high", id);
-    assert.equal(listings(server), 2);
+    assert.equal(server.listings.length, 2);
   } finally {
     await server.close();
   }
@@ -189,9 +185,12 @@ test(
   async () => {
     install();
     const held: ServerResponse[] = [];
-    const server = await providerFixture((_request, response) => {
-      held.push(response);
-    });
+    const server = await providerFixture(
+      (_request, response) => response.writeHead(404).end(),
+      (_request, response) => {
+        held.push(response);
+      },
+    );
     try {
       await addProvider(`${server.baseUrl}/v1`, [addedModel("gpt-6.3-astra")]);
       const id = "proxy:gpt-6.3-astra";
@@ -207,7 +206,7 @@ test(
       await failed;
       assert.deepEqual(await requestModelReasoning("minimal", id), fromCatalog);
       await delay(100);
-      assert.equal(listings(server), 1);
+      assert.equal(server.listings.length, 1);
     } finally {
       await server.close();
     }

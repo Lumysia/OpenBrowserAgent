@@ -49,11 +49,12 @@ export const setupStepSaved = (page, step) =>
 
 export async function startExtension({
   handle = (_request, response) => response.writeHead(404).end(),
+  list,
   storage,
   launch = {},
   args = [],
 } = {}) {
-  const fixture = await providerFixture(handle);
+  const fixture = await providerFixture(handle, list);
   let browser;
   const close = async () => {
     try {

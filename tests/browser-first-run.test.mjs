@@ -74,8 +74,9 @@ async function openedSetup(session) {
 
 async function launch(
   handle = (_request, response) => response.writeHead(404).end(),
+  list,
 ) {
-  const fixture = await providerFixture(handle);
+  const fixture = await providerFixture(handle, list);
   const browser = await launchExtension({ keepWelcome: true }).catch(
     async (error) => {
       await fixture.close();
@@ -100,15 +101,17 @@ test(
   "first run: a compatible AI provider with its Base URL, page switches, then the side panel",
   { timeout: BROWSER_TEST_TIMEOUT },
   async () => {
-    const session = await launch((request, response) => {
-      if (request.url === "/v1/models")
-        return response
+    const session = await launch(
+      (request, response) => {
+        if (request.url === "/v1/chat/completions")
+          return reply(response, request.protocol, { text: "OK" });
+        response.writeHead(404).end();
+      },
+      (_request, response) =>
+        response
           .writeHead(200, { "Content-Type": "application/json" })
-          .end(JSON.stringify({ data: [{ id: MODEL }] }));
-      if (request.url === "/v1/chat/completions")
-        return reply(response, request.protocol, { text: "OK" });
-      response.writeHead(404).end();
-    });
+          .end(JSON.stringify({ data: [{ id: MODEL }] })),
+    );
     const { browser, fixture, extensionUrl } = session;
     try {
       const setup = await openedSetup(session);

@@ -19,7 +19,7 @@ import { REASONING_DEFAULT, readThinkingLevels } from "../shared/reasoning";
 import { storage } from "../shared/storage";
 import { modelDisplayName, providerDisplayName } from "../shared/model-display";
 import { assertProviderConsent } from "../shared/provider-consent";
-import { ProviderConsentError } from "../shared/user-errors";
+import { UserError } from "../shared/user-errors";
 import {
   MODEL_LIST_MAX_PAGES,
   modelListRequest,
@@ -37,7 +37,7 @@ import {
 import { catalogModelChoices } from "../shared/provider-model-choices";
 import { signInModelCatalog } from "../shared/provider-sign-in";
 import type { ModelConfig, ProviderConfig } from "../shared/types";
-import { providerModel } from "./model-resolver";
+import { assertProviderKey, providerModel } from "./model-resolver";
 import { MODEL_CHECK } from "../shared/model-notes";
 import { piModel, requestText } from "./pi-provider";
 import {
@@ -112,12 +112,13 @@ async function refreshReport(providerId: string, config: ProviderConfig) {
   if (refreshing.has(providerId)) return;
   refreshing.add(providerId);
   try {
+    await assertProviderKey(providerId, config);
     await listModels(
       { providerId, config },
       AbortSignal.timeout(REPORT_TIMEOUT_MS),
     );
   } catch (error) {
-    if (!(error instanceof ProviderConsentError))
+    if (!(error instanceof UserError))
       await recordFailedReport(providerId, config);
   } finally {
     refreshing.delete(providerId);
