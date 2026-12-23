@@ -50,6 +50,7 @@ function forget(key: string, session: Session) {
 }
 
 function close(key: string, session: Session) {
+  if (sessions.get(key) !== session) return;
   forget(key, session);
   const detached = chrome.debugger
     .detach(session.target)
