@@ -59,7 +59,7 @@
     "marked-cjk-friendly": "0.1.4",
     "marked-footnote": "1.4.0",
     "marked-katex-extension": "5.1.13",
-    "mermaid": "12.4.1",
+    "mermaid": "13.0.0",
     "nanoid": "^6.0.2",
     "quickjs-emscripten-core": "0.32.0",
     "react": "^19.3.0",
