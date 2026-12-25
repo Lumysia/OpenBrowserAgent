@@ -55,7 +55,7 @@
     "jszip": "^3.10.1",
     "katex": "0.18.10",
     "lucide-react": "^1.95.0",
-    "marked": "18.4.2",
+    "marked": "18.4.4",
     "marked-cjk-friendly": "0.1.4",
     "marked-footnote": "1.4.0",
     "marked-katex-extension": "5.1.13",
