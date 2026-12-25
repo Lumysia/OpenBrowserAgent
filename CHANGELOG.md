@@ -4,6 +4,7 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+- Diagrams in the side panel are now drawn by Mermaid 13. Some are laid out a little differently (mind maps spread sideways, edge labels sit in small boxes), and drawing a diagram no longer fetches pictures it links to from the web.
 - A screenshot or other page action is no longer cut off when an earlier one finishes late, after the browser had already disconnected from the tab (for example because you pressed Cancel on its “started debugging this browser” bar).
 - An answer to the assistant's question, or a message sent instead, is no longer lost when it arrives while the assistant is still busy with the steps before the question. The run used to stand still for ten minutes.
 - The reasoning menu no longer says for a moment that a model's levels are unknown while they are still loading.

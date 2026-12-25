@@ -1,4 +1,4 @@
-import type { MermaidConfig } from "mermaid";
+import type { InitializeConfig } from "mermaid";
 import { MERMAID_RENDER_CACHE_SIZE } from "../../src/shared/config";
 
 export type MermaidDiagram = {
@@ -52,25 +52,23 @@ export function drawnMermaid(code: string, theme: string) {
 
 async function draw(code: string): Promise<MermaidDiagram> {
   const api = await loadMermaid();
-  api.initialize(mermaidConfig(api));
+  api.initialize(mermaidConfig());
   const { svg } = await api.render(`mermaid-diagram-${++nextId}`, code);
   return sizedSvg(svg);
 }
 
-function mermaidConfig(api: Mermaid): MermaidConfig {
+function mermaidConfig(): InitializeConfig {
   const style = getComputedStyle(document.documentElement);
   const token = (name: string) => style.getPropertyValue(`--${name}`).trim();
   const background = token("card");
   const text = token("foreground");
   const accentStrong = token("accent-strong");
   const fontFamily = token("font-sans");
-  const defaults = api.mermaidAPI.getSiteConfig().secure ?? [];
   return {
-    startOnLoad: false,
     securityLevel: "strict",
-    htmlLabels: false,
-    suppressErrorRendering: true,
-    secure: [...new Set([...defaults, ...LOCKED_KEYS])],
+    secure: LOCKED_KEYS,
+    output: { cssVariables: false },
+    gantt: { useWidth: document.documentElement.clientWidth },
     theme: "base",
     fontFamily,
     darkMode: document.documentElement.dataset.scheme === "dark",
@@ -87,8 +85,9 @@ function mermaidConfig(api: Mermaid): MermaidConfig {
       textColor: text,
       nodeBorder: accentStrong,
       clusterBkg: background,
-      clusterBorder: token("border"),
+      clusterBorder: accentStrong,
       edgeLabelBackground: background,
+      taskBkgColor: token("accent-soft"),
     },
   };
 }
