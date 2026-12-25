@@ -50,11 +50,17 @@ test(
         panel.call(() => {
           const image = document.querySelector(".mermaid-preview img");
           if (!image?.complete || !image.naturalWidth) return undefined;
-          return { src: image.src.slice(0, 26), width: image.naturalWidth };
+          return {
+            src: image.src.slice(0, 26),
+            width: image.naturalWidth,
+            svg: decodeURIComponent(image.src),
+          };
         }),
       );
       assert.equal(drawn.src, "data:image/svg+xml;charset");
       assert.ok(drawn.width > 0);
+      assert.match(drawn.svg, /<rect [^>]*fill="#[0-9a-f]{6}"/i);
+      assert.doesNotMatch(drawn.svg, /var\(--|leak\.test\/(css|font)/);
 
       const fallback = await poll(() =>
         panel.call(
