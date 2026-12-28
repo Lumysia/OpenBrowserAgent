@@ -4,6 +4,8 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.2 - 2026-12-28
+
 - Diagrams in the side panel are now drawn by Mermaid 13. Some are laid out a little differently (mind maps spread sideways, edge labels sit in small boxes), and drawing a diagram no longer fetches pictures it links to from the web.
 - A screenshot or other page action is no longer cut off when an earlier one finishes late, after the browser had already disconnected from the tab (for example because you pressed Cancel on its “started debugging this browser” bar).
 - An answer to the assistant's question, or a message sent instead, is no longer lost when it arrives while the assistant is still busy with the steps before the question. The run used to stand still for ten minutes.
@@ -15,6 +17,7 @@ What changed in each release. The release workflow publishes the section for the
 - A message sent right after switching back to a chat is no longer lost when that chat was still being saved.
 - A change you just made, such as adding an AI provider or signing in to one, is no longer undone on screen, or lost, when an earlier save finishes late.
 - In the setup guide, choosing an AI provider again right after skipping that step now keeps your choice.
+- Updated bundled libraries: @noble/hashes 2.5.0 → 2.5.1, @radix-ui/react-accordion 1.3.1 → 1.3.6, @radix-ui/react-collapsible 1.2.1 → 1.2.6, @radix-ui/react-popover 1.3.1 → 1.4.1, @radix-ui/react-scroll-area 1.4.0 → 1.4.5, @radix-ui/react-select 2.4.1 → 2.5.1, @radix-ui/react-slider 1.3.6 → 1.7.1, @radix-ui/react-slot 1.5.0 → 1.5.4, @radix-ui/react-tabs 1.2.1 → 1.2.6, @radix-ui/react-toggle-group 1.2.4 → 1.2.6, @radix-ui/react-tooltip 1.4.1 → 1.5.1, dompurify 3.5.1 → 3.5.2, highlight.js 11.12.0 → 11.13.0, lucide-react 1.91.0 → 1.95.0, marked 18.1.1 → 18.4.4, mermaid 12.4.1 → 13.0.0, remend 1.5.1 → 1.5.2.
 
 ## 0.4.1 - 2026-12-22
 
