@@ -54,7 +54,6 @@ export function useSendMessage(state: {
   providers: ProviderState | undefined;
   preferences: Preferences | undefined;
   agent: Agent;
-  confirmConsent: (newChat: boolean) => Promise<boolean>;
   input: string;
   clearInput: () => void;
   queueMessage: (content: string) => void;
@@ -109,7 +108,6 @@ export function useSendMessage(state: {
       }
       return;
     }
-    if (!(await state.confirmConsent(!currentChat?.messages.length))) return;
     inFlight.current.add(sendChatId);
     void celebrateSend(state.preferences).catch(console.warn);
     try {

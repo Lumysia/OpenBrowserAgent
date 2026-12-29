@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuEnUS } from "./context-menu/en-US";
-import { providerConsentEnUS } from "./provider-consent/en-US";
+import { providerDisclosureEnUS } from "./provider-disclosure/en-US";
 import { providerSignInEnUS } from "./provider-sign-in/en-US";
 import { replyFailureEnUS } from "./reply-failure/en-US";
 import { displayEnUS } from "./display/en-US";
@@ -622,7 +622,7 @@ export const enUS = {
   smartBar: smartBarEnUS,
   contextMenu: contextMenuEnUS,
   downloads: downloadsEnUS,
-  providerConsent: providerConsentEnUS,
+  providerDisclosure: providerDisclosureEnUS,
   providerSignIn: providerSignInEnUS,
   replyFailure: replyFailureEnUS,
   sync: syncEnUS,

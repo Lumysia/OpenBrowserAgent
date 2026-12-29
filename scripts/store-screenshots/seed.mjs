@@ -24,7 +24,6 @@ export function mainProvider(demo, baseUrl, apiKey = "") {
     label,
     baseUrl,
     apiKey,
-    consent: { host: new URL(baseUrl).host, grantedAt: 1767225600000 },
     models: models(MAIN, label, [
       "assistant-large",
       "assistant-small",

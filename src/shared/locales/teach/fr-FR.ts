@@ -72,8 +72,6 @@ export const teachFrFR: TeachLocaleMessages = {
     tabClosed:
       "Son onglet a été fermé. Rien n’a encore été envoyé : écrivez la compétence à partir de ces étapes, ou supprimez-les.",
     idle: "Rien ne s’est passé pendant un moment. Rien n’a encore été envoyé : écrivez la compétence à partir de ces étapes, ou supprimez-les.",
-    consent:
-      "Arrêté sur la page. Pour écrire la compétence, ces étapes sont envoyées à votre modèle.",
     write: "Écrire la compétence",
   },
   writing: {

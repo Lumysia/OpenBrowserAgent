@@ -8,7 +8,6 @@ export const SMART_BAR_MESSAGE = {
   hideOnSite: "smart-bar:hide-on-site",
   turnOff: "smart-bar:turn-off",
   openSidePanel: "smart-bar:open-side-panel",
-  allowProvider: "smart-bar:allow-provider",
   showForSelection: "smart-bar:show-for-selection",
   settingsChanged: "smart-bar:settings-changed",
 } as const;
@@ -47,7 +46,6 @@ export type SmartBarPageConfig = {
   items: SmartBarItem[];
   hideSite: string;
   messages: SmartBarMessages;
-  providerConsent: LocaleMessages["providerConsent"];
   language: string;
   replyLanguage: string;
   translateLanguage: string;
@@ -69,19 +67,12 @@ export type SmartBarStreamEvent =
   | { type: "restart" }
   | { type: "thinking" }
   | { type: "done" }
-  | { type: "error"; error: string }
-  | { type: "consent"; providerId: string; host: string };
+  | { type: "error"; error: string };
 
 export type SmartBarSidePanelRequest = Extract<
   SidePanelHandoffRequest,
   { task: "ask" | "searchWeb" | "continue" }
 >;
-
-export type SmartBarAllowProviderRequest = {
-  type: typeof SMART_BAR_MESSAGE.allowProvider;
-  providerId: string;
-  host: string;
-};
 
 export type SmartBarOpenSidePanelRequest = {
   type: typeof SMART_BAR_MESSAGE.openSidePanel;

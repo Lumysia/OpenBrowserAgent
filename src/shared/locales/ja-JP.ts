@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuJaJP } from "./context-menu/ja-JP";
-import { providerConsentJaJP } from "./provider-consent/ja-JP";
+import { providerDisclosureJaJP } from "./provider-disclosure/ja-JP";
 import { providerSignInJaJP } from "./provider-sign-in/ja-JP";
 import { replyFailureJaJP } from "./reply-failure/ja-JP";
 import { displayJaJP } from "./display/ja-JP";
@@ -631,7 +631,7 @@ export const jaJP: LocaleMessages = {
   smartBar: smartBarJaJP,
   contextMenu: contextMenuJaJP,
   downloads: downloadsJaJP,
-  providerConsent: providerConsentJaJP,
+  providerDisclosure: providerDisclosureJaJP,
   providerSignIn: providerSignInJaJP,
   replyFailure: replyFailureJaJP,
   sync: syncJaJP,

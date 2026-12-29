@@ -71,8 +71,6 @@ export const teachEsES: TeachLocaleMessages = {
     tabClosed:
       "Se cerró su pestaña. Aún no se ha enviado nada: escribe la habilidad con estos pasos o descártalos.",
     idle: "No pasó nada durante un rato. Aún no se ha enviado nada: escribe la habilidad con estos pasos o descártalos.",
-    consent:
-      "Se detuvo en la página. Para escribir la habilidad, estos pasos se envían a tu modelo.",
     write: "Escribir la habilidad",
   },
   writing: {

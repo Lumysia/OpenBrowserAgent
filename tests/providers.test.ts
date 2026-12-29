@@ -4,7 +4,7 @@ import { ZAI_MODELS } from "@earendil-works/pi-ai/providers/zai.models";
 import { piModel } from "../src/background/pi-provider";
 import { quickTaskConcurrency } from "../src/background/quick-tasks";
 import { QUICK_TASK_CONCURRENCY } from "../src/shared/config";
-import { providerConsentHost } from "../src/shared/provider-consent";
+import { providerHost } from "../src/shared/provider-host";
 import { providerApiUrl } from "../src/shared/provider-urls";
 import {
   ADD_PROVIDER_TYPES,
@@ -50,7 +50,7 @@ test("API URLs come from the stored base URL, the type's default and its API pat
   assert.equal(anthropic.api, "anthropic-messages");
   assert.equal(anthropic.baseUrl, "https://proxy.example/v1");
   assert.equal(
-    providerConsentHost({ type: "gemini" }),
+    providerHost({ type: "gemini" }).host,
     "generativelanguage.googleapis.com",
   );
 });

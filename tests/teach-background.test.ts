@@ -230,24 +230,3 @@ test("a recording whose tab closes or goes idle waits for the user", async () =>
   assert.equal((await teachSessions.get())[8].state, "ended");
   assert.equal((await teachSessions.get())[8].endedBy, "idle");
 });
-
-test("Stop on the page before the provider is allowed waits for the user", async () => {
-  await storage.provider.replace({
-    remote: {
-      id: "remote",
-      type: "openai",
-      baseUrl: "https://models.example.test/v1",
-      apiKey: "k",
-      models: [{ id: "m", name: "m" }],
-    },
-  } as never);
-  await storage.preferences.update((current) => ({
-    ...current,
-    selectedModelId: "m",
-  }));
-  await teachSessions.set({ 7: session({ state: "writing" }) });
-  await writeDraft(7);
-  const ended = (await teachSessions.get())[7];
-  assert.equal(ended.state, "ended");
-  assert.equal(ended.endedBy, "consent");
-});

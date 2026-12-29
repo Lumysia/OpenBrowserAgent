@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuKo } from "./context-menu/ko";
-import { providerConsentKo } from "./provider-consent/ko";
+import { providerDisclosureKo } from "./provider-disclosure/ko";
 import { providerSignInKo } from "./provider-sign-in/ko";
 import { replyFailureKo } from "./reply-failure/ko";
 import { displayKo } from "./display/ko";
@@ -592,7 +592,7 @@ export const ko: LocaleMessages = {
   smartBar: smartBarKo,
   contextMenu: contextMenuKo,
   downloads: downloadsKo,
-  providerConsent: providerConsentKo,
+  providerDisclosure: providerDisclosureKo,
   providerSignIn: providerSignInKo,
   replyFailure: replyFailureKo,
   sync: syncKo,

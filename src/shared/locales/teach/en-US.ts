@@ -70,8 +70,6 @@ export const teachEnUS = {
     tabClosed:
       "Its tab was closed. Nothing has been sent yet: write the skill from these steps, or discard them.",
     idle: "Nothing happened for a while. Nothing has been sent yet: write the skill from these steps, or discard them.",
-    consent:
-      "Stopped on the page. Writing the skill sends these steps to your model.",
     write: "Write the skill",
   },
   writing: {

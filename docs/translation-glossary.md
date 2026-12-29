@@ -247,25 +247,17 @@ The toolbar button opens a small menu with the active page's tools, "Translate i
 | Subtitles (tile)            | Sous-titres      | Untertitel     | Subtítulos           | Legendas                |
 | Not a web page              | Pas une page web | Keine Webseite | No es una página web | Não é uma página da web |
 
-## Provider permission
+## Provider disclosure
 
-Before content the user shares in chats (messages, page text, screenshots, files) goes to an AI provider's endpoint, the user agrees once for that endpoint's host (`providerConsent`). The agreement sentence is written in the first person ("I agree that…") because the user answers it in the prompt before the first message. Settings shows a one-line disclosure instead, in the third person ("Chats send your messages, page text, screenshots and files to {host}."): typing the key for that host is the agreement, and **Agree** appears there only for a provider that arrived without permission. `{host}` is a host name such as api.openai.com and stays as is. "Permission" is the user's consent, never a browser permission. Endpoints on the device or the local network are "local endpoints" and need none.
+A provider's settings say in one line where its chats go (`providerDisclosure`), in the third person: "Chats send your messages, page text, screenshots and files to {host}." It is a statement, not a question, and has no button. `{host}` is a host name such as api.openai.com and stays as is. Endpoints on the device or the local network are "local endpoints".
 
-| English              | 简体中文 | 繁體中文 | 日本語                   | 한국어          |
-| -------------------- | -------- | -------- | ------------------------ | --------------- |
-| permission (consent) | 许可     | 許可     | 許可                     | 허용            |
-| Agree (button)       | 同意     | 同意     | 同意する                 | 동의            |
-| Not now (button)     | 暂不     | 暫不     | 今はしない               | 나중에          |
-| Withdraw permission  | 撤回许可 | 撤回許可 | 許可を取り消す           | 허용 철회       |
-| local endpoint       | 本地端点 | 本機端點 | ローカルのエンドポイント | 로컬 엔드포인트 |
+| English        | 简体中文 | 繁體中文 | 日本語                   | 한국어          |
+| -------------- | -------- | -------- | ------------------------ | --------------- |
+| local endpoint | 本地端点 | 本機端點 | ローカルのエンドポイント | 로컬 엔드포인트 |
 
-| English              | Français                   | Deutsch              | Español            | Português (Brasil) |
-| -------------------- | -------------------------- | -------------------- | ------------------ | ------------------ |
-| permission (consent) | autorisation               | Erlaubnis            | permiso            | permissão          |
-| Agree (button)       | Accepter                   | Zustimmen            | Aceptar            | Concordar          |
-| Not now (button)     | Pas maintenant             | Nicht jetzt          | Ahora no           | Agora não          |
-| Withdraw permission  | Retirer l’autorisation     | Erlaubnis widerrufen | Retirar el permiso | Retirar permissão  |
-| local endpoint       | point de terminaison local | lokaler Endpunkt     | endpoint local     | endpoint local     |
+| English        | Français                   | Deutsch          | Español        | Português (Brasil) |
+| -------------- | -------------------------- | ---------------- | -------------- | ------------------ |
+| local endpoint | point de terminaison local | lokaler Endpunkt | endpoint local | endpoint local     |
 
 ## Signing in with a plan
 

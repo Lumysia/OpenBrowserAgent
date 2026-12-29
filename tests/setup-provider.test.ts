@@ -37,7 +37,6 @@ test("a provider is untouched until anything is filled in", () => {
     { imageModels: [{ id: "openai:image", name: "image" }] },
     { baseUrl: "https://example.test/v1" },
     { label: "Work" },
-    { consent: { host: "api.openai.com", grantedAt: 1 } },
   ];
   for (const extra of filled)
     assert.equal(

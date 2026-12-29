@@ -1,5 +1,4 @@
 import { getBrowserApi } from "../../shared/browser-api";
-import type { RuntimeReply } from "../../shared/runtime-messages";
 import {
   SMART_BAR_ACTION,
   smartBarTextTooLong,
@@ -10,9 +9,7 @@ import {
   type SmartBarResultFormat,
 } from "../../shared/smart-bar-dictionary";
 import {
-  SMART_BAR_MESSAGE,
   SMART_BAR_STREAM_PORT,
-  type SmartBarAllowProviderRequest,
   type SmartBarPageConfig,
   type SmartBarRunRequest,
   type SmartBarShowReason,
@@ -31,10 +28,9 @@ export type SmartBarResult = {
   action: SmartBarGenerateAction;
   format: SmartBarResultFormat;
   text: string;
-  status: "streaming" | "done" | "error" | "tooLong" | "consent";
+  status: "streaming" | "done" | "error" | "tooLong";
   thinking?: boolean;
   error?: string;
-  consent?: { providerId: string; host: string };
   sourceLanguage?: string;
 };
 
@@ -110,11 +106,6 @@ export function createSmartBarStore(host: HTMLElement) {
       else if (event.type === "thinking") updateResult({ thinking: true });
       else if (event.type === "error")
         updateResult({ status: "error", error: event.error });
-      else if (event.type === "consent")
-        updateResult({
-          status: "consent",
-          consent: { providerId: event.providerId, host: event.host },
-        });
       else updateResult({ status: "done" });
       if (
         event.type !== "delta" &&
@@ -152,21 +143,6 @@ export function createSmartBarStore(host: HTMLElement) {
     if (port !== current) return;
     if (sourceLanguage) updateResult({ sourceLanguage });
     current.postMessage({ ...request, sourceLanguage });
-  };
-
-  const allowProvider = async () => {
-    const { result } = state;
-    if (result?.status !== "consent" || !result.consent) return;
-    const request: SmartBarAllowProviderRequest = {
-      type: SMART_BAR_MESSAGE.allowProvider,
-      ...result.consent,
-    };
-    const response = (await getBrowserApi()
-      .runtime.sendMessage(request)
-      .catch(() => undefined)) as RuntimeReply | undefined;
-    if (state.result !== result) return;
-    if (response?.ok) run(result.action);
-    else updateResult({ status: "error", error: undefined });
   };
 
   const ui: SmartBarUi = {
@@ -207,7 +183,6 @@ export function createSmartBarStore(host: HTMLElement) {
   return {
     ui,
     run,
-    allowProvider,
     stop,
     hide,
     setPopoverOpen: (popoverOpen: boolean) => set({ popoverOpen }),

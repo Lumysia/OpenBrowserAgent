@@ -75,7 +75,6 @@ test(
             type: "openai",
             label: "Remote fixture",
             baseUrl: `http://${REMOTE}:${port}/v1`,
-            apiKey: "remote-key",
             models: [],
           },
         },
@@ -89,21 +88,32 @@ test(
         ),
       );
 
-      await poll(async () => (await listsSent()) === 2);
+      await poll(async () => (await listsSent()) === 1);
 
       await fetchIn("Local fixture");
       await poll(() => listRequests().length === 2);
       await poll(async () => (await shownText()).includes(MODELS[0]));
-      assert.equal(await listsSent(), 3);
+      assert.equal(await listsSent(), 2);
       for (const listed of listRequests())
         assert.equal(listed.headers.authorization, "Bearer local-key");
 
       await fetchIn("Remote fixture");
-      await poll(async () =>
-        (await shownText()).includes(t.options.fetchModelsError),
+      await poll(() => listRequests().length === 3);
+      const [, , remoteList] = listRequests();
+      assert.equal(remoteList.headers.host, `${REMOTE}:${port}`);
+      assert.equal(remoteList.headers.authorization, undefined);
+      await poll(() =>
+        options.call(
+          () =>
+            !!document.querySelector(
+              ".ui-accordion-item[data-state=open]:last-of-type .ui-combobox-trigger",
+            ),
+        ),
       );
-      assert.equal(await listsSent(), 4);
-      assert.equal(listRequests().length, 2);
+      assert.equal(
+        (await shownText()).includes(t.options.fetchModelsError),
+        false,
+      );
     } finally {
       await session.close();
     }

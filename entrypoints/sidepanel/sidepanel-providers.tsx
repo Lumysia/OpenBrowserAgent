@@ -103,7 +103,6 @@ type ComposerState = {
   queuedMessages: QueuedMessage[];
   deleteQueuedMessage: (id: string) => void;
   editQueuedMessage: (message: QueuedMessage) => void;
-  consentPrompt?: ReactNode;
   teach: TeachController;
   send: () => void;
   stop: () => void;

@@ -30,14 +30,12 @@ export function useTeach({
   createChat,
   currentChatId,
   canSend,
-  confirmConsent,
   skills,
 }: {
   send: (request: TeachSend) => void;
   createChat: () => { id: string };
   currentChatId: string | undefined;
   canSend: boolean;
-  confirmConsent: (newChat: boolean) => Promise<boolean>;
   skills: PickedSkill[];
 }) {
   const t = useMessages();
@@ -159,13 +157,11 @@ export function useTeach({
 
   const stop = (tabId: number) =>
     run(async () => {
-      if (!(await confirmConsent(false))) return;
       await sendTeachMessage({ type: TEACH_MESSAGE.stop, tabId });
     });
 
   const write = (tabId: number) =>
     run(async () => {
-      if (!(await confirmConsent(false))) return;
       await sendTeachMessage({ type: TEACH_MESSAGE.rewrite, tabId });
     });
 

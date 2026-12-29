@@ -42,7 +42,6 @@ import { useChatDraft } from "./use-chat-drafts";
 import { useConfiguredModels as useModels } from "./use-configured-models";
 import { useElementSelector } from "./use-element-selector";
 import { useMessageEdit } from "./use-message-edit";
-import { useProviderConsent } from "./provider-consent-prompt";
 import { useParallelChatStreams } from "./use-parallel-chat-streams";
 import { useQueuedMessages } from "./use-queued-messages";
 import { useSendMessage } from "./use-send-message";
@@ -107,7 +106,6 @@ function SidepanelRoot() {
     currentChat?.kind === "subagent" ? currentChat.agentId : selectedAgent.id,
   );
   const { selectElement } = useElementSelector();
-  const consent = useProviderConsent(providers, preferences, activeAgent);
   const attachments = useUploadedAttachments();
   const { uploadedAttachments, pendingAttachments } = attachments;
   const streams = useParallelChatStreams({
@@ -195,7 +193,6 @@ function SidepanelRoot() {
     providers,
     preferences,
     agent: activeAgent,
-    confirmConsent: consent.confirmSend,
     input,
     clearInput,
     queueMessage: queue.queueMessage,
@@ -223,7 +220,6 @@ function SidepanelRoot() {
     createChat,
     currentChatId: currentChat?.id,
     canSend: currentChatStatus === "ready" && !streaming,
-    confirmConsent: consent.confirmSend,
     skills,
   });
 
@@ -394,7 +390,6 @@ function SidepanelRoot() {
         queuedMessages: streaming ? queue.queuedMessages : [],
         deleteQueuedMessage: queue.deleteQueuedMessage,
         editQueuedMessage: queue.editQueuedMessage,
-        consentPrompt: consent.prompt,
         teach,
         send: () => void send(),
         stop: streams.stopCurrentStream,

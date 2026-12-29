@@ -1,12 +1,11 @@
 import type { Messages } from "../../src/shared/i18n";
-import { withConsentFromEdit } from "../../src/shared/provider-consent";
 import { providerType } from "../../src/shared/providers";
 import { providerBaseUrlPlacement } from "../../src/shared/provider-traits";
 import type { ProviderConfig } from "../../src/shared/types";
 import { Input, Label } from "../../src/ui/components";
 import { ProviderAdvanced } from "./provider-advanced";
 import { ProviderBaseUrl } from "./provider-base-url";
-import { ProviderConsentField } from "./provider-consent-field";
+import { ProviderDisclosure } from "./provider-disclosure";
 import { ProviderSignInField } from "./provider-sign-in-field";
 import { signOutProvider } from "../../src/shared/sign-in/flows";
 import { useSignInState } from "../../src/ui/use-sign-in-state";
@@ -24,18 +23,16 @@ export function ProviderConnectionFields({
 }) {
   const provider = draft.type || "openai";
   const { signedIn } = useSignInState(providerId, draft);
-  const change = (next: ProviderConfig) =>
-    onDraftChange(withConsentFromEdit(draft, next));
   return (
     <>
       {providerBaseUrlPlacement(draft) === "main" && (
-        <ProviderBaseUrl t={t} value={draft} onChange={change} />
+        <ProviderBaseUrl t={t} value={draft} onChange={onDraftChange} />
       )}
       <ProviderSignInField
         t={t}
         providerId={providerId}
         draft={draft}
-        onDraftChange={change}
+        onDraftChange={onDraftChange}
       />
       {!providerType(provider).keyless && !signedIn && (
         <Label>
@@ -47,7 +44,7 @@ export function ProviderConnectionFields({
               const apiKey = event.target.value;
               if (apiKey && draft.signIn)
                 void signOutProvider(providerId).catch(() => undefined);
-              change({
+              onDraftChange({
                 ...draft,
                 apiKey,
                 ...(apiKey ? { signIn: undefined } : {}),
@@ -56,8 +53,8 @@ export function ProviderConnectionFields({
           />
         </Label>
       )}
-      <ProviderConsentField t={t} draft={draft} onDraftChange={onDraftChange} />
-      <ProviderAdvanced t={t} value={draft} onChange={change} />
+      <ProviderDisclosure t={t} provider={draft} />
+      <ProviderAdvanced t={t} value={draft} onChange={onDraftChange} />
     </>
   );
 }
