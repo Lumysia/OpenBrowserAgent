@@ -5,7 +5,6 @@ export const USER_ERROR_CODE = {
   noModel: "noModel",
   noImageModel: "noImageModel",
   baseUrlRequired: "baseUrlRequired",
-  providerConsent: "providerConsent",
   bridgeNotFound: "bridgeNotFound",
   bridgeHostRequired: "bridgeHostRequired",
   bridgeTimeout: "bridgeTimeout",
@@ -34,23 +33,9 @@ export class UserError extends Error {
   }
 }
 
-export class ProviderConsentError extends UserError {
-  constructor(
-    readonly providerId: string,
-    readonly host: string,
-  ) {
-    super(
-      USER_ERROR_CODE.providerConsent,
-      `Sending content to ${host} needs the user's permission.`,
-    );
-  }
-}
-
 export function userErrorText(error: unknown, t: Messages) {
   if (!(error instanceof UserError))
     return (error as Error | undefined)?.message || String(error);
-  if (error instanceof ProviderConsentError)
-    return formatMessage(t.providerConsent.required, { host: error.host });
   return t.display.errors[error.code as keyof Messages["display"]["errors"]];
 }
 

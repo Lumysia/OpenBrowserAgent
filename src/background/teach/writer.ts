@@ -3,20 +3,12 @@ import {
   skillCreator,
 } from "../../shared/builtin-skill-texts/skill-creator";
 import { failureReply } from "../../shared/runtime-messages";
-import {
-  ProviderConsentError,
-  USER_ERROR_CODE,
-  UserError,
-} from "../../shared/user-errors";
+import { USER_ERROR_CODE, UserError } from "../../shared/user-errors";
 import { teachSessions } from "../../shared/teach/records";
 import { parseDraft } from "../../shared/teach/skill-files";
 import { buildTranscript } from "../../shared/teach/transcript";
 import { escapeMarkup, xmlBlock } from "../../shared/xml";
-import {
-  TEACH_ENDED_BY,
-  TEACH_STATE,
-  type TeachSession,
-} from "../../shared/teach/types";
+import { TEACH_STATE, type TeachSession } from "../../shared/teach/types";
 import { resolveModel } from "../model-resolver";
 import { requestText } from "../pi-provider";
 import { updateSession } from "./recorder";
@@ -56,21 +48,14 @@ export async function writeDraft(tabId: number) {
         : current,
     );
   } catch (error) {
-    const consent = error instanceof ProviderConsentError;
     await updateSession(tabId, (current) =>
       current.id !== session.id
         ? current
-        : consent
-          ? {
-              ...current,
-              state: TEACH_STATE.ended,
-              endedBy: TEACH_ENDED_BY.consent,
-            }
-          : {
-              ...current,
-              state: TEACH_STATE.failed,
-              failure: failureReply(error),
-            },
+        : {
+            ...current,
+            state: TEACH_STATE.failed,
+            failure: failureReply(error),
+          },
     );
   }
 }

@@ -18,7 +18,6 @@ import {
 import { REASONING_DEFAULT, readThinkingLevels } from "../shared/reasoning";
 import { storage } from "../shared/storage";
 import { modelDisplayName, providerDisplayName } from "../shared/model-display";
-import { assertProviderConsent } from "../shared/provider-consent";
 import { UserError } from "../shared/user-errors";
 import {
   MODEL_LIST_MAX_PAGES,
@@ -70,7 +69,6 @@ export async function listModels(
   }: Pick<ListProviderModelsRequest, "providerId" | "config">,
   signal?: AbortSignal,
 ): Promise<ModelConfig[]> {
-  assertProviderConsent(providerId, config);
   if (signInModelCatalog(config))
     return catalogModelChoices(providerId, config);
   const type = providerTypeFromId(providerId, config.type);

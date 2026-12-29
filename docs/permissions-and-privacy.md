@@ -95,15 +95,14 @@ The current required declaration is intentionally conservative because OpenBrows
 
 ## Data Sent to Model Providers
 
-### Permission before content is sent
+### Where content goes
 
-A provider whose endpoint is on another server receives nothing until the user agrees, for that provider, that their content is sent to the endpoint's host:
-
-- The provider form (Settings → AI providers & models, which the side panel's setup also opens) says in one line where chats go: "Chats send your messages, page text, screenshots and files to `<host>`." Typing the API key, signing in, or changing the base URL to another host with a key set counts as agreeing to what that line says, and the form records the permission for that host. The line then has a **Withdraw permission** button; after withdrawing, or for a provider that arrived by sync or import without permission, it has an **Agree** button instead, and the provider shows a "Needs permission" badge until then.
-- The host comes from the provider's base URL, or the provider type's default endpoint (for Gemini, `generativelanguage.googleapis.com`). It includes a non-default port. Changing the base URL to another host or port in the form agrees again for the new host; a base URL that changes in another way, such as through sync or import, asks again.
-- The permission is stored with the provider as `consent: { host, grantedAt }` and synced with it, so a provider synced to another device does not ask again. Providers from earlier versions, imported or synced without it, ask before their first use.
-- Every model request (chats, sub-agents, the fast model for page extraction and context compaction, chat titles, the smart bar, image generation) gets its endpoint from one resolver, which stops a request to a provider without permission before anything is sent. The side panel asks above the composer before a send that would use such a provider; declining keeps the message in the composer and sends nothing. The smart bar asks in its result card and runs once the user agrees. Context menu actions open the side panel and ask there. A request with no one to ask, such as a sub-agent on another provider, fails with a message saying the provider needs permission.
-- Endpoints on this device or the local network need no permission: `localhost` and `*.localhost`, `*.local`, `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, link-local `169.254.0.0/16`, `0.0.0.0`, and IPv6 `::1`, `::`, unique local `fc00::/7`, link-local `fe80::/10` and IPv4-mapped forms of these.
+- Content goes only to providers the user added. The provider form (Settings → AI providers & models, which the side panel's setup also opens) says in one line where chats go: "Chats send your messages, page text, screenshots and files to `<host>`." Adding the provider and using its models is the agreement, with or without an API key, and nothing asks again. A provider that arrives by sync or import works the same way.
+- The host comes from the provider's base URL, or the provider type's default endpoint (for Gemini, `generativelanguage.googleapis.com`). It includes a non-default port.
+- To stop a provider from receiving anything, remove it, or remove its models. When no chosen model is available, a chat uses the first model of the first provider in the list; a catalog provider the user never added is never used.
+- Fetching a provider's model list sends the API key, if there is one, and none of the user's content.
+- Versions up to 0.4.2 stored a permission with the provider as `consent: { host, grantedAt }` and sent it nothing without one. The field is no longer read or written. It stays in stored and synced data, so a device still on such a version keeps its answer; that device asks once for a provider added on a newer one.
+- The form says "Local endpoint" for endpoints on this device or the local network: `localhost` and `*.localhost`, `*.local`, `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, link-local `169.254.0.0/16`, `0.0.0.0`, and IPv6 `::1`, `::`, unique local `fc00::/7`, link-local `fe80::/10` and IPv4-mapped forms of these.
 
 ### What requests include
 

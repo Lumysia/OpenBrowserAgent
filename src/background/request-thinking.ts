@@ -6,7 +6,7 @@ import type {
   ThinkingLevel,
 } from "@earendil-works/pi-ai";
 import { getSupportedThinkingLevels } from "@earendil-works/pi-ai/models";
-import { isLocalEndpoint } from "../shared/provider-consent";
+import { isLocalEndpoint } from "../shared/provider-host";
 import {
   QUICK_TASK_REASONING,
   REASONING_DEFAULT,

@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuZhCN } from "./context-menu/zh-CN";
-import { providerConsentZhCN } from "./provider-consent/zh-CN";
+import { providerDisclosureZhCN } from "./provider-disclosure/zh-CN";
 import { providerSignInZhCN } from "./provider-sign-in/zh-CN";
 import { replyFailureZhCN } from "./reply-failure/zh-CN";
 import { displayZhCN } from "./display/zh-CN";
@@ -561,7 +561,7 @@ export const zhCN: LocaleMessages = {
   smartBar: smartBarZhCN,
   contextMenu: contextMenuZhCN,
   downloads: downloadsZhCN,
-  providerConsent: providerConsentZhCN,
+  providerDisclosure: providerDisclosureZhCN,
   providerSignIn: providerSignInZhCN,
   replyFailure: replyFailureZhCN,
   sync: syncZhCN,

@@ -67,7 +67,6 @@ export const teachZhTW: TeachLocaleMessages = {
     tabClosed:
       "它的分頁已關閉。尚未傳送任何內容：可以用這些步驟編寫技能，或捨棄它們。",
     idle: "一段時間內沒有操作。尚未傳送任何內容：可以用這些步驟編寫技能，或捨棄它們。",
-    consent: "已在頁面上停止。編寫技能會把這些步驟傳送給你的模型。",
     write: "編寫技能",
   },
   writing: {

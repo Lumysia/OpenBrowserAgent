@@ -8,7 +8,6 @@ import {
 } from "../shared/model-choice";
 import { modelRef } from "../shared/model-limits";
 import { readThinkingLevels } from "../shared/reasoning";
-import { assertProviderConsent } from "../shared/provider-consent";
 import { providerThinkingSwitch } from "../shared/thinking-switch";
 import { providerBaseUrl } from "../shared/provider-urls";
 import { withCatalogBaseUrl } from "../shared/provider-catalog";
@@ -22,7 +21,6 @@ import { USER_ERROR_CODE, UserError } from "../shared/user-errors";
 export function providerModel(choice: ModelChoice): ProviderModel {
   const { providerId, model } = choice;
   const config = withCatalogBaseUrl(choice.provider);
-  assertProviderConsent(providerId, config);
   const provider = config.type || "openai";
   return {
     provider,

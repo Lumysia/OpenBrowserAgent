@@ -69,31 +69,9 @@
   margin: 0;
   color: var(--accent-strong);
 }
-.provider-consent-note {
+.provider-disclosure {
   margin: 0;
-}
-.provider-consent-status {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-2);
-  color: var(--accent-strong);
-}
-.provider-consent-status > button {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-.provider-consent-status > svg {
-  margin-top: 2px;
-}
-.provider-consent-summary {
-  min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-}
-.provider-consent-pending {
-  color: var(--muted-foreground);
 }
 .provider-form-actions {
   display: flex;

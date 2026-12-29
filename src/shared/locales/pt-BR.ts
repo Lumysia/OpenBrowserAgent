@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuPtBR } from "./context-menu/pt-BR";
-import { providerConsentPtBR } from "./provider-consent/pt-BR";
+import { providerDisclosurePtBR } from "./provider-disclosure/pt-BR";
 import { providerSignInPtBR } from "./provider-sign-in/pt-BR";
 import { replyFailurePtBR } from "./reply-failure/pt-BR";
 import { displayPtBR } from "./display/pt-BR";
@@ -655,7 +655,7 @@ export const ptBR: LocaleMessages = {
   smartBar: smartBarPtBR,
   contextMenu: contextMenuPtBR,
   downloads: downloadsPtBR,
-  providerConsent: providerConsentPtBR,
+  providerDisclosure: providerDisclosurePtBR,
   providerSignIn: providerSignInPtBR,
   replyFailure: replyFailurePtBR,
   sync: syncPtBR,

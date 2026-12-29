@@ -25,12 +25,7 @@ export function useConnectionTest(
   const [result, setResult] = useState<ConnectionTestResult>({
     state: "idle",
   });
-  const target = canonicalJson([
-    draft.type,
-    draft.baseUrl,
-    draft.apiKey,
-    draft.consent?.host,
-  ]);
+  const target = canonicalJson([draft.type, draft.baseUrl, draft.apiKey]);
 
   useEffect(() => {
     setResult({ state: "idle" });

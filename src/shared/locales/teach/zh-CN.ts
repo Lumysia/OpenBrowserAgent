@@ -67,7 +67,6 @@ export const teachZhCN: TeachLocaleMessages = {
     tabClosed:
       "它的标签页已关闭。尚未发送任何内容：可以用这些步骤编写技能，或丢弃它们。",
     idle: "一段时间内没有操作。尚未发送任何内容：可以用这些步骤编写技能，或丢弃它们。",
-    consent: "已在页面上停止。编写技能会把这些步骤发送给你的模型。",
     write: "编写技能",
   },
   writing: {

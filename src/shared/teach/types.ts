@@ -86,7 +86,6 @@ export type TeachState = (typeof TEACH_STATE)[keyof typeof TEACH_STATE];
 export const TEACH_ENDED_BY = {
   tabClosed: "tabClosed",
   idle: "idle",
-  consent: "consent",
 } as const;
 
 export type TeachEndedBy = (typeof TEACH_ENDED_BY)[keyof typeof TEACH_ENDED_BY];

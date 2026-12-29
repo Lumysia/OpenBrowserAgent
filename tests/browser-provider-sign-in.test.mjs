@@ -304,11 +304,6 @@ test(
         return all?.openrouter?.apiKey === "sk-or-stub" ? all : undefined;
       });
       assert.equal(keyed.openrouter.signIn, undefined);
-      assert.equal(
-        keyed.openrouter.consent?.host,
-        "openrouter.ai",
-        "signing in is the agreement the line beside the key discloses",
-      );
       assert.deepEqual(
         await stored(options, STORAGE_KEYS.providerCredentials),
         {},

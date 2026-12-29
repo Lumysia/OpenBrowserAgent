@@ -73,8 +73,6 @@ export const teachDeDE: TeachLocaleMessages = {
     tabClosed:
       "Ihr Tab wurde geschlossen. Noch wurde nichts gesendet: Schreiben Sie aus diesen Schritten den Skill oder verwerfen Sie sie.",
     idle: "Eine Weile ist nichts passiert. Noch wurde nichts gesendet: Schreiben Sie aus diesen Schritten den Skill oder verwerfen Sie sie.",
-    consent:
-      "Auf der Seite beendet. Zum Schreiben des Skills werden diese Schritte an Ihr Modell gesendet.",
     write: "Skill schreiben",
   },
   writing: {

@@ -66,7 +66,7 @@ You bring your own model: a cloud provider with your own API key, a ChatGPT or O
 - Pick a provider from the catalog that ships with the extension, with its address, models and reasoning levels filled in, or add any server that speaks the OpenAI (Chat Completions or Responses), Anthropic or Ollama API at a base URL. The models come from the provider's own server, and you can add others by name.
 - Instead of an API key you can sign in with a ChatGPT plan or continue with OpenRouter. A ChatGPT sign-in follows you to your other devices when you sync keys.
 - One Models table chooses the model for chat, the fast model (smart bar, reading long pages, summarizing long chats), page translation and image generation.
-- An AI provider on another server receives nothing until you agree to send your content to it. Models on your own computer or local network need no permission.
+- Each AI provider's settings name the server that receives your chats. Use a model on your own computer or local network, and your messages to it stay there.
 
 ### Sync across devices
 

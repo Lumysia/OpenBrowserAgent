@@ -217,7 +217,6 @@ function ChatView({
           onDelete={composer.deleteQueuedMessage}
           onEdit={composer.editQueuedMessage}
         />
-        {composer.consentPrompt}
         <TeachCard />
         {meta?.kind === "outside" ? (
           <OutsideChatNote

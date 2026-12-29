@@ -71,8 +71,6 @@ export const teachPtBR: TeachLocaleMessages = {
     tabClosed:
       "A guia dela foi fechada. Nada foi enviado ainda: escreva a habilidade a partir destas etapas ou descarte-as.",
     idle: "Nada aconteceu por um tempo. Nada foi enviado ainda: escreva a habilidade a partir destas etapas ou descarte-as.",
-    consent:
-      "Parada na página. Para escrever a habilidade, estas etapas são enviadas ao seu modelo.",
     write: "Escrever a habilidade",
   },
   writing: {

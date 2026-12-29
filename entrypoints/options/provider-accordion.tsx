@@ -4,7 +4,6 @@ import { modelChoices } from "../../src/shared/provider-model-choices";
 import { providerManualModels } from "../../src/shared/provider-traits";
 import { Cpu, Loader2, Plus, Server, Trash2 } from "lucide-react";
 import { formatCount, getMessages } from "../../src/shared/i18n";
-import { providerHasConsent } from "../../src/shared/provider-consent";
 import type { ModelConfig, ProviderConfig } from "../../src/shared/types";
 import {
   AccordionContent,
@@ -161,11 +160,6 @@ export function ProviderAccordion({
         <span className="provider-summary">
           {!value.catalog && <Badge>{providerTypeLabel(provider, t)}</Badge>}
           <Badge>{formatCount(t.display.counts.models, models.length)}</Badge>
-          {!providerHasConsent(value) && (
-            <Badge className="status-error-badge">
-              {t.providerConsent.needsPermission}
-            </Badge>
-          )}
         </span>
       </AccordionTrigger>
       <AccordionContent>

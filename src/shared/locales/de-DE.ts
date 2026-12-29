@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuDeDE } from "./context-menu/de-DE";
-import { providerConsentDeDE } from "./provider-consent/de-DE";
+import { providerDisclosureDeDE } from "./provider-disclosure/de-DE";
 import { providerSignInDeDE } from "./provider-sign-in/de-DE";
 import { replyFailureDeDE } from "./reply-failure/de-DE";
 import { displayDeDE } from "./display/de-DE";
@@ -665,7 +665,7 @@ export const deDE: LocaleMessages = {
   smartBar: smartBarDeDE,
   contextMenu: contextMenuDeDE,
   downloads: downloadsDeDE,
-  providerConsent: providerConsentDeDE,
+  providerDisclosure: providerDisclosureDeDE,
   providerSignIn: providerSignInDeDE,
   replyFailure: replyFailureDeDE,
   sync: syncDeDE,

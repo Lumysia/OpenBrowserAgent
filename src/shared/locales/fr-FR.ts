@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuFrFR } from "./context-menu/fr-FR";
-import { providerConsentFrFR } from "./provider-consent/fr-FR";
+import { providerDisclosureFrFR } from "./provider-disclosure/fr-FR";
 import { providerSignInFrFR } from "./provider-sign-in/fr-FR";
 import { replyFailureFrFR } from "./reply-failure/fr-FR";
 import { displayFrFR } from "./display/fr-FR";
@@ -658,7 +658,7 @@ export const frFR: LocaleMessages = {
   smartBar: smartBarFrFR,
   contextMenu: contextMenuFrFR,
   downloads: downloadsFrFR,
-  providerConsent: providerConsentFrFR,
+  providerDisclosure: providerDisclosureFrFR,
   providerSignIn: providerSignInFrFR,
   replyFailure: replyFailureFrFR,
   sync: syncFrFR,

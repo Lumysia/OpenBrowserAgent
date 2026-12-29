@@ -1,5 +1,5 @@
 import { QUICK_TASK_CONCURRENCY } from "../shared/config";
-import { isLocalEndpoint } from "../shared/provider-consent";
+import { isLocalEndpoint } from "../shared/provider-host";
 import { providerType } from "../shared/providers";
 import { baseUrlKey } from "../shared/provider-urls";
 import { QUICK_TASK_REASONING } from "../shared/reasoning";

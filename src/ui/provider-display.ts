@@ -4,7 +4,6 @@ import {
   parseModelDisplayName,
 } from "../shared/model-display";
 import type { ModelConfig } from "../shared/types";
-import { formatMessage } from "../shared/text";
 import { providerNameDisplay } from "../shared/provider-names";
 
 export function modelNameDisplay(
@@ -15,11 +14,4 @@ export function modelNameDisplay(
   return provider
     ? modelDisplayName(providerNameDisplay(provider, t), label)
     : label;
-}
-
-export function providerConsentAgreement(
-  host: string,
-  messages: Messages["providerConsent"],
-) {
-  return formatMessage(messages.agreement, { host });
 }

@@ -6,8 +6,7 @@ import {
   translateIntoLanguage,
 } from "../../shared/page-translate/settings";
 import { respondWith, type RuntimeReply } from "../../shared/runtime-messages";
-import { grantProviderConsent } from "../../shared/provider-consent";
-import { ProviderConsentError, userErrorText } from "../../shared/user-errors";
+import { userErrorText } from "../../shared/user-errors";
 import {
   hideSmartBarOnHost,
   isGenerateAction,
@@ -37,7 +36,6 @@ import {
   SMART_BAR_COMMAND,
   SMART_BAR_MESSAGE,
   SMART_BAR_STREAM_PORT,
-  type SmartBarAllowProviderRequest,
   type SmartBarOpenSidePanelRequest,
   type SmartBarPageConfig,
   type SmartBarPrepareRequest,
@@ -121,13 +119,6 @@ export function handleSmartBarMessage(
         handOff(request as SmartBarOpenSidePanelRequest, sender),
         sendResponse,
       );
-    case SMART_BAR_MESSAGE.allowProvider: {
-      const { providerId, host } = request as SmartBarAllowProviderRequest;
-      return respondWith(
-        grantProviderConsent(String(providerId), String(host)),
-        sendResponse,
-      );
-    }
     default:
       return false;
   }
@@ -216,7 +207,6 @@ async function prepare(
     items,
     hideSite: smartBarHideSite(settings, host),
     messages: messages.smartBar,
-    providerConsent: messages.providerConsent,
     language: resolveLanguage(language),
     replyLanguage: languages.reply,
     translateLanguage: languages.translate,
@@ -356,12 +346,6 @@ function handleStreamPort(port: chrome.runtime.Port) {
       .catch(async (error) => {
         const language = await storage.language.get();
         if (controller.signal.aborted) return;
-        if (error instanceof ProviderConsentError)
-          return post({
-            type: "consent",
-            providerId: error.providerId,
-            host: error.host,
-          });
         post({
           type: "error",
           error: userErrorText(error, getMessages(language)),

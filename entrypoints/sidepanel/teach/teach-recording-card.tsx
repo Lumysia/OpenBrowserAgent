@@ -3,7 +3,6 @@ import { useState } from "react";
 import { formatCount } from "../../../src/shared/i18n";
 import { TEACH_MESSAGE } from "../../../src/shared/teach/messages";
 import {
-  TEACH_ENDED_BY,
   TEACH_LIMITS,
   TEACH_STATE,
   TEACH_STEP_KIND,
@@ -29,7 +28,7 @@ export function TeachRecordingCard({
   const ended = session.state === TEACH_STATE.ended;
   const title = ended ? t.teach.ended.title : words.title;
   const note = ended
-    ? t.teach.ended[session.endedBy || TEACH_ENDED_BY.consent]
+    ? session.endedBy && t.teach.ended[session.endedBy]
     : !count && words.empty;
   return (
     <div className="composer-card teach-card" role="region" aria-label={title}>

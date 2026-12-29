@@ -13,7 +13,6 @@ import {
   providerModelList,
   providerType,
 } from "../src/shared/providers";
-import { ProviderConsentError } from "../src/shared/user-errors";
 import { installChrome } from "./fake-chrome";
 
 beforeEach(() => {
@@ -176,15 +175,26 @@ test("listing models names them after the provider and needs its permission", as
   const [url, init] = fetch.mock.calls[0].arguments;
   assert.equal(url, "http://127.0.0.1:9/v1/models");
   assert.deepEqual(init?.headers, { authorization: "Bearer k" });
+});
 
-  await assert.rejects(
-    listModels({
-      providerId: "remote",
-      config: { type: "openai", baseUrl: "https://remote.example/v1" },
-    }),
-    ProviderConsentError,
+test("a remote provider without a key lists its models, and no key is sent", async () => {
+  const fetch = mock.method(globalThis, "fetch", async () =>
+    Response.json({ data: [{ id: "open-model" }] }),
   );
-  assert.equal(fetch.mock.callCount(), 1);
+  const models = await listModels({
+    providerId: "gateway",
+    config: { type: "openai", baseUrl: "https://gateway.example/v1" },
+  });
+  assert.deepEqual(
+    models.map((model) => model.name),
+    ["open-model"],
+  );
+  const [url, init] = fetch.mock.calls[0].arguments as unknown as [
+    string,
+    RequestInit,
+  ];
+  assert.equal(url, "https://gateway.example/v1/models");
+  assert.deepEqual(init.headers, {});
 });
 
 test("a ChatGPT plan sign-in has no models endpoint, so it lists its plan's catalog without asking the API", async () => {
@@ -197,7 +207,6 @@ test("a ChatGPT plan sign-in has no models endpoint, so it lists its plan's cata
       type: "openai",
       catalog: "openai",
       signIn: "chatgpt",
-      consent: { host: "api.openai.com", grantedAt: 1 },
     },
   });
   assert.equal(fetch.mock.callCount(), 0);
@@ -218,7 +227,6 @@ test("a listed model takes its display name from the catalog when the server giv
       type: "openai",
       catalog: "openai",
       apiKey: "sk-1",
-      consent: { host: "api.openai.com", grantedAt: 1 },
     },
   });
   assert.match(models[0].displayName || "", /GPT-4\.1$/);
@@ -275,13 +283,6 @@ test("Anthropic and Gemini lists are read to their last page", async () => {
         config: {
           type,
           apiKey: "k",
-          consent: {
-            host:
-              type === "anthropic"
-                ? "api.anthropic.com"
-                : "generativelanguage.googleapis.com",
-            grantedAt: 1,
-          },
         },
       })
     ).map((model) => model.name);
@@ -299,7 +300,6 @@ test("a list that never ends stops after the page cap", async () => {
     config: {
       type: "gemini",
       apiKey: "k",
-      consent: { host: "generativelanguage.googleapis.com", grantedAt: 1 },
     },
   });
   assert.deepEqual(

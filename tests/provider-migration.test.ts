@@ -7,7 +7,7 @@ import {
   normalizeProviderState,
   providerUntouched,
 } from "../src/shared/provider-instances";
-import { providerConsentHost } from "../src/shared/provider-consent";
+import { providerHost } from "../src/shared/provider-host";
 import { providerThinkingSwitch } from "../src/shared/thinking-switch";
 import type { ProviderConfig, ProviderState } from "../src/shared/types";
 import stored030 from "./fixtures/provider-state-0.3.0.json" with { type: "json" };
@@ -53,6 +53,9 @@ const SENT_BY_030: Record<string, [string, string]> = {
   minimax: ["openai-completions", "https://api.minimax.io/v1"],
 };
 
+const storedConsent = (config: object): { host: string } | undefined =>
+  Reflect.get(config, "consent");
+
 const migrated = () => normalizeProviderState(structuredClone(written030));
 
 test("every provider 0.3.0 wrote is still there, with its key, models, label and permission", () => {
@@ -63,7 +66,7 @@ test("every provider 0.3.0 wrote is still there, with its key, models, label and
     assert.equal(after.id, id);
     assert.equal(after.apiKey, before.apiKey, id);
     assert.deepEqual(after.models ?? [], before.models ?? [], id);
-    assert.deepEqual(after.consent, before.consent, id);
+    assert.deepEqual(storedConsent(after), storedConsent(before), id);
     assert.equal(after.thinkingSwitch, before.thinkingSwitch, id);
     if (before.label) assert.equal(after.label, before.label, id);
   }
@@ -99,13 +102,14 @@ test("a migrated provider sends the same API at the same address as in 0.3.0", (
   }
 });
 
-test("a migrated provider keeps its permission, and its address names the same host", () => {
+test("a migrated provider's address names the host 0.3.0 stored permission for", () => {
   const state = migrated();
   for (const [id, config] of Object.entries(state)) {
-    if (!config.consent) continue;
+    const consent = storedConsent(config);
+    if (!consent) continue;
     assert.equal(
-      providerConsentHost(withCatalogBaseUrl(config)),
-      config.consent.host,
+      providerHost(withCatalogBaseUrl(config)).host,
+      consent.host,
       id,
     );
   }
@@ -163,8 +167,9 @@ test("migrating twice changes nothing, and a catalog entry the user chose is lef
 test("a catalog provider nobody touched is still untouched; one the user named is not", () => {
   const state = migrated();
   for (const [id, config] of Object.entries(state)) {
-    const { apiKey, models, consent, thinkingSwitch, ...bare } = config;
-    void [apiKey, models, consent, thinkingSwitch];
+    const { apiKey, models, thinkingSwitch, ...rest } = config;
+    void [apiKey, models, thinkingSwitch];
+    const bare = { ...rest, consent: undefined };
     const named = id === "aihubmix" || id === "aigateway";
     assert.equal(providerUntouched(id, { ...bare, models: [] }), !named, id);
     assert.ok(!providerUntouched(id, { ...bare, apiKey: "k" }), id);

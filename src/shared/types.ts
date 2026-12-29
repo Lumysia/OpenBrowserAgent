@@ -46,11 +46,8 @@ export type ProviderConfig = {
   baseUrl?: string;
   models?: ModelConfig[];
   imageModels?: ModelConfig[];
-  consent?: ProviderConsent;
   thinkingSwitch?: ThinkingSwitch;
 };
-
-type ProviderConsent = { host: string; grantedAt: number };
 
 export type ProviderState = Record<string, ProviderConfig>;
 

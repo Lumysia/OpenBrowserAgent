@@ -1,6 +1,6 @@
 import { plural } from "../plural";
 import { contextMenuEsES } from "./context-menu/es-ES";
-import { providerConsentEsES } from "./provider-consent/es-ES";
+import { providerDisclosureEsES } from "./provider-disclosure/es-ES";
 import { providerSignInEsES } from "./provider-sign-in/es-ES";
 import { replyFailureEsES } from "./reply-failure/es-ES";
 import { displayEsES } from "./display/es-ES";
@@ -663,7 +663,7 @@ export const esES: LocaleMessages = {
   smartBar: smartBarEsES,
   contextMenu: contextMenuEsES,
   downloads: downloadsEsES,
-  providerConsent: providerConsentEsES,
+  providerDisclosure: providerDisclosureEsES,
   providerSignIn: providerSignInEsES,
   replyFailure: replyFailureEsES,
   sync: syncEsES,

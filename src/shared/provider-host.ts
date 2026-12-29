@@ -1,17 +1,5 @@
-import { normalizeProviderConfig } from "./provider-instances";
-import { storage } from "./storage";
 import type { ProviderConfig } from "./types";
 import { providerEndpoint } from "./provider-urls";
-import { providerType } from "./providers";
-import { ProviderConsentError } from "./user-errors";
-
-function endpointUrl(provider: ProviderConfig) {
-  return provider.baseUrl?.trim() || providerEndpoint(provider.type, undefined);
-}
-
-function parseEndpoint(provider: ProviderConfig) {
-  return parseUrl(endpointUrl(provider));
-}
 
 function parseUrl(url: string) {
   if (!url) return undefined;
@@ -24,87 +12,19 @@ function parseUrl(url: string) {
   }
 }
 
-export function providerConsentHost(provider: ProviderConfig) {
-  return parseEndpoint(provider)?.host || "";
-}
-
-export function providerNeedsConsent(provider: ProviderConfig) {
-  const endpoint = parseEndpoint(provider);
-  return !!endpoint && !isLocalHost(endpoint.hostname);
+export function providerHost(provider: ProviderConfig) {
+  const url =
+    provider.baseUrl?.trim() || providerEndpoint(provider.type, undefined);
+  const endpoint = parseUrl(url);
+  return {
+    host: endpoint?.host || "",
+    local: !!endpoint && isLocalHost(endpoint.hostname),
+  };
 }
 
 export function isLocalEndpoint(url: string) {
   const endpoint = parseUrl(url);
   return !!endpoint && isLocalHost(endpoint.hostname);
-}
-
-export function providerHasConsent(provider: ProviderConfig) {
-  return (
-    !providerNeedsConsent(provider) ||
-    provider.consent?.host === providerConsentHost(provider)
-  );
-}
-
-export function withProviderConsent(
-  provider: ProviderConfig,
-  allowed: boolean,
-  now = Date.now(),
-): ProviderConfig {
-  const { consent: _previous, ...rest } = provider;
-  return allowed
-    ? {
-        ...rest,
-        consent: { host: providerConsentHost(provider), grantedAt: now },
-      }
-    : rest;
-}
-
-export function providerHasCredential(provider: ProviderConfig) {
-  return (
-    !!provider.apiKey ||
-    !!provider.signIn ||
-    providerType(provider.type || "openai").keyless
-  );
-}
-
-export function withConsentFromEdit(
-  previous: ProviderConfig,
-  next: ProviderConfig,
-  now = Date.now(),
-): ProviderConfig {
-  if (!providerNeedsConsent(next) || !providerHasCredential(next)) return next;
-  const typedKey = !!next.apiKey && next.apiKey !== (previous.apiKey || "");
-  const signedIn = !!next.signIn && next.signIn !== previous.signIn;
-  const moved =
-    providerConsentHost(next) !== providerConsentHost(previous) &&
-    providerHasConsent(previous);
-  return typedKey || signedIn || moved
-    ? withProviderConsent(next, true, now)
-    : next;
-}
-
-export async function grantProviderConsent(providerId: string, host: string) {
-  let granted = false;
-  await storage.provider.update((providers) => {
-    const provider = providers[providerId];
-    if (!provider || providerConsentHost(provider) !== host) return providers;
-    granted = true;
-    if (providerHasConsent(provider)) return providers;
-    return {
-      ...providers,
-      [providerId]: withProviderConsent(provider, true),
-    };
-  });
-  return granted;
-}
-
-export function assertProviderConsent(
-  providerId: string,
-  provider: ProviderConfig,
-) {
-  const config = normalizeProviderConfig(providerId, provider);
-  if (!providerHasConsent(config))
-    throw new ProviderConsentError(providerId, providerConsentHost(config));
 }
 
 export function isLocalHost(hostname: string) {
