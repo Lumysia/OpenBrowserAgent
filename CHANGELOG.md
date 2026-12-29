@@ -4,8 +4,11 @@ What changed in each release. The release workflow publishes the section for the
 
 ## Unreleased
 
+## 0.4.3 - 2026-12-29
+
 - An AI provider that needs no API key now works on any server: you can fetch its models, test it and chat with it. It used to stop at "isn't allowed to receive your content yet", with no button to agree.
 - The extension no longer asks for permission before it sends chats to an AI provider, and the "Needs permission" badge and the **Agree** and **Withdraw permission** buttons are gone. Your chats go to the providers you've added, and the line in each provider's settings still says which server that is and what it receives. **If you had withdrawn a provider's permission, or never gave it, that no longer blocks the provider: remove it, or its models, if it should receive nothing.**
+- Updated bundled libraries: lucide-react 1.95.0 → 1.96.0, remend 1.5.2 → 1.5.3.
 
 ## 0.4.2 - 2026-12-28
 
