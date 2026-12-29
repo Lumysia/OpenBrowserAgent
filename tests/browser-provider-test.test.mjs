@@ -53,7 +53,18 @@ test(
         ),
       );
     };
-    const shownText = () => options.call(() => document.body.textContent);
+    const succeededIn = (name) =>
+      options.call(
+        ({ name, label }) =>
+          [...document.querySelectorAll(".ui-accordion-item")].some(
+            (item) =>
+              item
+                .querySelector(":scope > .ui-accordion-header")
+                ?.textContent.includes(name) &&
+              item.textContent.includes(label),
+          ),
+        { name, label: t.options.testModelSuccess },
+      );
     try {
       await options.call((provider) => chrome.storage.local.set({ provider }), {
         fixture: {
@@ -82,17 +93,13 @@ test(
 
       const before = modelRequests();
       await testIn("Local fixture");
-      await poll(async () =>
-        (await shownText()).includes(t.options.testModelSuccess),
-      );
+      await poll(() => succeededIn("Local fixture"));
       assert.ok(modelRequests() > before);
 
       const afterLocal = modelRequests();
       await testIn("Remote fixture");
-      await poll(async () =>
-        (await shownText()).includes(t.options.testModelError),
-      );
-      assert.equal(modelRequests(), afterLocal);
+      await poll(() => succeededIn("Remote fixture"));
+      assert.ok(modelRequests() > afterLocal);
     } finally {
       await session.close();
     }
