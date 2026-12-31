@@ -84,6 +84,7 @@ export async function launchExtension({
         "--disable-background-networking",
         "--disable-component-update",
         "--disable-sync",
+        "--disable-smooth-scrolling",
         `--user-data-dir=${profile}`,
         `--disable-extensions-except=${extension}`,
         `--load-extension=${extension}`,

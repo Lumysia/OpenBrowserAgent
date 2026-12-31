@@ -432,9 +432,12 @@ test(
           row,
         ),
       );
-      const moved = await taskRowText(panel, "weekly");
-      assert.ok(!moved.includes(quiet.name));
-      assert.ok(moved.includes(t.tasks.nextRun.replace(" {time}", "")));
+      await poll(async () =>
+        (await taskRowText(panel, "weekly")).includes(
+          t.tasks.nextRun.replace(" {time}", ""),
+        ),
+      );
+      assert.ok(!(await taskRowText(panel, "weekly")).includes(quiet.name));
     } finally {
       await session.close();
     }
